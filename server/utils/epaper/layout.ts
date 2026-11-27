@@ -184,31 +184,31 @@ const hh = (h: number): string => `${String(h).padStart(2, '0')}:00`
  *
  * Only drawn when there is something to say — an empty "no frost" box all
  * summer would train the eye to skip the corner. Slippery roads outrank a
- * frosted windscreen and get red; frost alone is blue, the forecast's own
- * colour. Mono has neither, so ice inverts to black and frost stays outlined.
+ * frosted windscreen.
+ *
+ * Black on white with an outline, like the rest of the text. A red or blue
+ * fill looked like a warning but read badly: the panel dithers white type on
+ * those colours, and at this size the letters broke up from across the room.
  */
 function winterBadge(f: Forecast, ctx: Ctx): void {
-  const { push, mono } = ctx
+  const { push } = ctx
   const { frost, slippery } = f.winter
   if (!frost && !slippery) return
 
   const x = 262, y = 128, w = SPLIT_X - 30 - x, h = 70
-  let fill: string, ink: string, title: string, line: string
+  let title: string, line: string
   if (slippery) {
-    fill = mono ? '#000000' : '#FF0000'
-    ink = '#FFFFFF'
     title = slippery.kind === 'black ice' ? 'black ice risk' : slippery.kind
     line = slippery.kind === 'snow' && slippery.snowCm > 0
       ? `${slippery.snowCm.toFixed(slippery.snowCm < 10 ? 1 : 0)} cm · ${hh(slippery.hour)}`
       : `from ${hh(slippery.hour)}`
   } else {
-    fill = mono ? '#FFFFFF' : '#0000FF'
-    ink = mono ? '#000000' : '#FFFFFF'
     title = 'frost · scrape'
     line = `from ${hh(frost!.from)}`
   }
+  const ink = '#000000'
   push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10"
-    fill="${fill}" stroke="${RULE}" stroke-width="3"/>`)
+    fill="#FFFFFF" stroke="${RULE}" stroke-width="3"/>`)
   push(label(title, x + 16, y + 27, ink))
   push(`<text x="${x + 16}" y="${y + 56}" font-size="22" fill="${ink}">${esc(line)}</text>`)
 }
