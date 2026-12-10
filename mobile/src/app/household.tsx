@@ -1,0 +1,157 @@
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
+import { ActivityIndicator, Alert, View } from "react-native";
+import { Privacy } from "@/components/privacy";
+import { Button, Card, ErrorText, Icon, IconButton, Label, Row, Screen, Text } from "@/components/ui";
+import type { Invite, Member } from "@/lib/api";
+import { api } from "@/lib/backend";
+import { errorText } from "@/lib/errors";
+import { shortDate } from "@/lib/format";
+import { useStore } from "@/lib/store";
+import { color, space } from "@/lib/theme";
+
+export default function HouseholdScreen() {
+  const router = useRouter();
+  const { user, household, rooms, refresh } = useStore();
+  const [people, setPeople] = useState<{ id: string; members: Member[]; invites: Invite[] } | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState("");
+  const hid = household?.id;
+  const owner = household?.role === "owner";
+
+  const load = useCallback(async () => {
+    if (!hid) return;
+    try {
+      const [members, invites] = await Promise.all([api.members(hid), owner ? api.invites(hid) : []]);
+      setPeople({ id: hid, members, invites });
+      setError("");
+    } catch (e) {
+      setError(errorText(e));
+    }
+  }, [hid, owner]);
+  useFocusEffect(useCallback(() => { load(); }, [load]));
+
+  if (!household || !user) return <Screen title="Haushalt"><Text>Gerade ist kein Haushalt ausgewählt.</Text></Screen>;
+  const list = people?.id === hid ? people : null;
+
+  async function act(key: string, job: () => Promise<unknown>) {
+    setBusy(key);
+    try {
+      await job();
+    } catch (e) {
+      Alert.alert("Das hat nicht geklappt", errorText(e));
+    }
+    setBusy("");
+  }
+
+  const removeMember = (m: Member) =>
+    Alert.alert(`${m.name ?? "Mitglied"} entfernen?`, "Diese Person sieht eure Werte dann nicht mehr.", [
+      { text: "Abbrechen", style: "cancel" },
+      { text: "Entfernen", style: "destructive", onPress: () => act(m.userId, async () => { await api.removeMember(household.id, m.userId); await load(); }) },
+    ]);
+
+  const revoke = (i: Invite) =>
+    Alert.alert(`Einladung für ${i.name} zurückziehen?`, "Der Link funktioniert dann nicht mehr.", [
+      { text: "Abbrechen", style: "cancel" },
+      { text: "Zurückziehen", style: "destructive", onPress: () => act(i.id, async () => {
+        const r = await api.revokeInvite(i.id);
+        if (r === "used") Alert.alert("Schon angenommen", `${i.name} ist bereits dabei. Du kannst die Person unter „Personen“ entfernen.`);
+        await load();
+      }) },
+    ]);
+
+  // Frisch nachsehen: davon hängt ab, ob der ganze Verlauf gelöscht wird
+  const leave = () => act("leave", async () => {
+    const members = await api.members(household.id);
+    const alone = members.length === 1;
+    const text = alone
+      ? `Du bist allein in „${household.name}“. Der Haushalt und sein ganzer Verlauf werden gelöscht. Das lässt sich nicht rückgängig machen.`
+      : owner
+        ? `„${household.name}“ geht an das Mitglied über, das am längsten dabei ist. Du siehst die Werte dann nicht mehr.`
+        : `Du siehst die Werte von „${household.name}“ dann nicht mehr.`;
+    Alert.alert(alone ? "Austreten und löschen?" : "Austreten?", text, [
+      { text: "Abbrechen", style: "cancel" },
+      { text: alone ? "Löschen" : "Austreten", style: "destructive", onPress: () => act("leave", async () => {
+        await api.leaveHousehold(household.id);
+        router.dismissTo("/");
+        await refresh();
+      }) },
+    ]);
+  });
+
+  return (
+    <Screen title="Haushalt">
+      <Card>
+        <Row first title={household.name} detail={owner ? null : "Nur ansehen"}
+          right={owner && <IconButton name="pencil" label="Haushalt umbenennen" tint={color.accent} onPress={() => router.push({ pathname: "/rename", params: { what: "household" } })} />} />
+      </Card>
+
+      <View>
+        <Label>Räume</Label>
+        {/* Hier kommt später „Sparrow hinzufügen“ hin (Fenster „setup“) */}
+        {rooms?.length ? (
+          <Card>
+            {rooms.map((r, i) => (
+              <Row key={r.id} first={i === 0} title={r.name} detail={r.outdoor ? "draußen" : null}
+                right={owner && <IconButton name="pencil" label={`${r.name} umbenennen`} tint={color.accent} onPress={() => router.push({ pathname: "/rename", params: { what: "room", id: r.id } })} />} />
+            ))}
+          </Card>
+        ) : (
+          <Text tone="muted" style={{ paddingHorizontal: space.xs }}>Noch kein Sparrow.</Text>
+        )}
+      </View>
+
+      <View style={{ gap: space.m }}>
+        <View>
+          <Label>Personen</Label>
+          {list ? (
+            <Card>
+              {list.members.map((m, i) => {
+                const me = m.userId === user.id;
+                const role = m.role === "owner" ? "Besitzer" : "Mitglied";
+                return (
+                  <Row key={m.userId} first={i === 0} title={me ? "Du" : m.name ?? role} detail={me || m.name ? role : null}
+                    right={busy === m.userId ? <ActivityIndicator /> : owner && !me && <IconButton name="close" label={`${m.name ?? role} entfernen`} tint={color.muted} onPress={() => removeMember(m)} />} />
+                );
+              })}
+              {list.invites.map((i) => (
+                <Row key={i.id} title={i.name} detail={`eingeladen, gilt bis ${shortDate(i.expiresAt)}`}
+                  right={busy === i.id ? <ActivityIndicator /> : <IconButton name="close" label={`Einladung für ${i.name} zurückziehen`} tint={color.muted} onPress={() => revoke(i)} />} />
+              ))}
+            </Card>
+          ) : error ? (
+            <View style={{ gap: space.m }}>
+              <ErrorText>{error}</ErrorText>
+              <Button title="Nochmal versuchen" kind="quiet" onPress={load} />
+            </View>
+          ) : (
+            <ActivityIndicator color={color.accent} style={{ padding: space.l }} accessibilityLabel="Lädt" />
+          )}
+          {list && <View style={{ paddingTop: error ? space.s : 0 }}><ErrorText>{error}</ErrorText></View>}
+        </View>
+        {owner && <Button title="Jemanden einladen" onPress={() => router.push("/share")} />}
+      </View>
+
+      <View>
+        <Label>Mehr</Label>
+        <Card>
+          <Row first title="Haushalt wechseln oder hinzufügen" onPress={() => router.push("/switch")} right={<Icon name="right" size={18} tint={color.muted} />} />
+          <Row title="Aus diesem Haushalt austreten" onPress={leave} right={busy === "leave" && <ActivityIndicator />} />
+        </Card>
+      </View>
+
+      <Privacy />
+
+      <View>
+        <Label>Konto</Label>
+        <Card>
+          <Row first title="Abmelden" detail={user.email} onPress={() => Alert.alert("Abmelden?", "Zum Anmelden brauchst du wieder einen Code per E-Mail.", [
+            { text: "Abbrechen", style: "cancel" },
+            { text: "Abmelden", onPress: () => { api.signOut(); } },
+          ])} />
+          <Row title="Konto löschen" tone="bad" onPress={() => router.push("/delete-account")} right={<Icon name="right" size={18} tint={color.muted} />} />
+        </Card>
+      </View>
+    </Screen>
+  );
+}

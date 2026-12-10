@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Hans",
+    "slug": "hans",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "hans",
+    "userInterfaceStyle": "light",
+    "platforms": ["ios"],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.hanssparrow.app",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleDevelopmentRegion": "de",
+        "CFBundleLocalizations": ["de"]
+      }
+    },
+    "web": { "favicon": "./assets/favicon.png" },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-secure-store",
+      ["expo-splash-screen", { "backgroundColor": "#f2f0eb", "image": "./assets/hans/good.png", "imageWidth": 140 }]
+    ]
+  }
+}

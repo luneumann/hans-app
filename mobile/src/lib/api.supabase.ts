@@ -1,0 +1,185 @@
+import "react-native-url-polyfill/auto";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createClient } from "@supabase/supabase-js";
+import * as SecureStore from "expo-secure-store";
+import { AppState } from "react-native";
+import type { Api, Household, User } from "./api";
+import { chunkedStore } from "./chunkedStore";
+import { authErrorText, isSecretKey, toApiError } from "./errors";
+import { loadAll } from "./history";
+import { mergeLatest, type Latest, type Measurement, type Room } from "./readings";
+
+const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
+const key = process.env.EXPO_PUBLIC_SUPABASE_KEY ?? "";
+/** Zeigt die Anmeldeseite statt eines Absturzes. */
+const problem = isSecretKey(key)
+  ? "In mobile/.env steht ein geheimer Schlüssel. Hier gehört nur der öffentliche hin."
+  : !url || !key ? "In mobile/.env fehlen EXPO_PUBLIC_SUPABASE_URL und EXPO_PUBLIC_SUPABASE_KEY." : null;
+
+// Sitzung im Schlüsselbund --------------------------------------------------------------------
+const SESSION = "hans.session";
+const INSTALLED = "hans.installed";
+const opts = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
+const store = chunkedStore({
+  get: (k) => SecureStore.getItemAsync(k, opts),
+  set: (k, v) => SecureStore.setItemAsync(k, v, opts),
+  del: (k) => SecureStore.deleteItemAsync(k, opts),
+});
+// Der Schlüsselbund überlebt das Löschen der App. Nach einer Neuinstallation fängt Hans ohne Sitzung an.
+const ready = (async () => {
+  if (await AsyncStorage.getItem(INSTALLED)) return;
+  await store.removeItem(SESSION);
+  await AsyncStorage.setItem(INSTALLED, "1");
+})().catch(() => {});
+const storage = {
+  getItem: async (k: string) => { await ready; return store.getItem(k); },
+  setItem: async (k: string, v: string) => { await ready; return store.setItem(k, v); },
+  removeItem: async (k: string) => { await ready; return store.removeItem(k); },
+};
+
+/** Ohne Grenze hinge eine Anfrage im schlechten Netz ewig. */
+const timedFetch: typeof fetch = (input, init) => {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 15_000);
+  init?.signal?.addEventListener("abort", () => ctl.abort());
+  return fetch(input, { ...init, signal: ctl.signal }).finally(() => clearTimeout(timer));
+};
+
+const supabase = createClient(problem ? "https://invalid.local" : url, problem ? "fehlt" : key, {
+  db: { schema: "hans" },
+  auth: { storage, storageKey: SESSION, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false },
+  global: { fetch: timedFetch },
+});
+
+// Sitzung nur im Vordergrund auffrischen
+AppState.addEventListener("change", (s) => {
+  if (s === "active") supabase.auth.startAutoRefresh();
+  else supabase.auth.stopAutoRefresh();
+});
+
+async function storedUser(): Promise<User | null> {
+  try {
+    const u = JSON.parse((await storage.getItem(SESSION)) ?? "null")?.user;
+    return u?.id ? { id: u.id, email: u.email ?? "" } : null;
+  } catch {
+    return null;
+  }
+}
+
+const listeners = new Set<(u: User | null) => void>();
+
+// Daten ---------------------------------------------------------------------------------------
+type Result<T> = { data: T | null; error: unknown };
+async function must<T>(q: PromiseLike<Result<T>>): Promise<T> {
+  let r: Result<T>;
+  try {
+    r = await q;
+  } catch (e) {
+    throw toApiError(e);
+  }
+  if (r.error) throw toApiError(r.error);
+  return r.data as T;
+}
+
+const COLS = "measured_at, temperature, humidity, pressure";
+
+async function latest(deviceId: string): Promise<Latest | null> {
+  const rows = await must<Measurement[]>(
+    supabase.from("measurements").select(COLS).eq("device_id", deviceId).order("measured_at", { ascending: false }).limit(12),
+  );
+  const now = mergeLatest(rows);
+  if (now) return now;
+  // Schon verdichtet: dann steht der letzte Wert bei den Stundenwerten
+  const old = await must<{ hour: string; temperature_avg: number | null; humidity_avg: number | null; pressure_avg: number | null }[]>(
+    supabase.from("measurements_hourly").select("hour, temperature_avg, humidity_avg, pressure_avg")
+      .eq("device_id", deviceId).order("hour", { ascending: false }).limit(1),
+  );
+  return old.length
+    ? mergeLatest([{ measured_at: old[0].hour, temperature: old[0].temperature_avg, humidity: old[0].humidity_avg, pressure: old[0].pressure_avg }])
+    : null;
+}
+
+export const supabaseApi: Api = {
+  onUser(listener) {
+    listeners.add(listener);
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (session) listener({ id: session.user.id, email: session.user.email ?? "" });
+      // Ohne Netz lässt sich eine abgelaufene Sitzung nicht auffrischen. Sie gilt trotzdem weiter,
+      // solange sie im Schlüsselbund liegt: abgemeldet wird nur ausdrücklich.
+      else if (event === "INITIAL_SESSION") storedUser().then(listener);
+      else if (event === "SIGNED_OUT") listener(null);
+    });
+    return () => {
+      listeners.delete(listener);
+      data.subscription.unsubscribe();
+    };
+  },
+  async sendCode(email) {
+    if (problem) throw new Error(problem);
+    const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+    if (error) throw new Error(authErrorText(error, "send"));
+  },
+  async verifyCode(email, code) {
+    const { error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
+    if (error) throw new Error(authErrorText(error, "verify"));
+  },
+  async signOut() {
+    const { error } = await supabase.auth.signOut({ scope: "local" });
+    if (error) {
+      // Server nicht erreichbar: auf diesem Gerät trotzdem abmelden
+      await storage.removeItem(SESSION);
+      listeners.forEach((l) => l(null));
+    }
+  },
+
+  async households(userId) {
+    const rows = await must<unknown[]>(
+      supabase.from("household_members").select("role, household:households(id, name)").eq("user_id", userId).order("created_at"),
+    );
+    return (rows as { role: Household["role"]; household: { id: string; name: string } | null }[])
+      .flatMap((r) => (r.household ? [{ ...r.household, role: r.role }] : []));
+  },
+  async rooms(householdId) {
+    const rows = await must<{ id: string; kind: Room["kind"]; label: string; room_name: string | null; is_outdoor: boolean | null; paired_at: string | null }[]>(
+      supabase.from("household_devices").select("id, kind, label, room_name, is_outdoor, paired_at").eq("household_id", householdId),
+    );
+    const rooms = await Promise.all(rows.map(async (d): Promise<Room> => ({
+      id: d.id, kind: d.kind, name: d.room_name ?? d.label, outdoor: d.is_outdoor ?? false, pairedAt: d.paired_at, latest: await latest(d.id),
+    })));
+    // Ein reines E-Ink-Display misst nichts und ist kein Raum
+    return rooms.filter((r) => r.kind === "sparrow" || r.latest);
+  },
+  history(deviceId, since) {
+    return loadAll<Measurement>((after, inclusive) => {
+      const q = supabase.from("measurements").select(COLS).eq("device_id", deviceId);
+      return must<Measurement[]>((inclusive ? q.gte("measured_at", after) : q.gt("measured_at", after)).order("measured_at").limit(1000));
+    }, since);
+  },
+  async members(householdId) {
+    const rows = await must<{ user_id: string; role: Household["role"]; name: string | null }[]>(
+      supabase.from("household_members").select("user_id, role, name").eq("household_id", householdId).order("created_at"),
+    );
+    return rows.map((r) => ({ userId: r.user_id, role: r.role, name: r.name }));
+  },
+  async invites(householdId) {
+    const rows = await must<{ id: string; name: string; expires_at: string }[]>(
+      supabase.from("invites").select("id, name, expires_at").eq("household_id", householdId)
+        .is("used_at", null).is("revoked_at", null).gt("expires_at", new Date().toISOString()).order("created_at"),
+    );
+    return rows.map((r) => ({ id: r.id, name: r.name, expiresAt: r.expires_at }));
+  },
+
+  createHousehold: (name) => must(supabase.rpc("create_household", { name })),
+  async renameHousehold(household, name) { await must(supabase.rpc("rename_household", { household, name })); },
+  // „draußen“ immer mitschicken: ohne Angabe setzt die Datenbank es auf drinnen
+  async renameRoom(room, name) { await must(supabase.rpc("update_device", { device: room.id, room: name, outdoor: room.outdoor })); },
+  createInvite: (household, invitee) => must(supabase.rpc("create_invite", { household, invitee })),
+  revokeInvite: (invite) => must(supabase.rpc("revoke_invite", { invite })),
+  redeemInvite: (token) => must(supabase.rpc("redeem_invite", { token })),
+  async removeMember(household, member) { await must(supabase.rpc("remove_member", { household, member })); },
+  async leaveHousehold(household) { await must(supabase.rpc("leave_household", { household })); },
+  async deleteAccount() {
+    await must(supabase.rpc("delete_my_account"));
+    await supabaseApi.signOut();
+  },
+};

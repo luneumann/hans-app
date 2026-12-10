@@ -1,0 +1,10 @@
+node_modules/
+.expo/
+dist/
+ios/
+android/
+*.ipa
+.env
+.env.*
+!.env.example
+expo-env.d.ts
