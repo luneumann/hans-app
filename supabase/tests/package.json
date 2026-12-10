@@ -1,0 +1,12 @@
+{
+  "name": "hans-db-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 *.test.mjs"
+  },
+  "devDependencies": {
+    "embedded-postgres": "17.12.0-beta.19",
+    "pg": "^8.23.1"
+  }
+}

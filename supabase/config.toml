@@ -1,0 +1,6 @@
+# Supabase-CLI: nur das Nötigste. Projekt verknüpfen: supabase link --project-ref <ref>
+project_id = "hans"
+
+[functions.device]
+# Geräte haben keinen Supabase-Schlüssel, sie melden sich mit eigenem Geräteschlüssel an (Prüfung in der Funktion)
+verify_jwt = false

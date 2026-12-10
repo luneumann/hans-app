@@ -1,0 +1,113 @@
+# Datenbank für mehrere Haushalte einspielen
+
+Alles im Supabase-Dashboard unter **SQL Editor**, Dateien aus `supabase/migrations/`
+jeweils komplett einfügen und ausführen. Bricht eine ab, ist nichts passiert: nicht
+weitermachen, Fehlermeldung in den Chat kopieren.
+
+## 1. Bestandsprüfung
+
+`supabase/bestandspruefung.sql` ausführen. Sie liest nur. Das Ergebnis in den Chat
+kopieren und **auf das OK warten**: Die Migrationen setzen voraus, dass die alten
+Tabellen so aussehen wie erwartet.
+
+## 2. Sicherung
+
+Docker Desktop starten. Die Adresse steht im Dashboard unter **Connect → Session pooler**,
+das Datenbank-Passwort darin einsetzen. Im Terminal, die Eingabe bleibt unsichtbar:
+
+```bash
+read -s "HANS_DB?Adresse: "; export HANS_DB; mkdir -p ~/Hans-Sicherung
+```
+
+```bash
+npx supabase db dump --db-url "$HANS_DB" --schema hans,public -f ~/Hans-Sicherung/schema.sql
+```
+
+```bash
+npx supabase db dump --db-url "$HANS_DB" --schema hans,public --data-only --use-copy -f ~/Hans-Sicherung/daten.sql
+```
+
+Beide Dateien müssen gefüllt sein, `daten.sql` mehrere Megabyte groß. Sie gehören nicht ins Repo.
+
+## 3. Migrationen 1 bis 3
+
+1. `20261211000100_haushalte_schema.sql`
+2. `20261211000200_haushalte_funktionen.sql`
+3. `20261211000300_umzug_haushalt1.sql`
+
+## 4. Umzug
+
+Eigene Anmelde-Adresse einsetzen:
+
+```sql
+select hans.adopt_legacy_home('DEINE-ADRESSE');
+```
+
+Danach die Historie kopieren. Das kann bei vielen Daten etwas dauern:
+
+```sql
+select hans.copy_legacy_history();
+```
+
+## 5. Migrationen 4 und 5
+
+4. `20261211000400_alte_tabellen_sperren.sql`
+5. `20261211000500_verdichtung.sql`
+
+## 6. Prüfen
+
+- Web-Dashboard öffnen: Werte wie vorher, nach 5 Minuten neue.
+- E-Ink-Bild: aktualisiert sich, Vogelzahl ist da.
+- Neue Werte kommen auch in der neuen Tabelle an:
+
+```sql
+select d.room_name, max(m.measured_at) as zuletzt
+from hans.household_devices d left join hans.measurements m on m.device_id = d.id
+group by 1;
+```
+
+Jede Zeile eines laufenden Sparrows darf höchstens 10 Minuten alt sein.
+
+## 7. Verdichtung, frühestens ein paar Tage später
+
+**Nicht umkehrbar.** Vorher Schritt 2 wiederholen, in einen neuen Ordner. Trockenlauf:
+
+```sql
+select * from hans.compact_measurements();
+```
+
+Zeigt je Tabelle die Zeilen vorher und nachher. Passt das, einmal im Ernst:
+
+```sql
+select * from hans.compact_measurements(false);
+```
+
+Dann unter **Database → Extensions** `pg_cron` einschalten und
+`20261211000600_verdichtung_zeitplan.sql` einspielen. Ab dann läuft sie jede Nacht.
+
+## 8. Annahmestelle, erst mit den neuen Sparrows
+
+Schema `hans` muss unter **Settings → API → Exposed schemas** stehen. Im Terminal:
+
+```bash
+npx supabase login
+```
+
+```bash
+npx supabase functions deploy device --use-api --project-ref PROJEKT-KENNUNG
+```
+
+## Rückweg
+
+Dateien gleichen Namens aus `supabase/rollback/`, in **umgekehrter** Reihenfolge, nur für
+die eingespielten Migrationen. Die alten Tabellen bleiben dabei erhalten. Die neuen Tabellen
+werden mit Migration 3 und 1 gelöscht, samt Haushalten von Freunden. Verdichtete Einzelwerte
+kommen nur aus der Sicherung zurück.
+
+## Tests
+
+```bash
+cd supabase/tests && npm install && npm test
+```
+
+Startet ein echtes Postgres auf dem Mac und räumt es danach weg, ohne Docker.
