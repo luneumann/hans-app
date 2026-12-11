@@ -1,0 +1,104 @@
+// Alle Entscheidungen des Sparrows ohne Hardware, deshalb am Mac testbar (pio test -e native).
+#pragma once
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <string>
+
+namespace core {
+
+// ── Identität ──────────────────────────────────────────────────────────────
+std::string toHex(const uint8_t* bytes, size_t n);
+// UUID Version 4 aus 16 Zufallsbytes, klein geschrieben
+std::string uuidFromRandom(const uint8_t (&rnd)[16]);
+// "Sparrow A3F2" aus den letzten zwei Bytes der MAC
+std::string shortName(const uint8_t (&mac)[6]);
+
+// ── Messungen und Puffer ───────────────────────────────────────────────────
+// 10 Byte je Messung, weil der RTC-Speicher insgesamt nur 8 KB hat
+struct __attribute__((packed)) Reading {
+  uint32_t at;        // Sekunden auf der Uhr des Geräts
+  int16_t temp;       // 0,01 °C
+  uint16_t humidity;  // 0,01 %
+  uint16_t pressure;  // 0,1 hPa
+};
+constexpr int16_t NO_TEMP = INT16_MIN;
+constexpr uint16_t NO_VALUE = UINT16_MAX;
+
+// Werte außerhalb der Grenzen der Schnittstelle (auch NaN) gelten als fehlend
+Reading makeReading(uint32_t at, float temp, float humidity, float pressure);
+bool hasValues(const Reading& r);
+
+// Ringpuffer ohne Konstruktor: liegt im RTC-Speicher und überlebt den Tiefschlaf.
+// Voll heißt: Die älteste Messung fällt heraus.
+template <size_t N>
+struct ReadingBuffer {
+  uint16_t head;
+  uint16_t count;
+  Reading items[N];
+
+  void push(const Reading& r) {
+    items[(head + count) % N] = r;
+    if (count < N) count++;
+    else head = (head + 1) % N;
+  }
+  const Reading& at(size_t i) const { return items[(head + i) % N]; }
+  void dropOldest(size_t n) {
+    if (n > count) n = count;
+    head = (head + n) % N;
+    count -= n;
+  }
+  void clear() { head = count = 0; }
+};
+
+// ── Meldung ────────────────────────────────────────────────────────────────
+constexpr uint32_t MAX_AGE_S = 7 * 24 * 3600;
+constexpr size_t MAX_PER_REPORT = 300;
+
+struct Status {
+  bool hasBattery = false;
+  float batteryV = 0;
+  int batteryPct = 0;
+  int rssi = 0;
+  const char* firmware = "";
+};
+
+std::string statusJson(const Status& s);
+void appendReading(std::string& out, const Reading& r, uint32_t now);
+uint32_t ageOf(const Reading& r, uint32_t now);
+
+// Meldung mit den ältesten höchstens 300 Messungen; included = wie viele
+template <size_t N>
+std::string buildReport(const Status& s, const ReadingBuffer<N>& buf, uint32_t now, size_t& included) {
+  included = buf.count < MAX_PER_REPORT ? buf.count : MAX_PER_REPORT;
+  std::string out;
+  out.reserve(160 + included * 80);
+  out += "{\"status\":" + statusJson(s) + ",\"measurements\":[";
+  for (size_t i = 0; i < included; i++) {
+    if (i) out += ',';
+    appendReading(out, buf.at(i), now);
+  }
+  out += "]}";
+  return out;
+}
+
+// Was mit dem Puffer geschieht. code <= 0: keine Antwort.
+enum class After { DropSent, DiscardAll, Keep };
+After afterResponse(int code);
+
+// Bei längerem WLAN-Ausfall nur noch jedes sechste Aufwachen, sonst leert die Suche den Akku
+bool shouldTryWifi(uint16_t failures);
+
+// ── Akku ───────────────────────────────────────────────────────────────────
+int batteryPercent(float volts);
+// Pin-Spannung ohne und mit internem Pulldown: Ein offener Pin fällt mit Pulldown auf 0
+bool dividerPresent(int plainMv, int pulledMv);
+bool batteryTooLow(float volts, bool wasLow);
+
+// ── Start ──────────────────────────────────────────────────────────────────
+enum class Reset { Sleep, Button, Software, Crash };
+enum class Start { Measure, Setup, SleepShort, SleepForever };
+// ready: WLAN-Daten und Identität sind gespeichert
+Start decideStart(Reset reset, bool ready, bool bootHeld, bool setupRequested);
+
+}  // namespace core
