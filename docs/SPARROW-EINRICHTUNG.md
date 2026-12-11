@@ -19,7 +19,7 @@ echtes iPhone. Mit Expo 54 und einem Board noch nicht ausprobiert.
 1. `searchESPDevices('Sparrow ', ble, secure)`, Person wählt nach dem Namen am Gehäuse,
    dann `connect('')`.
 2. `sendData('hans-info', '{}')` lesen und mit diesen Angaben das Gerät im Haushalt anmelden.
-   Die Datenbankfunktion dafür fehlt noch.
+   Siehe [Anmelden](#anmelden).
 3. `scanWifiList()`, Netz wählen lassen. Der ESP32-C3 sieht nur 2,4 GHz.
 4. `provision(ssid, passwort)`, ohne darauf zu warten: Das Promise kann hängen, wenn das WLAN
    gar nicht antwortet. Fehler abfangen, für Texte zählt nur `hans-status`.
@@ -29,6 +29,26 @@ echtes iPhone. Mit Expo 54 und einem Board noch nicht ausprobiert.
 
 Erst anmelden (2), dann beenden (6): Sonst läuft die erste Meldung in 401 und die nächste
 kommt erst nach 5 Minuten.
+
+## Anmelden
+
+```ts
+const { data, error } = await supabase.schema('hans').rpc('register_sparrow', {
+  household, device: info.id, secret_sha256: info.secret_sha256, name: info.name,
+  room: 'Küche', outdoor: false,
+})
+```
+
+| `data.status` | Bedeutung | App |
+|---|---|---|
+| `ok` | angemeldet, dazu `device_id` und `kind` | weiter mit Schritt 3 |
+| `taken` | gehört einem anderen Haushalt oder passt nicht zum Schlüssel | erst dort entfernen lassen |
+| `full` | 20 Geräte im Haushalt, oder 100 vom selben Konto angemeldet (entfernte zählen mit) | Gerät entfernen, sonst an Luki wenden |
+| `limited` | zu viele Fehlversuche, `minutes` bis zum nächsten | warten |
+
+Wiederholen ist unschädlich: Gehört der Sparrow dem Haushalt schon, werden nur Raum und
+drinnen/draußen übernommen. `error` kommt bei fehlenden Rechten (`42501`, nur der Besitzer
+darf anmelden) und bei ungültigen Angaben (`22023`, `22P02`).
 
 ## Endpunkte
 

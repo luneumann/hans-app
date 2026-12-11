@@ -48,6 +48,13 @@ Haushalt: Der Status wurde gespeichert, die Messungen verworfen.
 
 ## Schlüssel
 
-Der Admin legt ein Gerät mit `admin_register_device(kind, label)` an. Die Antwort enthält
-**einmalig** `device_id`, `secret` (beides aufs Gerät) und `pair_code` (für den QR-Code).
-`label` ist die Bezeichnung für den Admin, z. B. „Sparrow 07“, ohne Bezug zur Wohnung.
+**Sparrows** erzeugen ID und Schlüssel selbst. Die App meldet sie mit dem SHA-256 des
+Schlüssels an (`register_sparrow`, siehe
+[SPARROW-EINRICHTUNG.md](SPARROW-EINRICHTUNG.md#anmelden)). Einen QR-Code gibt es nicht.
+
+**Displays** legt der Admin mit `admin_register_device(kind, label)` an. Die Antwort enthält
+**einmalig** `device_id`, `secret` (beides aufs Gerät) und `pair_code` (Kopplungscode für
+`claim_device`). `label` ist die Bezeichnung für den Admin, ohne Bezug zur Wohnung.
+
+`label` ist nur unter den vom Admin angelegten Geräten eindeutig. Bei Sparrows steht dort der
+Kurzname, der doppelt vorkommen kann. Geräte immer über die ID unterscheiden.

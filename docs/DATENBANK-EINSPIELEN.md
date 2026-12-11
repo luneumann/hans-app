@@ -97,12 +97,30 @@ npx supabase login
 npx supabase functions deploy device --use-api --project-ref PROJEKT-KENNUNG
 ```
 
+## 9. Sparrow-Anmeldung
+
+Braucht nur die Migrationen 1 bis 5, Schritt 7 darf offen bleiben.
+`20261211000700_sparrow_anmeldung.sql` einspielen, dann prüfen:
+
+```sql
+select has_function_privilege('authenticated', f, 'execute') as app,
+       has_function_privilege('anon', f, 'execute') as anonym
+from (values ('hans.register_sparrow(uuid,uuid,text,text,text,boolean)')) v(f);
+```
+
+Richtig ist `app` = true und `anonym` = false. Damit die App die Funktion erreicht, muss
+`hans` unter **Settings → API → Exposed schemas** stehen (wie in Schritt 8).
+
 ## Rückweg
 
 Dateien gleichen Namens aus `supabase/rollback/`, in **umgekehrter** Reihenfolge, nur für
 die eingespielten Migrationen. Die alten Tabellen bleiben dabei erhalten. Die neuen Tabellen
 werden mit Migration 3 und 1 gelöscht, samt Haushalten von Freunden. Verdichtete Einzelwerte
 kommen nur aus der Sicherung zurück.
+
+Nach dem Rückweg von Migration 7 bleiben angemeldete Sparrows erhalten und melden weiter. Bei
+doppelten Namen hängt er allen bis auf einen den Anfang der Geräte-ID an, weil Namen dann wieder
+eindeutig sein müssen (z. B. „Sparrow A3F2 1b9d6bcd“).
 
 ## Tests
 

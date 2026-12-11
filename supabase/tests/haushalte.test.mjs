@@ -63,7 +63,7 @@ before(async () => {
   await assert.rejects(db.query(`select hans.adopt_legacy_home('falsch@example.com')`), /Kein Konto/)
   H.luki = one(await db.query(`select hans.adopt_legacy_home(' luki@example.com ')`))
   await assert.rejects(db.query(`select hans.adopt_legacy_home('luki@example.com')`), /schon gelaufen/)
-  for (const n of [4, 5]) await db.query(migration(n))
+  for (const n of [4, 5, 7]) await db.query(migration(n))
 
   for (const n of ['anna', 'ben', 'carl', 'neu']) U[n] = await addUser(`${n}@example.com`)
   for (const n of ['anna', 'carl']) H[n] = await val(U[n], 'select hans.create_household($1)', [n])
@@ -148,7 +148,7 @@ test('interne Funktionen sind für Angemeldete gesperrt', async () => {
     and has_function_privilege('authenticated', oid, 'execute') order by 1`)
   assert.deepEqual(f.rows.map(r => r.proname), ['admin_device_status', 'admin_register_device', 'claim_device',
     'create_household', 'create_invite', 'delete_my_account', 'is_legacy_member', 'leave_household', 'my_devices',
-    'my_households', 'my_owned_households', 'redeem_invite', 'remove_device', 'remove_member', 'rename_household',
+    'my_households', 'my_owned_households', 'redeem_invite', 'register_sparrow', 'remove_device', 'remove_member', 'rename_household',
     'revoke_invite', 'set_weather_place', 'update_device'])
 })
 
@@ -478,7 +478,7 @@ test('Rückweg: alter Stand wie zuvor, danach wieder einspielbar', async () => {
     (select jsonb_agg(oid::regprocedure::text) from pg_proc where pronamespace = 'hans'::regnamespace) f,
     (select jsonb_agg(tgname) from pg_trigger where not tgisinternal) t`)).rows[0]
   const n = one(await db.query('select count(*) from hans.sensor_readings'))
-  for (const i of [5, 4, 3, 2, 1]) await db.query(rollback(i))
+  for (const i of [7, 5, 4, 3, 2, 1]) await db.query(rollback(i))
   const a = await snap()
   assert.equal(a.f, null)
   assert.equal(a.t, null)
@@ -488,7 +488,7 @@ test('Rückweg: alter Stand wie zuvor, danach wieder einspielbar', async () => {
   assert.equal((await rows(U.neu, 'select * from public.devices')).length, 4)
   for (const i of [1, 2, 3]) await db.query(migration(i))
   await db.query(`select hans.adopt_legacy_home('luki@example.com')`)
-  for (const i of [4, 5]) await db.query(migration(i))
-  for (const i of [5, 4, 3, 2, 1]) await db.query(rollback(i))
+  for (const i of [4, 5, 7]) await db.query(migration(i))
+  for (const i of [7, 5, 4, 3, 2, 1]) await db.query(rollback(i))
   assert.deepEqual(await snap(), a)
 })
