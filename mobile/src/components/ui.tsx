@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text as RNText, TextInput, useWindowDimensions, View, type ScrollViewProps, type TextInputProps, type TextProps, type ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
+import { useBackend } from "@/lib/backend";
 import { color, font, radius, space } from "@/lib/theme";
 
 /** Ab hier (große Schrift) stapeln sich Zeilen statt nebeneinander zu stehen. */
@@ -101,7 +102,7 @@ export function Card({ children, style }: { children: ReactNode; style?: ViewSty
 
 /** Zeile in einer Karte, mit Tipp oder ohne. */
 export function Row({ title, detail, right, onPress, tone, label, first }: {
-  title: string; detail?: string | null; right?: ReactNode; onPress?: () => void; tone?: "ink" | "bad"; label?: string; first?: boolean;
+  title: string; detail?: string | null; right?: ReactNode; onPress?: () => void; tone?: "ink" | "bad" | "muted"; label?: string; first?: boolean;
 }) {
   const inner = (
     <>
@@ -137,15 +138,22 @@ export function Segments<T extends string>({ options, value, onChange }: { optio
   );
 }
 
+/** Fenster liegen über dem Probe-Balken, deshalb steht es dort noch einmal. */
+export function ProbeMark() {
+  return <View style={s.mark}><Text kind="small" maxFontSizeMultiplier={1.4} style={{ fontFamily: font.semi }}>Probe</Text></View>;
+}
+
 /** Seite mit Kopfzeile. `modal` zeigt ein Kreuz statt des Pfeils. */
 export function Screen({ title, modal, children, ...scroll }: { title: string; modal?: boolean; children: ReactNode } & ScrollViewProps) {
   const router = useRouter();
+  const { probe } = useBackend();
   const close = () => (router.canGoBack() ? router.back() : router.replace("/"));
   return (
     <SafeAreaView style={s.screen} edges={modal ? [] : ["top"]}>
       <View style={[s.header, modal && { paddingTop: space.l }]}>
         <IconButton name={modal ? "close" : "back"} label={modal ? "Schließen" : "Zurück"} onPress={close} />
         <Text kind="title" accessibilityRole="header" numberOfLines={2} maxFontSizeMultiplier={1.6} style={{ flex: 1 }}>{title}</Text>
+        {modal && probe && <ProbeMark />}
       </View>
       <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets {...scroll}>
         {children}
@@ -160,6 +168,7 @@ export const s = StyleSheet.create({
   content: { paddingHorizontal: space.l, paddingTop: space.m, paddingBottom: space.xxl, gap: space.xl },
   round: { minWidth: 44, minHeight: 44, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
   button: { minHeight: 52, borderRadius: radius.pill, paddingHorizontal: space.xl, paddingVertical: space.m, justifyContent: "center" },
+  mark: { backgroundColor: color.probe, borderRadius: radius.pill, paddingHorizontal: space.m, paddingVertical: 3, marginRight: space.s },
   input: { backgroundColor: color.surface, borderRadius: radius.m, paddingHorizontal: space.l, paddingVertical: space.m, minHeight: 52, fontFamily: font.body, fontSize: 17, color: color.ink },
   card: { backgroundColor: color.surface, borderRadius: radius.l, overflow: "hidden" },
   row: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 56, paddingHorizontal: space.l, paddingVertical: space.m },

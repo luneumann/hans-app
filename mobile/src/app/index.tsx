@@ -5,17 +5,17 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Hans } from "@/components/hans";
 import { Start } from "@/components/start";
 import { Button, Icon, IconButton, Label, s, Text, useBigText } from "@/components/ui";
-import { api } from "@/lib/backend";
+import { useBackend } from "@/lib/backend";
 import { comfortText } from "@/lib/comfort";
 import { spoken, value } from "@/lib/format";
-import { agoText, freshness, groupRooms, indoorSummary, type Room } from "@/lib/readings";
-import { clearPending, pendingInvite } from "@/lib/pending";
+import { agoText, freshness, groupRooms, indoorSummary, splitRooms, type Room } from "@/lib/readings";
 import { useStore } from "@/lib/store";
 import { color, font, radius, space } from "@/lib/theme";
 
 export default function Overview() {
+  const { api, pending, radio } = useBackend();
   const router = useRouter();
-  const { household, households, rooms, error, now, refresh } = useStore();
+  const { household, households, rooms: all, error, now, refresh } = useStore();
   const [pulling, setPulling] = useState(false);
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
@@ -23,16 +23,19 @@ export default function Overview() {
 
   // Einladung, mit der die App gestartet oder die vor dem Anmelden geöffnet wurde
   useEffect(() => {
-    pendingInvite().then(async (token) => {
+    pending.pendingInvite().then(async (token) => {
       if (!token) return;
-      await clearPending();
+      await pending.clearPending();
       router.push({ pathname: "/invite", params: { token } });
     });
-  }, [router]);
+  }, [router, pending]);
 
   if (households?.length === 0) return <Start />;
 
   const retry = async () => { setBusy(true); await refresh(); setBusy(false); };
+  const owner = household?.role === "owner";
+  // Angefangene Sparrows sieht nur, wer sie fertig einrichten kann
+  const { ready: rooms, unfinished } = all ? splitRooms(all) : { ready: null, unfinished: [] };
   const groups = rooms && groupRooms(rooms, now);
   const summary = rooms && indoorSummary(rooms, now);
   const several = (households?.length ?? 0) > 1;
@@ -82,11 +85,24 @@ export default function Overview() {
                 </Text>
               </View>
             )}
+            {owner && radio && unfinished.map((r) => (
+              <Pressable key={r.id} onPress={() => router.push({ pathname: "/setup", params: { resume: r.id } })} accessibilityRole="button"
+                style={({ pressed }) => [styles.unfinished, pressed && { opacity: 0.7 }]}>
+                <View style={{ flex: 1 }}>
+                  <Text kind="strong">{r.latest ? "Raum benennen" : "Einrichten fortsetzen"}</Text>
+                  <Text kind="small" tone="muted">{r.latest ? "Dein neuer Sparrow misst schon." : "Dein neuer Sparrow ist noch nicht fertig."}</Text>
+                </View>
+                <Icon name="right" size={18} tint={color.accent} />
+              </Pressable>
+            ))}
             {rooms.length === 0 ? (
               <View style={styles.center}>
                 <Hans />
-                <Text kind="display" style={{ textAlign: "center" }}>Noch kein Sparrow</Text>
-                <Text tone="muted" style={{ textAlign: "center" }}>Sobald ein Sparrow zu dieser Wohnung gehört, siehst du hier seine Werte.</Text>
+                <View style={{ gap: space.s }}>
+                  <Text kind="display" style={{ textAlign: "center" }}>{unfinished.length && owner ? "Fast geschafft" : "Noch kein Sparrow"}</Text>
+                  {!(owner && radio) && <Text tone="muted" style={{ textAlign: "center" }}>Sobald ein Sparrow zu dieser Wohnung gehört, siehst du hier seine Werte.</Text>}
+                </View>
+                {owner && radio && !unfinished.length && <Button title="Sparrow hinzufügen" onPress={() => router.push("/setup")} style={{ alignSelf: "stretch" }} />}
               </View>
             ) : (
               <>
@@ -167,6 +183,7 @@ const styles = StyleSheet.create({
   center: { flexGrow: 1, justifyContent: "center", alignItems: "center", gap: space.l, paddingBottom: space.xxl },
   banner: { backgroundColor: "#fdf0cf", borderRadius: radius.m, padding: space.m, flexDirection: "row" },
   room: { flexDirection: "row", alignItems: "center", gap: space.m, backgroundColor: color.surface, borderRadius: radius.l, paddingHorizontal: space.l, paddingVertical: 14 },
+  unfinished: { flexDirection: "row", alignItems: "center", gap: space.m, backgroundColor: color.accentSoft, borderRadius: radius.l, paddingHorizontal: space.l, paddingVertical: 14 },
   temp: { fontFamily: font.medium, fontSize: 30, lineHeight: 36, letterSpacing: -0.5, fontVariant: ["tabular-nums"] },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: color.neutral },
   fold: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: space.xs },

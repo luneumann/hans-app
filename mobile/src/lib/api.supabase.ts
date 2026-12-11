@@ -116,10 +116,12 @@ export const supabaseApi: Api = {
   },
   async sendCode(email) {
     if (problem) throw new Error(problem);
-    const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+    // Neue und bestehende Konten gehen denselben Weg
+    const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
     if (error) throw new Error(authErrorText(error, "send"));
   },
   async verifyCode(email, code) {
+    // „email“ prüft beide Sorten: den Code für neue Konten (Confirm signup) und den für bestehende (Magic Link)
     const { error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
     if (error) throw new Error(authErrorText(error, "verify"));
   },
@@ -173,6 +175,9 @@ export const supabaseApi: Api = {
   async renameHousehold(household, name) { await must(supabase.rpc("rename_household", { household, name })); },
   // „draußen“ immer mitschicken: ohne Angabe setzt die Datenbank es auf drinnen
   async renameRoom(room, name) { await must(supabase.rpc("update_device", { device: room.id, room: name, outdoor: room.outdoor })); },
+  claimDevice: (code, household, room, outdoor) => must(supabase.rpc("claim_device", { code, household, room, outdoor })),
+  async updateDevice(device, room, outdoor) { await must(supabase.rpc("update_device", { device, room, outdoor })); },
+  async removeDevice(device) { await must(supabase.rpc("remove_device", { device })); },
   createInvite: (household, invitee) => must(supabase.rpc("create_invite", { household, invitee })),
   revokeInvite: (invite) => must(supabase.rpc("revoke_invite", { invite })),
   redeemInvite: (token) => must(supabase.rpc("redeem_invite", { token })),

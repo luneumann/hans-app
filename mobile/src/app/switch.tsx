@@ -2,13 +2,14 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { Button, Card, ErrorText, Field, Icon, Row, Screen } from "@/components/ui";
-import { api } from "@/lib/backend";
+import { useBackend } from "@/lib/backend";
 import { errorText } from "@/lib/errors";
 import { cleanName, NAME_MAX } from "@/lib/inviteText";
 import { useStore } from "@/lib/store";
 import { color, space } from "@/lib/theme";
 
 export default function Switch() {
+  const { api } = useBackend();
   const router = useRouter();
   const { households, household, select } = useStore();
   const [adding, setAdding] = useState(false);

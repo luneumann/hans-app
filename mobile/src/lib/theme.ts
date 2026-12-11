@@ -9,6 +9,7 @@ export const color = {
   accent: "#002b8f",
   accentSoft: "#e0e5f2",
   onAccent: "#ffffff",
+  probe: "#f7cf6b", // nur für die Probe
   good: "#22c55e",
   neutral: "#fbbf24",
   bad: "#f43f5e",

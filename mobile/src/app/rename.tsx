@@ -2,13 +2,14 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { Button, ErrorText, Field, Screen } from "@/components/ui";
-import { api } from "@/lib/backend";
+import { useBackend } from "@/lib/backend";
 import { errorText } from "@/lib/errors";
 import { cleanName, NAME_MAX } from "@/lib/inviteText";
 import { useStore } from "@/lib/store";
 import { space } from "@/lib/theme";
 
 export default function Rename() {
+  const { api } = useBackend();
   const router = useRouter();
   const { what, id } = useLocalSearchParams<{ what: "household" | "room"; id?: string }>();
   const { household, rooms, refresh } = useStore();

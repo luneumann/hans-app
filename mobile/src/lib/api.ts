@@ -6,6 +6,8 @@ export type Role = "owner" | "member";
 export type Household = { id: string; name: string; role: Role };
 export type Member = { userId: string; role: Role; name: string | null };
 export type Invite = { id: string; name: string; expiresAt: string };
+/** Antwort von hans.claim_device */
+export type Claimed = { status: "ok" | "unknown" | "taken" | "limited"; device_id?: string; kind?: "sparrow" | "display"; minutes?: number };
 export type Redeemed = { status: RedeemStatus; household_id?: string; minutes?: number };
 
 /** Alles, was die App vom Server braucht. Umsetzungen: api.supabase.ts und api.demo.ts. */
@@ -25,6 +27,10 @@ export interface Api {
   createHousehold(name: string): Promise<string>;
   renameHousehold(id: string, name: string): Promise<void>;
   renameRoom(room: Room, name: string): Promise<void>;
+  claimDevice(code: string, householdId: string, room: string, outdoor: boolean): Promise<Claimed>;
+  updateDevice(id: string, room: string, outdoor: boolean): Promise<void>;
+  /** Löscht auch den Verlauf. */
+  removeDevice(id: string): Promise<void>;
   createInvite(householdId: string, name: string): Promise<{ id: string; token: string }>;
   revokeInvite(id: string): Promise<"revoked" | "used">;
   redeemInvite(token: string): Promise<Redeemed>;

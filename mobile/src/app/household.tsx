@@ -4,15 +4,18 @@ import { ActivityIndicator, Alert, View } from "react-native";
 import { Privacy } from "@/components/privacy";
 import { Button, Card, ErrorText, Icon, IconButton, Label, Row, Screen, Text } from "@/components/ui";
 import type { Invite, Member } from "@/lib/api";
-import { api } from "@/lib/backend";
+import { useBackend } from "@/lib/backend";
 import { errorText } from "@/lib/errors";
 import { shortDate } from "@/lib/format";
+import { splitRooms } from "@/lib/readings";
 import { useStore } from "@/lib/store";
 import { color, space } from "@/lib/theme";
 
 export default function HouseholdScreen() {
+  const { api, radio, probe, startProbe } = useBackend();
   const router = useRouter();
-  const { user, household, rooms, refresh } = useStore();
+  const { user, household, rooms: all, refresh } = useStore();
+  const rooms = all && splitRooms(all).ready;
   const [people, setPeople] = useState<{ id: string; members: Member[]; invites: Invite[] } | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
@@ -86,9 +89,9 @@ export default function HouseholdScreen() {
           right={owner && <IconButton name="pencil" label="Haushalt umbenennen" tint={color.accent} onPress={() => router.push({ pathname: "/rename", params: { what: "household" } })} />} />
       </Card>
 
-      <View>
+      <View style={{ gap: space.m }}>
+        <View>
         <Label>Räume</Label>
-        {/* Hier kommt später „Sparrow hinzufügen“ hin (Fenster „setup“) */}
         {rooms?.length ? (
           <Card>
             {rooms.map((r, i) => (
@@ -99,6 +102,8 @@ export default function HouseholdScreen() {
         ) : (
           <Text tone="muted" style={{ paddingHorizontal: space.xs }}>Noch kein Sparrow.</Text>
         )}
+        </View>
+        {owner && radio && <Button title="Sparrow hinzufügen" kind="quiet" onPress={() => router.push("/setup")} />}
       </View>
 
       <View style={{ gap: space.m }}>
@@ -135,7 +140,9 @@ export default function HouseholdScreen() {
       <View>
         <Label>Mehr</Label>
         <Card>
-          <Row first title="Haushalt wechseln oder hinzufügen" onPress={() => router.push("/switch")} right={<Icon name="right" size={18} tint={color.muted} />} />
+          {owner && radio && !!rooms?.length && <Row first title="WLAN wechseln" detail="für einen Sparrow" onPress={() => router.push({ pathname: "/setup", params: { wifi: "1" } })} right={<Icon name="right" size={18} tint={color.muted} />} />}
+          <Row first={!(owner && radio && rooms?.length)} title="Haushalt wechseln oder hinzufügen" onPress={() => router.push("/switch")} right={<Icon name="right" size={18} tint={color.muted} />} />
+          {!probe && <Row title="Probe ansehen" detail="Hans wie ein neuer Nutzer erleben" onPress={startProbe} right={<Icon name="right" size={18} tint={color.muted} />} />}
           <Row title="Aus diesem Haushalt austreten" onPress={leave} right={busy === "leave" && <ActivityIndicator />} />
         </Card>
       </View>

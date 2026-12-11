@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { View } from "react-native";
 import { Button, ErrorText, Field, Screen, Text } from "@/components/ui";
-import { api } from "@/lib/backend";
+import { useBackend } from "@/lib/backend";
 import { errorText } from "@/lib/errors";
 import { space } from "@/lib/theme";
 
 const WORD = "LÖSCHEN";
 
 export default function DeleteAccount() {
+  const { api } = useBackend();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

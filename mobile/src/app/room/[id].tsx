@@ -4,7 +4,7 @@ import { ActivityIndicator, RefreshControl, View } from "react-native";
 import { Chart } from "@/components/chart";
 import { Button, Card, Screen, Segments, Text } from "@/components/ui";
 import { comfortText, feelsLike } from "@/lib/comfort";
-import { api } from "@/lib/backend";
+import { useBackend } from "@/lib/backend";
 import { errorText } from "@/lib/errors";
 import { METRIC_NAME, spoken, value } from "@/lib/format";
 import { RANGE_MS, series, type Range } from "@/lib/history";
@@ -16,6 +16,7 @@ type Loaded = { range: Range; rows: Measurement[]; from: number; to: number };
 const EVERY = 5 * 60_000;
 
 export default function RoomScreen() {
+  const { api } = useBackend();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { rooms, now, refresh } = useStore();
   const room = rooms?.find((r) => r.id === id);

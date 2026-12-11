@@ -12,6 +12,10 @@ export type Room = {
   latest: Latest | null;
 };
 
+/** Raumname eines Sparrows, der gekoppelt, aber noch nicht fertig eingerichtet ist. */
+export const NEW_SPARROW = "Neuer Sparrow";
+export const isUnfinished = (room: Pick<Room, "name">) => room.name === NEW_SPARROW;
+
 const MIN = 60_000;
 const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;
@@ -49,6 +53,11 @@ export function freshness(room: Room, now: number): Freshness {
   return age < STALE_MS ? "fresh" : age < SILENT_MS ? "stale" : "silent";
 }
 
+/** Trennt fertige Räume von angefangenen. */
+export function splitRooms(rooms: Room[]): { ready: Room[]; unfinished: Room[] } {
+  return { ready: rooms.filter((r) => !isUnfinished(r)), unfinished: rooms.filter(isUnfinished) };
+}
+
 export type Grouped = { indoor: Room[]; outdoor: Room[]; silent: Room[] };
 
 /** Räume für die Übersicht. Stille werden ausgelagert, außer es bliebe sonst gar nichts übrig. */
@@ -70,6 +79,8 @@ export function indoorSummary(rooms: Room[], now: number): { mood: Mood; text: s
   const rh = mean(fresh.map((r) => r.latest!.humidity));
   const verdict = comfortText(t, rh);
   if (!verdict) {
+    // Erst ein Sparrow auf dem Balkon: da kommt durchaus etwas an
+    if (rooms.every((r) => r.outdoor) && rooms.some((r) => freshness(r, now) === "fresh")) return { mood: "good", text: "Drinnen fehlt noch ein Sparrow." };
     const waiting = rooms.some((r) => freshness(r, now) === "waiting");
     return { mood: "tired", text: waiting ? "Gleich geht es los." : "Gerade kommt nichts an." };
   }

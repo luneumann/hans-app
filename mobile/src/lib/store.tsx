@@ -1,8 +1,7 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AppState } from "react-native";
 import type { Household, User } from "./api";
-import { api } from "./backend";
+import { useBackend } from "./backend";
 import { toApiError, type ApiError } from "./errors";
 import type { Room } from "./readings";
 
@@ -29,6 +28,7 @@ const Ctx = createContext<Store>(null as unknown as Store);
 export const useStore = () => useContext(Ctx);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
+  const { api, cache } = useBackend();
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [saved, setSaved] = useState<Saved | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
@@ -39,11 +39,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const put = useCallback((s: Saved | null) => {
     savedRef.current = s;
     setSaved(s);
-    const done = s ? AsyncStorage.setItem(CACHE, JSON.stringify(s)) : AsyncStorage.removeItem(CACHE);
+    const done = s ? cache.setItem(CACHE, JSON.stringify(s)) : cache.removeItem(CACHE);
     done.catch(() => {});
-  }, []);
+  }, [cache]);
 
-  useEffect(() => api.onUser((u) => setUser((old) => (old && u && old.id === u.id ? old : u))), []);
+  useEffect(() => api.onUser((u) => setUser((old) => (old && u && old.id === u.id ? old : u))), [api]);
 
   const refresh = useCallback(async () => {
     const base = savedRef.current;
@@ -67,7 +67,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (ok()) setError(toApiError(e));
     }
     if (ok()) setNow(Date.now());
-  }, [put]);
+  }, [api, put]);
 
   // Anmelden: letzten Stand dieses Kontos zeigen, dann neu laden. Abmelden: alles vergessen.
   useEffect(() => {
@@ -82,14 +82,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     (async () => {
       let s: Saved | null = null;
       try {
-        s = JSON.parse((await AsyncStorage.getItem(CACHE)) ?? "null");
+        s = JSON.parse((await cache.getItem(CACHE)) ?? "null");
       } catch {}
       if (!alive) return;
       put(s?.userId === user.id ? s : empty(user.id));
       refresh();
     })();
     return () => { alive = false; };
-  }, [user, put, refresh]);
+  }, [user, cache, put, refresh]);
 
   useEffect(() => {
     if (!user) return;

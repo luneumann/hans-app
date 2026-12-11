@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { chunkedStore } from "./chunkedStore";
 import { comfortScore, comfortText, feelsLike, moodFor } from "./comfort";
-import { authErrorText, isSecretKey, toApiError } from "./errors";
+import { authErrorText, isSecretKey, SIGNUP_OFF_TEXT, toApiError } from "./errors";
 import { num, spoken, value } from "./format";
 import { hourly, loadAll, nearest, pointsOf, segments, series, xTicks, yScale } from "./history";
 import { cleanName, inviteMessage, parseInvite, redeemText } from "./inviteText";
@@ -63,6 +63,8 @@ describe("Aktuelle Werte", () => {
     const s = indoorSummary([room("a", 3), room("alt", 90, 5, 90), room("Balkon", 3, -5, 90, true)], NOW);
     expect(s).toEqual({ mood: "glowing", text: "Drinnen ist es angenehm." });
     expect(indoorSummary([room("alt", 90)], NOW)).toEqual({ mood: "tired", text: "Gerade kommt nichts an." });
+    expect(indoorSummary([room("Balkon", 3, 7, 70, true)], NOW)).toEqual({ mood: "good", text: "Drinnen fehlt noch ein Sparrow." });
+    expect(indoorSummary([room("alt", 90), room("Balkon", 3, 7, 70, true)], NOW).text).toBe("Gerade kommt nichts an.");
   });
   it("nennt das Alter", () => {
     expect([1, 25, 59, 60, 60 * 24, 60 * 24 * 3, 60 * 24 * 100].map((m) => agoText(ago(m), NOW)))
@@ -202,7 +204,10 @@ describe("Fehler", () => {
     expect(toApiError({ code: "42501", message: "kein Zugriff" }).kind).toBe("forbidden");
     expect(toApiError({ code: "22023", message: "Höchstens fünf eigene Haushalte" }).message).toBe("Höchstens fünf eigene Haushalte");
     expect(toApiError({ code: "XX000", message: "internal" }).message).not.toContain("internal");
-    expect(authErrorText({ code: "otp_disabled", status: 422 }, "send")).toContain("kennt Hans noch nicht");
+    // Solange Luki neue Konten nicht eingeschaltet hat
+    for (const e of [{ code: "signup_disabled", status: 422 }, { code: "otp_disabled", status: 422 }, { message: "Signups not allowed for this instance", status: 422 }]) {
+      expect(authErrorText(e, "send")).toBe(SIGNUP_OFF_TEXT);
+    }
     expect(authErrorText({ code: "otp_expired", status: 403 }, "verify")).toContain("Code stimmt nicht");
     expect(authErrorText({ status: 429 }, "send")).toContain("zu viele");
   });

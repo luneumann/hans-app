@@ -3,15 +3,16 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { Button, ErrorText, Field, Screen, Text } from "@/components/ui";
-import { api } from "@/lib/backend";
+import { useBackend } from "@/lib/backend";
 import { errorText } from "@/lib/errors";
-import { parseInvite, redeemText } from "@/lib/inviteText";
-import { savePending } from "@/lib/pending";
+import { inviteMessage, parseInvite, redeemText } from "@/lib/inviteText";
+import { PROBE_TOKEN } from "@/lib/probe";
 import { useStore } from "@/lib/store";
 import { space } from "@/lib/theme";
 
 /** Einladung annehmen: per Link (hans://invite?token=…) oder eingefügt. */
 export default function InviteScreen() {
+  const { api, pending, probe, endProbe } = useBackend();
   const router = useRouter();
   const params = useLocalSearchParams<{ token?: string }>();
   const { user, select } = useStore();
@@ -45,6 +46,19 @@ export default function InviteScreen() {
     }
   }
 
+  // Ein echter Link mitten in der Probe: dort gibt es die Wohnung dazu nicht
+  if (probe && linked && linked !== PROBE_TOKEN) {
+    return (
+      <Screen title="Einladung" modal>
+        <View style={{ gap: space.m }}>
+          <Text kind="display">Das ist eine echte Einladung</Text>
+          <Text tone="muted">Beende die Probe und öffne den Link danach noch einmal.</Text>
+          <Button title="Probe beenden" onPress={endProbe} />
+        </View>
+      </Screen>
+    );
+  }
+
   if (!user) {
     return (
       <Screen title="Einladung" modal>
@@ -52,7 +66,7 @@ export default function InviteScreen() {
           <Text kind="display">{linked ? "Du bist eingeladen" : "Einladung annehmen"}</Text>
           <ErrorText>{error}</ErrorText>
           <Text tone="muted">Melde dich zuerst an. Danach geht es hier weiter.</Text>
-          <Button title="Zur Anmeldung" onPress={async () => { if (linked) await savePending(linked); router.dismissTo("/login"); }} />
+          <Button title="Zur Anmeldung" onPress={async () => { if (linked) await pending.savePending(linked); router.dismissTo("/login"); }} />
         </View>
       </Screen>
     );
@@ -73,6 +87,7 @@ export default function InviteScreen() {
             autoCapitalize="none" autoCorrect={false} spellCheck={false} style={{ minHeight: 120, maxHeight: 220, textAlignVertical: "top" }} />
           {text.trim() && !pasted ? <Text kind="small" tone="muted">Darin steckt keine Einladung. Kopier am besten die ganze Nachricht.</Text> : null}
           <ErrorText>{error}</ErrorText>
+          {probe && !pasted && <Button title="Probe-Einladung einfügen" kind="quiet" onPress={() => { setText(inviteMessage("Bei Alex", PROBE_TOKEN)); setError(""); }} />}
           <Button title="Annehmen" onPress={() => pasted && redeem(pasted)} loading={busy} disabled={!pasted} />
         </View>
       )}

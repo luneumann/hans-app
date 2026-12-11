@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Share, View } from "react-native";
 import { Button, ErrorText, Field, Screen, Text } from "@/components/ui";
-import { api } from "@/lib/backend";
+import { useBackend } from "@/lib/backend";
 import { errorText } from "@/lib/errors";
 import { cleanName, inviteMessage, NAME_MAX } from "@/lib/inviteText";
 import { useStore } from "@/lib/store";
@@ -10,6 +10,7 @@ import { space } from "@/lib/theme";
 
 /** Einladen. Das Geheimnis gibt es nur hier und nur jetzt, deshalb bleibt die Seite nach dem Teilen offen. */
 export default function ShareInvite() {
+  const { api } = useBackend();
   const router = useRouter();
   const { household } = useStore();
   const [name, setName] = useState("");

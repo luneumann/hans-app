@@ -5,6 +5,7 @@ export class ApiError extends Error {
   }
 }
 
+export const SIGNUP_OFF_TEXT = "Mit dieser Adresse gibt es noch kein Konto, und neue Konten sind gerade ausgeschaltet. Frag Luki.";
 export const OFFLINE_TEXT = "Keine Verbindung. Bist du online?";
 
 type Raw = { code?: string | null; message?: string | null; status?: number };
@@ -34,11 +35,11 @@ export function authErrorText(e: unknown, step: "send" | "verify"): string {
   const text = message ?? "";
   if (status === 429 || /rate_limit/.test(code ?? "")) return "Gerade waren es zu viele Versuche. Probier es etwas später noch einmal.";
   if (code === "otp_disabled" || code === "signup_disabled" || /signups not allowed/i.test(text)) {
-    return "Diese Adresse kennt Hans noch nicht. Frag Luki nach einem Zugang.";
+    return SIGNUP_OFF_TEXT;
   }
   if (toApiError(e).kind === "offline" || status === 0) return OFFLINE_TEXT;
   if (step === "verify") return "Der Code stimmt nicht oder ist abgelaufen.";
-  if (code === "validation_failed" || code === "email_address_invalid") return "Diese E-Mail-Adresse stimmt nicht.";
+  if (code === "validation_failed" || code === "email_address_invalid" || code === "email_address_not_authorized") return "Diese E-Mail-Adresse stimmt nicht.";
   return "Der Code ließ sich nicht verschicken. Versuch es später noch einmal.";
 }
 
