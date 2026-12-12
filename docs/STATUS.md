@@ -51,7 +51,7 @@ Laufende Subtasks: keine. Für die Abweichungen ist ein Subtask vorgeschlagen.
 
 ## App
 
-*Stand: 11. Dezember 2026, beschriebener Commit `85aa9e5`*
+*Stand: 12. Dezember 2026, beschriebener Commit `705d04b`*
 
 **PRD steht ([PRD.md](PRD.md)), die Datenbank für mehrere Haushalte ist eingespielt (Migrationen 1 bis 5).** Freunde bekommen Sparrows und
 wahlweise ein E-Ink-Dashboard und richten beides per iPhone-App ein.
@@ -72,8 +72,10 @@ auf `main` und sind gepusht. Noch nicht getestet: Codes aus echten Mails.
 
 Bluetooth-Einrichtung mit `register_sparrow` ist gebaut und an die Entscheidungen
 von „Sparrow Code“ angeglichen (`c84b5a4`, vom Orchestrator geprüft: 78 Tests und Typecheck grün) und liegt
-auf `main`. Echtes Bluetooth ist ungetestet: erst mit dem ersten neuen Board und
-nach Migration 7. Festgelegt: WLAN-Übergabe 20 s, danach `hans-status` höchstens 75 s.
+auf `main`. Migration 7 ist eingespielt (12. Dezember, Prüfabfrage: `app` = true,
+`anonym` = false). Echtes Bluetooth ist ungetestet: es fehlt nur noch das erste
+neue Board mit der neuen Firmware. Die App prüft beim Hinzufügen selbst, ob
+`register_sparrow` da ist, eine Freischaltung braucht es nicht. Festgelegt: WLAN-Übergabe 20 s, danach `hans-status` höchstens 75 s.
 BOOT 6 s halten bis Firmware 1.0.1.
 `wifi_failed` ist ein Endzustand: Die App hört auf zu fragen und bietet `again` an. Entfernen eines Sparrows fehlt in der App noch.
 
