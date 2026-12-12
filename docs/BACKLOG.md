@@ -5,7 +5,10 @@
 Reihenfolge:
 
 1. **Testaufbau mit einem Sparrow.** Flashen mit `firmware/sparrow/flash.sh`,
-   dann die Prüfliste in `firmware/sparrow/README.md`.
+   dann die Prüfliste in `firmware/sparrow/README.md`. Festgelegt: Akkuteiler
+   2 × 220 kΩ an D1 (GPIO3), Abschaltung unter 3,30 V, wieder an ab 3,45 V
+   (mit Sparrow Code abgestimmt am 12. Dezember). Prüfen: ob die Akkumessung
+   ohne 100-nF-Kondensator am Messpunkt stabil ist.
 2. **Akkustand im Dashboard**, mit Warnung bei niedrigem Stand. Lichtanzeige
    entfernen. Weggabelung: Messintervall 5 oder 10 Minuten.
 3. **Laufzeit messen**, dann die übrigen Sparrows umbauen. Offen: Balkon im
@@ -17,7 +20,9 @@ Reihenfolge:
    `docs/SPARROW-EINRICHTUNG.md` zu Punkt 1, 3 und 4 angleichen.
 2. **Erster Test am Board**, gemeinsam mit Hardware-Schritt 1: Prüfliste in
    `firmware/sparrow/README.md`.
-3. **Updates über das Internet.** Die Partitionen dafür sind schon angelegt.
+3. **Beim Laden „lädt“ statt Prozent melden**, falls erkennbar (Hinweis von Hardware:
+   die Ladespannung täuscht zu viel Akku vor).
+4. **Updates über das Internet.** Die Partitionen dafür sind schon angelegt.
 
 ## App
 

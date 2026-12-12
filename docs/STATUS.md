@@ -44,8 +44,8 @@ Geräte-ID und Schlüssel selbst, WLAN kommt per Bluetooth aus der App. Build un
   (`register_sparrow`) ist eingespielt, kein QR-Code.
 - Hans - App hat beim Einbau von Bluetooth vier Abweichungen zwischen Firmware und
   Protokoll gefunden. Entschieden am 12. Dezember: Punkt 1 und 4 gleicht das Dokument
-  an, Punkt 2 die Firmware. Bei Punkt 3 (unter 3,30 V keine Einrichtung) bleibt die
-  Firmware vorerst, die Grenze liegt bei Hans - Hardware zur Klärung.
+  an, Punkt 2 die Firmware. Punkt 3 (unter 3,30 V keine Einrichtung) bleibt so: Hans -
+  Hardware hat 3,30 V / 3,45 V und die Sperre bestätigt, an USB-C fällt sie weg.
 
 Laufende Subtasks: keine. Für die Abweichungen ist ein Subtask vorgeschlagen.
 
