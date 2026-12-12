@@ -61,19 +61,20 @@ wahlweise ein E-Ink-Dashboard und richten beides per iPhone-App ein.
 - Vogelzahlen aus Piepmatz sind zurückgestellt. Bis dahin meldet der
   Nistkasten-Pi weiter direkt an Hans (`birdhouse_visits`).
 
-Migration 6 (tägliche Verdichtung) ist bewusst nicht eingespielt. Der Code liegt auf `main`, nicht gepusht.
+Migration 6 (tägliche Verdichtung) ist bewusst nicht eingespielt. Der Code liegt auf `main`.
 Sicherung der Messwerte: `~/Projects/Hans-Sicherung-2026-12-10`.
 
 Die App läuft auf Lukis iPhone. Vor dem ersten Freund in Supabase die
 Registrierung einschalten, „Confirm email“ muss dabei an sein.
 
 App-Grundgerüst und Ablauf für neue Nutzer (mit Probe ohne echte Daten) liegen
-auf `main`, nicht gepusht. Noch nicht getestet: Codes aus echten Mails, Kamera.
+auf `main` und sind gepusht. Noch nicht getestet: Codes aus echten Mails.
 
-**Nächster Schritt:** Den Ablauf an [SPARROW-EINRICHTUNG.md](SPARROW-EINRICHTUNG.md)
-anpassen. Die App rechnet noch mit QR-Code und `claim_device`, die Firmware
-meldet Sparrows ohne Code über `register_sparrow` an (Migration 7).
+Bluetooth-Einrichtung mit `register_sparrow` ist gebaut und an die Entscheidungen
+von „Sparrow Code“ angeglichen (`c84b5a4`, vom Orchestrator geprüft: 78 Tests und Typecheck grün) und liegt
+auf `main`. Echtes Bluetooth ist ungetestet: erst mit dem ersten neuen Board und
+nach Migration 7. Festgelegt: WLAN-Übergabe 20 s, danach `hans-status` höchstens 75 s.
+BOOT 6 s halten bis Firmware 1.0.1.
+`wifi_failed` ist ein Endzustand: Die App hört auf zu fragen und bietet `again` an. Entfernen eines Sparrows fehlt in der App noch.
 
-Laufende Subtasks:
-- Ablauf auf die neue Firmware umstellen und Bluetooth einbauen, Branch
-  `claude/app-grundgeruest-6ec2ea`.
+Laufende Subtasks: keine.
