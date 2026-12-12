@@ -22,7 +22,7 @@ export type Step =
   | { at: "problem"; kind: Problem; text?: string; minutes?: number }
   | { at: "nets"; nets: Net[] | null; error?: string }
   | { at: "password"; net: Net; error?: string }
-  | { at: "joining"; ssid: string | null; phase: "connecting" | "checking"; stuck?: Stuck }
+  | { at: "joining"; ssid: string | null; phase: "connecting" | "checking"; stuck?: Stuck; gaveUp?: boolean }
   | { at: "room"; name: string; outdoor: boolean; busy?: boolean; error?: string }
   | { at: "waiting"; name: string; slow: boolean }
   | { at: "done"; name: string; room: Room | null; needsOutdoor: boolean };
@@ -41,7 +41,12 @@ type Deps = {
 
 const POLL_MS = 3000;
 const SLOW_AFTER = 20; // so viele Abfragen, dann „dauert länger“
-const JOIN_MAX = 90; // so viele Sekunden, dann gilt das WLAN als nicht erreichbar
+/**
+ * So lange fragt die App nach der WLAN-Übergabe hans-status ab, nach der Uhr ab der Antwort auf apply
+ * (beim WLAN-Wechsel ohne Übergabe ab Beginn der Abfrage), Anfragezeit eingerechnet. Festgelegt von „Sparrow Code“:
+ * nach 45 s ohne WLAN meldet der Sparrow selbst wifi_failed, die Internetprüfung braucht danach bis zu etwa 15 s.
+ */
+export const JOIN_DEADLINE_MS = 75_000;
 
 /**
  * Der Weg von der Suche bis zum ersten Messwert, nach docs/SPARROW-EINRICHTUNG.md.
@@ -296,16 +301,22 @@ export class SetupFlow {
     }
   }
 
-  /** Fragt den Sparrow, wie weit er ist, bis er online ist oder jemand etwas ändern muss. */
+  /** Fragt den Sparrow, wie weit er ist, bis er online ist, jemand etwas ändern muss oder die Frist um ist. */
   private async watch(net: Net | null, ok: () => boolean) {
     const ssid = net?.ssid ?? null;
-    const show = (status: SparrowStatus, stuck?: Stuck) =>
-      this.go({ at: "joining", ssid, phase: status === "waiting" || status === "connecting" || status === "wifi_failed" ? "connecting" : "checking", stuck });
-    for (let i = 1; ; i++) {
-      await this.sleep(i === 1 ? 1500 : 1000); // gleich nach der Übergabe könnte noch der alte Zustand dastehen
+    const deadline = Date.now() + JOIN_DEADLINE_MS;
+    const phase = (status: SparrowStatus) => (status === "waiting" || status === "connecting" || status === "wifi_failed" ? "connecting" : "checking");
+    const show = (status: SparrowStatus, stuck?: Stuck, gaveUp?: boolean) => this.go({ at: "joining", ssid, phase: phase(status), stuck, ...(gaveUp && { gaveUp }) });
+    let last: SparrowStatus = "waiting";
+    for (let first = true; ; first = false) {
+      const left = deadline - Date.now();
+      // Frist um: nicht weiter fragen. Kam zuletzt kein Internet, bleibt es dabei, sonst antwortet das WLAN nicht
+      if (left <= 0) return show(last, last === "no_internet" || last === "server_unreachable" ? last : "wifi_failed", true);
+      await this.sleep(Math.min(first ? 1500 : 1000, left)); // gleich nach der Übergabe könnte noch der alte Zustand dastehen
       if (!ok()) return;
       const status = await this.link!.status();
       if (!ok()) return;
+      last = status;
       switch (status) {
         case "online": return this.joined(ok);
         case "wrong_password":
@@ -315,12 +326,13 @@ export class SetupFlow {
         case "network_not_found":
           return this.go({ at: "nets", nets: this.nets, error: `${ssid ? `„${ssid}“` : "Das WLAN"} ist gerade nicht zu finden. Stell den Sparrow näher an den Router.` });
         case "wifi_failed":
+          return show(status, status);
         case "no_internet":
         case "server_unreachable":
-          show(status, status);
+          show(status, status); // der Sparrow prüft selbst neu, also weiter fragen
           break;
         default:
-          show(status, i > JOIN_MAX ? "wifi_failed" : undefined);
+          show(status);
       }
     }
   }

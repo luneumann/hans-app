@@ -78,7 +78,7 @@ Sechs statt zwei Sekunden, weil der Sparrow bis Firmware 1.0.1 in den ersten dre
 
 Bei leerem Akku öffnet RESET die Einrichtung erst, wenn der Sparrow an USB-C hängt. Findet die App nichts, sagt sie das (Text: `NOT_FOUND` in `src/components/setup/steps.tsx`).
 
-Alle Anfragen an den Sparrow laufen strikt nacheinander. Das Passwort geht nicht über `provision()` der Bibliothek, sondern über `src/lib/setup/wifiConfig.ts`; `hans-status` fragt die App erst, wenn diese Übergabe zu Ende ist, mit der Zeitgrenze `HANDOVER_MS` (vorläufig) in `bluetooth.ts`. Der Grund steht in `wifiConfig.ts`.
+Alle Anfragen an den Sparrow laufen strikt nacheinander. Das Passwort geht nicht über `provision()` der Bibliothek, sondern über `src/lib/setup/wifiConfig.ts`; `hans-status` fragt die App erst, wenn diese Übergabe zu Ende ist, mit der Zeitgrenze `HANDOVER_MS` (20 s) in `bluetooth.ts`. Danach fragt sie `hans-status` im Sekundentakt, höchstens `JOIN_DEADLINE_MS` (75 s nach der Uhr) in `flow.ts`; ohne Endzustand hört sie auf und bietet „Nochmal oder anderes WLAN“ an. Der Grund steht in `wifiConfig.ts`.
 
 ## Wie die App sich verhält
 

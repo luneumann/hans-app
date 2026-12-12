@@ -224,14 +224,19 @@ const STUCK: Record<Stuck, { title: string; text: string }> = {
   no_internet: { title: "Das WLAN hat kein Internet", text: "Sobald es wieder da ist, geht es hier von selbst weiter." },
   server_unreachable: { title: "Das WLAN lässt Hans nicht durch", text: "Verlangt es eine Anmeldeseite, wie im Hotel? Dann nimm ein anderes." },
 };
+/** Wenn die App nicht mehr nachfragt (Frist um), kann es nicht „von selbst weitergehen“. */
+const GAVE_UP: Partial<Record<Stuck, string>> = {
+  no_internet: "Prüf den Router. Dann versuch es noch einmal oder nimm ein anderes WLAN.",
+};
 
 export function JoiningStep({ step, onOther }: { step: At<"joining">; onOther: () => void }) {
   if (step.stuck) {
     const p = STUCK[step.stuck];
+    const over = step.stuck === "wifi_failed" || step.gaveUp;
     return (
-      <Page title={p.title} text={p.text}>
-        <Button title={step.stuck === "wifi_failed" ? "Nochmal oder anderes WLAN" : "Anderes WLAN wählen"} onPress={onOther} />
-        {step.stuck !== "wifi_failed" && (
+      <Page title={p.title} text={(step.gaveUp && GAVE_UP[step.stuck]) || p.text}>
+        <Button title={over ? "Nochmal oder anderes WLAN" : "Anderes WLAN wählen"} onPress={onOther} />
+        {!over && (
           <View style={{ flexDirection: "row", alignItems: "center", gap: space.m }}>
             <ActivityIndicator color={color.accent} />
             <Text tone="muted" style={{ flexShrink: 1 }}>Dein Sparrow versucht es weiter.</Text>

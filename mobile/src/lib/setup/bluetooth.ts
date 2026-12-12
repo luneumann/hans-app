@@ -8,7 +8,7 @@ const PREFIX = "Sparrow ";
 const REPLY_MS = 10_000;
 /**
  * Zeitgrenze für die WLAN-Übergabe (set und apply an prov-config). Erst danach fragt die App hans-status.
- * VORLÄUFIG: Den endgültigen Wert legt „Sparrow Code“ fest.
+ * Festgelegt von „Sparrow Code“.
  */
 export const HANDOVER_MS = 20_000;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

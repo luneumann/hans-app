@@ -5,7 +5,7 @@ import type { Household } from "../api";
 import { ApiError } from "../errors";
 import { createProbe, FAULTS, PROBE_LOGIN, PROBE_TOKEN, type Fault } from "../probe";
 import { NEW_SPARROW, splitRooms } from "../readings";
-import { SetupFlow, type Start, type Step } from "./flow";
+import { JOIN_DEADLINE_MS, SetupFlow, type Start, type Step } from "./flow";
 import { parseInfo, parseStatus, RadioError, type Net, type SparrowLink, type SparrowStatus } from "./radio";
 import { accepted, applyConfig, setConfig } from "./wifiConfig";
 
@@ -276,7 +276,7 @@ describe("Verbinden", () => {
     expect(register).toHaveBeenCalledTimes(1);
   });
 
-  it.each(["wifi_failed", "no_internet", "server_unreachable"] as const)("%s: erholt er sich von selbst, geht es weiter", async (state) => {
+  it.each(["no_internet", "server_unreachable"] as const)("%s: erholt er sich von selbst, geht es weiter", async (state) => {
     const { household, open } = await withHome();
     const { radio } = scripted(["waiting", state, state, "checking", "online"]);
     const f = open({ mode: "add", household }, radio);
@@ -340,6 +340,80 @@ describe("Verbinden", () => {
     expect(link.end).toHaveBeenCalledWith("again");
     expect(radio.connect).toHaveBeenCalledTimes(4);
     expect(f.step).toEqual({ at: "problem", kind: "lost" });
+  });
+});
+
+describe("Frist nach der WLAN-Übergabe", () => {
+  /** Sparrow, dessen Antworten auf hans-status so lange dauern und das melden, mit Zählung der Anfragen. */
+  async function timed(states: SparrowStatus[], replyMs = 0) {
+    const w = await withHome();
+    let asked = 0;
+    const { radio } = scripted([], {
+      status: async () => { asked++; if (replyMs) await w.wait(replyMs); return states.length > 1 ? states.shift()! : states[0]; },
+    });
+    const f = w.open({ mode: "add", household: w.household }, radio);
+    return { ...w, f, radio, asked: () => asked };
+  }
+
+  it("ohne Endzustand: nach 75 s nach der Uhr Schluss, danach keine Anfrage mehr", async () => {
+    const { f, asked, wait } = await timed(["waiting", "connecting"]);
+    await find(f);
+    const begun = Date.now();
+    await f.join(HOME, "geheim123");
+    expect(Date.now() - begun).toBeGreaterThanOrEqual(JOIN_DEADLINE_MS);
+    expect(Date.now() - begun).toBeLessThan(JOIN_DEADLINE_MS + 1000);
+    expect(f.step).toMatchObject({ at: "joining", stuck: "wifi_failed", gaveUp: true });
+    const n = asked();
+    await wait(30_000);
+    expect(asked()).toBe(n);
+  });
+
+  it("Anfragezeit zählt mit", async () => {
+    const { f, asked } = await timed(["waiting", "connecting"], 9000);
+    await find(f);
+    const before = asked(), begun = Date.now();
+    await f.join(HOME, "geheim123");
+    expect(Date.now() - begun).toBeLessThan(JOIN_DEADLINE_MS + 9000 + 1000);
+    expect(asked() - before).toBeLessThanOrEqual(8); // je Runde 1 s warten und 9 s Antwort
+    expect(f.step).toMatchObject({ stuck: "wifi_failed", gaveUp: true });
+  });
+
+  it("wifi_failed ist ein Endzustand: sofort Schluss mit Fragen", async () => {
+    const { f, asked, wait } = await timed(["waiting", "connecting", "wifi_failed"]);
+    await find(f);
+    await f.join(HOME, "geheim123");
+    expect(f.step).toMatchObject({ at: "joining", stuck: "wifi_failed" });
+    expect(f.step).not.toHaveProperty("gaveUp");
+    const n = asked();
+    await wait(30_000);
+    expect(asked()).toBe(n);
+  });
+
+  it.each(["no_internet", "server_unreachable"] as const)("%s: fragt bis zum Fristende weiter, dann Schluss", async (state) => {
+    const { f, asked } = await timed(["waiting", "checking", state]);
+    await find(f);
+    const before = asked(), begun = Date.now();
+    await f.join(HOME, "geheim123");
+    expect(Date.now() - begun).toBeGreaterThanOrEqual(JOIN_DEADLINE_MS);
+    expect(asked() - before).toBeGreaterThan(60); // im Sekundentakt
+    expect(f.step).toMatchObject({ at: "joining", stuck: state, gaveUp: true });
+  });
+
+  it("kommt das Internet vor Fristende, geht es weiter", async () => {
+    const states: SparrowStatus[] = ["waiting", ...Array<SparrowStatus>(60).fill("no_internet"), "online"];
+    const { f } = await timed(states);
+    await find(f);
+    await f.join(HOME, "geheim123");
+    expect(f.step.at).toBe("room");
+  });
+
+  it("ohne neue Übergabe gilt dieselbe Frist ab Beginn der Abfrage", async () => {
+    const { f } = await timed(["connecting"]); // war schon dabei, sich zu verbinden: kein join
+    const begun = Date.now();
+    await find(f);
+    expect(Date.now() - begun).toBeGreaterThanOrEqual(JOIN_DEADLINE_MS);
+    expect(Date.now() - begun).toBeLessThan(JOIN_DEADLINE_MS + 5000);
+    expect(f.step).toMatchObject({ at: "joining", ssid: null, stuck: "wifi_failed", gaveUp: true });
   });
 });
 
