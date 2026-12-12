@@ -22,8 +22,10 @@ Mit Luki direkt geklärt (12. Dezember):
 - Lukis Modul „GY-BME/P280“ hat einen quadratischen Chip, ist also
   wahrscheinlich ein BME280. Bestätigt erst die Chip-ID `0x60` (`0x58` wäre ein
   BMP280 ohne Feuchtigkeit).
-- Ein NodeMCU V3 (ESP8266) ist da, für Versuche am Netzteil. Für Akkubetrieb
-  bleibt es beim XIAO.
+- Ein NodeMCU V3 (ESP8266) ist da. Die neue Firmware läuft darauf nicht (kein
+  Bluetooth), es taugt nur für den Chip-ID-Test des BME280. Jeder Sparrow bekommt
+  einen XIAO ESP32-C3, der das NodeMCU ganz ersetzt. Die WLAN-Antenne des XIAO
+  muss aufgesteckt sein.
 
 Vorgeschlagen, noch nicht bestätigt:
 - Reichelt: `XIAO ESP32C3`, `DEBO SEN BME280`, `METALL 220K`
