@@ -2,14 +2,10 @@
 
 ## Hardware
 
-*Stand: 11. Dezember 2026, beschriebener Commit `bc9499e`*
+*Stand: 12. Dezember 2026, beschriebener Commit `cdf36cb`*
 
-**Neue Firmware liegt in `firmware/sparrow/` auf `main`, gepusht.** Ein Image für
-alle Sparrows, jeder erzeugt ID und Schlüssel selbst. Build und Tests laufen, auf einem
-Board ist sie noch nie gelaufen. Akku und BME280 sind da, ob ein XIAO ESP32-C3 da ist,
-ist offen. Die Edge Function `device` ist seit 11. Dezember live. Migration 7
-(`register_sparrow`) ist eingespielt. Messwerte kommen erst an, wenn die App die
-Sparrows per Bluetooth einrichtet ([SPARROW-EINRICHTUNG.md](SPARROW-EINRICHTUNG.md)).
+Akku und BME280 sind da, ob ein XIAO ESP32-C3 da ist, ist offen. Firmware und
+Einrichtung stehen jetzt unter „Sparrow“.
 
 Läuft heute: ESP8266 (D1 Mini) mit BME280 und BH1750 am Netzteil, Messung alle
 5 Minuten.
@@ -37,7 +33,21 @@ Laufende Subtasks: keine.
 
 ## Sparrow
 
-*Noch leer. Die Firmware-Einträge aus Hardware verschiebt „Sparrow Code“ hierher.*
+*Stand: 12. Dezember 2026, beschriebener Commit `cdf36cb`*
+
+**Firmware liegt in `firmware/sparrow/` auf `main`, gepusht, auf einem Board ist sie
+noch nie gelaufen.** Ein Image für alle Sparrows: flashen mit `flash.sh`, jeder erzeugt
+Geräte-ID und Schlüssel selbst, WLAN kommt per Bluetooth aus der App. Build und
+16 Tests laufen. Protokoll für die App: [SPARROW-EINRICHTUNG.md](SPARROW-EINRICHTUNG.md).
+
+- Server: Edge Function `device` ist seit 11. Dezember live. Migration 7
+  (`register_sparrow`) ist eingespielt, kein QR-Code.
+- Hans - App hat beim Einbau von Bluetooth vier Abweichungen zwischen Firmware und
+  Protokoll gefunden. Entschieden am 12. Dezember: Punkt 1 und 4 gleicht das Dokument
+  an, Punkt 2 die Firmware. Bei Punkt 3 (unter 3,30 V keine Einrichtung) bleibt die
+  Firmware vorerst, die Grenze liegt bei Hans - Hardware zur Klärung.
+
+Laufende Subtasks: keine. Für die Abweichungen ist ein Subtask vorgeschlagen.
 
 ## App
 

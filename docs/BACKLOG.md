@@ -13,7 +13,11 @@ Reihenfolge:
 
 ## Sparrow
 
-*Noch leer. Die Firmware-Einträge aus Hardware verschiebt „Sparrow Code“ hierher.*
+1. **Abweichungen zum Protokoll beheben:** BOOT gleich nach RESET abfragen,
+   `docs/SPARROW-EINRICHTUNG.md` zu Punkt 1, 3 und 4 angleichen.
+2. **Erster Test am Board**, gemeinsam mit Hardware-Schritt 1: Prüfliste in
+   `firmware/sparrow/README.md`.
+3. **Updates über das Internet.** Die Partitionen dafür sind schon angelegt.
 
 ## App
 
