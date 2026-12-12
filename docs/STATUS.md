@@ -19,7 +19,12 @@ Beschlossen:
   die Hardware-Revision. Der Gerätename (`Sparrow XXXX`) kommt auf einen Zettel in
   der Box, nicht aufs Gehäuse.
 - Gravur „V2.0“ (Luki, 13. Dezember): V1 war der D1 Mini am Netzteil, der Sparrow
-  mit XIAO ESP32-C3, BME280 und Akku ist V2. Zählregel ist vorgeschlagen, noch offen.
+  mit XIAO ESP32-C3, BME280 und Akku ist V2.
+- Zählregel V‹Generation›.‹Revision› (Luki bestätigt, 13. Dezember): Die Generation
+  steigt bei anderem Board oder Chip, anderer Stromversorgung oder wenn ein Sensor
+  dazukommt oder wegfällt. Die Revision steigt bei anderer Pinbelegung, anderem
+  Spannungsteiler, Akku oder Gehäuse. Änderungen ohne Folgen (Händler, Kabelweg,
+  Farbe) zählen nicht. Jede Generation beginnt bei .0.
 
 Mit Luki direkt geklärt (12. Dezember):
 - Ein Sparrow besteht nur aus ESP, BME280 und Akku. Kein Mikrofon (GY-MAX4466
