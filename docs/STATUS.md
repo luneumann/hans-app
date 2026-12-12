@@ -1,0 +1,69 @@
+# STATUS
+
+## Hardware
+
+*Stand: 11. Dezember 2026, beschriebener Commit `bc9499e`*
+
+**Neue Firmware liegt in `firmware/sparrow/` auf `main`, gepusht.** Ein Image für
+alle Sparrows, jeder erzeugt ID und Schlüssel selbst. Build und Tests laufen, auf einem
+Board ist sie noch nie gelaufen. Akku und BME280 sind da, ob ein XIAO ESP32-C3 da ist,
+ist offen. Die Edge Function `device` ist seit 11. Dezember live. Migration 7
+(`register_sparrow`) ist eingespielt. Messwerte kommen erst an, wenn die App die
+Sparrows per Bluetooth einrichtet ([SPARROW-EINRICHTUNG.md](SPARROW-EINRICHTUNG.md)).
+
+Läuft heute: ESP8266 (D1 Mini) mit BME280 und BH1750 am Netzteil, Messung alle
+5 Minuten.
+
+Beschlossen:
+- Board: Seeed XIAO ESP32-C3, lädt den Akku über USB-C
+- Neue BME280, die alten werden nicht weiterverwendet
+- BH1750 entfällt, gemessen werden Temperatur, Luftfeuchtigkeit und Luftdruck
+- Akkubetrieb, der Akkustand wird im Dashboard angezeigt
+
+Mit Luki direkt geklärt (12. Dezember):
+- Ein Sparrow besteht nur aus ESP, BME280 und Akku. Kein Mikrofon (GY-MAX4466
+  verworfen), keine weiteren Sensoren. CO₂ (SCD41) ginge später am selben I2C-Bus.
+- Lukis Modul „GY-BME/P280“ hat einen quadratischen Chip, ist also
+  wahrscheinlich ein BME280. Bestätigt erst die Chip-ID `0x60` (`0x58` wäre ein
+  BMP280 ohne Feuchtigkeit).
+- Ein NodeMCU V3 (ESP8266) ist da, für Versuche am Netzteil. Für Akkubetrieb
+  bleibt es beim XIAO.
+
+Vorgeschlagen, noch nicht bestätigt:
+- Reichelt: `XIAO ESP32C3`, `DEBO SEN BME280`, `METALL 220K`
+- Amazon: LiPo 1000 mAh mit Schutzschaltung (`B0HDBYZMRF`, 2er-Pack)
+
+Laufende Subtasks: keine.
+
+## Sparrow
+
+*Noch leer. Die Firmware-Einträge aus Hardware verschiebt „Sparrow Code“ hierher.*
+
+## App
+
+*Stand: 11. Dezember 2026, beschriebener Commit `85aa9e5`*
+
+**PRD steht ([PRD.md](PRD.md)), die Datenbank für mehrere Haushalte ist eingespielt (Migrationen 1 bis 5).** Freunde bekommen Sparrows und
+wahlweise ein E-Ink-Dashboard und richten beides per iPhone-App ein.
+
+- Das Supabase-Projekt gehört wieder allein Hans. ORBIT ist gelöscht, seine Daten
+  liegen lokal unter `~/Projects/Orbit-Sicherung-2026-12-10`.
+- Vogelzahlen aus Piepmatz sind zurückgestellt. Bis dahin meldet der
+  Nistkasten-Pi weiter direkt an Hans (`birdhouse_visits`).
+
+Migration 6 (tägliche Verdichtung) ist bewusst nicht eingespielt. Der Code liegt auf `main`, nicht gepusht.
+Sicherung der Messwerte: `~/Projects/Hans-Sicherung-2026-12-10`.
+
+Die App läuft auf Lukis iPhone. Vor dem ersten Freund in Supabase die
+Registrierung einschalten, „Confirm email“ muss dabei an sein.
+
+App-Grundgerüst und Ablauf für neue Nutzer (mit Probe ohne echte Daten) liegen
+auf `main`, nicht gepusht. Noch nicht getestet: Codes aus echten Mails, Kamera.
+
+**Nächster Schritt:** Den Ablauf an [SPARROW-EINRICHTUNG.md](SPARROW-EINRICHTUNG.md)
+anpassen. Die App rechnet noch mit QR-Code und `claim_device`, die Firmware
+meldet Sparrows ohne Code über `register_sparrow` an (Migration 7).
+
+Laufende Subtasks:
+- Ablauf auf die neue Firmware umstellen und Bluetooth einbauen, Branch
+  `claude/app-grundgeruest-6ec2ea`.

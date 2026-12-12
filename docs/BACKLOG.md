@@ -1,0 +1,41 @@
+# BACKLOG
+
+## Hardware
+
+Reihenfolge:
+
+1. **Testaufbau mit einem Sparrow.** Flashen mit `firmware/sparrow/flash.sh`,
+   dann die Prüfliste in `firmware/sparrow/README.md`.
+2. **Akkustand im Dashboard**, mit Warnung bei niedrigem Stand. Lichtanzeige
+   entfernen. Weggabelung: Messintervall 5 oder 10 Minuten.
+3. **Laufzeit messen**, dann die übrigen Sparrows umbauen. Offen: Balkon im
+   Winter, LiPo nicht unter 0 °C laden.
+
+## Sparrow
+
+*Noch leer. Die Firmware-Einträge aus Hardware verschiebt „Sparrow Code“ hierher.*
+
+## App
+
+Anforderungen in [PRD.md](PRD.md). Reihenfolge, noch nicht bestätigt:
+
+1. **App-Grundgerüst:** Anmelden, Werte und Verlauf mit Lukis heutigen Sparrows,
+   Einladungen.
+2. **Sparrow einrichten:** WLAN per Bluetooth, eigener Geräteschlüssel, Updates
+   über das Internet. Nach Hardware-Schritt 2, die Firmware mit der Hardware
+   abstimmen.
+3. **Mitteilungen:** Akku und Ausfall. Dazu der Gerätestatus für Luki.
+4. **E-Ink-Dashboard je Haushalt.** Heute fest auf Lukis Wohnung: Daten,
+   Wetterort, Vogelhaus, ein Zugriffsschlüssel für alle.
+5. **Web-Dashboard abschalten**, Server für das E-Ink-Bild behalten.
+
+Zurückgestellt: **Schnittstelle zu Piepmatz.** Die Nestbude läuft dort
+seit Dezember 2026.
+
+1. Piepmatz (Repo Vogelhaus) liefert je Gerät die Besuche pro Tag, sonst nichts.
+   Zugriff nur lesend mit eigenem Schlüssel, der einem Haushalt gehört.
+2. Das Panel liest von dort, für Nestbude und Krümelbude. Fällt Piepmatz aus,
+   fehlt nur die Vogelzahl. Weggabelung: Summe oder zwei Zahlen.
+3. Zahlen einige Tage vergleichen. Dann auf dem Nistkasten-Pi die Hans-Meldung
+   abschalten (Thread in `birdcam-web` oder Dienst `birdcam-hans`) und in Hans
+   `birdhouse_visits` löschen.
