@@ -66,6 +66,20 @@ export function ResumeStep({ onGo, onDiscard }: { onGo: () => void; onDiscard: (
   );
 }
 
+/**
+ * Wie lange BOOT nach RESET gehalten wird, um das WLAN zu wechseln. Bis Firmware 1.0.1 auf den Geräten ist,
+ * achtet der Sparrow erst rund drei Sekunden nach RESET auf BOOT, darum sechs. Danach: BOOT_HOLD = "zwei" und
+ * BOOT_STEP = "2. RESET loslassen, dann BOOT halten" (plus die Sekunden).
+ */
+const BOOT_HOLD = "sechs";
+const BOOT_STEP = `2. BOOT ${BOOT_HOLD} Sekunden halten`;
+
+/** Hinweis, wenn die Suche keinen Sparrow findet. Wortlaut von Luki freigegeben. */
+const NOT_FOUND = {
+  title: "Kein Sparrow gefunden.",
+  text: "Steck ihn per USB-C ein und drück kurz RESET. Bei leerem Akku startet die Einrichtung erst, wenn er am Kabel hängt.",
+};
+
 export const CheckStep = () => <Busy title="Einen Moment" />;
 
 export function GuideStep({ wifi, onGo }: { wifi: boolean; onGo: () => void }) {
@@ -75,7 +89,7 @@ export function GuideStep({ wifi, onGo }: { wifi: boolean; onGo: () => void }) {
       {wifi && (
         <Card>
           <Row first title="1. RESET kurz drücken" />
-          <Row title="2. BOOT sechs Sekunden halten" />
+          <Row title={BOOT_STEP} />
         </Card>
       )}
       <View style={{ gap: space.m }}>
@@ -124,7 +138,7 @@ type ProblemText = { title: string; text: string; tips?: string[]; settings?: bo
 const PROBLEMS: Record<Problem, ProblemText> = {
   bt_off: { title: "Bluetooth ist aus", text: "Schalte es im Kontrollzentrum ein, dann geht es hier weiter." },
   bt_denied: { title: "Bluetooth ist nicht erlaubt", text: "Nur so findet Hans deinen Sparrow. Erlaube es in den Einstellungen unter „Hans“.", settings: true },
-  not_found: { title: "Nicht gefunden", text: "Das hilft meistens:", tips: ["Drück am Sparrow noch einmal RESET.", "War er schon im WLAN? Dann halte danach BOOT sechs Sekunden.", "Geh mit dem iPhone näher heran.", "Lade den Sparrow auf."] },
+  not_found: { ...NOT_FOUND, tips: [`War er schon im WLAN? Dann drück RESET und halte danach BOOT ${BOOT_HOLD} Sekunden.`, "Geh mit dem iPhone näher heran."] },
   lost: { title: "Die Verbindung ist abgerissen", text: "Geh näher an den Sparrow und versuch es noch einmal. Findet Hans ihn nicht, drück an ihm RESET." },
   update: { title: "Hans braucht ein Update", text: "Dein Sparrow ist neuer als diese App. Lade die neueste Version, dann geht es weiter.", again: "" },
   foreign: { title: "Der gehört nicht hierher", text: "Dieser Sparrow ist nicht in deiner Wohnung angemeldet. Vergleich den Namen auf dem Gehäuse.", again: "", other: true },

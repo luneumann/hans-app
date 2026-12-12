@@ -3,6 +3,14 @@ import { parseInfo, parseStatus, RadioError, type Net, type SparrowLink, type Sp
 import { accepted, applyConfig, setConfig } from "./wifiConfig";
 
 const PREFIX = "Sparrow ";
+
+/** Zeitgrenze für eine einzelne Anfrage an den Sparrow. */
+const REPLY_MS = 10_000;
+/**
+ * Zeitgrenze für die WLAN-Übergabe (set und apply an prov-config). Erst danach fragt die App hans-status.
+ * VORLÄUFIG: Den endgültigen Wert legt „Sparrow Code“ fest.
+ */
+export const HANDOVER_MS = 20_000;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Die Bibliothek antwortet in manchen Lagen nie. */
@@ -29,15 +37,16 @@ function linkTo(device: ESPDevice): SparrowLink {
     last = mine.catch(() => {});
     return mine;
   }
-  const text = (path: string, data: string) => ask(10_000, () => device.sendData(path, data));
-  const raw = (data: Uint8Array) => ask(10_000, () => device.sendRawData("prov-config", data));
+  const text = (path: string, data: string) => ask(REPLY_MS, () => device.sendData(path, data));
+  const raw = (data: Uint8Array) => ask(REPLY_MS, () => device.sendRawData("prov-config", data));
   return {
     info: async () => parseInfo(await text("hans-info", "{}")),
     status: async () => parseStatus(await text("hans-status", "{}")),
     scan: async () => (await ask(30_000, () => device.scanWifiList())).map(toNet),
-    async join(net, password) {
-      return accepted(await raw(setConfig(net.ssid, password)), "set") && accepted(await raw(applyConfig()), "apply");
-    },
+    // Statt provision(): dieselben zwei Nachrichten, aber ohne das Nachfragen danach. Die Übergabe ist zu Ende,
+    // sobald apply beantwortet ist; erst dann fragt flow.ts hans-status. Siehe wifiConfig.ts.
+    join: (net, password) => within(HANDOVER_MS, (async () =>
+      accepted(await raw(setConfig(net.ssid, password)), "set") && accepted(await raw(applyConfig()), "apply"))()),
     async end(how) { await text("hans-end", how); },
     close: () => device.disconnect(),
   };

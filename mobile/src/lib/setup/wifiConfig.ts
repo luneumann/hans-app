@@ -4,6 +4,11 @@
  * Warum nicht provision() der Bibliothek: Es fragt danach selbst immer weiter nach dem Stand. Ver- und
  * entschlüsselt wird aber mit einem gemeinsamen Zähler, also darf immer nur eine Anfrage unterwegs sein.
  * Käme hans-status dazwischen, verstünden sich Handy und Sparrow nicht mehr.
+ *
+ * Das passt zur Entscheidung „Anfragen strikt nacheinander, hans-status erst nach dem Ende von provision(),
+ * mit Zeitgrenze“: Hier endet die Übergabe mit der Antwort auf apply, und HANDOVER_MS in bluetooth.ts ist die
+ * Zeitgrenze. provision() selbst wäre heikler: Läuft seine Zeit ab, fragt es intern weiter, und das nächste
+ * hans-status käme ihm doch in die Quere.
  */
 const field = (no: number, bytes: number[] | Uint8Array) => [(no << 3) | 2, bytes.length, ...bytes];
 

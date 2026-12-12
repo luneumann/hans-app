@@ -304,6 +304,32 @@ describe("Verbinden", () => {
     expect(f.step).toMatchObject({ at: "joining", stuck: "wifi_failed" });
   });
 
+  it("anderes WLAN: erst again, dann neu verbinden, WLAN neu übergeben und erst danach hans-status", async () => {
+    const { household, open } = await withHome();
+    const log: string[] = [];
+    // Vor dem WLAN wartet er, im ersten WLAN fehlt Internet, nach dem Neustart wartet er wieder, im zweiten ist er online
+    let phase: SparrowStatus = "waiting";
+    const { radio, link } = scripted([], {
+      join: async () => { log.push("join"); phase = phase === "waiting" && log.includes("end:again") ? "online" : "no_internet"; return true; },
+      status: async () => { log.push("status"); return phase; },
+      end: vi.fn(async (how: string) => { log.push(`end:${how}`); if (how === "again") phase = "waiting"; }),
+      close: vi.fn(() => { log.push("close"); }),
+    });
+    radio.connect.mockImplementation(async () => { log.push("connect"); return link; });
+    const f = open({ mode: "add", household }, radio);
+    await find(f);
+    const stuck = new Promise<void>((r) => f.subscribe(() => { if (f.step.at === "joining" && f.step.stuck === "no_internet") r(); }));
+    const joining = f.join(HOME, "geheim123");
+    await stuck;
+    log.length = 0;
+    await f.otherWifi();
+    await joining;
+    expect(f.step.at).toBe("nets");
+    await f.join(HOME, "geheim123");
+    expect(log.slice(0, 3)).toEqual(["end:again", "close", "connect"]);
+    expect(log.slice(-4)).toEqual(["join", "status", "end:done", "close"]);
+  });
+
   it("kommt er nach dem Neustart nicht wieder, heißt es abgerissen", async () => {
     const { household, open } = await withHome();
     const { radio, link } = scripted(["waiting"], { join: async () => false });
