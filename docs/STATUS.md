@@ -2,7 +2,7 @@
 
 ## Hardware
 
-*Stand: 12. Dezember 2026, beschriebener Commit `cdf36cb`*
+*Stand: 13. Dezember 2026, beschriebener Commit `d51349b`*
 
 Akku und BME280 sind da, ob ein XIAO ESP32-C3 da ist, ist offen. Firmware und
 Einrichtung stehen jetzt unter „Sparrow“.
@@ -15,6 +15,9 @@ Beschlossen:
 - Neue BME280, die alten werden nicht weiterverwendet
 - BH1750 entfällt, gemessen werden Temperatur, Luftfeuchtigkeit und Luftdruck
 - Akkubetrieb, der Akkustand wird im Dashboard angezeigt
+- Beschriftung (Luki, 13. Dezember): Außen auf dem Gehäuse steht als Gravur nur
+  die Hardware-Revision. Der Gerätename (`Sparrow XXXX`) kommt auf einen Zettel in
+  der Box, nicht aufs Gehäuse. Schema der Revision ist vorgeschlagen, noch offen.
 
 Mit Luki direkt geklärt (12. Dezember):
 - Ein Sparrow besteht nur aus ESP, BME280 und Akku. Kein Mikrofon (GY-MAX4466
