@@ -57,10 +57,26 @@ Danach einmal mit einer neuen Adresse testen: Neue Konten bekommen die Mail „C
 | Wofür | Probe-Wert |
 |---|---|
 | Anmelden | Code `123456` |
-| Sparrow | `SPATZ 23452` und weitere, per Knopf oder als QR-Code mit dem Inhalt `hans://pair?code=SPATZ23452` |
+| Sparrow | einen aus der Liste antippen, Bluetooth braucht es nicht |
 | Einladung | Knopf „Probe-Einladung einfügen“ |
 
-Echte Sparrows einrichten kann die App noch nicht. Solange `radio` in `src/lib/backend.tsx` leer ist, erscheint „Sparrow hinzufügen“ nur in der Probe. Das Bluetooth dafür ersetzt später `src/lib/setup/radio.ts`.
+## Sparrow einrichten
+
+Protokoll und Anmeldung: [SPARROW-EINRICHTUNG.md](../docs/SPARROW-EINRICHTUNG.md). Voraussetzungen:
+
+- **Ein echtes iPhone.** Im Simulator gibt es kein Bluetooth, in der Demo fehlen die Knöpfe.
+- **Migration `20261211000700_sparrow_anmeldung.sql`** in Supabase. Fehlt sie, sagt die App „Das geht noch nicht“ und legt nichts an.
+
+So öffnet man die Einrichtung am Sparrow:
+
+| | |
+|---|---|
+| Fabrikneu | RESET drücken, zehn Minuten Zeit |
+| WLAN wechseln | RESET kurz drücken, dann BOOT sechs Sekunden halten |
+
+Sechs statt zwei Sekunden, weil der Sparrow in den ersten drei Sekunden nach RESET noch nicht auf BOOT achtet.
+
+Das Passwort geht nicht über `provision()` der Bibliothek, sondern über `src/lib/setup/wifiConfig.ts`. Der Grund steht dort.
 
 ## Wie die App sich verhält
 
@@ -76,7 +92,7 @@ Echte Sparrows einrichten kann die App noch nicht. Solange `radio` in `src/lib/b
 | `src/app` | Bildschirme, jede Datei eine Seite |
 | `src/components` | Hans, Diagramm, Bausteine |
 | `src/lib` | Rechenregeln und Daten. `api.supabase.ts` spricht mit der Datenbank, `api.demo.ts` erfindet Werte, `probe.ts` spielt die Probe |
-| `src/lib/setup` | Ablauf beim Einrichten eines Sparrows |
+| `src/lib/setup` | Einrichten eines Sparrows: `flow.ts` ist der Ablauf, `radio.ts` die Schnittstelle zum Sparrow, `bluetooth.ts` das echte Bluetooth |
 
 Gelesen wird nur das Schema `hans`, geändert nur über dessen Funktionen. Die alten Tabellen `sensor_readings` und `devices` kommen nicht vor.
 

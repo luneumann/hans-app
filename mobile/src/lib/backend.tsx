@@ -20,7 +20,7 @@ export type Backend = {
   /** letzter Stand für den Start ohne Netz */
   cache: KeyValue;
   pending: { savePending(token: string): Promise<void>; clearPending(): Promise<void>; pendingInvite(): Promise<string | null> };
-  /** Verbindung zum Sparrow. null: Einrichten gibt es noch nicht, dann zeigt die App dafür keinen Knopf. */
+  /** Verbindung zum Sparrow. null (Demo): kein Einrichten, dann zeigt die App dafür keinen Knopf. */
   radio: SparrowRadio | null;
   probe: Probe | null;
 };
@@ -32,7 +32,7 @@ export const realBackend: Backend = {
     : (require("./api.supabase") as typeof import("./api.supabase")).supabaseApi,
   cache: AsyncStorage,
   pending,
-  radio: null, // kommt mit den neuen Sparrows und dem Bluetooth-Protokoll
+  radio: isDemo ? null : (require("./setup/bluetooth") as typeof import("./setup/bluetooth")).bluetooth,
   probe: null,
 };
 

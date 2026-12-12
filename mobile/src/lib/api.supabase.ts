@@ -175,7 +175,18 @@ export const supabaseApi: Api = {
   async renameHousehold(household, name) { await must(supabase.rpc("rename_household", { household, name })); },
   // „draußen“ immer mitschicken: ohne Angabe setzt die Datenbank es auf drinnen
   async renameRoom(room, name) { await must(supabase.rpc("update_device", { device: room.id, room: name, outdoor: room.outdoor })); },
-  claimDevice: (code, household, room, outdoor) => must(supabase.rpc("claim_device", { code, household, room, outdoor })),
+  async canRegister() {
+    // Fragt mit einer Wohnung, die es nicht gibt: Die Datenbank lehnt ab und ändert nichts
+    const none = "00000000-0000-0000-0000-000000000000";
+    const { error } = await supabase.rpc("register_sparrow", { household: none, device: none, secret_sha256: "", name: "", room: "" });
+    if (!error) return true;
+    const e = toApiError(error);
+    if (e.kind === "forbidden" || e.kind === "input") return true;
+    if (e.kind === "setup") return false;
+    throw e;
+  },
+  registerSparrow: (household, sparrow, room, outdoor) =>
+    must(supabase.rpc("register_sparrow", { household, device: sparrow.id, secret_sha256: sparrow.secretHash, name: sparrow.name, room, outdoor })),
   async updateDevice(device, room, outdoor) { await must(supabase.rpc("update_device", { device, room, outdoor })); },
   async removeDevice(device) { await must(supabase.rpc("remove_device", { device })); },
   createInvite: (household, invitee) => must(supabase.rpc("create_invite", { household, invitee })),

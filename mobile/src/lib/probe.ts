@@ -1,7 +1,7 @@
 import type { Api, Household, Invite, Member, User } from "./api";
 import { ApiError, OFFLINE_TEXT, SIGNUP_OFF_TEXT } from "./errors";
-import { NEW_SPARROW, type Measurement, type Room } from "./readings";
-import { RadioError, type Net, type SparrowRadio } from "./setup/radio";
+import type { Measurement, Room } from "./readings";
+import { RadioError, type Net, type SparrowRadio, type SparrowStatus } from "./setup/radio";
 
 /**
  * Die Probe: der ganze Weg eines neuen Nutzers, nur im Arbeitsspeicher. Läuft auch in der fertigen App.
@@ -9,20 +9,23 @@ import { RadioError, type Net, type SparrowRadio } from "./setup/radio";
  */
 export const FAULTS = {
   signup: "Neue Konten sind aus",
-  unknown: "Code unbekannt",
-  taken: "Sparrow schon vergeben",
-  limited: "Zu viele Versuche",
   offline: "Handy ohne Internet",
-  camera: "Kamera abgelehnt",
+  not_ready: "Sparrows anmelden geht noch nicht",
   bt_off: "Bluetooth ist aus",
   bt_denied: "Bluetooth abgelehnt",
   not_found: "Sparrow nicht gefunden",
+  update: "Sparrow neuer als die App",
+  foreign: "Fremder Sparrow in der Nähe",
+  taken: "Sparrow schon vergeben",
+  full: "Wohnung ist voll",
+  limited: "Zu viele Versuche",
   lost: "Verbindung reißt ab",
   no_nets: "Kein WLAN in der Nähe",
   password: "Falsches WLAN-Passwort",
   wifi_gone: "WLAN verschwunden",
+  wifi_failed: "WLAN antwortet nicht",
   no_internet: "WLAN ohne Internet",
-  timeout: "Verbinden dauert zu lange",
+  server_unreachable: "WLAN mit Anmeldeseite",
   slow: "Erster Wert lässt auf sich warten",
 } as const;
 export type Fault = keyof typeof FAULTS;
@@ -39,7 +42,11 @@ const NETS: Net[] = [
   { ssid: "Firmennetz", signal: 30, sec: "unsupported" },
 ];
 
-type Device = { id: string; code: string; home: string; name: string; outdoor: boolean; pairedAt: number; since: number | null };
+/** Alle Sparrows, die es in der Probe gibt. Die Namen stehen sonst am Gehäuse. */
+const SPARROWS = ["Sparrow A3F2", "Sparrow 7C1E", "Sparrow 04B9", "Sparrow E85D"];
+const FOREIGN = "Sparrow FFFF";
+
+type Device = { id: string; home: string; name: string; outdoor: boolean; pairedAt: number; since: number | null };
 export type Probe = ReturnType<typeof createProbe>;
 
 export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms))) {
@@ -69,7 +76,7 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
   }
 
   function measure(d: Device, t: number): Measurement {
-    const n = [...d.code].reduce((a, c) => a + c.charCodeAt(0), 0);
+    const n = [...d.id].reduce((a, c) => a + c.charCodeAt(0), 0);
     const wave = Math.sin(t / 14_000_000 + n);
     return { measured_at: new Date(t).toISOString(), temperature: (d.outdoor ? 6 : 21) + wave, humidity: (d.outdoor ? 78 : 48) - wave * 4, pressure: 1013 + wave * 3 };
   }
@@ -125,16 +132,17 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
     }),
     renameHousehold: (id, name) => net(() => { households = households.map((h) => (h.id === id ? { ...h, name } : h)); }),
     renameRoom: (room, name) => net(() => { devices = devices.map((d) => (d.id === room.id ? { ...d, name } : d)); }),
-    claimDevice: (code, home, name, outdoor) => net(() => {
-      const hit = take("unknown", "taken", "limited");
+    canRegister: () => net(() => !take("not_ready")),
+    registerSparrow: (home, sparrow, name, outdoor) => net(() => {
+      const hit = take("taken", "full", "limited");
       if (hit === "limited") return { status: "limited" as const, minutes: 12 };
-      if (hit === "taken") return { status: "taken" as const };
-      if (hit || !code.startsWith("SPATZ")) return { status: "unknown" as const };
-      const d = devices.find((x) => x.code === code);
+      if (hit === "full") return { status: "full" as const };
+      if (hit || sparrow.id === FOREIGN) return { status: "taken" as const };
+      const d = devices.find((x) => x.id === sparrow.id);
       if (d && d.home !== home) return { status: "taken" as const };
       if (d) Object.assign(d, { name, outdoor });
-      else devices.push({ id: `s${++seq}`, code, home, name, outdoor, pairedAt: Date.now(), since: null });
-      return { status: "ok" as const, device_id: devices.find((x) => x.code === code)!.id, kind: "sparrow" as const };
+      else devices.push({ id: sparrow.id, home, name, outdoor, pairedAt: Date.now(), since: null });
+      return { status: "ok" as const };
     }),
     updateDevice: (id, name, outdoor) => net(() => { devices = devices.map((d) => (d.id === id ? { ...d, name, outdoor } : d)); }),
     removeDevice: (id) => net(() => { devices = devices.filter((d) => d.id !== id); }),
@@ -150,8 +158,8 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
       households.push({ id: "alex", name: "Bei Alex", role: "member" });
       const from = Date.now() - 7 * 24 * 3600_000;
       devices.push(
-        { id: "a1", code: "ALEX1", home: "alex", name: "Wohnzimmer", outdoor: false, pairedAt: from, since: from },
-        { id: "a2", code: "ALEX2", home: "alex", name: "Balkon", outdoor: true, pairedAt: from, since: from },
+        { id: "a1", home: "alex", name: "Wohnzimmer", outdoor: false, pairedAt: from, since: from },
+        { id: "a2", home: "alex", name: "Balkon", outdoor: true, pairedAt: from, since: from },
       );
       return { status: "ok" as const, household_id: "alex" };
     }),
@@ -175,33 +183,59 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
       const hit = take("bt_off", "bt_denied");
       return hit === "bt_off" ? "off" : hit ? "denied" : "on";
     },
-    async find(code) {
+    async search() {
       await wait(1800);
       if (take("not_found")) throw new RadioError("not_found");
-      if (!devices.some((d) => d.code === code)) throw new RadioError("code");
+      // Alle eingerichteten und zwei neue, damit man wirklich nach dem Namen wählen muss
+      const set = SPARROWS.filter((n) => devices.some((d) => d.id === n && d.since !== null));
+      const fresh = SPARROWS.filter((n) => !set.includes(n)).slice(0, 2);
+      return [...set, ...fresh, ...(fault === "foreign" ? [FOREIGN] : [])].sort();
+    },
+    async connect(name) {
+      await wait(1500);
+      if (take("update")) throw new RadioError("update");
+      if (name === FOREIGN) take("foreign");
       let open = true;
+      let status: SparrowStatus = "waiting";
+      const tick = async (ms: number) => {
+        await wait(ms);
+        if (!open) throw new RadioError("lost");
+      };
+      /** So geht der laufende Versuch weiter: ein Zustand je Nachfrage. */
+      let ahead: SparrowStatus[] = [];
       return {
+        async info() {
+          await tick(200);
+          return { id: name, name, secretHash: "0".repeat(64) };
+        },
         async scan() {
-          await wait(1500);
-          if (!open) throw new RadioError("lost");
+          await tick(1500);
           return take("no_nets") ? [] : NETS;
         },
-        async join(network, password, onPhase) {
-          onPhase("connecting");
-          await wait(1500);
-          if (!open || take("lost")) throw new RadioError("lost");
-          if (network.sec === "wpa" && (take("password") || password.length < 8)) return { ok: false, reason: "password" };
-          if (take("wifi_gone")) return { ok: false, reason: "not_found" };
-          if (take("timeout")) return { ok: false, reason: "timeout" };
-          onPhase("ip");
-          await wait(1000);
-          onPhase("internet");
-          await wait(1000);
-          if (!open) throw new RadioError("lost");
-          if (take("no_internet")) return { ok: false, reason: "no_internet" };
-          const d = devices.find((x) => x.code === code);
-          if (d) d.since ??= Date.now() + (take("slow") ? 90_000 : 15_000);
-          return { ok: true };
+        async join(network, password) {
+          await tick(300);
+          if (status !== "waiting" && status !== "wrong_password" && status !== "network_not_found") return false;
+          status = "connecting";
+          const bad = network.sec === "wpa" && password.length < 8;
+          const hit = bad ? "password" : take("lost", "password", "wifi_gone", "wifi_failed", "no_internet", "server_unreachable");
+          if (hit === "lost") open = false;
+          ahead = hit === "password" ? ["connecting", "wrong_password"]
+            : hit === "wifi_gone" ? ["connecting", "network_not_found"]
+            : hit === "wifi_failed" ? ["connecting", "wifi_failed"]
+            : hit === "no_internet" || hit === "server_unreachable" ? ["connecting", "checking", hit]
+            : ["connecting", "checking", "online"];
+          return true;
+        },
+        async status() {
+          await tick(100);
+          status = ahead.shift() ?? status;
+          return status;
+        },
+        async end(how) {
+          await tick(100);
+          const d = devices.find((x) => x.id === name);
+          if (how === "done" && d) d.since ??= Date.now() + (take("slow") ? 90_000 : 15_000);
+          open = false;
         },
         close() { open = false; },
       };
@@ -214,13 +248,5 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
     setFault,
     fault: () => fault,
     watch: (l: () => void) => { watchers.add(l); return () => { watchers.delete(l); }; },
-    /** Passender Probe-Code: beim WLAN-Wechsel ein eingerichteter, sonst ein angefangener oder der nächste freie. */
-    nextCode: (wifi: boolean) => {
-      const known = devices.find((d) => d.code.startsWith("SPATZ") && (wifi ? d.since !== null : d.name === NEW_SPARROW));
-      if (known) return known.code;
-      const abc = "23456789";
-      for (const c of abc) if (!devices.some((d) => d.code === `SPATZ2345${c}`)) return `SPATZ2345${c}`;
-      return "SPATZ23452";
-    },
   };
 }

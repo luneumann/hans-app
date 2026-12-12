@@ -15,7 +15,7 @@ export default function ProbeScreen() {
   const check = (on: boolean) => on && <Icon name="check" tint={color.accent} />;
   return (
     <Screen title="Was soll passieren?" modal>
-      <Text tone="muted">Ein Fehler passiert einmal, danach klappt der nächste Versuch. Die Kamera bleibt aus, bis du etwas anderes wählst.</Text>
+      <Text tone="muted">Ein Fehler passiert einmal, danach klappt der nächste Versuch.</Text>
       <Card>
         <Row first title="Alles klappt" right={check(!fault)} onPress={() => choose(null)} />
         {(Object.keys(FAULTS) as Fault[]).map((f) => <Row key={f} title={FAULTS[f]} right={check(fault === f)} onPress={() => choose(f)} />)}

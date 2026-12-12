@@ -22,7 +22,7 @@
       "expo-router",
       "expo-font",
       "expo-secure-store",
-      ["expo-camera", { "cameraPermission": "Hans scannt damit den Code auf deinem Sparrow.", "microphonePermission": false, "recordAudioAndroid": false }],
+      ["@orbital-systems/react-native-esp-idf-provisioning", { "transport": "ble", "bluetoothAlwaysPermission": "Damit findet Hans deinen Sparrow und verbindet ihn mit dem WLAN." }],
       ["expo-splash-screen", { "backgroundColor": "#f2f0eb", "image": "./assets/hans/good.png", "imageWidth": 140 }]
     ]
   }

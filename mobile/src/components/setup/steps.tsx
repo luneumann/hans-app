@@ -1,16 +1,13 @@
-import { CameraView, useCameraPermissions } from "expo-camera";
-import { useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from "react-native";
 import { Hans } from "@/components/hans";
-import { useFault } from "@/components/probe";
 import { Button, Card, ErrorText, Field, Icon, Label, Row, Segments, Text } from "@/components/ui";
 import { useBackend } from "@/lib/backend";
 import { value } from "@/lib/format";
 import { cleanName, NAME_MAX } from "@/lib/inviteText";
 import { isUnfinished } from "@/lib/readings";
-import { parsePairCode, typedCode } from "@/lib/setup/code";
-import type { Problem, Step } from "@/lib/setup/flow";
-import type { JoinPhase, Net } from "@/lib/setup/radio";
+import type { Problem, Step, Stuck } from "@/lib/setup/flow";
+import type { Net } from "@/lib/setup/radio";
 import { color, font, radius, space } from "@/lib/theme";
 
 type At<K extends Step["at"]> = Extract<Step, { at: K }>;
@@ -60,7 +57,7 @@ export function HomeStep({ step, onSave }: { step: At<"home">; onSave: (name: st
 export function ResumeStep({ onGo, onDiscard }: { onGo: () => void; onDiscard: () => Promise<void> }) {
   const [busy, setBusy] = useState(false);
   return (
-    <Page title="Dein neuer Sparrow ist noch nicht fertig" text="Halte ihn bereit. Du scannst seinen Code noch einmal.">
+    <Page title="Dein neuer Sparrow ist noch nicht fertig" text="Halte ihn bereit.">
       <View style={{ gap: space.m }}>
         <Button title="Weiter einrichten" onPress={onGo} />
         <Button title="Doch nicht hinzufügen" kind="quiet" loading={busy} onPress={async () => { setBusy(true); await onDiscard(); setBusy(false); }} />
@@ -69,45 +66,35 @@ export function ResumeStep({ onGo, onDiscard }: { onGo: () => void; onDiscard: (
   );
 }
 
-export function CodeStep({ step, wifi, onCode }: { step: At<"code">; wifi: boolean; onCode: (code: string) => void }) {
+export const CheckStep = () => <Busy title="Einen Moment" />;
+
+export function GuideStep({ wifi, onGo }: { wifi: boolean; onGo: () => void }) {
   const { probe } = useBackend();
-  const fault = useFault();
-  const [permission, request] = useCameraPermissions();
-  const [code, setCode] = useState(typedCode(step.code));
-  const seen = useRef<string | null>(step.error ? parsePairCode(step.code) : null); // denselben Code nicht immer wieder losschicken
-  const valid = parsePairCode(code);
-
-  function send(c: string) {
-    seen.current = c;
-    setCode(typedCode(c));
-    onCode(c);
-  }
-  function scanned({ data }: { data: string }) {
-    const c = parsePairCode(data);
-    if (c && !step.busy && seen.current !== c) send(c);
-  }
-
-  const denied = fault === "camera" || (!!permission && !permission.granted && !permission.canAskAgain);
   return (
-    <Page title="Schalte deinen Sparrow ein" text={wifi ? "Scanne dann den Code auf dem Sparrow, dessen WLAN du wechseln willst." : "Scanne dann seinen Code."}>
-      <View style={st.camera}>
-        {!denied && permission?.granted ? (
-          <CameraView style={StyleSheet.absoluteFill} facing="back" barcodeScannerSettings={{ barcodeTypes: ["qr"] }} onBarcodeScanned={step.busy ? undefined : scanned} />
-        ) : (
-          <View style={st.cameraOff}>
-            {denied && <Text style={{ textAlign: "center" }}>Hans darf die Kamera nicht benutzen. Erlaube es in den Einstellungen oder tippe den Code ein.</Text>}
-            {denied
-              ? <Button title="Einstellungen öffnen" kind="quiet" onPress={() => Linking.openSettings()} />
-              : permission && <Button title="Code scannen" kind="quiet" onPress={() => { request(); }} />}
-          </View>
-        )}
-      </View>
+    <Page title="Weck deinen Sparrow" text={wifi ? "Danach findet Hans ihn zehn Minuten lang." : "Drück an ihm kurz auf RESET. Danach findet Hans ihn zehn Minuten lang."}>
+      {wifi && (
+        <Card>
+          <Row first title="1. RESET kurz drücken" />
+          <Row title="2. BOOT sechs Sekunden halten" />
+        </Card>
+      )}
       <View style={{ gap: space.m }}>
-        <Field label="Oder Code eintippen" value={code} onChangeText={(t) => setCode(typedCode(t))} placeholder="ABCDE FGHJK" autoCapitalize="characters" autoCorrect={false} spellCheck={false}
-          returnKeyType="done" onSubmitEditing={() => valid && send(valid)} maxFontSizeMultiplier={1.5} style={{ fontFamily: font.mono, fontSize: 20, letterSpacing: 2 }} />
-        <ErrorText>{step.error}</ErrorText>
-        <Button title="Weiter" onPress={() => valid && send(valid)} loading={step.busy} disabled={!valid} />
-        {probe && !valid && <Button title="Probe-Code einsetzen" kind="quiet" onPress={() => setCode(typedCode(probe.nextCode(wifi)))} />}
+        {probe && <Text kind="small" tone="muted">In der Probe brauchst du keinen Sparrow.</Text>}
+        <Button title="Sparrow suchen" onPress={onGo} />
+      </View>
+    </Page>
+  );
+}
+
+export function ChooseStep({ step, onPick, onAgain }: { step: At<"choose">; onPick: (name: string) => void; onAgain: () => void }) {
+  return (
+    <Page title="Welcher ist deiner?" text="Der Name steht auf dem Gehäuse.">
+      <Card>
+        {step.names.map((n, i) => <Row key={n} first={i === 0} title={n} onPress={() => onPick(n)} right={<Icon name="right" size={18} tint={color.muted} />} />)}
+      </Card>
+      <View style={{ gap: space.m }}>
+        <Text kind="small" tone="muted">Deiner fehlt? Weck ihn noch einmal.</Text>
+        <Button title="Neu suchen" kind="quiet" onPress={onAgain} />
       </View>
     </Page>
   );
@@ -124,25 +111,41 @@ export function KnownStep({ step, onWifi, onAnother }: { step: At<"known">; onWi
   );
 }
 
-export const SearchStep = () => <Busy title="Hans sucht deinen Sparrow" text="Bleib mit dem iPhone in der Nähe." />;
+const SEARCHING = {
+  search: { title: "Hans sucht deinen Sparrow", text: "Bleib mit dem iPhone in der Nähe." },
+  connect: { title: "Hans verbindet sich", text: "Das dauert ein paar Sekunden." },
+  restart: { title: "Dein Sparrow startet neu", text: "Gleich kannst du ein anderes WLAN wählen." },
+};
+export const SearchStep = ({ step }: { step: At<"search"> }) => <Busy {...SEARCHING[step.what]} />;
 
-const PROBLEMS: Record<Problem, { title: string; text: string; tips?: string[]; settings?: boolean; code?: boolean }> = {
+const minutes = (n?: number) => (n === 1 ? "einer Minute" : `${n ?? 15} Minuten`);
+type ProblemText = { title: string; text: string; tips?: string[]; settings?: boolean; again?: string; other?: boolean };
+/** again: Beschriftung, leer = kein Knopf · other: einen anderen Sparrow nehmen */
+const PROBLEMS: Record<Problem, ProblemText> = {
   bt_off: { title: "Bluetooth ist aus", text: "Schalte es im Kontrollzentrum ein, dann geht es hier weiter." },
   bt_denied: { title: "Bluetooth ist nicht erlaubt", text: "Nur so findet Hans deinen Sparrow. Erlaube es in den Einstellungen unter „Hans“.", settings: true },
-  not_found: { title: "Nicht gefunden", text: "Das hilft meistens:", tips: ["Ist der Sparrow eingeschaltet?", "Geh mit dem iPhone näher heran.", "Schalte ihn aus und wieder ein."], code: true },
-  code: { title: "Das ist ein anderer Sparrow", text: "Der Code passt nicht zu dem Sparrow, den Hans hier findet. Vergleich ihn noch einmal.", code: true },
-  lost: { title: "Die Verbindung ist abgerissen", text: "Geh näher an den Sparrow und versuch es noch einmal." },
+  not_found: { title: "Nicht gefunden", text: "Das hilft meistens:", tips: ["Drück am Sparrow noch einmal RESET.", "War er schon im WLAN? Dann halte danach BOOT sechs Sekunden.", "Geh mit dem iPhone näher heran.", "Lade den Sparrow auf."] },
+  lost: { title: "Die Verbindung ist abgerissen", text: "Geh näher an den Sparrow und versuch es noch einmal. Findet Hans ihn nicht, drück an ihm RESET." },
+  update: { title: "Hans braucht ein Update", text: "Dein Sparrow ist neuer als diese App. Lade die neueste Version, dann geht es weiter.", again: "" },
+  foreign: { title: "Der gehört nicht hierher", text: "Dieser Sparrow ist nicht in deiner Wohnung angemeldet. Vergleich den Namen auf dem Gehäuse.", again: "", other: true },
+  taken: { title: "Er gehört schon jemandem", text: "Dieser Sparrow ist in einer anderen Wohnung angemeldet. Lass dich dorthin einladen oder frag Luki.", again: "", other: true },
+  full: { title: "Mehr Sparrows gehen nicht", text: "In eine Wohnung passen höchstens 20. Frag Luki.", again: "" },
+  limited: { title: "Zu viele Versuche", text: "Warte kurz und versuch es dann noch einmal." },
+  not_ready: { title: "Das geht noch nicht", text: "Hans kann noch keine Sparrows anmelden. Frag Luki oder versuch es später." },
+  server: { title: "Das hat nicht geklappt", text: "Versuch es noch einmal." },
 };
 
-export function ProblemStep({ step, onAgain, onCode }: { step: At<"problem">; onAgain: () => void; onCode: () => void }) {
+export function ProblemStep({ step, onAgain, onOther, onClose }: { step: At<"problem">; onAgain: () => void; onOther: () => void; onClose: () => void }) {
   const p = PROBLEMS[step.kind];
+  const again = p.again ?? "Nochmal versuchen";
   return (
-    <Page title={p.title} text={p.text}>
+    <Page title={p.title} text={step.kind === "limited" ? `Probier es in ${minutes(step.minutes)} wieder.` : step.text ?? p.text}>
       {p.tips && <Card>{p.tips.map((t, i) => <Row key={t} first={i === 0} title={t} />)}</Card>}
       <View style={{ gap: space.m }}>
         {p.settings && <Button title="Einstellungen öffnen" onPress={() => Linking.openSettings()} />}
-        <Button title="Nochmal versuchen" kind={p.settings ? "quiet" : "primary"} onPress={onAgain} />
-        {p.code && <Button title="Anderer Code" kind="quiet" onPress={onCode} />}
+        {again && <Button title={again} kind={p.settings ? "quiet" : "primary"} onPress={onAgain} />}
+        {p.other && <Button title="Anderen Sparrow suchen" onPress={onOther} />}
+        {!again && !p.other && <Button title="Schließen" onPress={onClose} />}
       </View>
     </Page>
   );
@@ -198,13 +201,31 @@ export function PasswordStep({ step, value: text, onChange, onJoin }: { step: At
   );
 }
 
-const PHASES: { key: JoinPhase; text: string }[] = [
+const PHASES = [
   { key: "connecting", text: "Mit dem WLAN verbinden" },
-  { key: "ip", text: "Beim Router anmelden" },
-  { key: "internet", text: "Internet prüfen" },
+  { key: "checking", text: "Internet prüfen" },
 ];
+const STUCK: Record<Stuck, { title: string; text: string }> = {
+  wifi_failed: { title: "Das WLAN antwortet nicht", text: "Stell den Sparrow näher an den Router oder nimm ein anderes WLAN." },
+  no_internet: { title: "Das WLAN hat kein Internet", text: "Sobald es wieder da ist, geht es hier von selbst weiter." },
+  server_unreachable: { title: "Das WLAN lässt Hans nicht durch", text: "Verlangt es eine Anmeldeseite, wie im Hotel? Dann nimm ein anderes." },
+};
 
-export function JoiningStep({ step }: { step: At<"joining"> }) {
+export function JoiningStep({ step, onOther }: { step: At<"joining">; onOther: () => void }) {
+  if (step.stuck) {
+    const p = STUCK[step.stuck];
+    return (
+      <Page title={p.title} text={p.text}>
+        <Button title={step.stuck === "wifi_failed" ? "Nochmal oder anderes WLAN" : "Anderes WLAN wählen"} onPress={onOther} />
+        {step.stuck !== "wifi_failed" && (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space.m }}>
+            <ActivityIndicator color={color.accent} />
+            <Text tone="muted" style={{ flexShrink: 1 }}>Dein Sparrow versucht es weiter.</Text>
+          </View>
+        )}
+      </Page>
+    );
+  }
   const now = PHASES.findIndex((p) => p.key === step.phase);
   return (
     <Page title="Dein Sparrow verbindet sich" text="Das dauert bis zu einer Minute.">
@@ -292,8 +313,6 @@ export function DoneStep({ step, onAnother, onClose }: { step: At<"done">; onAno
 
 const st = StyleSheet.create({
   center: { flexGrow: 1, justifyContent: "center", alignItems: "center", gap: space.xl, paddingBottom: space.xl },
-  camera: { aspectRatio: 1.35, borderRadius: radius.l, overflow: "hidden", backgroundColor: color.pressed },
-  cameraOff: { flex: 1, alignItems: "center", justifyContent: "center", gap: space.m, padding: space.l },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: space.s },
   chip: { minHeight: 44, justifyContent: "center", paddingHorizontal: space.l, borderRadius: radius.pill, backgroundColor: color.surface },
   big: { fontFamily: font.medium, fontSize: 64, lineHeight: 74, letterSpacing: -2, fontVariant: ["tabular-nums"] },
