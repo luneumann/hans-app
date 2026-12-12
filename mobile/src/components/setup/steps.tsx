@@ -102,7 +102,7 @@ export function GuideStep({ wifi, onGo }: { wifi: boolean; onGo: () => void }) {
 
 export function ChooseStep({ step, onPick, onAgain }: { step: At<"choose">; onPick: (name: string) => void; onAgain: () => void }) {
   return (
-    <Page title="Welcher ist deiner?" text="Der Name steht auf dem Gehäuse.">
+    <Page title="Welcher ist deiner?" text="Der Name steht auf dem Zettel in der Box.">
       <Card>
         {step.names.map((n, i) => <Row key={n} first={i === 0} title={n} onPress={() => onPick(n)} right={<Icon name="right" size={18} tint={color.muted} />} />)}
       </Card>
@@ -141,7 +141,7 @@ const PROBLEMS: Record<Problem, ProblemText> = {
   not_found: { ...NOT_FOUND, tips: [`War er schon im WLAN? Dann drück RESET und halte danach BOOT ${BOOT_HOLD} Sekunden.`, "Geh mit dem iPhone näher heran."] },
   lost: { title: "Die Verbindung ist abgerissen", text: "Geh näher an den Sparrow und versuch es noch einmal. Findet Hans ihn nicht, drück an ihm RESET." },
   update: { title: "Hans braucht ein Update", text: "Dein Sparrow ist neuer als diese App. Lade die neueste Version, dann geht es weiter.", again: "" },
-  foreign: { title: "Der gehört nicht hierher", text: "Dieser Sparrow ist nicht in deiner Wohnung angemeldet. Vergleich den Namen auf dem Gehäuse.", again: "", other: true },
+  foreign: { title: "Der gehört nicht hierher", text: "Dieser Sparrow ist nicht in deiner Wohnung angemeldet. Vergleich den Namen auf dem Zettel in der Box.", again: "", other: true },
   taken: { title: "Er gehört schon jemandem", text: "Dieser Sparrow ist in einer anderen Wohnung angemeldet. Lass dich dorthin einladen oder frag Luki.", again: "", other: true },
   full: { title: "Mehr Sparrows gehen nicht", text: "In eine Wohnung passen höchstens 20. Frag Luki.", again: "" },
   limited: { title: "Zu viele Versuche", text: "Warte kurz und versuch es dann noch einmal." },

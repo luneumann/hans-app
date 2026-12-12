@@ -31,7 +31,7 @@ tun.
 ### P0: Version 1
 
 **Sparrow einrichten**
-- Sparrow per Bluetooth finden und am Namen auf dem Gehäuse erkennen, ohne QR-Code
+- Sparrow per Bluetooth finden und am Namen auf dem Zettel in der Box erkennen, ohne QR-Code
 - WLAN auswählen und Passwort eingeben, Übertragung per Bluetooth
 - Raum benennen, drinnen oder draußen wählen
 - WLAN später über denselben Ablauf wechseln
