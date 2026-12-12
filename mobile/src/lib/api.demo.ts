@@ -129,7 +129,8 @@ export const demoApi: Api = {
   renameHousehold: (id, name) => net(() => { households = households.map((h) => (h.id === id ? { ...h, name } : h)); }),
   renameRoom: (room, name) => net(() => { names[room.id] = name; }),
   // Einrichten gibt es in der Demo nicht, dafür ist die Probe da
-  claimDevice: () => net(() => ({ status: "unknown" as const })),
+  canRegister: () => net(() => false),
+  registerSparrow: () => net(() => ({ status: "full" as const })),
   updateDevice: (id, name) => net(() => { names[id] = name; }),
   removeDevice: () => net(() => {}),
   createInvite: (household, name) => net(() => {

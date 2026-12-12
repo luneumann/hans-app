@@ -1,30 +1,29 @@
 import * as Haptics from "expo-haptics";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { ActivityIndicator, Alert, AppState, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { CodeStep, DoneStep, HomeStep, JoiningStep, NetsStep, PasswordStep, ProblemStep, ResumeStep, RoomStep, SearchStep, KnownStep, WaitingStep } from "@/components/setup/steps";
+import { CheckStep, ChooseStep, DoneStep, GuideStep, HomeStep, JoiningStep, NetsStep, PasswordStep, ProblemStep, ResumeStep, RoomStep, SearchStep, KnownStep, WaitingStep } from "@/components/setup/steps";
 import { IconButton, s, Text } from "@/components/ui";
 import { useBackend } from "@/lib/backend";
 import { errorText } from "@/lib/errors";
-import { parsePairCode } from "@/lib/setup/code";
 import { SetupFlow, type Start } from "@/lib/setup/flow";
 import { useStore } from "@/lib/store";
 import { color } from "@/lib/theme";
 
 /**
- * Sparrow einrichten. /setup · /setup?code=… (QR-Code) · /setup?resume=<id> (angefangen) · /setup?wifi=1 (nur WLAN)
+ * Sparrow einrichten. /setup · /setup?resume=<id> (angefangen) · /setup?wifi=1 (nur WLAN)
  */
 export default function Setup() {
-  const params = useLocalSearchParams<{ code?: string; resume?: string; wifi?: string }>();
+  const params = useLocalSearchParams<{ resume?: string; wifi?: string }>();
   const { radio } = useBackend();
   const { households } = useStore();
   if (!radio) return <Redirect href="/" />; // Einrichten gibt es noch nicht
   if (!households) return <View style={[s.screen, { justifyContent: "center" }]}><ActivityIndicator color={color.accent} /></View>;
-  return <Wizard key={`${params.code}|${params.resume}|${params.wifi}`} {...params} />;
+  return <Wizard key={`${params.resume}|${params.wifi}`} {...params} />;
 }
 
-function Wizard({ code, resume, wifi }: { code?: string; resume?: string; wifi?: string }) {
+function Wizard({ resume, wifi }: { resume?: string; wifi?: string }) {
   const router = useRouter();
   const { api, radio } = useBackend();
   const { household, households, rooms, refresh, select } = useStore();
@@ -36,19 +35,15 @@ function Wizard({ code, resume, wifi }: { code?: string; resume?: string; wifi?:
     const start: Start =
       home && room ? { mode: "resume", household: home, room }
       : home && wifi ? { mode: "wifi", household: home }
-      : { mode: "add", household: home, code: parsePairCode(code) ?? "" };
+      : { mode: "add", household: home };
     return new SetupFlow({ api, radio: radio! }, start);
   });
   const step = useSyncExternalStore(flow.subscribe, flow.current);
   useEffect(() => () => flow.stop(), [flow]);
 
-  // Aus dem QR-Code geöffnet: gleich loslegen
-  const started = useRef(false);
   useEffect(() => {
-    if (started.current || step.at !== "code" || !parsePairCode(code)) return;
-    started.current = true;
-    flow.submitCode(code!);
-  }, [flow, step.at, code]);
+    if (flow.step.at === "check") flow.check();
+  }, [flow]);
 
   // Bluetooth eingeschaltet und zurückgekommen: von selbst weiter
   const radioOff = step.at === "problem" && (step.kind === "bt_off" || step.kind === "bt_denied");
@@ -63,7 +58,7 @@ function Wizard({ code, resume, wifi }: { code?: string; resume?: string; wifi?:
   }, [step.at]);
 
   // Ab hier gilt die Wohnung des Sparrows. Eine eben angelegte muss die App sofort kennen,
-  // sonst fragt sie beim Scannen mit der Kamera-App noch einmal nach dem Namen.
+  // sonst fragt sie beim nächsten Öffnen noch einmal nach dem Namen.
   const target = flow.household?.id;
   useEffect(() => {
     if (target) select(target);
@@ -109,17 +104,19 @@ function Wizard({ code, resume, wifi }: { code?: string; resume?: string; wifi?:
         <Text kind="title" accessibilityRole="header" maxFontSizeMultiplier={1.6} style={{ flex: 1 }}>{wifi ? "WLAN wechseln" : "Sparrow einrichten"}</Text>
       </View>
       <ScrollView key={step.at} contentContainerStyle={[s.content, { flexGrow: 1 }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+        {step.at === "check" && <CheckStep />}
         {step.at === "home" && <HomeStep step={step} onSave={(n) => flow.nameHome(n)} />}
-        {step.at === "resume" && <ResumeStep onGo={() => flow.toCode("")} onDiscard={discard.onPress} />}
-        {step.at === "code" && <CodeStep step={step} wifi={!!wifi} onCode={(c) => flow.submitCode(c)} />}
-        {step.at === "known" && <KnownStep step={step} onWifi={() => flow.search()} onAnother={() => flow.another()} />}
-        {step.at === "search" && <SearchStep />}
-        {step.at === "problem" && <ProblemStep step={step} onAgain={() => flow.search()} onCode={() => flow.toCode()} />}
+        {step.at === "resume" && <ResumeStep onGo={() => flow.toGuide()} onDiscard={discard.onPress} />}
+        {step.at === "guide" && <GuideStep wifi={!!wifi} onGo={() => flow.search()} />}
+        {step.at === "choose" && <ChooseStep step={step} onPick={(n) => flow.choose(n)} onAgain={() => flow.search()} />}
+        {step.at === "known" && <KnownStep step={step} onWifi={() => flow.changeWifi()} onAnother={() => flow.another()} />}
+        {step.at === "search" && <SearchStep step={step} />}
+        {step.at === "problem" && <ProblemStep step={step} onAgain={() => flow.again()} onOther={() => flow.toGuide()} onClose={close} />}
         {step.at === "nets" && <NetsStep step={step} onPick={(n) => flow.pick(n)} onReload={() => flow.scan()} />}
         {step.at === "password" && (
           <PasswordStep step={step} value={draft.ssid === step.net.ssid ? draft.text : ""} onChange={(text) => setDraft({ ssid: step.net.ssid, text })} onJoin={(p) => flow.join(step.net, p)} />
         )}
-        {step.at === "joining" && <JoiningStep step={step} />}
+        {step.at === "joining" && <JoiningStep step={step} onOther={() => flow.otherWifi()} />}
         {step.at === "room" && <RoomStep step={step} taken={taken} onSave={(n, o) => flow.saveRoom(n, o)} />}
         {step.at === "waiting" && <WaitingStep step={step} onClose={leave} />}
         {step.at === "done" && <DoneStep step={step} onAnother={() => { setDraft({ ssid: "", text: "" }); flow.another(); }} onClose={leave} />}

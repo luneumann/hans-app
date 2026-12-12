@@ -43,7 +43,6 @@ function Routes() {
       </Stack.Protected>
       {/* Auch ohne Anmeldung erreichbar, dann wird die Einladung gemerkt */}
       <Stack.Screen name="invite" options={modal} />
-      <Stack.Screen name="pair" />
       <Stack.Protected guard={!!probe}>
         <Stack.Screen name="probe" options={modal} />
       </Stack.Protected>
