@@ -18,7 +18,7 @@ Beschlossen:
 - Beschriftung (Luki, 13. Dezember): Außen auf dem Gehäuse steht als Gravur nur
   die Hardware-Revision. Der Gerätename (`Sparrow XXXX`) kommt auf einen Zettel in
   der Box, nicht aufs Gehäuse.
-- Gravur „V2.1“ (Luki, 13. Dezember): V1 war der D1 Mini am Netzteil, der Sparrow
+- Gravur „V2.0“ (Luki, 13. Dezember): V1 war der D1 Mini am Netzteil, der Sparrow
   mit XIAO ESP32-C3, BME280 und Akku ist V2. Zählregel ist vorgeschlagen, noch offen.
 
 Mit Luki direkt geklärt (12. Dezember):
