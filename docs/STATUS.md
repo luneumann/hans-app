@@ -65,7 +65,7 @@ Geräte-ID und Schlüssel selbst, WLAN kommt per Bluetooth aus der App. Build un
 - Updates über den Server: Luki will sie vor dem ersten verschenkten Sparrow. Mit Hans -
   App am 14. Dezember als Sparrow 1.1 abgestimmt, Format in
   [UPDATES.md](UPDATES.md). Signiert wird mit dem zentralen Schlüssel aus luki-dev,
-  den Luki noch anlegen muss.
+  die öffentlichen Schlüssel liegen bereit.
 
 Laufende Subtasks: keine. Für 1.0.1 ist ein Subtask vorgeschlagen.
 
