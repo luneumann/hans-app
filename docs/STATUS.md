@@ -45,7 +45,7 @@ Laufende Subtasks: keine.
 
 ## Sparrow
 
-*Stand: 12. Dezember 2026, beschriebener Commit `cdf36cb`*
+*Stand: 14. Dezember 2026*
 
 **Firmware liegt in `firmware/sparrow/` auf `main`, gepusht, auf einem Board ist sie
 noch nie gelaufen.** Ein Image für alle Sparrows: flashen mit `flash.sh`, jeder erzeugt
@@ -59,7 +59,12 @@ Geräte-ID und Schlüssel selbst, WLAN kommt per Bluetooth aus der App. Build un
   an, Punkt 2 die Firmware. Punkt 3 (unter 3,30 V keine Einrichtung) bleibt so: Hans -
   Hardware hat 3,30 V / 3,45 V und die Sperre bestätigt, an USB-C fällt sie weg.
 
-Laufende Subtasks: keine. Für die Abweichungen ist ein Subtask vorgeschlagen.
+- Der Name `Sparrow XXXX` kommt auf einen Zettel in der Box, außen wird nur die
+  Hardware-Revision graviert (Luki, 13. Dezember). Kommt mit 1.0.1.
+- Updates über den Server: Luki will sie vor dem ersten verschenkten Sparrow. Mit Hans -
+  App am 14. Dezember als Sparrow 1.1 abgestimmt, siehe BACKLOG.
+
+Laufende Subtasks: keine. Für 1.0.1 ist ein Subtask vorgeschlagen.
 
 ## App
 

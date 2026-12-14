@@ -16,13 +16,19 @@ Reihenfolge:
 
 ## Sparrow
 
-1. **Abweichungen zum Protokoll beheben:** BOOT gleich nach RESET abfragen,
-   `docs/SPARROW-EINRICHTUNG.md` zu Punkt 1, 3 und 4 angleichen.
+1. **Sparrow 1.0.1:** BOOT ab dem Start, `wifi_failed` endgültig, Protokoll an die App
+   angleichen (Anfragen nacheinander, leerer Akku, `again`), Name auf den Zettel in der
+   Box statt aufs Gehäuse. Karte vorgeschlagen.
 2. **Erster Test am Board**, gemeinsam mit Hardware-Schritt 1: Prüfliste in
    `firmware/sparrow/README.md`.
-3. **Beim Laden „lädt“ statt Prozent melden**, falls erkennbar (Hinweis von Hardware:
+3. **Sparrow 1.1, Updates über den Server**, vor dem ersten verschenkten Sparrow.
+   Schnittstelle mit Hans - App abgestimmt: Angebot in der Antwort von `device`,
+   signiertes Manifest (ECDSA P-256, eigener Hans-Schlüssel plus Ersatz), Freigabe je
+   Gerät, laden nur ab 3,80 V, Rollback per Bootloader, Ergebnis wird gemeldet.
+   Braucht die öffentlichen Schlüssel von Hans - App und die Hardware-Revision von
+   Hans - Hardware. Jeder Sparrow, der das Haus verlässt, bekommt mindestens 1.1.
+4. **Beim Laden „lädt“ statt Prozent melden**, falls erkennbar (Hinweis von Hardware:
    die Ladespannung täuscht zu viel Akku vor).
-4. **Updates über das Internet.** Die Partitionen dafür sind schon angelegt.
 
 ## App
 
