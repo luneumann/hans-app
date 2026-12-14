@@ -101,8 +101,11 @@ für alle Projekte, kein eigener für Hans.
   Luki mit Touch ID, nie Claude.
 - Ersatzschlüssel verschlüsselt in Lukis Google Drive. Claude fragt nie nach dem
   Passwort.
-- In die Firmware kommen die beiden öffentlichen Schlüssel. Sie sind noch nicht
-  angelegt. Bis dahin baut die Firmware mit Platzhaltern.
+- In die Firmware von Sparrow und Panel und in die Edge Function `release`
+  kommen die beiden öffentlichen Schlüssel. Angelegt am 14. Dezember, auf Lukis
+  Mac unter `~/.config/luki-signing/haupt.pem` und `ersatz.pem` (ECDSA P-256).
+  Nur diese zwei öffentlichen Dateien werden verwendet, sonst nichts aus dem
+  Ordner. Platzhalter braucht es nicht mehr.
 
 ## Panel
 
