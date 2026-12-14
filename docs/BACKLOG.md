@@ -34,9 +34,13 @@ Anforderungen in [PRD.md](PRD.md). Reihenfolge, noch nicht bestätigt:
    über das Internet. Nach Hardware-Schritt 2, die Firmware mit der Hardware
    abstimmen.
 3. **Mitteilungen:** Akku und Ausfall. Dazu der Gerätestatus für Luki.
-4. **E-Ink-Dashboard je Haushalt.** Heute fest auf Lukis Wohnung: Daten,
-   Wetterort, Vogelhaus, ein Zugriffsschlüssel für alle.
-5. **Web-Dashboard abschalten**, Server für das E-Ink-Bild behalten.
+4. **E-Ink-Dashboard je Haushalt, aus der App eingerichtet.** Heute fest auf
+   Lukis Wohnung: Daten, Wetterort, Vogelhaus, ein Zugriffsschlüssel für alle.
+   Zwei Layouts: Lukis Entwurf (drei Räume, drei Tage Wetter) und das heutige.
+5. **Android:** dieselbe App, dieselbe Version wie iOS.
+6. **App Store und Google Play:** Datenschutzerklärung, Store-Texte, Bilder,
+   Prüfung. Erst wenn 4 und 5 stehen.
+7. **Web-Dashboard abschalten**, Server für das E-Ink-Bild behalten.
 
 Zurückgestellt: **Schnittstelle zu Piepmatz.** Die Nestbude läuft dort
 seit Dezember 2026.

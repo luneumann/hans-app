@@ -47,14 +47,18 @@ tun.
 - Mitteilung, wenn ein Sparrow ausfällt
 
 **E-Ink-Dashboard**
-- Display einrichten und mit der Wohnung verbinden
+- Display aus der App einrichten und mit der Wohnung verbinden
 - Räume und Wetterort wählen
+- Eins von zwei Layouts wählen
 
 **Haushalt**
 - Anmelden mit einem Code per E-Mail, ohne Passwort
 - Freunde registrieren sich selbst, auf demselben Weg
 - Weitere Personen einladen und wieder entfernen
 - Sparrow entfernen, Konto und Daten löschen
+
+**Plattformen**
+- iOS und Android, beide mit derselben Version
 
 **Für Luki**
 - Gerätestatus aller Sparrows: online, Akkustand, WLAN-Signal, Firmware-Version
@@ -64,9 +68,6 @@ tun.
 ### P1: Danach
 - Lüften-Hinweise aus Innen- und Außenwerten
 - Vogelzahlen aus Piepmatz auf dem E-Ink-Dashboard
-
-### P2: Zukunft
-- Android
 
 ## Anti-Features
 
@@ -101,11 +102,11 @@ alten Sparrows messen weiter, bis sie umgebaut sind.
 
 | Teil | Entscheidung | Begründung |
 |---|---|---|
-| App | Expo, nur iOS | Wie Piepmatz, Einrichtung und Einladungen als Vorlage |
+| App | Expo, iOS und Android | Wie Piepmatz, Einrichtung und Einladungen als Vorlage |
 | Datenbank und Konten | Bestehendes Supabase-Projekt | Gehört seit dem Ende von ORBIT allein Hans |
 | E-Ink-Bild | Bestehender Nuxt-Server auf Vercel | Erzeugt das Bild schon heute |
 | Sparrow | XIAO ESP32-C3 mit BME280 und Akku | Von der Hardware beschlossen, kann Bluetooth |
-| Verteilung | TestFlight | Reicht für eine kleine Runde |
+| Verteilung | App Store und Google Play, gleichzeitig | Freunde laden die App wie jede andere |
 
 Das Web-Dashboard fällt weg, sobald die App alles kann, was Luki dort nutzt. Der
 Server bleibt.
@@ -113,8 +114,8 @@ Server bleibt.
 ## Externe Abhängigkeiten
 
 - **Supabase:** kostenlos bis 500 MB Datenbank
-- **Apple:** TestFlight-Builds laufen nach 90 Tagen ab. Wird der Build nicht
-  erneuert, können Freunde die App nicht mehr öffnen. Die Sparrows messen weiter.
+- **Apple:** Developer-Konto, Prüfung jeder Version. TestFlight nur noch zum Testen.
+- **Google Play:** eigenes Entwicklerkonto, Prüfung jeder Version.
 - **Expo:** Push-Mitteilungen
 - **E-Mail-Versand** für die Anmeldecodes, Anbieter offen
 - **Bauteile:** Ohne ESP32-C3 lässt sich die WLAN-Einrichtung nicht testen.
@@ -129,7 +130,7 @@ Drei Monate nach dem ersten verschenkten Sparrow (Vorschlag):
 
 ## Nicht in Version 1
 
-Lüften-Hinweise, Vogelzahlen aus Piepmatz, Android, App Store, Verkauf, 5-GHz-WLAN.
+Lüften-Hinweise, Vogelzahlen aus Piepmatz, Verkauf, 5-GHz-WLAN.
 
 ## Offene Fragen
 
@@ -138,4 +139,6 @@ Lüften-Hinweise, Vogelzahlen aus Piepmatz, Android, App Store, Verkauf, 5-GHz-W
 3. Wie kommt das WLAN auf das E-Ink-Dashboard: per App oder anders?
 4. Welcher Dienst verschickt die Anmeldecodes?
 5. Wann gilt ein Sparrow als ausgefallen, ab welchem Akkustand wird gewarnt?
+6. Öffentlich im Store oder nur per Link (Apple „nicht gelistet“, Google
+   geschlossener Test)?
 6. Wie lange bleiben die Stundenwerte?
