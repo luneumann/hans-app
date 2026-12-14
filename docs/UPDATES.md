@@ -38,8 +38,8 @@ Release vor, kommt ein Feld dazu:
   <sha256 hex>
   ```
 
-  Der Sparrow baut diese Zeilen selbst aus den Feldern des Angebots. Die erste
-  Zeile nennt Projekt und Gerät. Signiert wird mit dem zentralen Schlüssel für
+  Der Sparrow baut diese Zeilen selbst aus den Feldern des Angebots. Zeile 1
+  nennt Projekt und Gerätetyp und muss genau `hans-sparrow-fw` lauten. Signiert wird mit dem zentralen Schlüssel für
   alle Projekte von Luki (luki-dev, Abschnitt „Signaturen“). Die erste Zeile
   verhindert, dass eine Signatur aus einem anderen Projekt oder für ein anderes
   Gerät hier gilt. Das Panel bekommt `hans-panel-fw`.
@@ -85,7 +85,8 @@ Update-Stand in der Geräteübersicht der App.
   nur für `luki`. Nach `stable` gibt Luki es mit einem zweiten Schritt frei.
 - `firmware/sparrow/release.sh` (von „Sparrow Code“) baut, signiert am Mac mit
   Touch ID (dasselbe Werkzeug wie bei Vogelhaus) und lädt über eine eigene Edge Function `release` hoch. Die prüft die
-  Signatur selbst und legt die Zeile an. Sie ist mit einem eigenen, eng
+  Signatur selbst gegen dieselben zwei zentralen öffentlichen Schlüssel und legt
+  die Zeile an. Sie ist mit einem eigenen, eng
   begrenzten Token geschützt, nie mit dem Service-Role-Key. Das Skript liest ihn
   mit `security find-generic-password -s hans-release-token -w`. Luki legt ihn
   unter genau diesem Dienstnamen im Schlüsselbund ab.
