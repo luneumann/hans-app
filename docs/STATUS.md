@@ -71,7 +71,7 @@ Laufende Subtasks: keine. Für 1.0.1 ist ein Subtask vorgeschlagen.
 
 ## App
 
-*Stand: 14. Dezember 2026, beschriebener Commit `dd09a10`*
+*Stand: 14. Dezember 2026, beschriebener Commit `767c8c3`*
 
 **PRD steht ([PRD.md](PRD.md)), die Datenbank für mehrere Haushalte ist eingespielt (Migrationen 1 bis 5).** Freunde bekommen Sparrows und
 wahlweise ein E-Ink-Dashboard und richten beides per iPhone-App ein.
@@ -108,5 +108,11 @@ Panel steht alles auf Deutsch. Für Layout 1 wählt man drei Räume, ein
 Draußen-Raum ist immer dabei. Luki hat kein Android-Handy, Bluetooth auf Android
 bleibt bis dahin ungetestet.
 
-Vorgeschlagen, warten auf Start durch Luki: Subtask „E-Ink-Bild je Display, zwei
-Layouts, Migration 8“ und Subtask „Android-App, Datenschutz und Store-Texte“.
+Apple-Mitgliedschaft und Google-Play-Konto hat Luki schon (FloraDex dient als
+Vorlage). Firmware-Updates über den Server: Format mit „Sparrow Code“ abgestimmt
+([UPDATES.md](UPDATES.md)), zentrale Schlüssel aus luki-dev liegen vor. Das Panel
+prüft Signaturen ebenfalls. Die Quick-Start-Karte erzeugt `tools/karte/karte.sh`.
+
+Laufende Subtasks (seit 14. Dezember): „E-Ink-Bild je Display, zwei Layouts,
+Migration 8“, „Android-App, Datenschutz und Store-Texte“, „Firmware-Updates über
+den Server: Serverseite“ (Migration 9).
