@@ -23,7 +23,8 @@ Reihenfolge:
    `firmware/sparrow/README.md`.
 3. **Sparrow 1.1, Updates über den Server**, vor dem ersten verschenkten Sparrow.
    Schnittstelle mit Hans - App abgestimmt: Angebot in der Antwort von `device`,
-   Signatur (ECDSA P-256) über Version, Hardware-Revision, Größe und sha256, Haupt- und
+   signiertes Manifest (ECDSA P-256: Release, Version, Hardware-Revision, Größe,
+   sha256, Ziele), Haupt- und
    Ersatzschlüssel, Kanäle `luki`/`stable`, laden nur ab 3,80 V, Rollback per
    Bootloader, Ergebnis wird gemeldet. Format: `docs/UPDATES.md` (schreibt Hans - App).
    Braucht die öffentlichen Schlüssel von Hans - App und die Hardware-Revision von
