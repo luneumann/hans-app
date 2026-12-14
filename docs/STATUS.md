@@ -63,7 +63,7 @@ Laufende Subtasks: keine. Für die Abweichungen ist ein Subtask vorgeschlagen.
 
 ## App
 
-*Stand: 12. Dezember 2026, beschriebener Commit `705d04b`*
+*Stand: 14. Dezember 2026, beschriebener Commit `dd09a10`*
 
 **PRD steht ([PRD.md](PRD.md)), die Datenbank für mehrere Haushalte ist eingespielt (Migrationen 1 bis 5).** Freunde bekommen Sparrows und
 wahlweise ein E-Ink-Dashboard und richten beides per iPhone-App ein.
@@ -91,4 +91,14 @@ neue Board mit der neuen Firmware. Die App prüft beim Hinzufügen selbst, ob
 BOOT 6 s halten bis Firmware 1.0.1.
 `wifi_failed` ist ein Endzustand: Die App hört auf zu fragen und bietet `again` an. Entfernen eines Sparrows fehlt in der App noch.
 
-Laufende Subtasks: keine.
+Mit Luki geklärt (14. Dezember, über den Projektleiter): Android und die Stores
+kommen in Version 1. iOS und Android erscheinen mit derselben Version.
+Verteilung nur per Link (Apple „nicht gelistet“, Google interner oder
+geschlossener Test). Das E-Ink-Panel wird aus der App eingerichtet. Es gibt zwei
+Layouts: Lukis Entwurf ist Layout 1, das heutige Layout ist Layout 2. Auf dem
+Panel steht alles auf Deutsch. Für Layout 1 wählt man drei Räume, ein
+Draußen-Raum ist immer dabei. Luki hat kein Android-Handy, Bluetooth auf Android
+bleibt bis dahin ungetestet.
+
+Vorgeschlagen, warten auf Start durch Luki: Subtask „E-Ink-Bild je Display, zwei
+Layouts, Migration 8“ und Subtask „Android-App, Datenschutz und Store-Texte“.
