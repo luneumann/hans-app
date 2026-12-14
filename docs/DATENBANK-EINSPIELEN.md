@@ -111,6 +111,42 @@ from (values ('hans.register_sparrow(uuid,uuid,text,text,text,boolean)')) v(f);
 Richtig ist `app` = true und `anonym` = false. Damit die App die Funktion erreicht, muss
 `hans` unter **Settings → API → Exposed schemas** stehen (wie in Schritt 8).
 
+## 10. Firmware-Updates
+
+Braucht Schritt 9, Schritt 7 darf offen bleiben. Migration 8 ist unabhängig davon.
+`20261214000900_firmware_updates.sql` einspielen. Sie legt den privaten Bucket
+`hans-firmware` an und setzt alle Geräte in Haushalten, in denen ein Admin Mitglied ist,
+auf den Kanal `luki`, alle übrigen auf `stable`. Dann prüfen:
+
+```sql
+select (select public from storage.buckets where id = 'hans-firmware') as bucket_oeffentlich,
+       has_table_privilege('authenticated', 'hans.firmware_releases', 'select') as releases_lesbar,
+       has_function_privilege('service_role', 'hans.device_report(uuid,text,jsonb)', 'execute') as annahme,
+       (select string_agg(channel || ': ' || n, ', ' order by channel)
+          from (select channel, count(*) n from hans.household_devices group by 1) k) as kanaele;
+```
+
+Richtig ist `bucket_oeffentlich` = false, `releases_lesbar` = false, `annahme` = true. Unter
+`kanaele` stehen Lukis Geräte bei `luki`. Fehlt ein eigenes Gerät dort, in der App angemeldet
+als Admin oder hier:
+
+```sql
+update hans.household_devices set channel = 'luki' where id = 'GERAETE-ID';
+```
+
+Danach beide Functions neu ausrollen und den Release-Token anlegen, wie in
+[UPDATES.md](UPDATES.md) unter „Release-Token“ beschrieben:
+
+```bash
+npx supabase functions deploy device --use-api --project-ref PROJEKT-KENNUNG
+```
+
+```bash
+npx supabase functions deploy release --use-api --project-ref PROJEKT-KENNUNG
+```
+
+Rückweg: Der Bucket bleibt stehen, er lässt sich nur unter **Storage** im Dashboard löschen.
+
 ## Rückweg
 
 Dateien gleichen Namens aus `supabase/rollback/`, in **umgekehrter** Reihenfolge, nur für
