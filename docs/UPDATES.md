@@ -38,15 +38,20 @@ Release vor, kommt ein Feld dazu:
   <sha256 hex>
   ```
 
-  Der Sparrow baut diese Zeilen selbst aus den Feldern des Angebots.
+  Der Sparrow baut diese Zeilen selbst aus den Feldern des Angebots. Die erste
+  Zeile nennt Projekt und Gerät. Signiert wird mit dem zentralen Schlüssel für
+  alle Projekte von Luki (luki-dev, Abschnitt „Signaturen“). Die erste Zeile
+  verhindert, dass eine Signatur aus einem anderen Projekt oder für ein anderes
+  Gerät hier gilt. Das Panel bekommt `hans-panel-fw`.
 - `url`: signierte Download-URL aus einem privaten Bucket, etwa 15 Minuten
   gültig. Nicht signiert.
 - Fehlt `update`, gibt es nichts. Es gibt keine eigene Abfrage.
 
 ## Prüfung auf dem Gerät
 
-1. Signatur über die oben gebauten Zeilen, gegen einen von zwei öffentlichen
-   Schlüsseln in der Firmware (Haupt- und Ersatzschlüssel).
+1. Signatur über die oben gebauten Zeilen, gegen einen der zwei zentralen
+   öffentlichen Schlüssel in der Firmware (Haupt- und Ersatzschlüssel). Andere
+   erste Zeilen als `hans-sparrow-fw` gibt es für den Sparrow nicht.
 2. Annehmen nur, wenn `hw` die eigene ist und `version` höher als die laufende.
    Versionen werden Teil für Teil als Zahl verglichen (1.10.0 > 1.9.0), auf
    Gerät und Server gleich.
@@ -86,11 +91,20 @@ Update-Stand in der Geräteübersicht der App.
   unter genau diesem Dienstnamen im Schlüsselbund ab.
 - Die Migration dafür spielt Luki selbst ein.
 
+## Schlüssel
+
+Es gilt die Regel aus luki-dev, Abschnitt „Signaturen“: ein zentraler Schlüssel
+für alle Projekte, kein eigener für Hans.
+
+- Hauptschlüssel in der Secure Enclave von Lukis Mac. Jede Signatur bestätigt
+  Luki mit Touch ID, nie Claude.
+- Ersatzschlüssel verschlüsselt in Lukis Google Drive. Claude fragt nie nach dem
+  Passwort.
+- In die Firmware kommen die beiden öffentlichen Schlüssel. Sie sind noch nicht
+  angelegt. Bis dahin baut die Firmware mit Platzhaltern.
+
 ## Offen
 
-- Eigener Signaturschlüssel für Hans, getrennt von Vogelhaus (Vorschlag beider
-  Seiten: ja). Entscheidung über den Projektleiter. Danach gehen die zwei
-  öffentlichen Schlüssel (PEM) an „Sparrow Code“.
 - Panel: ESPHome prüft beim Update über HTTP keine Signatur. Entweder eine kleine
   eigene Erweiterung, die wie oben prüft, oder nur HTTPS mit Prüfsumme.
   Entscheidung über den Projektleiter.
