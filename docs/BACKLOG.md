@@ -23,8 +23,9 @@ Reihenfolge:
    `firmware/sparrow/README.md`.
 3. **Sparrow 1.1, Updates über den Server**, vor dem ersten verschenkten Sparrow.
    Schnittstelle mit Hans - App abgestimmt: Angebot in der Antwort von `device`,
-   signiertes Manifest (ECDSA P-256, eigener Hans-Schlüssel plus Ersatz), Freigabe je
-   Gerät, laden nur ab 3,80 V, Rollback per Bootloader, Ergebnis wird gemeldet.
+   Signatur (ECDSA P-256) über Version, Hardware-Revision, Größe und sha256, Haupt- und
+   Ersatzschlüssel, Kanäle `luki`/`stable`, laden nur ab 3,80 V, Rollback per
+   Bootloader, Ergebnis wird gemeldet. Format: `docs/UPDATES.md` (schreibt Hans - App).
    Braucht die öffentlichen Schlüssel von Hans - App und die Hardware-Revision von
    Hans - Hardware. Jeder Sparrow, der das Haus verlässt, bekommt mindestens 1.1.
 4. **Beim Laden „lädt“ statt Prozent melden**, falls erkennbar (Hinweis von Hardware:
