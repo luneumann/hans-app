@@ -59,10 +59,13 @@ Geräte-ID und Schlüssel selbst, WLAN kommt per Bluetooth aus der App. Build un
   an, Punkt 2 die Firmware. Punkt 3 (unter 3,30 V keine Einrichtung) bleibt so: Hans -
   Hardware hat 3,30 V / 3,45 V und die Sperre bestätigt, an USB-C fällt sie weg.
 
-- Der Name `Sparrow XXXX` kommt auf einen Zettel in der Box, außen wird nur die
-  Hardware-Revision graviert (Luki, 13. Dezember). Kommt mit 1.0.1.
+- Der Name `Sparrow XXXX` steht auf einer gedruckten Quick-Start-Karte in der Box
+  (Text und PDF: Hans - App), außen wird nur die Hardware-Revision graviert. Die
+  Schritte der Karte sind gegen die Firmware geprüft. Texte kommen mit 1.0.1.
 - Updates über den Server: Luki will sie vor dem ersten verschenkten Sparrow. Mit Hans -
-  App am 14. Dezember als Sparrow 1.1 abgestimmt, siehe BACKLOG.
+  App am 14. Dezember als Sparrow 1.1 abgestimmt, Format in
+  [UPDATES.md](UPDATES.md). Signiert wird mit dem zentralen Schlüssel aus luki-dev,
+  den Luki noch anlegen muss.
 
 Laufende Subtasks: keine. Für 1.0.1 ist ein Subtask vorgeschlagen.
 

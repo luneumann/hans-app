@@ -17,8 +17,8 @@ Reihenfolge:
 ## Sparrow
 
 1. **Sparrow 1.0.1:** BOOT ab dem Start, `wifi_failed` endgültig, Protokoll an die App
-   angleichen (Anfragen nacheinander, leerer Akku, `again`), Name auf den Zettel in der
-   Box statt aufs Gehäuse. Karte vorgeschlagen.
+   angleichen (Anfragen nacheinander, leerer Akku, `again`), Name auf die
+   Quick-Start-Karte in der Box statt aufs Gehäuse. Subtask vorgeschlagen.
 2. **Erster Test am Board**, gemeinsam mit Hardware-Schritt 1: Prüfliste in
    `firmware/sparrow/README.md`.
 3. **Sparrow 1.1, Updates über den Server**, vor dem ersten verschenkten Sparrow.
@@ -27,7 +27,8 @@ Reihenfolge:
    Ersatzschlüssel, Kanäle `luki`/`stable`, laden nur ab 3,80 V, Rollback per
    Bootloader, Ergebnis wird gemeldet. Format: `docs/UPDATES.md` (schreibt Hans - App).
    Schlüssel: die zwei zentralen aus luki-dev (noch nicht angelegt), `flash.sh`
-   verweigert Platzhalter. Braucht die Hardware-Revision von Hans - Hardware. Jeder Sparrow, der das Haus verlässt, bekommt mindestens 1.1.
+   verweigert Platzhalter und gibt am Ende den Befehl für die Quick-Start-Karte aus
+   (Werkzeug von Hans - App). Braucht die Hardware-Revision von Hans - Hardware. Jeder Sparrow, der das Haus verlässt, bekommt mindestens 1.1.
 4. **Beim Laden „lädt“ statt Prozent melden**, falls erkennbar (Hinweis von Hardware:
    die Ladespannung täuscht zu viel Akku vor).
 
