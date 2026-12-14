@@ -27,8 +27,9 @@ Reihenfolge:
    Ersatzschlüssel, Kanäle `luki`/`stable`, laden nur ab 3,80 V, Rollback per
    Bootloader, Ergebnis wird gemeldet. Format: `docs/UPDATES.md` (schreibt Hans - App).
    Schlüssel: die zwei zentralen aus luki-dev (noch nicht angelegt), `flash.sh`
-   verweigert Platzhalter und gibt am Ende den Befehl für die Quick-Start-Karte aus
-   (Werkzeug von Hans - App). Braucht die Hardware-Revision von Hans - Hardware. Jeder Sparrow, der das Haus verlässt, bekommt mindestens 1.1.
+   verweigert Platzhalter und gibt am Ende den Befehl für die Quick-Start-Karte aus:
+   `tools/karte/karte.sh "Sparrow XXXX"` (liegt auf `main`, Pfad ab Repo-Wurzel, weil
+   `flash.sh` in `firmware/sparrow/` läuft). Braucht die Hardware-Revision von Hans - Hardware. Jeder Sparrow, der das Haus verlässt, bekommt mindestens 1.1.
 4. **Beim Laden „lädt“ statt Prozent melden**, falls erkennbar (Hinweis von Hardware:
    die Ladespannung täuscht zu viel Akku vor).
 
