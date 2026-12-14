@@ -18,15 +18,14 @@
 
 namespace {
 
-enum class Phase { Waiting, Connecting, WrongPassword, NetworkNotFound, WifiFailed, Checking, Online, NoInternet, ServerUnreachable };
-const char* const PHASE_NAMES[] = {"waiting", "connecting", "wrong_password", "network_not_found", "wifi_failed",
-                                   "checking", "online", "no_internet", "server_unreachable"};
+using core::Phase;
 
-std::atomic<Phase> phase{Phase::Waiting};
-std::atomic<uint32_t> phaseSince{0};
+// Alle Zustandswechsel unter dieser Sperre: Die Ereignisse des Provisioning-Managers kommen aus
+// dessen Ereignisschleife, Frist und Internetprüfung aus der Hauptschleife.
+portMUX_TYPE lock = portMUX_INITIALIZER_UNLOCKED;
+core::SetupAttempt attempt(SETUP_CONNECT_S * 1000);
 std::atomic<bool> needsReset{false};
 std::atomic<bool> gotIp{false};
-std::atomic<bool> saved{false};
 std::atomic<int> endAction{0};  // 1 = fertig, 2 = von vorn
 wifi_sta_config_t received;     // nur aus der Ereignisschleife beschrieben
 std::string infoJson;
@@ -34,10 +33,22 @@ std::string infoJson;
 constexpr uint32_t MAGIC = 0x48414e53;
 RTC_NOINIT_ATTR uint32_t setupRequest;
 
-void setPhase(Phase p) {
-  phase = p;
-  phaseSince = millis();
-  Serial.printf("[Einrichtung] %s\n", PHASE_NAMES[(int)p]);
+Phase currentPhase() {
+  taskENTER_CRITICAL(&lock);
+  Phase p = attempt.phase();
+  taskEXIT_CRITICAL(&lock);
+  return p;
+}
+
+// Führt einen Wechsel unter der Sperre aus und meldet ihn, wenn er gezählt hat
+template <typename F>
+bool change(F f) {
+  taskENTER_CRITICAL(&lock);
+  bool changed = f(millis());
+  Phase p = attempt.phase();
+  taskEXIT_CRITICAL(&lock);
+  if (changed) Serial.printf("[Einrichtung] %s\n", core::phaseName(p));
+  return changed;
 }
 
 void onProvEvent(void*, esp_event_base_t, int32_t event, void* data) {
@@ -45,22 +56,24 @@ void onProvEvent(void*, esp_event_base_t, int32_t event, void* data) {
     case WIFI_PROV_CRED_RECV:
       received = *(wifi_sta_config_t*)data;
       gotIp = false;
-      setPhase(Phase::Connecting);
+      change([](uint32_t now) { attempt.credentials(now); return true; });
       break;
-    case WIFI_PROV_CRED_FAIL:
+    case WIFI_PROV_CRED_FAIL: {
+      bool wrong = *(wifi_prov_sta_fail_reason_t*)data == WIFI_PROV_STA_AUTH_ERROR;
       gotIp = false;
-      setPhase(*(wifi_prov_sta_fail_reason_t*)data == WIFI_PROV_STA_AUTH_ERROR ? Phase::WrongPassword
-                                                                              : Phase::NetworkNotFound);
-      needsReset = true;
+      // Nach wifi_failed zählt die Meldung nicht mehr, der Manager bleibt dann wie er ist
+      if (change([wrong](uint32_t now) { return attempt.rejected(wrong, now); })) needsReset = true;
       break;
+    }
     case WIFI_PROV_CRED_SUCCESS: {
+      // Nach wifi_failed nichts speichern: Die Frist ist um, die App hat schon aufgegeben
+      if (!change([](uint32_t now) { return attempt.connected(now); })) break;
       // Erst jetzt speichern: Ein Fehlversuch beim WLAN-Wechsel lässt die alten Daten stehen
       WifiCreds c = {};
       memcpy(c.ssid, received.ssid, 32);
       memcpy(c.pass, received.password, 64);
-      saved = saveWifi(c);
-      setPhase(saved ? Phase::Checking : Phase::WifiFailed);
-      gotIp = saved.load();
+      if (saveWifi(c)) gotIp = true;
+      else change([](uint32_t now) { attempt.saveFailed(now); return true; });
       break;
     }
   }
@@ -79,7 +92,7 @@ esp_err_t onInfo(uint32_t, const uint8_t*, ssize_t, uint8_t** out, ssize_t* outl
 }
 
 esp_err_t onStatus(uint32_t, const uint8_t*, ssize_t, uint8_t** out, ssize_t* outlen, void*) {
-  return reply(out, outlen, std::string("{\"state\":\"") + PHASE_NAMES[(int)phase.load()] + "\"}");
+  return reply(out, outlen, std::string("{\"state\":\"") + core::phaseName(currentPhase()) + "\"}");
 }
 
 esp_err_t onEnd(uint32_t, const uint8_t* in, ssize_t len, uint8_t** out, ssize_t* outlen, void*) {
@@ -156,20 +169,26 @@ void runSetup() {
 
   while (millis() - start < window && !endAction) {
     if (needsReset.exchange(false)) wifi_prov_mgr_reset_sm_state_on_failure();  // neuer Versuch möglich
-    Phase p = phase;
+    Phase p = currentPhase();
     if (p == Phase::Connecting && !extended) {  // wer gerade tippt, wird nicht abgehängt
       window += 5 * 60 * 1000;
       extended = true;
     }
-    if (p == Phase::Connecting && millis() - phaseSince > SETUP_CONNECT_S * 1000) setPhase(Phase::WifiFailed);
+    if (change([](uint32_t now) { return attempt.expired(now); })) {
+      // Den Versuch wirklich beenden. esp_wifi_disconnect() genügt nicht: Der Manager verbindet
+      // nach jeder Trennung ohne Passwort- oder Netzfehler sofort neu. Ohne laufenden Funk
+      // scheitert dieser Versuch, und neue Ereignisse dieses Versuchs gibt es nicht mehr.
+      gotIp = false;
+      esp_wifi_stop();
+      continue;
+    }
     bool retry = p == Phase::NoInternet || p == Phase::ServerUnreachable;
     if (gotIp && (p == Phase::Checking || (retry && millis() - lastCheck > 10000))) {
       Reach r = checkServer();
       lastCheck = millis();
+      Phase result = r == Reach::Online ? Phase::Online : r == Reach::NoInternet ? Phase::NoInternet : Phase::ServerUnreachable;
       // Während der Prüfung kann die Verbindung abgerissen sein
-      if (gotIp)
-        setPhase(r == Reach::Online ? Phase::Online
-                                    : r == Reach::NoInternet ? Phase::NoInternet : Phase::ServerUnreachable);
+      if (gotIp) change([result](uint32_t now) { return attempt.checked(result, now); });
     }
     if (millis() - lastLine > 5000) {
       Serial.printf("HANS %s %s einrichtungsbereit\n", name.c_str(), FIRMWARE_VERSION);

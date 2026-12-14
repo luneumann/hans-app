@@ -101,4 +101,54 @@ enum class Start { Measure, Setup, SleepShort, SleepForever };
 // ready: WLAN-Daten und Identität sind gespeichert
 Start decideStart(Reset reset, bool ready, bool bootHeld, bool setupRequested);
 
+// BOOT nach RESET, gezählt ab dem Start der Firmware. Während des Resets selbst entscheidet
+// GPIO9 über den Flash-Modus, deshalb heißt es: RESET loslassen, dann BOOT halten.
+// Ein Druck, der im Fenster beginnt, darf noch zu Ende gehalten werden.
+class BootButton {
+ public:
+  enum class Result { Waiting, Held, TimedOut };
+  BootButton(uint32_t startMs, uint32_t windowMs, uint32_t holdMs)
+      : start_(startMs), window_(windowMs), hold_(holdMs) {}
+  Result update(uint32_t nowMs, bool pressed);
+
+ private:
+  uint32_t start_, window_, hold_;
+  bool down_ = false;
+  uint32_t downSince_ = 0;
+};
+
+// ── Einrichtung ────────────────────────────────────────────────────────────
+// Zustände für hans-status, Namen wie im Protokoll (docs/SPARROW-EINRICHTUNG.md)
+enum class Phase { Waiting, Connecting, WrongPassword, NetworkNotFound, WifiFailed, Checking, Online, NoInternet, ServerUnreachable };
+const char* phaseName(Phase p);
+
+// Ein WLAN-Versuch während der Einrichtung. Entscheidet, welche Meldung von Espressifs
+// Provisioning-Manager noch zählt: Nach Ablauf der Frist ist wifi_failed endgültig, spätere
+// Erfolgs- oder Fehlermeldungen desselben Versuchs ändern nichts mehr. Erst neue WLAN-Daten
+// beginnen einen neuen Versuch. Nicht threadsicher, der Aufrufer sperrt.
+class SetupAttempt {
+ public:
+  explicit SetupAttempt(uint32_t connectLimitMs) : limit_(connectLimitMs) {}
+  Phase phase() const { return phase_; }
+
+  // Neue WLAN-Daten: neuer Versuch, gleich aus welchem Zustand
+  void credentials(uint32_t now);
+  // WLAN steht. true: zählt, jetzt speichern und das Internet prüfen (Zustand checking)
+  bool connected(uint32_t now);
+  // Verbindung abgelehnt. true: zählt, der Manager darf für einen neuen Versuch zurückgesetzt werden
+  bool rejected(bool wrongPassword, uint32_t now);
+  // true genau einmal, wenn die Frist abgelaufen ist: Verbindungsversuch jetzt abbrechen
+  bool expired(uint32_t now);
+  // Speichern nach connected() ist fehlgeschlagen
+  void saveFailed(uint32_t now);
+  // Ergebnis der Internetprüfung, zählt nur nach einem gezählten connected()
+  bool checked(Phase result, uint32_t now);
+
+ private:
+  void set(Phase p, uint32_t now) { phase_ = p; since_ = now; }
+  uint32_t limit_;
+  Phase phase_ = Phase::Waiting;
+  uint32_t since_ = 0;
+};
+
 }  // namespace core

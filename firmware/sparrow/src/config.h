@@ -3,13 +3,14 @@
 #include <driver/adc.h>
 #include <driver/gpio.h>
 
-#define FIRMWARE_VERSION "1.0.0"
+#define FIRMWARE_VERSION "1.0.1"
 
 constexpr uint32_t INTERVAL_S = 5 * 60;             // Messintervall
 constexpr uint32_t LOW_BATTERY_SLEEP_S = 6 * 3600;  // Akku leer: so lange schlafen, ohne zu funken
 constexpr uint32_t SETUP_WINDOW_S = 10 * 60;        // so lange ist die Einrichtung offen
 constexpr uint32_t SETUP_CONNECT_S = 45;            // so lange darf der WLAN-Versuch dabei dauern
-constexpr uint32_t BOOT_WINDOW_MS = 10 * 1000;      // nach RESET: so lange auf BOOT warten
+constexpr uint32_t BOOT_WINDOW_MS = 10 * 1000;      // nach RESET: so lange auf BOOT warten, ab Start
+constexpr uint32_t HELLO_EVERY_MS = 500;            // nach RESET: Abstand der Zeilen für flash.sh
 constexpr uint32_t BOOT_HOLD_MS = 2 * 1000;         // so lange BOOT halten
 constexpr uint32_t MAX_AWAKE_S = 60;                // Notbremse im Messbetrieb
 constexpr size_t BUFFER_SIZE = 500;                 // Messungen ohne WLAN, bei 5 min rund 41 Stunden
