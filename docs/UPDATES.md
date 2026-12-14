@@ -48,6 +48,8 @@ Release vor, kommt ein Feld dazu:
 1. Signatur über die oben gebauten Zeilen, gegen einen von zwei öffentlichen
    Schlüsseln in der Firmware (Haupt- und Ersatzschlüssel).
 2. Annehmen nur, wenn `hw` die eigene ist und `version` höher als die laufende.
+   Versionen werden Teil für Teil als Zahl verglichen (1.10.0 > 1.9.0), auf
+   Gerät und Server gleich.
    Ein übernommener Server kann so weder zurückstufen noch ein Image für eine
    andere Revision anbieten.
 3. Nur ab 3,80 V gemessen. An USB liegt die Spannung immer darüber.
