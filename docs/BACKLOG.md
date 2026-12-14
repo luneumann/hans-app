@@ -37,10 +37,18 @@ Anforderungen in [PRD.md](PRD.md). Reihenfolge, noch nicht bestätigt:
 4. **E-Ink-Dashboard je Haushalt, aus der App eingerichtet.** Heute fest auf
    Lukis Wohnung: Daten, Wetterort, Vogelhaus, ein Zugriffsschlüssel für alle.
    Zwei Layouts: Lukis Entwurf (drei Räume, drei Tage Wetter) und das heutige.
+   Die neue Panel-Firmware (einmal per USB) bringt gleich Updates über den Server
+   mit, nur geprüfte, signierte Images. Erst Lukis Panel, dann die Freunde.
+   Danach muss kein Panel mehr ans Kabel.
 5. **Android:** dieselbe App, dieselbe Version wie iOS.
 6. **App Store und Google Play:** Datenschutzerklärung, Store-Texte, Bilder,
    Prüfung. Erst wenn 4 und 5 stehen.
-7. **Web-Dashboard abschalten**, Server für das E-Ink-Bild behalten.
+7. **Firmware-Updates über den Server, Serverseite:** Wo die Images liegen,
+   welches Gerät welche Version bekommt, Freigabe und Signatur, Version in der
+   Geräteübersicht. Für Sparrows und Panel. Geräteseite der Sparrows baut
+   „Sparrow Code“, Schnittstelle mit ihm abgestimmt. Vorlage: Fern-Updates im
+   Projekt Vogelhaus, nur ansehen.
+8. **Web-Dashboard abschalten**, Server für das E-Ink-Bild behalten.
 
 Zurückgestellt: **Schnittstelle zu Piepmatz.** Die Nestbude läuft dort
 seit Dezember 2026.
