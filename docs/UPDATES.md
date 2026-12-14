@@ -104,8 +104,11 @@ für alle Projekte, kein eigener für Hans.
 - In die Firmware kommen die beiden öffentlichen Schlüssel. Sie sind noch nicht
   angelegt. Bis dahin baut die Firmware mit Platzhaltern.
 
-## Offen
+## Panel
 
-- Panel: ESPHome prüft beim Update über HTTP keine Signatur. Entweder eine kleine
-  eigene Erweiterung, die wie oben prüft, oder nur HTTPS mit Prüfsumme.
-  Entscheidung über den Projektleiter.
+Entschieden (14. Dezember, Luki über den Projektleiter): Das Panel prüft die
+Signatur seiner Updates genauso wie der Sparrow, mit denselben zentralen
+Schlüsseln und der ersten Zeile `hans-panel-fw`. Dafür bekommt die
+ESPHome-Firmware eine kleine eigene Erweiterung. Gebaut wird das mit Schritt 4
+(Panel aus der App einrichten). Geht es in ESPHome nicht sauber, wird vorher über
+den Projektleiter neu entschieden.

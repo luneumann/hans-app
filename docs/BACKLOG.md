@@ -45,7 +45,8 @@ Anforderungen in [PRD.md](PRD.md). Reihenfolge, noch nicht bestätigt:
    Lukis Wohnung: Daten, Wetterort, Vogelhaus, ein Zugriffsschlüssel für alle.
    Zwei Layouts: Lukis Entwurf (drei Räume, drei Tage Wetter) und das heutige.
    Die neue Panel-Firmware (einmal per USB) bringt gleich Updates über den Server
-   mit, nur geprüfte, signierte Images. Erst Lukis Panel, dann die Freunde.
+   mit, nur signierte Images, geprüft von einer eigenen ESPHome-Erweiterung
+   (`docs/UPDATES.md`). Erst Lukis Panel, dann die Freunde.
    Danach muss kein Panel mehr ans Kabel.
 5. **Android:** dieselbe App, dieselbe Version wie iOS.
 6. **App Store und Google Play:** Datenschutzerklärung, Store-Texte, Bilder,
