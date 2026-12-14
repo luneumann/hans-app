@@ -42,7 +42,7 @@ const NETS: Net[] = [
   { ssid: "Firmennetz", signal: 30, sec: "unsupported" },
 ];
 
-/** Alle Sparrows, die es in der Probe gibt. Die Namen stehen sonst auf dem Zettel in der Box. */
+/** Alle Sparrows, die es in der Probe gibt. Die Namen stehen sonst auf der Karte in der Box. */
 const SPARROWS = ["Sparrow A3F2", "Sparrow 7C1E", "Sparrow 04B9", "Sparrow E85D"];
 const FOREIGN = "Sparrow FFFF";
 
