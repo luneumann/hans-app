@@ -16,12 +16,9 @@ Reihenfolge:
 
 ## Sparrow
 
-1. **Sparrow 1.0.1:** BOOT ab dem Start, `wifi_failed` endgültig, Protokoll an die App
-   angleichen (Anfragen nacheinander, leerer Akku, `again`), Name auf die
-   Quick-Start-Karte in der Box statt aufs Gehäuse. Subtask vorgeschlagen.
-2. **Erster Test am Board**, gemeinsam mit Hardware-Schritt 1: Prüfliste in
+1. **Erster Test am Board**, gemeinsam mit Hardware-Schritt 1: Prüfliste in
    `firmware/sparrow/README.md`.
-3. **Sparrow 1.1, Updates über den Server**, vor dem ersten verschenkten Sparrow.
+2. **Sparrow 1.1, Updates über den Server**, vor dem ersten verschenkten Sparrow.
    Schnittstelle mit Hans - App abgestimmt: Angebot in der Antwort von `device`,
    Signatur (ECDSA P-256) über Version, Hardware-Revision, Größe und sha256, Haupt- und
    Ersatzschlüssel, Kanäle `luki`/`stable`, laden nur ab 3,80 V, Rollback per
@@ -30,7 +27,7 @@ Reihenfolge:
    `~/.config/luki-signing/haupt.pem` und `ersatz.pem` (P-256, geprüft), `flash.sh`
    verweigert ein Image ohne sie und gibt am Ende den Befehl für die Quick-Start-Karte aus:
    `tools/karte/karte.sh "Sparrow XXXX"` (liegt auf `main`, Pfad ab Repo-Wurzel, weil
-   `flash.sh` in `firmware/sparrow/` läuft). Braucht die Hardware-Revision von Hans - Hardware. Jeder Sparrow, der das Haus verlässt, bekommt mindestens 1.1.
+   `flash.sh` in `firmware/sparrow/` läuft). Hardware-Revision: `V2.0`. Jeder Sparrow, der das Haus verlässt, bekommt mindestens 1.1.
    Beim Bauen beachten:
    - Die Version im `esp_app_desc_t` kommt sonst aus der Arduino-Bibliothek, der Server
      lehnt das Image dann ab. Eigene Datei mit `esp_app_desc`,
@@ -38,7 +35,7 @@ Reihenfolge:
      (Probebau gelungen, am Board offen).
    - Nach dem ersten Start wach bleiben, bis eine Meldung HTTP 200 bekommt: Tiefschlaf
      vorher löst den Rückfall aus. Bei 429 30 s warten und noch einmal melden.
-4. **Beim Laden „lädt“ statt Prozent melden**, falls erkennbar (Hinweis von Hardware:
+3. **Beim Laden „lädt“ statt Prozent melden**, falls erkennbar (Hinweis von Hardware:
    die Ladespannung täuscht zu viel Akku vor).
 
 ## App

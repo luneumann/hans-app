@@ -45,12 +45,12 @@ Laufende Subtasks: keine.
 
 ## Sparrow
 
-*Stand: 14. Dezember 2026*
+*Stand: 15. Dezember 2026*
 
-**Firmware liegt in `firmware/sparrow/` auf `main`, gepusht, auf einem Board ist sie
+**Firmware 1.0.1 liegt in `firmware/sparrow/` auf `main`, gepusht, auf einem Board ist sie
 noch nie gelaufen.** Ein Image für alle Sparrows: flashen mit `flash.sh`, jeder erzeugt
 Geräte-ID und Schlüssel selbst, WLAN kommt per Bluetooth aus der App. Build und
-16 Tests laufen. Protokoll für die App: [SPARROW-EINRICHTUNG.md](SPARROW-EINRICHTUNG.md).
+24 Tests laufen. Protokoll für die App: [SPARROW-EINRICHTUNG.md](SPARROW-EINRICHTUNG.md).
 
 - Server: Edge Function `device` ist seit 11. Dezember live. Migration 7
   (`register_sparrow`) ist eingespielt, kein QR-Code.
@@ -61,14 +61,17 @@ Geräte-ID und Schlüssel selbst, WLAN kommt per Bluetooth aus der App. Build un
 
 - Der Name `Sparrow XXXX` steht auf einer gedruckten Quick-Start-Karte in der Box
   (Text und PDF: Hans - App), außen wird nur die Hardware-Revision graviert. Die
-  Schritte der Karte sind gegen die Firmware geprüft. Texte kommen mit 1.0.1.
+  Schritte der Karte sind gegen die Firmware geprüft.
 - Updates über den Server: Luki will sie vor dem ersten verschenkten Sparrow. Mit Hans -
   App am 14. Dezember als Sparrow 1.1 abgestimmt, Format in
   [UPDATES.md](UPDATES.md). Signiert wird mit dem zentralen Schlüssel aus luki-dev,
   die öffentlichen Schlüssel liegen bereit.
 
-Laufende Subtasks: keine. 1.0.1 ist fertig und geprüft (24 Tests, Build), liegt auf
-`claude/happy-torvalds-349f36` und wartet auf Lukis Freigabe zum Zusammenführen.
+- 1.0.1 (Freigabe Luki, 15. Dezember): BOOT zählt ab dem Start, 2 s halten im Fenster
+  von 10 s. `wifi_failed` ist endgültig, weiter nur mit `again`. Am Board offen: BOOT
+  direkt nach RESET, zweites `apply` nach `wifi_failed`, Dauer der Internetprüfung.
+
+Laufende Subtasks: keine. Sparrow 1.1 ist vorbereitet und wartet auf Lukis Start.
 
 ## App
 
