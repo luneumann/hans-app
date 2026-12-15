@@ -56,7 +56,7 @@ select hans.copy_legacy_history();
 
 ## 6. Prüfen
 
-- Web-Dashboard öffnen: Werte wie vorher, nach 5 Minuten neue.
+- App öffnen: Werte wie vorher, nach 5 Minuten neue.
 - E-Ink-Bild: aktualisiert sich, Vogelzahl ist da.
 - Neue Werte kommen auch in der neuen Tabelle an:
 

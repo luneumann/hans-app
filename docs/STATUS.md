@@ -136,4 +136,8 @@ auf `main` (`9d3dde2`). Migration 8 und der Wetterort sind eingespielt (15. Deze
 zwei Räume plus Draußen und die Wäsche-Regel hat Luki abgenommen. Ungetestet: echtes
 Supabase, echtes Panel, echte Wetterabfrage. Danach: Panel aus der App einrichten.
 
-Zurzeit läuft kein App-Subtask.
+Das Web-Dashboard ist weg (15. Dezember, `ff14333`), weil Luki es nicht mehr nutzt.
+Unter `/` steht eine schlichte Startseite, Suchmaschinen sind ausgesperrt. Letzter
+Stand mit Dashboard: `c3ca705`.
+
+Laufender Subtask: Android-Build in „Android-App, Datenschutz und Store-Texte“.
