@@ -10,9 +10,9 @@ import { mayEdit, roomOptions, shownRooms } from "@/lib/panel/panel";
 import { useStore } from "@/lib/store";
 import { color } from "@/lib/theme";
 
-const TITLE = { room: "Panel umstellen", layout: "Layout", place: "Wetterort" };
+const TITLE = { room: "Panel umstellen", layout: "Layout", rooms: "Räume", place: "Wetterort" };
 
-/** Fenster für eine Einstellung: /panel-edit?id=…&what=room|layout|place */
+/** Fenster für eine Einstellung: /panel-edit?id=…&what=room|layout|rooms|place */
 export default function PanelEdit() {
   const { api } = useBackend();
   const router = useRouter();
@@ -46,7 +46,7 @@ export default function PanelEdit() {
   const options = roomOptions(rooms);
   return (
     <Screen title={TITLE[what]} modal>
-      {what === "layout" && <LayoutForm options={options} layout={panel.layout} rooms={shownRooms(options, panel.rooms)} action="Speichern" busy={busy} error={error} onSave={(l, r) => save(() => api.setPanel(id, l, r))} />}
+      {(what === "layout" || what === "rooms") && <LayoutForm roomsOnly={what === "rooms"} options={options} layout={panel.layout} rooms={shownRooms(options, panel.rooms)} action="Speichern" busy={busy} error={error} onSave={(l, r) => save(() => api.setPanel(id, l, r))} />}
       {what === "place" && <PlaceForm busy={busy} error={error} onPick={(p) => save(() => api.setWeatherPlace(household.id, p))} />}
       {what === "room" && <RoomStep step={{ name: panel.name, outdoor: false, busy, error }} taken={[]} title="Wo steht das Panel?" action="Speichern" indoorOnly onSave={(n) => save(() => api.updateDevice(id, n, false))} />}
     </Screen>

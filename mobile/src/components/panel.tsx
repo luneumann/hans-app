@@ -48,8 +48,9 @@ export function usePanels(home: string | undefined) {
 export function CodeForm({ busy, error, onClaim }: { busy?: boolean; error?: string; onClaim: (code: string) => void }) {
   const { probe } = useBackend();
   const [code, setCode] = useState("");
+  const [sent, setSent] = useState(""); // die Meldung gilt nur für den Code, der geprüft wurde
   const ok = codeReady(code);
-  const go = () => { if (ok && !busy) onClaim(code); };
+  const go = () => { if (!ok || busy) return; setSent(code); onClaim(code); };
   return (
     <View style={{ gap: space.m }}>
       {probe && <Text kind="small" tone="muted">In der Probe gibt es kein Panel. Der Code ist {PROBE_PANEL}.</Text>}
@@ -57,22 +58,22 @@ export function CodeForm({ busy, error, onClaim }: { busy?: boolean; error?: str
         autoComplete="off" textContentType="none" keyboardType={Platform.OS === "android" ? "visible-password" : "ascii-capable"} returnKeyType="go" onSubmitEditing={go}
         style={{ fontFamily: font.mono, fontSize: 28, letterSpacing: 4, textAlign: "center", minHeight: 68 }} />
       {misread(code) && <Text kind="small" tone="muted">I, O, 0 und 1 kommen im Code nicht vor. Schau noch einmal hin.</Text>}
-      <ErrorText>{error}</ErrorText>
+      <ErrorText>{code === sent ? error : ""}</ErrorText>
       <Button title="Weiter" onPress={go} loading={busy} disabled={!ok} />
     </View>
   );
 }
 
-/** Beide Layouts als kleines Bild, bei Layout 1 dazu die Räume. */
-export function LayoutForm({ options, layout: first, rooms: firstRooms, action, busy, error, onSave }: {
-  options: Options; layout: Layout; rooms: string[]; action: string; busy?: boolean; error?: string; onSave: (layout: Layout, rooms: string[]) => void;
+/** Beide Layouts als kleines Bild, bei Layout 1 dazu die Räume. roomsOnly: nur die Räume. */
+export function LayoutForm({ options, layout: first, rooms: firstRooms, action, roomsOnly, busy, error, onSave }: {
+  options: Options; layout: Layout; rooms: string[]; action: string; roomsOnly?: boolean; busy?: boolean; error?: string; onSave: (layout: Layout, rooms: string[]) => void;
 }) {
   const [layout, setLayout] = useState(first);
   const [rooms, setRooms] = useState(firstRooms);
   const missing = layout === 1 ? roomsMissing(options, rooms) : 0;
   return (
     <View style={{ gap: space.xl }}>
-      <View style={{ gap: space.m }} accessibilityRole="radiogroup">
+      {!roomsOnly && <View style={{ gap: space.m }} accessibilityRole="radiogroup">
         {([1, 2] as const).map((l) => {
           const on = l === layout;
           return (
@@ -89,10 +90,9 @@ export function LayoutForm({ options, layout: first, rooms: firstRooms, action, 
             </Pressable>
           );
         })}
-      </View>
+      </View>}
       {layout === 1 && <RoomChoice options={options} rooms={rooms} onChange={setRooms} />}
       <View style={{ gap: space.m }}>
-        {missing > 0 && <Text kind="small" tone="muted">{missing === 1 ? "Wähle noch einen Raum." : `Wähle noch ${missing} Räume.`}</Text>}
         <ErrorText>{error}</ErrorText>
         {/* Ohne vollständige Auswahl bleibt bei Layout 2 die alte stehen */}
         <Button title={action} onPress={() => onSave(layout, roomsMissing(options, rooms) > 0 ? firstRooms : rooms)} loading={busy} disabled={missing > 0} />
@@ -110,7 +110,8 @@ function RoomChoice({ options: o, rooms, onChange }: { options: Options; rooms: 
     return <Text tone="muted">Noch misst kein Sparrow. Sobald einer dazukommt, zeigt das Panel ihn von selbst.</Text>;
   }
   const choice = o.indoor.length > o.slots;
-  const full = roomsMissing(o, rooms) <= 0;
+  const missing = roomsMissing(o, rooms);
+  const full = missing <= 0;
   return (
     <View style={{ gap: space.xl }}>
       {o.indoor.length > 0 && (
@@ -129,12 +130,16 @@ function RoomChoice({ options: o, rooms, onChange }: { options: Options; rooms: 
               })}
             </Card>
           </View>
-          {choice && full && <Text kind="small" tone="muted" style={{ paddingHorizontal: space.xs }}>Zum Tauschen erst einen Raum abwählen.</Text>}
+          {choice && (
+            <Text kind="small" tone="muted" style={{ paddingHorizontal: space.xs }}>
+              {full ? "Zum Tauschen erst einen Raum abwählen." : missing === 1 ? "Wähle noch einen Raum." : `Wähle noch ${missing} Räume.`}
+            </Text>
+          )}
         </View>
       )}
       {o.outdoor.length > 0 && (
         <View>
-          <Label>Draußen, immer dabei</Label>
+          <Label>{o.outdoor.length > 1 ? "Einer draußen" : "Draußen, immer dabei"}</Label>
           <Card>
             {o.outdoor.map((r, i) => {
               const on = rooms.includes(r.id);

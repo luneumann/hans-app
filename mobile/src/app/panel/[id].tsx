@@ -30,7 +30,7 @@ export default function PanelScreen() {
   }
   const owner = mayEdit(household);
   const shown = rooms && shownRooms(roomOptions(rooms), panel.rooms).map((r) => rooms.find((x) => x.id === r)!.name);
-  const edit = (what: "room" | "layout" | "place") => (owner ? {
+  const edit = (what: "room" | "layout" | "rooms" | "place") => (owner ? {
     onPress: () => router.push({ pathname: "/panel-edit", params: { id, what } }),
     right: <Icon name="right" size={18} tint={color.muted} />,
   } : {});
@@ -47,7 +47,7 @@ export default function PanelScreen() {
         <Card>
           <Preview layout={panel.layout} />
           <Row title="Layout" detail={LAYOUTS[panel.layout].name} {...edit("layout")} />
-          {panel.layout === 1 && <Row title="Räume" detail={shown?.length ? shown.join(", ") : "Noch kein Sparrow"} {...edit("layout")} />}
+          {panel.layout === 1 && <Row title="Räume" detail={shown?.length ? shown.join(", ") : "Noch kein Sparrow"} {...edit("rooms")} />}
           <Row title="Wetterort" detail={data!.place ? `${data!.place}, für alle Panels` : "Fehlt noch, ohne ihn kein Wetter"} {...edit("place")} />
           <Row title="Steht in" detail={panel.name} {...edit("room")} />
         </Card>
