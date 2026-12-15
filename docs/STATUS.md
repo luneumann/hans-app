@@ -115,9 +115,9 @@ Vorlage). Firmware-Updates über den Server: Format mit „Sparrow Code“ abges
 prüft Signaturen ebenfalls. Die Quick-Start-Karte erzeugt `tools/karte/karte.sh`.
 
 Firmware-Updates, Serverseite: auf `main` (`50bfa14`, vom Orchestrator geprüft: 67
-Datenbank- und Function-Tests grün). Migration 9 läuft auch ohne 6 und 8. Offen,
-macht Luki: Migration 9 einspielen, `device` und `release` ausrollen, Release-Token
-anlegen ([DATENBANK-EINSPIELEN.md](DATENBANK-EINSPIELEN.md), Schritt 10). Ungetestet
+Datenbank- und Function-Tests grün). Migration 9 ist eingespielt (15. Dezember,
+Prüfabfrage stimmt, vier Geräte im Kanal `luki`). Offen, macht Luki vor dem ersten
+Update mit Sparrow 1.1: `device` und `release` ausrollen, Release-Token anlegen ([DATENBANK-EINSPIELEN.md](DATENBANK-EINSPIELEN.md), Schritt 10). Ungetestet
 gegen das echte Supabase. Fehlt noch: Geräteübersicht in der App, Panel-Releases.
 
 Android und Store-Entwürfe: auf `main` (`33adf76`, vom Orchestrator geprüft: 86
@@ -133,8 +133,7 @@ erscheint nur mit `EXPO_PUBLIC_SITE_URL`. Nötig ist ein neuer nativer iOS-Build
 E-Ink-Bild je Display: fertig und geprüft (102 Datenbank- und 27 Server-Tests grün),
 auf `main` (`9d3dde2`). Migration 8 und der Wetterort sind eingespielt (15. Dezember, Prüfabfrage stimmt).
 `hans` steht unter „Exposed schemas“, der Service-Schlüssel ist in Vercel. Layout 1,
-zwei Räume plus Draußen und die Wäsche-Regel hat Luki abgenommen. Migration 9 spielt Luki später ein, sie hat
-Zeit bis zum ersten Update mit Sparrow 1.1. Ungetestet: echtes
+zwei Räume plus Draußen und die Wäsche-Regel hat Luki abgenommen. Ungetestet: echtes
 Supabase, echtes Panel, echte Wetterabfrage. Danach: Panel aus der App einrichten.
 
 Zurzeit läuft kein App-Subtask.
