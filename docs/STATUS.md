@@ -67,7 +67,8 @@ Geräte-ID und Schlüssel selbst, WLAN kommt per Bluetooth aus der App. Build un
   [UPDATES.md](UPDATES.md). Signiert wird mit dem zentralen Schlüssel aus luki-dev,
   die öffentlichen Schlüssel liegen bereit.
 
-Laufende Subtasks: keine. Für 1.0.1 ist ein Subtask vorgeschlagen.
+Laufende Subtasks: keine. 1.0.1 ist fertig und geprüft (24 Tests, Build), liegt auf
+`claude/happy-torvalds-349f36` und wartet auf Lukis Freigabe zum Zusammenführen.
 
 ## App
 
