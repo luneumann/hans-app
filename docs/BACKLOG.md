@@ -58,6 +58,11 @@ Anforderungen in [PRD.md](PRD.md). Reihenfolge, noch nicht bestätigt:
    mit, nur signierte Images, geprüft von einer eigenen ESPHome-Erweiterung
    (`docs/UPDATES.md`). Erst Lukis Panel, dann die Freunde.
    Danach muss kein Panel mehr ans Kabel.
+   Den Wetterort wählt man per Ortsnamen-Suche (Lukis Wunsch, 15. Dezember), nie
+   per Koordinaten: Suche von Open-Meteo, kostenlos und ohne Schlüssel. Region und
+   Land in der Trefferliste zeigen, gleichnamige Orte sind häufig. Speichern mit
+   dem vorhandenen `set_weather_place`. Danach Datenschutzseite und Store-Angaben
+   anpassen (`docs/store/datenschutz-angaben.md`, ungefährer Standort).
 5. **Android:** dieselbe App, dieselbe Version wie iOS.
 6. **App Store und Google Play:** Datenschutzerklärung, Store-Texte, Bilder,
    Prüfung. Erst wenn 4 und 5 stehen.
