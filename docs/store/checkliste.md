@@ -21,9 +21,8 @@ Was nur Luki tun kann. Apple-Mitgliedschaft und Google-Play-Konto gibt es schon.
 
 | Punkt | Stand |
 |---|---|
-| **Konto löschen ohne Haushalt** | Fehlt. „Konto löschen“ steht unter Haushalt. Wer sich anmeldet und noch keinen Haushalt hat, kommt nicht hin. Apple verlangt die Löschung für jedes Konto. |
-| **Link zur Datenschutzerklärung** | Fehlt. Apple verlangt ihn auch in der App. |
-| **Kamera-Text** | Wahrscheinlich nötig. Die Bibliothek ESPProvision enthält Kamera-Code für QR-Codes. Apple prüft darauf beim Hochladen (ITMS-90683), auch wenn die App die Kamera nie öffnet. Vorschlag für `NSCameraUsageDescription`: „Hans nutzt die Kamera derzeit nicht. Ein Baustein zum Einrichten von Sensoren könnte damit QR-Codes lesen.“ |
+| **Link zur Datenschutzerklärung** | Eingebaut, erscheint aber nur mit `EXPO_PUBLIC_SITE_URL` (Abschnitt 3). Apple verlangt den Link in der App, also vor dem Einreichen im fertigen Build antippen. |
+| **Kamera-Text** | Gesetzt: „Hans nutzt die Kamera nicht.“ Die Bibliothek ESPProvision enthält Kamera-Code, deshalb prüft Apple beim Hochladen vermutlich darauf (ITMS-90683). Lehnt Apple den Text ab, kommt die Meldung per E-Mail. |
 | **Bluetooth auf Android** | Ungetestet, es fehlt ein Android-Handy. |
 
 ## 3. Expo (EAS)
@@ -37,6 +36,7 @@ Die Profile stehen in `mobile/eas.json`: `preview` baut eine APK zum direkten In
 |---|---|
 | `EXPO_PUBLIC_SUPABASE_URL` | Adresse des Supabase-Projekts |
 | `EXPO_PUBLIC_SUPABASE_KEY` | der **öffentliche** Schlüssel, nie `service_role` oder `sb_secret_…` |
+| `EXPO_PUBLIC_SITE_URL` | Adresse des Hans-Servers, `https://…` ohne Pfad |
 
 - [ ] Für den Upload zu Apple einen App-Store-Connect-API-Key bei EAS hinterlegen.
 

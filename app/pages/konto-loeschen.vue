@@ -4,7 +4,8 @@
 
     <h2>In der App</h2>
     <p>Übersicht → Zahnrad oben rechts → unter „Konto“ auf „Konto löschen“. Zum Bestätigen tippst du
-      LÖSCHEN ein. Das Konto ist danach sofort weg.</p>
+      LÖSCHEN ein. Das Konto ist danach sofort weg. Hast du noch keinen Haushalt, steht „Konto löschen“ ganz unten auf dem
+      Startbildschirm.</p>
 
     <h2>Ohne App</h2>
     <p>Schreib eine E-Mail an die Adresse unten, von der E-Mail-Adresse, mit der du dich bei Hans anmeldest.

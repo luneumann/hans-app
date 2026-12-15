@@ -529,6 +529,18 @@ describe("Probe", () => {
     expect((await api.rooms(home.id)).every((r) => r.latest)).toBe(true);
   });
 
+  it("Konto löschen geht ohne Haushalt und meldet nur aus der Probe ab", async () => {
+    const { api } = createProbe(async () => {});
+    const seen: unknown[] = [];
+    api.onUser((u) => seen.push(u));
+    await api.sendCode("x");
+    await api.verifyCode("x", PROBE_LOGIN);
+    expect(seen.at(-1)).toBeTruthy();
+    expect(await api.households("probe")).toEqual([]);
+    await api.deleteAccount();
+    expect(seen.at(-1)).toBeNull();
+  });
+
   it("jeder Fehler hat einen Namen und passiert nur einmal", async () => {
     const { api, setFault, fault } = createProbe(async () => {});
     expect(Object.values(FAULTS).every(Boolean)).toBe(true);

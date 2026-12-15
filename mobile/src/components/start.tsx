@@ -9,7 +9,7 @@ import { useStore } from "@/lib/store";
 import { space } from "@/lib/theme";
 import { Hans } from "./hans";
 import { Privacy } from "./privacy";
-import { KeyboardRoom, Button, ErrorText, Field, s, Text } from "./ui";
+import { Button, ErrorText, Field, KeyboardRoom, s, Text } from "./ui";
 
 /** Angemeldet, aber noch ohne Haushalt. */
 export function Start() {
@@ -56,7 +56,11 @@ export function Start() {
           </View>
           )}
           <Privacy />
-          <Button title="Abmelden" kind="quiet" onPress={() => { api.signOut(); }} style={{ alignSelf: "center" }} />
+          <View style={{ alignItems: "center" }}>
+            <Button title="Abmelden" kind="quiet" onPress={() => { api.signOut(); }} />
+            {/* Auch ohne Haushalt muss man sein Konto loswerden können. Bestätigt wird auf derselben Seite wie sonst. */}
+            <Button title="Konto löschen" kind="quiet" onPress={() => router.push("/delete-account")} />
+          </View>
         </ScrollView>
       </SafeAreaView>
     </KeyboardRoom>

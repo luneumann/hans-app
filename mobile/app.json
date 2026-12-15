@@ -16,6 +16,7 @@
       "bundleIdentifier": "com.hanssparrow.app",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
+        "NSCameraUsageDescription": "Hans nutzt die Kamera nicht.",
         "CFBundleDevelopmentRegion": "de",
         "CFBundleLocalizations": [
           "de"

@@ -319,6 +319,27 @@ test('entferntes Mitglied sieht sofort nichts mehr, auch nicht über eine frühe
 
 // --- Konto löschen --------------------------------------------------------------------------
 
+test('Konto löschen geht auch ohne Haushalt, andere bleiben unberührt', async () => {
+  const count = async (sql, args) => one(await db.query(sql, args))
+  const fresh = await addUser('ohne@example.com')
+  const former = await addUser('frueher@example.com') // war Gast, hat Fehlversuche, jetzt ohne Haushalt
+  const t = await invite(U.carl, H.carl)
+  await val(former, 'select hans.redeem_invite($1)', [t])
+  await val(former, 'select hans.redeem_invite($1)', ['falsch'])
+  await run(former, 'select hans.leave_household($1)', [H.carl])
+  const others = await count('select count(*) from auth.users')
+  const homes = await count('select count(*) from hans.households')
+  for (const u of [fresh, former]) {
+    assert.equal(await count('select count(*) from hans.household_members where user_id = $1', [u]), 0)
+    await run(u, 'select hans.delete_my_account()')
+    assert.equal(await count('select count(*) from auth.users where id = $1', [u]), 0)
+    assert.equal(await count('select count(*) from hans.code_attempts where user_id = $1', [u]), 0)
+  }
+  assert.equal(await count('select count(*) from auth.users'), others - 2)
+  assert.equal(await count('select count(*) from hans.households'), homes)
+  await denied(run('anon', 'select hans.delete_my_account()'))
+})
+
 test('Konto löschen: ältestes Mitglied erbt, mit dem Letzten verschwindet alles', async () => {
   const [a, b, c] = await Promise.all(['a', 'b', 'c'].map(n => addUser(`erbe-${n}@example.com`)))
   const h = await val(a, `select hans.create_household('Erbe')`)
