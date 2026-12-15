@@ -71,7 +71,7 @@ Laufende Subtasks: keine. Für 1.0.1 ist ein Subtask vorgeschlagen.
 
 ## App
 
-*Stand: 14. Dezember 2026, beschriebener Commit `767c8c3`*
+*Stand: 15. Dezember 2026, beschriebener Commit `50bfa14`*
 
 **PRD steht ([PRD.md](PRD.md)), die Datenbank für mehrere Haushalte ist eingespielt (Migrationen 1 bis 5).** Freunde bekommen Sparrows und
 wahlweise ein E-Ink-Dashboard und richten beides per iPhone-App ein.
@@ -113,6 +113,11 @@ Vorlage). Firmware-Updates über den Server: Format mit „Sparrow Code“ abges
 ([UPDATES.md](UPDATES.md)), zentrale Schlüssel aus luki-dev liegen vor. Das Panel
 prüft Signaturen ebenfalls. Die Quick-Start-Karte erzeugt `tools/karte/karte.sh`.
 
+Firmware-Updates, Serverseite: auf `main` (`50bfa14`, vom Orchestrator geprüft: 67
+Datenbank- und Function-Tests grün). Migration 9 läuft auch ohne 6 und 8. Offen,
+macht Luki: Migration 9 einspielen, `device` und `release` ausrollen, Release-Token
+anlegen ([DATENBANK-EINSPIELEN.md](DATENBANK-EINSPIELEN.md), Schritt 10). Ungetestet
+gegen das echte Supabase. Fehlt noch: Geräteübersicht in der App, Panel-Releases.
+
 Laufende Subtasks (seit 14. Dezember): „E-Ink-Bild je Display, zwei Layouts,
-Migration 8“, „Android-App, Datenschutz und Store-Texte“, „Firmware-Updates über
-den Server: Serverseite“ (Migration 9).
+Migration 8“, „Android-App, Datenschutz und Store-Texte“.
