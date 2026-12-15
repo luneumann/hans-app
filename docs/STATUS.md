@@ -144,4 +144,6 @@ Das Web-Dashboard ist weg (15. Dezember, `ff14333`), weil Luki es nicht mehr nut
 Unter `/` steht eine schlichte Startseite, Suchmaschinen sind ausgesperrt. Letzter
 Stand mit Dashboard: `c3ca705`.
 
-Zurzeit läuft kein App-Subtask. Als Nächstes: Panel aus der App einrichten.
+Laufende Subtasks (seit 15. Dezember, von Luki gestartet): „Panel-Firmware:
+Bluetooth, Schlüssel, Updates“ und „Panel in der App einrichten“. Zuerst klärt die
+Firmware, ob das Panel das WLAN über dasselbe Verfahren bekommt wie der Sparrow.
