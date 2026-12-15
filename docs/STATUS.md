@@ -4,8 +4,9 @@
 
 *Stand: 15. Dezember 2026, beschriebener Commit `297c63a`*
 
-Akku und BME280 sind da, ob ein XIAO ESP32-C3 da ist, ist offen. Firmware und
-Einrichtung stehen jetzt unter „Sparrow“.
+Sensoren und Akkus sind da, die Boards sind unterwegs (Luki, 15. Dezember). Akku:
+LP603449, 1100 mAh, laut Aufdruck höchstens 7 × 35 × 50 mm, Schutzschaltung noch
+ungeprüft. Firmware und Einrichtung stehen unter „Sparrow“.
 
 Läuft heute: ESP8266 (D1 Mini) mit BME280 und BH1750 am Netzteil, Messung alle
 5 Minuten.
@@ -37,13 +38,13 @@ Mit Luki direkt geklärt (12. Dezember):
   einen XIAO ESP32-C3, der das NodeMCU ganz ersetzt. Die WLAN-Antenne des XIAO
   muss aufgesteckt sein.
 
-Vorgeschlagen, noch nicht bestätigt:
-- Reichelt: 3 × `XIAO ESP32C3` (Dauertest, Geschenk, Reserve), 10 × `METALL 220K`
-- Nur falls die vorhandenen Teile nicht taugen: `DEBO SEN BME280` (Reichelt, wenn die
-  Chip-ID nicht `0x60` ist), LiPo 1000 mAh mit Schutzschaltung (Amazon `B0HDBYZMRF`)
-
-Offen, braucht Luki: Ist ein XIAO da? Hat der vorhandene Akku eine Schutzschaltung,
-und wie viel mAh? Gibt es Multimeter, Labornetzteil und 3D-Drucker?
+Offen, braucht Luki:
+- Boards: Stückzahl (empfohlen 3: Dauertest, Geschenk, Reserve), wirklich
+  XIAO ESP32-**C3**, Antenne dabei?
+- Akku mit Schutzschaltung? Sonst Ersatz mit Schutzschaltung (Amazon `B0HDBYZMRF`).
+- Chip-ID des BME280. Nur wenn nicht `0x60`: `DEBO SEN BME280` (Reichelt).
+- Widerstände 220 kΩ da, zwei je Sparrow? Sonst `METALL 220K` (Reichelt).
+- Gibt es Multimeter, Labornetzteil und 3D-Drucker?
 
 Laufende Subtasks: keine.
 
