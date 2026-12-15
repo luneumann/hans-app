@@ -58,11 +58,11 @@ aufeinander auf, innerhalb eines Schritts geht vieles nebeneinander.
 | | Was | Wer | Braucht |
 |---|---|---|---|
 | 1.1 | Teile bestellen, erster Aufbau am Board. Empfohlen drei XIAO: Dauertest, Geschenk, Reserve. Einer reicht nicht, weil 1.6 ständig neu flasht. Polung vor dem Löten messen, Akku mit Schutzschaltung, erstes Laden unter Aufsicht | Luki, Hardware | – |
-| 1.2 | Firmware am Board: Prüfliste in `firmware/sparrow/README.md`, zusammen mit der echten App am iPhone. Mit 1.0.1, oder gleich mit 1.1, falls sie vorher fertig ist | Luki, Sparrow Code | 1.1, 1.3 |
+| 1.2 | Firmware am Board: Prüfliste in `firmware/sparrow/README.md`, zusammen mit der echten App am iPhone. Mit 1.1.0 | Luki, Sparrow Code | 1.1, 1.3 |
 | 1.3 | Neuer iOS-Build aufs iPhone, vorher `EXPO_PUBLIC_SITE_URL` eintragen | Luki, App | – |
-| 1.4 | Sparrow 1.1 mit Updates: gebaut und geprüft, wartet auf Lukis Freigabe | Sparrow Code | – |
+| 1.4 | **Erledigt:** Sparrow 1.1.0 mit Updates liegt auf `main`, auf einem Board noch nie gelaufen | Sparrow Code | – |
 | 1.5 | `device` und `release` ausrollen, Release-Token anlegen ([Schritt 10](DATENBANK-EINSPIELEN.md)). Geht jederzeit, unabhängig von 1.1 | Luki | – |
-| 1.6 | Update und Rückfall am Board: eine lokal gebaute 1.0.9 per USB, sie holt sich 1.1.0 über das Internet. Für den Rückfall ist der Router beim Neustart aus. Ablauf: Punkte 11 bis 17 in `firmware/sparrow/README.md`, sobald 1.1 auf `main` ist. Luki signiert nur 1.1.0, einmal Touch ID | Luki, Sparrow Code | 1.2, 1.4, 1.5 |
+| 1.6 | Update und Rückfall am Board: eine lokal gebaute 1.0.9 per USB, sie holt sich 1.1.0 über das Internet. Für den Rückfall ist der Router beim Neustart aus. Ablauf: Punkte 11 bis 17 in `firmware/sparrow/README.md`. Luki signiert nur 1.1.0, einmal Touch ID | Luki, Sparrow Code | 1.2, 1.4, 1.5 |
 | 1.7 | Laufzeit: Strom messen und hochrechnen, mit 1.1 kurz nachmessen. Ein Dauerlauf geht nebenher | Hardware | 1.2 |
 | 1.8 | Dauertest: mindestens eine Woche am Akku in Lukis Wohnung, mit der Version, die verschenkt wird. Gemeldet wird alle 5 Minuten, per Update später änderbar | Luki, Sparrow Code | 1.6 |
 | 1.9 | Gehäuse mit Gravur „V2.0“. Der Entwurf kann nach 1.1 beginnen, fertig wird es nach 1.2, weil ein Kondensator dazukommen könnte | Hardware | 1.2 |

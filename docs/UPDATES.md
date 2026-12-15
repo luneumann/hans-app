@@ -2,8 +2,9 @@
 
 Abgestimmt am 14. Dezember 2026 zwischen „Hans - App“ (Serverseite) und „Sparrow
 Code“ (Geräteseite). Gilt ab Sparrow 1.1. Das Panel folgt demselben Prinzip,
-Einzelheiten mit der neuen Panel-Firmware. Die Serverseite ist gebaut (Migration 9, noch
-nicht eingespielt), die Firmware noch nicht.
+Einzelheiten mit der neuen Panel-Firmware. Migration 9 ist eingespielt, Sparrow 1.1.0
+liegt auf `main`. `device` und `release` sind noch nicht ausgerollt. Auf einem Board lief
+noch kein Update.
 
 ## Grundsatz
 
@@ -58,17 +59,21 @@ Release vor, kommt ein Feld dazu:
    Gerät und Server gleich.
    Ein übernommener Server kann so weder zurückstufen noch ein Image für eine
    andere Revision anbieten.
-3. Nur ab 3,80 V gemessen. An USB liegt die Spannung immer darüber.
+3. Nur ab 3,80 V gemessen. An USB liegt die Spannung immer darüber. Ohne Akkuteiler gibt
+   es kein Update.
 4. Laden in den freien Slot (app0/app1), höchstens 180 s wach. sha256 und Größe
    vergleichen, dazu die Version im `esp_app_desc_t` des neuen Images, erst dann
    umschalten. `ident` und `nvs` bleiben unberührt.
 5. Rückfall über `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE`. Gut markiert wird das
-   neue Image erst nach der ersten erfolgreichen Meldung an `device`.
-6. Nach einem Fehlschlag höchstens ein neuer Versuch am Tag.
+   neue Image erst nach der ersten Meldung an `device` mit HTTP 200. Dafür hat es
+   5 Minuten, sonst startet wieder die alte Version.
+6. Nach einem Fehlschlag höchstens ein neuer Versuch am Tag. `low_battery` zählt nicht
+   als Versuch und wird höchstens einmal am Tag gemeldet.
 
 ## Rückmeldung
 
-Die nächste Meldung nach einem Versuch trägt einmal:
+Nach einem Versuch trägt jede Meldung auf oberster Ebene dieses Feld, bis der Server eine
+annimmt:
 
 ```json
 "ota": {"version": "1.1.0", "result": "ok|rolled_back|download_failed|bad_signature|low_battery"}
