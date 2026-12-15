@@ -1,10 +1,10 @@
 import * as Haptics from "expo-haptics";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { ActivityIndicator, Alert, AppState, ScrollView, View } from "react-native";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ActivityIndicator, Alert, AppState, BackHandler, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { CheckStep, ChooseStep, DoneStep, GuideStep, HomeStep, JoiningStep, NetsStep, PasswordStep, ProblemStep, ResumeStep, RoomStep, SearchStep, KnownStep, WaitingStep } from "@/components/setup/steps";
-import { IconButton, s, Text } from "@/components/ui";
+import { EDGES, IconButton, KeyboardRoom, s, Text } from "@/components/ui";
 import { useBackend } from "@/lib/backend";
 import { errorText } from "@/lib/errors";
 import { SetupFlow, type Start } from "@/lib/setup/flow";
@@ -97,30 +97,40 @@ function Wizard({ resume, wifi }: { resume?: string; wifi?: string }) {
       flow.discardable ? [stay, later, discard] : [stay, later]);
   }
 
+  // Android-Zurück wie das Kreuz oben: fragt, statt den angefangenen Sparrow stehen zu lassen. iOS hat die Taste nicht.
+  const onBack = useRef(close);
+  onBack.current = close;
+  useEffect(() => {
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => { onBack.current(); return true; });
+    return () => sub.remove();
+  }, []);
+
   return (
-    <SafeAreaView style={s.screen} edges={["top"]}>
-      <View style={s.header}>
-        <IconButton name={step.at === "password" ? "back" : "close"} label={step.at === "password" ? "Zurück" : "Schließen"} onPress={close} />
-        <Text kind="title" accessibilityRole="header" maxFontSizeMultiplier={1.6} style={{ flex: 1 }}>{wifi ? "WLAN wechseln" : "Sparrow einrichten"}</Text>
-      </View>
-      <ScrollView key={step.at} contentContainerStyle={[s.content, { flexGrow: 1 }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-        {step.at === "check" && <CheckStep />}
-        {step.at === "home" && <HomeStep step={step} onSave={(n) => flow.nameHome(n)} />}
-        {step.at === "resume" && <ResumeStep onGo={() => flow.toGuide()} onDiscard={discard.onPress} />}
-        {step.at === "guide" && <GuideStep wifi={!!wifi} onGo={() => flow.search()} />}
-        {step.at === "choose" && <ChooseStep step={step} onPick={(n) => flow.choose(n)} onAgain={() => flow.search()} />}
-        {step.at === "known" && <KnownStep step={step} onWifi={() => flow.changeWifi()} onAnother={() => flow.another()} />}
-        {step.at === "search" && <SearchStep step={step} />}
-        {step.at === "problem" && <ProblemStep step={step} onAgain={() => flow.again()} onOther={() => flow.toGuide()} onClose={close} />}
-        {step.at === "nets" && <NetsStep step={step} onPick={(n) => flow.pick(n)} onReload={() => flow.scan()} />}
-        {step.at === "password" && (
-          <PasswordStep step={step} value={draft.ssid === step.net.ssid ? draft.text : ""} onChange={(text) => setDraft({ ssid: step.net.ssid, text })} onJoin={(p) => flow.join(step.net, p)} />
-        )}
-        {step.at === "joining" && <JoiningStep step={step} onOther={() => flow.otherWifi()} />}
-        {step.at === "room" && <RoomStep step={step} taken={taken} onSave={(n, o) => flow.saveRoom(n, o)} />}
-        {step.at === "waiting" && <WaitingStep step={step} onClose={leave} />}
-        {step.at === "done" && <DoneStep step={step} onAnother={() => { setDraft({ ssid: "", text: "" }); flow.another(); }} onClose={leave} />}
-      </ScrollView>
-    </SafeAreaView>
+    <KeyboardRoom>
+      <SafeAreaView style={s.screen} edges={EDGES}>
+        <View style={s.header}>
+          <IconButton name={step.at === "password" ? "back" : "close"} label={step.at === "password" ? "Zurück" : "Schließen"} onPress={close} />
+          <Text kind="title" accessibilityRole="header" maxFontSizeMultiplier={1.6} style={{ flex: 1 }}>{wifi ? "WLAN wechseln" : "Sparrow einrichten"}</Text>
+        </View>
+        <ScrollView key={step.at} contentContainerStyle={[s.content, { flexGrow: 1 }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+          {step.at === "check" && <CheckStep />}
+          {step.at === "home" && <HomeStep step={step} onSave={(n) => flow.nameHome(n)} />}
+          {step.at === "resume" && <ResumeStep onGo={() => flow.toGuide()} onDiscard={discard.onPress} />}
+          {step.at === "guide" && <GuideStep wifi={!!wifi} onGo={() => flow.search()} />}
+          {step.at === "choose" && <ChooseStep step={step} onPick={(n) => flow.choose(n)} onAgain={() => flow.search()} />}
+          {step.at === "known" && <KnownStep step={step} onWifi={() => flow.changeWifi()} onAnother={() => flow.another()} />}
+          {step.at === "search" && <SearchStep step={step} />}
+          {step.at === "problem" && <ProblemStep step={step} onAgain={() => flow.again()} onOther={() => flow.toGuide()} onClose={close} />}
+          {step.at === "nets" && <NetsStep step={step} onPick={(n) => flow.pick(n)} onReload={() => flow.scan()} />}
+          {step.at === "password" && (
+            <PasswordStep step={step} value={draft.ssid === step.net.ssid ? draft.text : ""} onChange={(text) => setDraft({ ssid: step.net.ssid, text })} onJoin={(p) => flow.join(step.net, p)} />
+          )}
+          {step.at === "joining" && <JoiningStep step={step} onOther={() => flow.otherWifi()} />}
+          {step.at === "room" && <RoomStep step={step} taken={taken} onSave={(n, o) => flow.saveRoom(n, o)} />}
+          {step.at === "waiting" && <WaitingStep step={step} onClose={leave} />}
+          {step.at === "done" && <DoneStep step={step} onAnother={() => { setDraft({ ssid: "", text: "" }); flow.another(); }} onClose={leave} />}
+        </ScrollView>
+      </SafeAreaView>
+    </KeyboardRoom>
   );
 }

@@ -4,7 +4,7 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, V
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Hans } from "@/components/hans";
 import { Start } from "@/components/start";
-import { Button, Icon, IconButton, Label, s, Text, useBigText } from "@/components/ui";
+import { Button, EDGES, Icon, IconButton, Label, s, Text, useBigText } from "@/components/ui";
 import { useBackend } from "@/lib/backend";
 import { comfortText } from "@/lib/comfort";
 import { spoken, value } from "@/lib/format";
@@ -41,7 +41,7 @@ export default function Overview() {
   const several = (households?.length ?? 0) > 1;
 
   return (
-    <SafeAreaView style={s.screen} edges={["top"]}>
+    <SafeAreaView style={s.screen} edges={EDGES}>
       <View style={styles.top}>
         <Pressable
           disabled={!several}
