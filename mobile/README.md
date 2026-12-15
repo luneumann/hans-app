@@ -89,6 +89,8 @@ Danach einmal mit einer neuen Adresse testen: Neue Konten bekommen die Mail „C
 |---|---|
 | Anmelden | Code `123456` |
 | Sparrow | einen aus der Liste antippen, Bluetooth braucht es nicht |
+| Panel | Code `K7MX P2QD` |
+| Wetterort | `Musterstadt` oder `Beispielhausen`, gesucht wird nirgends |
 | Einladung | Knopf „Probe-Einladung einfügen“ |
 
 ## Sparrow einrichten
@@ -111,6 +113,18 @@ Bei leerem Akku öffnet RESET die Einrichtung erst, wenn der Sparrow an USB-C h�
 
 Alle Anfragen an den Sparrow laufen strikt nacheinander. Das Passwort geht nicht über `provision()` der Bibliothek, sondern über `src/lib/setup/wifiConfig.ts`; `hans-status` fragt die App erst, wenn diese Übergabe zu Ende ist, mit der Zeitgrenze `HANDOVER_MS` (20 s) in `bluetooth.ts`. Danach fragt sie `hans-status` im Sekundentakt, höchstens `JOIN_DEADLINE_MS` (75 s nach der Uhr) in `flow.ts`; ohne Endzustand hört sie auf und bietet „Nochmal oder anderes WLAN“ an. Der Grund steht in `wifiConfig.ts`.
 
+## Panel einrichten
+
+„Panel einrichten“ steht unter Haushalt, auf der leeren Übersicht und auf der ersten Seite ohne Haushalt. Ablauf: Code vom Panel, Raum, Layout mit Räumen, Wetterort. Nur Besitzer dürfen das, Gäste sehen das Panel und einen Hinweis.
+
+- Zugeordnet wird gleich nach dem Code, mit dem Platzhalter „Neues Panel“ als Raum. Bricht jemand ab, geht es unter Haushalt weiter.
+- `src/lib/panel/flow.ts` ist der Ablauf, `panel.ts` Code und Raumwahl, `places.ts` die Ortssuche. Die Raumwahl muss zu `pickRooms` im Server passen, ein Test vergleicht beide.
+- Das WLAN per Bluetooth fehlt noch. Es kommt vor den Code und endet mit `toCode()`. Bis dahin braucht ein Panel sein WLAN schon.
+- Die Ortssuche fragt Open-Meteo direkt, ohne Schlüssel. Gespeichert wird nur der Ortsname ohne Region, weil er so auf dem Panel steht.
+- Die Vorschaubilder erzeugt `npm run panel:vorschau` im Hauptordner.
+
+Entfernen: einen Sparrow unten auf seiner Raumseite, ein Panel unten auf seiner Seite. Beides löscht den Verlauf.
+
 ## Wie die App sich verhält
 
 - Werte ab 20 Minuten gelten als veraltet, Räume ohne Werte seit 24 Stunden werden eingeklappt.
@@ -125,6 +139,7 @@ Alle Anfragen an den Sparrow laufen strikt nacheinander. Das Passwort geht nicht
 | `src/app` | Bildschirme, jede Datei eine Seite |
 | `src/components` | Hans, Diagramm, Bausteine |
 | `src/lib` | Rechenregeln und Daten. `api.supabase.ts` spricht mit der Datenbank, `api.demo.ts` erfindet Werte, `probe.ts` spielt die Probe |
+| `src/lib/panel` | Einrichten eines Panels, Räume und Ortssuche |
 | `src/lib/setup` | Einrichten eines Sparrows: `flow.ts` ist der Ablauf, `radio.ts` die Schnittstelle zum Sparrow, `bluetooth.ts` das echte Bluetooth |
 
 Gelesen wird nur das Schema `hans`, geändert nur über dessen Funktionen. Die alten Tabellen `sensor_readings` und `devices` kommen nicht vor.
