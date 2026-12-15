@@ -20,9 +20,10 @@ export default function PanelSetup() {
   // Nur beim Öffnen prüfen: legt der Ablauf gleich eine Wohnung an, soll er nicht neu anfangen
   const [started, setStarted] = useState(false);
   const ready = !!households && (!households.length || !!household);
-  useEffect(() => { if (ready && mayEdit(household)) setStarted(true); }, [ready, household]);
+  const mine = ready && mayEdit(household);
+  useEffect(() => { if (mine) setStarted(true); }, [mine]);
 
-  if (started) return <Wizard resume={resume} />;
+  if (started || mine) return <Wizard resume={resume} />;
   if (!ready) return <View style={[s.screen, { justifyContent: "center" }]}><ActivityIndicator color={color.accent} /></View>;
   return (
     <Screen title="Panel einrichten">
