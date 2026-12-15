@@ -51,7 +51,8 @@ Store-Builds laufen über EAS (`eas.json`), siehe [Checkliste](../docs/store/che
 
 1. Einmalig Supabase einrichten, siehe unten.
 2. In `mobile/.env` `EXPO_PUBLIC_DEMO=0` setzen und Adresse und **öffentlichen** Schlüssel eintragen (Dashboard → Settings → API). Nie `service_role` oder `sb_secret_…`.
-3. `npm run ios` neu starten. E-Mail-Adresse eingeben, Code aus der E-Mail eintippen.
+3. `EXPO_PUBLIC_SITE_URL` auf die Adresse des Hans-Servers setzen (`https://…`, ohne Pfad). Damit erscheint der Link zur Datenschutzerklärung, ohne die Variable fehlt er.
+4. `npm run ios` neu starten. E-Mail-Adresse eingeben, Code aus der E-Mail eintippen.
 
 `.env` wird nicht eingecheckt.
 

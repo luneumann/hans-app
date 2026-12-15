@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Hans } from "@/components/hans";
+import { PrivacyLink } from "@/components/privacy";
 import { Button, ErrorText, Field, KeyboardRoom, s, Text } from "@/components/ui";
 import { useBackend } from "@/lib/backend";
 import { PROBE_EMAIL, PROBE_LOGIN } from "@/lib/probe";
@@ -87,6 +88,7 @@ export default function Login() {
               <Button title="Andere Adresse" kind="quiet" onPress={() => { setSent(false); setError(""); }} />
             </View>
           )}
+          <PrivacyLink center />
         </ScrollView>
       </SafeAreaView>
     </KeyboardRoom>

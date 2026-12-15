@@ -76,7 +76,7 @@
     </ul>
 
     <h2>8. Konto und Daten löschen</h2>
-    <p>In der App: Übersicht → Zahnrad → „Konto löschen“. Ohne App geht es auch per E-Mail, siehe
+    <p>In der App: Übersicht → Zahnrad → „Konto löschen“, ohne Haushalt unten auf dem Startbildschirm. Ohne App geht es auch per E-Mail, siehe
       <NuxtLink to="/konto-loeschen">Konto löschen</NuxtLink>.</p>
 
     <h2>9. Deine Rechte</h2>

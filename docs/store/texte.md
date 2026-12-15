@@ -58,9 +58,9 @@ Text für „App Review Information“ und „App-Zugriff“:
 > Sign-in uses a one-time code sent by e-mail, there are no passwords. Mailbox access: see the sign-in fields.
 >
 > ACCOUNT DELETION
-> Overview > gear icon > "Konto löschen".
+> Overview > gear icon > "Konto löschen". Without a household: "Konto löschen" at the bottom of the start screen.
 >
 > PERMISSIONS
-> Bluetooth is used only to find a Sparrow and hand over the Wi-Fi credentials. On Android 11 and older the system requires the location permission for Bluetooth scanning. The app does not determine or store a location. The app does not use the camera.
+> Bluetooth is used only to find a Sparrow and hand over the Wi-Fi credentials. On Android 11 and older the system requires the location permission for Bluetooth scanning. The app does not determine or store a location. The app does not use the camera. A third-party Bluetooth setup library contains QR scanning code that the app never calls.
 
 Vor dem Einreichen einmal genau so durchspielen.
