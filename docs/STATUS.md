@@ -75,8 +75,11 @@ Geräte-ID und Schlüssel selbst, WLAN kommt per Bluetooth aus der App. Build un
   von 10 s. `wifi_failed` ist endgültig, weiter nur mit `again`. Am Board offen: BOOT
   direkt nach RESET, zweites `apply` nach `wifi_failed`, Dauer der Internetprüfung.
 
-Laufender Subtask: Sparrow 1.1 in „Sparrow 1.1: Updates über den Server“ (Start Luki,
-15. Dezember).
+Laufende Subtasks: keine. Sparrow 1.1.0 (Updates) ist fertig und geprüft (45 Tests, Build,
+Trockenlauf von `release.sh`), liegt auf `claude/hopeful-nobel-97ef7f` (`6dbfdb0`) und
+wartet auf Lukis Freigabe zum Zusammenführen. Eine neue Firmware hat 5 Minuten für die
+erste angenommene Meldung, sonst läuft wieder die alte. Ohne Akkuteiler lädt ein Sparrow
+keine Updates. Nur am Board prüfbar: Signaturprüfung, Laden, Umschalten, Rückfall.
 
 ## App
 

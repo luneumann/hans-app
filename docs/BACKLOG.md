@@ -36,13 +36,8 @@ Reihenfolge:
    verweigert ein Image ohne sie und gibt am Ende den Befehl für die Quick-Start-Karte aus:
    `tools/karte/karte.sh "Sparrow XXXX"` (liegt auf `main`, Pfad ab Repo-Wurzel, weil
    `flash.sh` in `firmware/sparrow/` läuft). Hardware-Revision: `V2.0`. Jeder Sparrow, der das Haus verlässt, bekommt mindestens 1.1.
-   Beim Bauen beachten:
-   - Die Version im `esp_app_desc_t` kommt sonst aus der Arduino-Bibliothek, der Server
-     lehnt das Image dann ab. Eigene Datei mit `esp_app_desc`,
-     `esp_ota_get_app_description` und `esp_ota_get_app_elf_sha256` ersetzt sie
-     (Probebau gelungen, am Board offen).
-   - Nach dem ersten Start wach bleiben, bis eine Meldung HTTP 200 bekommt: Tiefschlaf
-     vorher löst den Rückfall aus. Bei 429 30 s warten und noch einmal melden.
+   Gebaut, wartet auf das Zusammenführen. Danach am Board: Punkte 11 bis 17 der Prüfliste.
+   Dafür reicht ein signiertes Release 1.1.0, die ältere Version baut man lokal als 1.0.9.
 3. **Vor dem Verschenken, je Sparrow:** in der App entfernen, dann vollständig löschen
    (`pio run -t erase`) und neu flashen. Sonst bleibt Lukis WLAN-Passwort auf dem Gerät.
    Danach nicht mehr mit Lukis WLAN einrichten.
