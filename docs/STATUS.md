@@ -128,5 +128,11 @@ und `/konto-loeschen` sind öffentlich. Luki trägt die drei `HANS_PRIVACY_…`-
 in Vercel ein ([Checkliste](store/checkliste.md)). Vor dem Einreichen fehlen in der
 App: Konto löschen ohne Haushalt, Link zur Datenschutzerklärung, Kamera-Text.
 
-Laufende Subtasks: „E-Ink-Bild je Display, zwei Layouts, Migration 8“ und die drei
-Lücken im Subtask „Android-App, Datenschutz und Store-Texte“.
+E-Ink-Bild je Display: fertig und geprüft (102 Datenbank- und 27 Server-Tests grün),
+Branch `claude/objective-aryabhata-97673a` (`9d3dde2`). Auf `main` liegt davon nur
+Migration 8. **Der Server-Teil kommt erst auf `main`, wenn Luki Migration 8 und den
+Wetterort eingespielt hat** ([Schritt 11](DATENBANK-EINSPIELEN.md)), sonst bekommt
+das Panel kein Bild. Reihenfolge zu Migration 9 ist egal. Ungetestet: echtes
+Supabase, echtes Panel, echte Wetterabfrage. Danach: Panel aus der App einrichten.
+
+Laufender Subtask: die drei Lücken in „Android-App, Datenschutz und Store-Texte“.
