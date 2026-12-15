@@ -2,13 +2,24 @@
 export default defineNuxtConfig({
   app: {
     head: {
-      title: 'Hans',
+      title: 'Hans – Raumklima für zu Hause',
+      htmlAttrs: { lang: 'de' },
+      meta: [{ name: 'robots', content: 'noindex' }],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
       ],
     },
   },
-  css: ['~/assets/css/main.css'],
+  css: ['~/assets/main.css'],
+  // Die Seiten sind reiner Text, der Browser braucht dafür kein JavaScript.
+  features: { noScripts: 'production' },
+  routeRules: {
+    // Adressen des früheren Web-Dashboards
+    ...Object.fromEntries(
+      ['/login', '/confirm', '/camera', '/settings', '/sensors', '/sensors/**']
+        .map(path => [path, { redirect: { to: '/', statusCode: 302 as const } }]),
+    ),
+  },
   devServer: {
     // The e-paper panel pulls its frame over the LAN, so the dev server has to
     // listen on more than loopback. By default Nuxt binds HTTP to ::1 and
@@ -31,13 +42,4 @@ export default defineNuxtConfig({
   },
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
-  modules: ['@nuxtjs/supabase', '@nuxt/ui'],
-  supabase: {
-    redirectOptions: {
-      login: '/login',
-      callback: '/confirm',
-      // Öffentlich: Datenschutzerklärung und Löschseite für die Stores
-      exclude: ['/datenschutz', '/konto-loeschen'],
-    },
-  },
 })

@@ -1,4 +1,4 @@
-import { comfortLabel, type ComfortTone } from '../../../app/composables/useComfort'
+import { comfortLabel, type ComfortTone } from './comfort'
 import type { PaletteName } from './palette'
 import { SCREEN_W, SCREEN_H } from './render'
 

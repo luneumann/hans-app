@@ -1,0 +1,16 @@
+/* Farben wie in der App, siehe mobile/src/lib/theme.ts */
+:root {
+  --bg: #f2f0eb;
+  --ink: #22242c;
+  --muted: #62646d;
+  --accent: #002b8f;
+}
+
+/* Schriften liegen auf dem eigenen Server, es sind dieselben Dateien wie im Panel-Bild */
+@font-face { font-family: Geist; font-weight: 400; font-display: swap; src: url('../../server/assets/fonts/Geist-Regular.ttf') format('truetype'); }
+@font-face { font-family: Geist; font-weight: 600; font-display: swap; src: url('../../server/assets/fonts/Geist-SemiBold.ttf') format('truetype'); }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: Geist, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
