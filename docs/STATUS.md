@@ -50,10 +50,10 @@ Laufende Subtasks: keine.
 
 *Stand: 15. Dezember 2026*
 
-**Firmware 1.0.1 liegt in `firmware/sparrow/` auf `main`, gepusht, auf einem Board ist sie
+**Firmware 1.1.0 liegt in `firmware/sparrow/` auf `main`, gepusht, auf einem Board ist sie
 noch nie gelaufen.** Ein Image für alle Sparrows: flashen mit `flash.sh`, jeder erzeugt
 Geräte-ID und Schlüssel selbst, WLAN kommt per Bluetooth aus der App. Build und
-24 Tests laufen. Protokoll für die App: [SPARROW-EINRICHTUNG.md](SPARROW-EINRICHTUNG.md).
+45 Tests laufen. Protokoll für die App: [SPARROW-EINRICHTUNG.md](SPARROW-EINRICHTUNG.md).
 
 - Server: Edge Function `device` ist seit 11. Dezember live. Migration 7
   (`register_sparrow`) ist eingespielt, kein QR-Code.
@@ -74,11 +74,12 @@ Geräte-ID und Schlüssel selbst, WLAN kommt per Bluetooth aus der App. Build un
   von 10 s. `wifi_failed` ist endgültig, weiter nur mit `again`. Am Board offen: BOOT
   direkt nach RESET, zweites `apply` nach `wifi_failed`, Dauer der Internetprüfung.
 
-Laufende Subtasks: keine. Sparrow 1.1.0 (Updates) ist fertig und geprüft (45 Tests, Build,
-Trockenlauf von `release.sh`), liegt auf `claude/hopeful-nobel-97ef7f` (`6dbfdb0`) und
-wartet auf Lukis Freigabe zum Zusammenführen. Eine neue Firmware hat 5 Minuten für die
-erste angenommene Meldung, sonst läuft wieder die alte. Ohne Akkuteiler lädt ein Sparrow
-keine Updates. Nur am Board prüfbar: Signaturprüfung, Laden, Umschalten, Rückfall.
+- 1.1.0 (Freigabe Luki, 15. Dezember): signierte Updates über den Server, `release.sh`. Eine neue
+  Firmware hat 5 Minuten für die erste angenommene Meldung, sonst läuft wieder die alte.
+  Ohne Akkuteiler lädt ein Sparrow keine Updates. Nur am Board prüfbar: Signaturprüfung,
+  Laden, Umschalten, Rückfall.
+
+Laufende Subtasks: keine. Als Nächstes der erste Test am Board.
 
 ## App
 
