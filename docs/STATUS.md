@@ -154,5 +154,6 @@ Unter `/` steht eine schlichte Startseite, Suchmaschinen sind ausgesperrt. Letzt
 Stand mit Dashboard: `c3ca705`.
 
 Laufende Subtasks (seit 15. Dezember, von Luki gestartet): „Panel-Firmware:
-Bluetooth, Schlüssel, Updates“ und „Panel in der App einrichten“. Zuerst klärt die
-Firmware, ob das Panel das WLAN über dasselbe Verfahren bekommt wie der Sparrow.
+Bluetooth, Schlüssel, Updates“ und „Panel in der App einrichten“. Das Panel
+bekommt das WLAN verschlüsselt per Bluetooth, mit demselben Verfahren wie der Sparrow.
+Am echten Panel ist das noch nicht gelaufen.
