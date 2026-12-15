@@ -76,21 +76,33 @@ core::Reset resetKind() {
   }
 }
 
-// GPIO9 ist Strapping-Pin: BOOT beim Reset gehalten startet den Flash-Modus. Deshalb zählt der
-// Knopf erst danach, RESET loslassen und dann BOOT halten.
-bool waitForBootButton() {
+// Nach RESET: die Zeile für flash.sh ausgeben und dabei schon auf BOOT achten. GPIO9 ist
+// Strapping-Pin, BOOT während des Resets gehalten startet den Flash-Modus. Gezählt wird deshalb
+// ab dem Start der Firmware: RESET loslassen, dann BOOT 2 s halten. Logik in core::BootButton.
+bool greetAndWatchBoot(bool watch) {
   pinMode(BOOT_BUTTON, INPUT_PULLUP);
-  Serial.println("[Start] BOOT jetzt 2 s halten, um das WLAN zu wechseln.");
-  uint32_t start = millis(), pressed = 0;
-  for (;;) {
-    if (digitalRead(BOOT_BUTTON) == LOW) {
-      if (!pressed) pressed = millis();
-      if (millis() - pressed >= BOOT_HOLD_MS) return true;
-    } else {
-      pressed = 0;
-      if (millis() - start > BOOT_WINDOW_MS) return false;
+  const std::string name = deviceName();
+  if (watch) Serial.println("[Start] BOOT jetzt 2 s halten, um das WLAN zu wechseln.");
+  const uint32_t start = millis();
+  core::BootButton boot(start, BOOT_WINDOW_MS, BOOT_HOLD_MS);
+  // Ohne WLAN-Daten öffnet RESET die Einrichtung ohnehin, dann nur die sechs Zeilen für flash.sh
+  const uint32_t greetMs = 6 * HELLO_EVERY_MS;
+  for (uint32_t lastLine = 0, lines = 0;; delay(20)) {
+    uint32_t now = millis();
+    if (!lines || now - lastLine >= HELLO_EVERY_MS) {
+      Serial.printf("HANS %s %s\n", name.c_str(), FIRMWARE_VERSION);  // flash.sh wartet auf diese Zeile
+      lastLine = now;
+      lines++;
     }
-    delay(20);
+    if (!watch) {
+      if (now - start >= greetMs) return false;
+      continue;
+    }
+    switch (boot.update(now, digitalRead(BOOT_BUTTON) == LOW)) {
+      case core::BootButton::Result::Held: return true;
+      case core::BootButton::Result::TimedOut: return false;
+      case core::BootButton::Result::Waiting: break;
+    }
   }
 }
 
@@ -206,11 +218,7 @@ void setup() {
   bool ready = loadWifi(wifi) && identity != Load::Missing;
 
   bool held = false;
-  if (reset == core::Reset::Button) {
-    // flash.sh wartet auf diese Zeile
-    for (int i = 0; i < 6; i++, delay(500)) Serial.printf("HANS %s %s\n", deviceName().c_str(), FIRMWARE_VERSION);
-    held = ready && waitForBootButton();
-  }
+  if (reset == core::Reset::Button) held = greetAndWatchBoot(ready);
   core::Start start = core::decideStart(reset, ready, held, again);
   if (start == core::Start::SleepForever) sleepForever();
   if (start == core::Start::SleepShort) sleepFor(INTERVAL_S);

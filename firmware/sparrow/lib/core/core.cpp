@@ -114,4 +114,55 @@ Start decideStart(Reset reset, bool ready, bool bootHeld, bool setupRequested) {
   return Start::Measure;
 }
 
+BootButton::Result BootButton::update(uint32_t now, bool pressed) {
+  if (pressed) {
+    if (!down_) {
+      if (now - start_ > window_) return Result::TimedOut;  // zu spät angefangen
+      down_ = true;
+      downSince_ = now;
+    }
+    return now - downSince_ >= hold_ ? Result::Held : Result::Waiting;
+  }
+  down_ = false;
+  return now - start_ > window_ ? Result::TimedOut : Result::Waiting;
+}
+
+const char* phaseName(Phase p) {
+  static const char* const names[] = {"waiting",  "connecting", "wrong_password", "network_not_found", "wifi_failed",
+                                      "checking", "online",     "no_internet",    "server_unreachable"};
+  return names[(int)p];
+}
+
+void SetupAttempt::credentials(uint32_t now) { set(Phase::Connecting, now); }
+
+bool SetupAttempt::connected(uint32_t now) {
+  if (phase_ != Phase::Connecting) return false;
+  set(Phase::Checking, now);
+  return true;
+}
+
+bool SetupAttempt::rejected(bool wrongPassword, uint32_t now) {
+  if (phase_ != Phase::Connecting) return false;
+  set(wrongPassword ? Phase::WrongPassword : Phase::NetworkNotFound, now);
+  return true;
+}
+
+bool SetupAttempt::expired(uint32_t now) {
+  if (phase_ != Phase::Connecting || now - since_ <= limit_) return false;
+  set(Phase::WifiFailed, now);
+  return true;
+}
+
+void SetupAttempt::saveFailed(uint32_t now) {
+  if (phase_ == Phase::Checking) set(Phase::WifiFailed, now);
+}
+
+bool SetupAttempt::checked(Phase result, uint32_t now) {
+  bool checking = phase_ == Phase::Checking || phase_ == Phase::NoInternet || phase_ == Phase::ServerUnreachable;
+  bool valid = result == Phase::Online || result == Phase::NoInternet || result == Phase::ServerUnreachable;
+  if (!checking || !valid) return false;
+  set(result, now);
+  return true;
+}
+
 }  // namespace core

@@ -83,7 +83,7 @@ def main():
     print(f"\n  ┌{'─' * (len(name) + 4)}┐\n  │  {name}  │\n  └{'─' * (len(name) + 4)}┘\n")
     if not ok:
         fail("Geflasht, aber der Sparrow hat sich nicht gemeldet. Einmal RESET drücken und noch einmal starten.")
-    print("Fertig. Diesen Namen aufs Gehäuse schreiben.")
+    print("Fertig. Diesen Namen auf die Quick-Start-Karte für die Box schreiben.")
 
 
 if __name__ == "__main__":

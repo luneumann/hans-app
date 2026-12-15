@@ -159,6 +159,97 @@ void test_start() {
   TEST_ASSERT_TRUE(decideStart(Reset::Crash, false, false, false) == Start::SleepForever);
 }
 
+// BOOT nach RESET: 10 s Fenster ab Start, 2 s halten
+void test_boot_counts_from_start() {
+  BootButton b(1000, 10000, 2000);
+  TEST_ASSERT_TRUE(b.update(1000, false) == BootButton::Result::Waiting);
+  TEST_ASSERT_TRUE(b.update(1300, true) == BootButton::Result::Waiting);  // gleich nach dem Start gedrückt
+  TEST_ASSERT_TRUE(b.update(3299, true) == BootButton::Result::Waiting);
+  TEST_ASSERT_TRUE(b.update(3300, true) == BootButton::Result::Held);
+}
+void test_boot_release_restarts_hold() {
+  BootButton b(0, 10000, 2000);
+  TEST_ASSERT_TRUE(b.update(500, true) == BootButton::Result::Waiting);
+  TEST_ASSERT_TRUE(b.update(2000, false) == BootButton::Result::Waiting);  // zu früh losgelassen
+  TEST_ASSERT_TRUE(b.update(2100, true) == BootButton::Result::Waiting);
+  TEST_ASSERT_TRUE(b.update(4000, true) == BootButton::Result::Waiting);
+  TEST_ASSERT_TRUE(b.update(4100, true) == BootButton::Result::Held);
+}
+void test_boot_window() {
+  BootButton quiet(0, 10000, 2000);
+  TEST_ASSERT_TRUE(quiet.update(10000, false) == BootButton::Result::Waiting);
+  TEST_ASSERT_TRUE(quiet.update(10001, false) == BootButton::Result::TimedOut);
+  // im Fenster begonnen, danach zu Ende gehalten
+  BootButton late(0, 10000, 2000);
+  TEST_ASSERT_TRUE(late.update(9500, true) == BootButton::Result::Waiting);
+  TEST_ASSERT_TRUE(late.update(11000, true) == BootButton::Result::Waiting);
+  TEST_ASSERT_TRUE(late.update(11500, true) == BootButton::Result::Held);
+  // nach dem Fenster begonnen zählt nicht
+  BootButton tooLate(0, 10000, 2000);
+  TEST_ASSERT_TRUE(tooLate.update(10500, true) == BootButton::Result::TimedOut);
+  // millis() läuft nach 49 Tagen über, die Abstände stimmen trotzdem
+  BootButton wrap(UINT32_MAX - 1000, 10000, 2000);
+  TEST_ASSERT_TRUE(wrap.update(500, true) == BootButton::Result::Waiting);
+  TEST_ASSERT_TRUE(wrap.update(2500, true) == BootButton::Result::Held);
+}
+
+// ── Einrichtung
+void test_phase_names() {
+  eq("waiting", phaseName(Phase::Waiting));
+  eq("wifi_failed", phaseName(Phase::WifiFailed));
+  eq("server_unreachable", phaseName(Phase::ServerUnreachable));
+}
+void test_setup_success() {
+  SetupAttempt a(45000);
+  TEST_ASSERT_FALSE(a.connected(10));  // ohne WLAN-Daten zählt nichts
+  TEST_ASSERT_TRUE(a.phase() == Phase::Waiting);
+  a.credentials(1000);
+  TEST_ASSERT_TRUE(a.phase() == Phase::Connecting);
+  TEST_ASSERT_FALSE(a.expired(46000));
+  TEST_ASSERT_TRUE(a.connected(20000));
+  TEST_ASSERT_TRUE(a.phase() == Phase::Checking);
+  TEST_ASSERT_FALSE(a.expired(90000));  // die Frist gilt nur fürs Verbinden
+  TEST_ASSERT_TRUE(a.checked(Phase::NoInternet, 25000));
+  TEST_ASSERT_TRUE(a.checked(Phase::Online, 35000));
+  TEST_ASSERT_TRUE(a.phase() == Phase::Online);
+  TEST_ASSERT_FALSE(a.checked(Phase::NoInternet, 45000));  // online bleibt online
+}
+void test_setup_rejected_then_again() {
+  SetupAttempt a(45000);
+  a.credentials(0);
+  TEST_ASSERT_TRUE(a.rejected(true, 5000));
+  TEST_ASSERT_TRUE(a.phase() == Phase::WrongPassword);
+  TEST_ASSERT_FALSE(a.expired(60000));
+  a.credentials(60000);  // neues Passwort
+  TEST_ASSERT_TRUE(a.rejected(false, 62000));
+  TEST_ASSERT_TRUE(a.phase() == Phase::NetworkNotFound);
+}
+void test_setup_wifi_failed_is_final() {
+  SetupAttempt a(45000);
+  a.credentials(1000);
+  TEST_ASSERT_FALSE(a.expired(46000));
+  TEST_ASSERT_TRUE(a.expired(46001));
+  TEST_ASSERT_TRUE(a.phase() == Phase::WifiFailed);
+  TEST_ASSERT_FALSE(a.expired(50000));  // nur einmal abbrechen
+  // Späte Meldungen desselben Versuchs: nichts speichern, nichts ändern
+  TEST_ASSERT_FALSE(a.connected(50000));
+  TEST_ASSERT_FALSE(a.rejected(true, 50000));
+  TEST_ASSERT_FALSE(a.checked(Phase::Online, 51000));
+  TEST_ASSERT_TRUE(a.phase() == Phase::WifiFailed);
+  // Erst neue WLAN-Daten beginnen einen neuen Versuch
+  a.credentials(60000);
+  TEST_ASSERT_TRUE(a.phase() == Phase::Connecting);
+  TEST_ASSERT_TRUE(a.connected(61000));
+}
+void test_setup_save_failed() {
+  SetupAttempt a(45000);
+  a.credentials(0);
+  TEST_ASSERT_TRUE(a.connected(3000));
+  a.saveFailed(3001);
+  TEST_ASSERT_TRUE(a.phase() == Phase::WifiFailed);
+  TEST_ASSERT_FALSE(a.checked(Phase::Online, 4000));
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_id_format);
@@ -177,5 +268,13 @@ int main() {
   RUN_TEST(test_divider_detection);
   RUN_TEST(test_battery_low_hysteresis);
   RUN_TEST(test_start);
+  RUN_TEST(test_boot_counts_from_start);
+  RUN_TEST(test_boot_release_restarts_hold);
+  RUN_TEST(test_boot_window);
+  RUN_TEST(test_phase_names);
+  RUN_TEST(test_setup_success);
+  RUN_TEST(test_setup_rejected_then_again);
+  RUN_TEST(test_setup_wifi_failed_is_final);
+  RUN_TEST(test_setup_save_failed);
   return UNITY_END();
 }
