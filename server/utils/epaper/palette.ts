@@ -43,7 +43,7 @@ export function isPaletteName(v: string): v is PaletteName {
 }
 
 function nearest(palette: Rgb[], r: number, g: number, b: number): Rgb {
-  let best = palette[0]
+  let best = palette[0]!
   let bestDist = Infinity
   for (const c of palette) {
     // Squared euclidean distance in sRGB. Good enough for six primaries that
@@ -71,24 +71,24 @@ export function dither(rgba: Buffer, width: number, height: number, palette: Rgb
   const greyPalette = palette.filter(c => c[0] === c[1] && c[1] === c[2])
 
   for (let i = 0; i < width * height; i++) {
-    const a = rgba[i * 4 + 3] / 255
-    const r = rgba[i * 4]     * a + 255 * (1 - a)
-    const g = rgba[i * 4 + 1] * a + 255 * (1 - a)
-    const b = rgba[i * 4 + 2] * a + 255 * (1 - a)
+    const a = rgba[i * 4 + 3]! / 255
+    const r = rgba[i * 4]!     * a + 255 * (1 - a)
+    const g = rgba[i * 4 + 1]! * a + 255 * (1 - a)
+    const b = rgba[i * 4 + 2]! * a + 255 * (1 - a)
     buf[i * 3] = r; buf[i * 3 + 1] = g; buf[i * 3 + 2] = b
     grey[i] = Math.abs(r - g) < 8 && Math.abs(g - b) < 8 && Math.abs(r - b) < 8 ? 1 : 0
   }
 
   const spread = (i: number, er: number, eg: number, eb: number, f: number) => {
-    buf[i * 3]     += er * f
-    buf[i * 3 + 1] += eg * f
-    buf[i * 3 + 2] += eb * f
+    buf[i * 3]! += er * f
+    buf[i * 3 + 1]! += eg * f
+    buf[i * 3 + 2]! += eb * f
   }
 
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = y * width + x
-      const r = buf[i * 3], g = buf[i * 3 + 1], b = buf[i * 3 + 2]
+      const r = buf[i * 3]!, g = buf[i * 3 + 1]!, b = buf[i * 3 + 2]!
       const choices = grey[i] && greyPalette.length ? greyPalette : palette
       const [nr, ng, nb] = nearest(choices, r, g, b)
 

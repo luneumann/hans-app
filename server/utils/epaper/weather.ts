@@ -2,13 +2,65 @@
  * Forecast for the panel, from Open-Meteo.
  *
  * No API key and no account, which matters for a device that refreshes four
- * times an hour: nothing to rotate, nothing to run out of. Coordinates are
- * Speyer; the service resolves them to a 108 m grid point.
+ * times an hour: nothing to rotate, nothing to run out of. The place comes from
+ * the household's settings in the database.
  */
 
-const LAT = 49.3172
-const LON = 8.4311
 const TZ = 'Europe/Berlin'
+
+export interface WeatherPlace {
+  name: string
+  lat: number
+  lon: number
+}
+
+function forecastUrl(place: WeatherPlace): URL {
+  const url = new URL('https://api.open-meteo.com/v1/forecast')
+  url.searchParams.set('latitude', String(place.lat))
+  url.searchParams.set('longitude', String(place.lon))
+  url.searchParams.set('timezone', TZ)
+  return url
+}
+
+async function getJson<T>(url: URL): Promise<T> {
+  const res = await fetch(url, { signal: AbortSignal.timeout(8000) })
+  if (!res.ok) throw new Error(`open-meteo responded ${res.status}`)
+  return (await res.json()) as T
+}
+
+/** One day of the three-day forecast on layout 1. */
+export interface ForecastDay {
+  /** Local date, YYYY-MM-DD. */
+  date: string
+  high: number | null
+  low: number | null
+  /** Highest chance of precipitation that day, 0–100. */
+  rainChance: number | null
+  /** WMO weather code, null when the model has none. */
+  code: number | null
+}
+
+/** `count` days, starting today (`from` 0) or tomorrow (`from` 1). */
+export async function fetchForecastDays(place: WeatherPlace, from: 0 | 1, count = 3): Promise<ForecastDay[]> {
+  const url = forecastUrl(place)
+  url.searchParams.set('daily',
+    'temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code')
+  url.searchParams.set('forecast_days', String(from + count))
+  const { daily } = await getJson<{ daily: {
+    time: string[]
+    temperature_2m_max: (number | null)[]
+    temperature_2m_min: (number | null)[]
+    precipitation_probability_max: (number | null)[]
+    weather_code: (number | null)[]
+  } }>(url)
+  return daily.time.map((date, i) => ({
+    date,
+    high: daily.temperature_2m_max[i] ?? null,
+    low: daily.temperature_2m_min[i] ?? null,
+    rainChance: daily.precipitation_probability_max[i] ?? null,
+    code: daily.weather_code[i] ?? null,
+  })).slice(from)
+}
 
 export interface HourlyPoint {
   hour: number
@@ -110,7 +162,7 @@ export function winterRisk(date: string, hours: WinterHour[]): WinterRisk {
   // A plain loop rather than forEach: TypeScript does not follow assignments
   // made inside a callback, and would read `slippery` as never-set below.
   for (let i = 0; i < hours.length; i++) {
-    const h = hours[i]
+    const h = hours[i]!
     if (!h.stamp.startsWith(date)) continue
     const hour = Number(h.stamp.slice(11, 13))
     const ground = h.ground ?? h.temp
@@ -146,25 +198,21 @@ export function winterRisk(date: string, hours: WinterHour[]): WinterRisk {
  * the requested zone, so the hour can be read straight off the string rather
  * than converted — which also sidesteps the DST edge cases.
  */
-export async function fetchForecast(dayOffset: number): Promise<Forecast> {
-  const url = new URL('https://api.open-meteo.com/v1/forecast')
-  url.searchParams.set('latitude', String(LAT))
-  url.searchParams.set('longitude', String(LON))
+export async function fetchForecast(place: WeatherPlace, dayOffset: number): Promise<Forecast> {
+  const url = forecastUrl(place)
   url.searchParams.set('daily', 'temperature_2m_max,temperature_2m_min,precipitation_sum')
   url.searchParams.set('hourly',
     'precipitation,precipitation_probability,temperature_2m,soil_temperature_0cm,snowfall,weather_code')
-  url.searchParams.set('timezone', TZ)
   url.searchParams.set('forecast_days', String(dayOffset + 1))
   // Yesterday too, so rain from the evening before can freeze overnight even
   // when the panel is looking at today. It shifts the daily arrays by one.
   url.searchParams.set('past_days', '1')
   const day = dayOffset + 1
 
-  const res = await fetch(url, { signal: AbortSignal.timeout(8000) })
-  if (!res.ok) throw new Error(`open-meteo responded ${res.status}`)
-  const data = (await res.json()) as OpenMeteoResponse
+  const data = await getJson<OpenMeteoResponse>(url)
 
   const date = data.daily.time[day]
+  if (!date) throw new Error('open-meteo sent fewer days than asked for')
   const hourly: HourlyPoint[] = []
   const series: WinterHour[] = []
   data.hourly.time.forEach((stamp, i) => {

@@ -1,11 +1,12 @@
 import type { EpaperData } from './data'
-import type { Forecast } from './weather'
-import { dewPoint, type ComfortTone } from '../../../app/composables/useComfort'
+import type { Forecast, WeatherPlace } from './weather'
+import type { ComfortTone } from '../../../app/composables/useComfort'
 import type { PaletteName } from './palette'
 import { SCREEN_W, SCREEN_H } from './render'
+import { battery, dayDe, esc, isoDayDe, label, makeCtx, num, svgDocument, timeDe, type Ctx } from './common'
 
 /**
- * The panel layout.
+ * Layout 2: the original panel, one house average plus forecast or day course.
  *
  * Two constraints shape all of them. There are six colours and no greys, so
  * colour carries meaning (comfort verdict, indoor vs. outdoor) and never
@@ -16,7 +17,6 @@ import { SCREEN_W, SCREEN_H } from './render'
 
 const PAD = 32
 const RULE = '#000000'
-const FONT = 'Geist, Helvetica Neue, Helvetica, Arial, sans-serif'
 
 const TONE_FILL: Record<ComfortTone, string> = {
   good: '#00FF00', warn: '#FFFF00', bad: '#FF0000', neutral: '#FFFFFF',
@@ -25,12 +25,6 @@ const TONE_FILL: Record<ComfortTone, string> = {
 // into them; yellow is light enough to carry it.
 const TONE_INK: Record<ComfortTone, string> = {
   good: '#FFFFFF', warn: '#000000', bad: '#FFFFFF', neutral: '#000000',
-}
-
-interface Ctx {
-  mono: boolean
-  accent: string
-  push: (s: string) => void
 }
 
 /**
@@ -52,45 +46,7 @@ function toneHatch(tone: ComfortTone, mono: boolean, x: number, y: number, size:
   return `<rect x="${x}" y="${y + size / 2}" width="${size}" height="${size / 2}" fill="#000000"/>`
 }
 
-function esc(s: string): string {
-  return s.replace(/[<>&'"]/g, c => (
-    { '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]!
-  ))
-}
-
-const num = (v: number | null, d = 1): string => (v === null ? '--' : v.toFixed(d))
-
-function formatStamp(d: Date | null): string {
-  if (!d) return 'no readings'
-  return d.toLocaleString('en-GB', {
-    weekday: 'short', day: 'numeric', month: 'short',
-    hour: '2-digit', minute: '2-digit', hour12: false,
-    timeZone: 'Europe/Berlin',
-  }).replace(',', ' ·')
-}
-
-/** Small caps label. Deliberately tiny — the number is the content. */
-function label(text: string, x: number, y: number, fill = '#000000', anchor = 'start'): string {
-  return `<text x="${x}" y="${y}" font-size="13" letter-spacing="2" text-anchor="${anchor}"
-    fill="${fill}">${esc(text.toUpperCase())}</text>`
-}
-
-/**
- * Battery pill. The panel is the only thing that knows its own charge, so it
- * passes the value in on the URL; absent means "not reported".
- */
-function battery(pct: number, x: number, y: number, mono: boolean): string {
-  const w = 34, h = 16
-  const fill = pct <= 15 && !mono ? '#FF0000' : '#000000'
-  const inner = Math.max(1, Math.round((w - 6) * Math.min(100, Math.max(0, pct)) / 100))
-  return [
-    `<rect x="${x}" y="${y - h + 3}" width="${w}" height="${h}" rx="3"
-      fill="#FFFFFF" stroke="#000000" stroke-width="2"/>`,
-    `<rect x="${x + w + 1}" y="${y - h + 8}" width="3" height="6" fill="#000000"/>`,
-    `<rect x="${x + 3}" y="${y - h + 6}" width="${inner}" height="${h - 6}" fill="${fill}"/>`,
-    `<text x="${x + w + 12}" y="${y}" font-size="18" fill="#000000">${pct} %</text>`,
-  ].join('')
-}
+const formatStamp = (d: Date | null): string => d ? `${dayDe(d)} · ${timeDe(d)}` : 'keine Messwerte'
 
 function header(d: EpaperData, batteryPct: number | null, ctx: Ctx): void {
   ctx.push(`<text x="${PAD}" y="46" font-size="30" font-weight="600"
@@ -100,7 +56,7 @@ function header(d: EpaperData, batteryPct: number | null, ctx: Ctx): void {
   const stampRight = batteryPct === null ? SCREEN_W - PAD : SCREEN_W - PAD - 106
   ctx.push(`<text x="${stampRight}" y="46" font-size="17" text-anchor="end"
     fill="${d.stale && !ctx.mono ? '#FF0000' : '#000000'}">${esc(
-      d.stale ? `stale · ${formatStamp(d.updatedAt)}` : formatStamp(d.updatedAt),
+      d.stale ? `veraltet · ${formatStamp(d.updatedAt)}` : formatStamp(d.updatedAt),
     )}</text>`)
   if (batteryPct !== null) ctx.push(battery(batteryPct, SCREEN_W - PAD - 72, 46, ctx.mono))
   // Birdhouse visits in the free stretch after the wordmark. Before 09:00 it is
@@ -108,9 +64,9 @@ function header(d: EpaperData, batteryPct: number | null, ctx: Ctx): void {
   // total of the last seven days, that one included, trails it.
   if (d.birdVisits) {
     const b = d.birdVisits
-    const week = b.weekSum === null ? '' : ` · week ${b.weekSum}`
+    const week = b.weekSum === null ? '' : ` · Woche ${b.weekSum}`
     ctx.push(`<text x="${PAD + 132}" y="46" font-size="17" fill="#000000">${esc(
-      `birds ${b.yesterday ? 'yesterday' : 'today'} · ${b.count ?? '--'}${week}`,
+      `Vögel ${b.yesterday ? 'gestern' : 'heute'} · ${b.count ?? '--'}${week}`,
     )}</text>`)
   }
   ctx.push(`<rect x="${PAD}" y="64" width="${SCREEN_W - PAD * 2}" height="3" fill="${RULE}"/>`)
@@ -133,13 +89,13 @@ function panelIndoor(d: EpaperData, ctx: Ctx): void {
   const { push, mono } = ctx
   const x = SPLIT_X + 26
 
-  push(label('indoor', x, 104))
+  push(label('drinnen', x, 104))
   push(`<text x="${x}" y="190" font-size="92" font-weight="300"
     fill="#000000">${esc(num(d.house.temp))}°</text>`)
   push(`<text x="${x}" y="226" font-size="22"
-    fill="#000000">${esc(`${num(d.house.humidity, 0)} % rel`)}</text>`)
+    fill="#000000">${esc(`${num(d.house.humidity, 0)} % Luftfeuchte`)}</text>`)
   push(`<text x="${x}" y="254" font-size="18"
-    fill="#000000">${esc(`dew point ${num(d.house.dew)}°`)}</text>`)
+    fill="#000000">${esc(`Taupunkt ${num(d.house.dew)}°`)}</text>`)
 
   const by = 286
   push(`<rect x="${x}" y="${by}" width="${SCREEN_W - PAD - x}" height="84" rx="10"
@@ -147,7 +103,7 @@ function panelIndoor(d: EpaperData, ctx: Ctx): void {
   push(toneHatch(d.house.tone, mono, x, by, 84))
   push(`<text x="${x + 22}" y="${by + 58}" font-size="46" font-weight="600"
     fill="${toneInk(d.house.tone, mono)}">${d.house.score ?? '--'}</text>`)
-  push(label('comfort', x + 96, by + 34, toneInk(d.house.tone, mono)))
+  push(label('Komfort', x + 96, by + 34, toneInk(d.house.tone, mono)))
   push(`<text x="${x + 96}" y="${by + 64}" font-size="22"
     fill="${toneInk(d.house.tone, mono)}">${esc(d.house.label)}</text>`)
 
@@ -157,7 +113,7 @@ function panelIndoor(d: EpaperData, ctx: Ctx): void {
   // at the window beats a grid point five kilometres away.
   const oy = 404
   push(`<rect x="${x}" y="${oy - 26}" width="${SCREEN_W - PAD - x}" height="2" fill="${RULE}"/>`)
-  push(label(d.outdoor ? `outdoor · ${d.outdoor.name}` : 'outdoor', x, oy, ctx.accent))
+  push(label(d.outdoor ? `draußen · ${d.outdoor.name}` : 'draußen', x, oy, ctx.accent))
   if (d.outdoor) {
     push(`<text x="${x}" y="${oy + 50}" font-size="52" font-weight="300"
       fill="#000000">${esc(num(d.outdoor.temp))}°</text>`)
@@ -165,16 +121,8 @@ function panelIndoor(d: EpaperData, ctx: Ctx): void {
       fill="#000000">${esc(num(d.outdoor.humidity, 0))} %</text>`)
   } else {
     push(`<text x="${x}" y="${oy + 44}" font-size="24"
-      fill="#000000">sensor not reporting</text>`)
+      fill="#000000">kein Messwert</text>`)
   }
-}
-
-/** Weekday and date, so the panel never has to claim "today" or "tomorrow". */
-function forecastTitle(iso: string): string {
-  const d = new Date(`${iso}T12:00:00Z`)
-  return d.toLocaleDateString('en-GB', {
-    weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC',
-  })
 }
 
 const hh = (h: number): string => `${String(h).padStart(2, '0')}:00`
@@ -198,13 +146,13 @@ function winterBadge(f: Forecast, ctx: Ctx): void {
   const x = 262, y = 128, w = SPLIT_X - 30 - x, h = 70
   let title: string, line: string
   if (slippery) {
-    title = slippery.kind === 'black ice' ? 'black ice risk' : slippery.kind
+    title = { 'black ice': 'Glatteis', 'freezing rain': 'Eisregen', snow: 'Schnee' }[slippery.kind]
     line = slippery.kind === 'snow' && slippery.snowCm > 0
-      ? `${slippery.snowCm.toFixed(slippery.snowCm < 10 ? 1 : 0)} cm · ${hh(slippery.hour)}`
-      : `from ${hh(slippery.hour)}`
+      ? `${num(slippery.snowCm, slippery.snowCm < 10 ? 1 : 0)} cm · ${hh(slippery.hour)}`
+      : `ab ${hh(slippery.hour)}`
   } else {
-    title = 'frost · scrape'
-    line = `from ${hh(frost!.from)}`
+    title = 'Frost · kratzen'
+    line = `ab ${hh(frost!.from)}`
   }
   const ink = '#000000'
   push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10"
@@ -213,16 +161,18 @@ function winterBadge(f: Forecast, ctx: Ctx): void {
   push(`<text x="${x + 16}" y="${y + 56}" font-size="22" fill="${ink}">${esc(line)}</text>`)
 }
 
-function panelForecast(f: Forecast | null, ctx: Ctx): void {
+function panelForecast(f: Forecast | null, place: WeatherPlace | null, ctx: Ctx): void {
   const { push, accent } = ctx
 
   if (!f) {
-    push(label('forecast · speyer', PAD, 104))
-    push(`<text x="${PAD}" y="180" font-size="30" fill="#000000">forecast unavailable</text>`)
+    push(label(['Vorhersage', place?.name].filter(Boolean).join(' · '), PAD, 104))
+    push(`<text x="${PAD}" y="180" font-size="30" fill="#000000">${
+      place ? 'Vorhersage nicht verfügbar' : 'Wetterort fehlt'}</text>`)
+    if (!place) push(`<text x="${PAD}" y="214" font-size="19" fill="#000000">Lege ihn in der Hans-App fest.</text>`)
     return
   }
 
-  push(label(`${forecastTitle(f.date)} · speyer`, PAD, 104))
+  push(label([isoDayDe(f.date), place?.name].filter(Boolean).join(' · '), PAD, 104))
   // The high is what a forecast is read for; the low trails it at half the
   // size, the way every weather app sets it.
   push(`<text x="${PAD}" y="192" font-size="86" font-weight="300"
@@ -240,10 +190,10 @@ function panelForecast(f: Forecast | null, ctx: Ctx): void {
     // No bars, no axis, no baseline. An hour axis with nothing on it is what
     // made the message look stranded — the absence of rain is a statement, not
     // a chart that failed to draw.
-    push(label('rain', PAD, 238))
-    push(`<text x="${bx}" y="272" font-size="34" fill="#000000">no rain expected</text>`)
+    push(label('Regen', PAD, 238))
+    push(`<text x="${bx}" y="272" font-size="34" fill="#000000">kein Regen erwartet</text>`)
   } else {
-    push(label('rain by hour', PAD, 238))
+    push(label('Regen je Stunde', PAD, 238))
     push(`<rect x="${bx}" y="${base}" width="${bw}" height="2" fill="${RULE}"/>`)
     // Scale to at least 1 mm so a drizzle does not draw like a downpour.
     const scale = Math.max(peak, 1)
@@ -254,17 +204,17 @@ function panelForecast(f: Forecast | null, ctx: Ctx): void {
         width="${(colW - 2).toFixed(1)}" height="${bh.toFixed(1)}" fill="${accent}"/>`)
     }
     push(`<text x="${bx + bw}" y="${base - maxH + 4}" font-size="15" text-anchor="end"
-      fill="#000000">${esc(`${peak.toFixed(1)} mm peak`)}</text>`)
+      fill="#000000">${esc(`Spitze ${num(peak)} mm`)}</text>`)
     for (const h of [0, 6, 12, 18]) {
       push(label(String(h).padStart(2, '0'), bx + h * colW, base + 24))
     }
     push(label('24', bx + bw, base + 24, '#000000', 'end'))
   }
 
-  const wettest = f.hourly.reduce((a, b) => (b.mm > a.mm ? b : a), f.hourly[0])
+  const wettest = f.hourly.reduce((a, b) => (b.mm > a.mm ? b : a), { hour: 0, mm: 0 })
   const summary = f.rainTotal > 0
-    ? `${f.rainTotal.toFixed(1)} mm total · heaviest around ${String(wettest.hour).padStart(2, '0')}:00`
-    : `${Math.max(...f.hourly.map(h => h.chance), 0)} % peak chance of a shower`
+    ? `${num(f.rainTotal)} mm gesamt · am meisten gegen ${hh(wettest.hour)}`
+    : `Schauer höchstens ${Math.max(...f.hourly.map(h => h.chance), 0)} % wahrscheinlich`
   push(`<text x="${bx}" y="${peak > 0 ? base + 62 : 302}" font-size="19"
     fill="#000000">${esc(summary)}</text>`)
 }
@@ -280,13 +230,13 @@ function panelForecast(f: Forecast | null, ctx: Ctx): void {
 function panelDayCourse(d: EpaperData, ctx: Ctx): void {
   const { push, accent } = ctx
 
-  push(label('indoor · last 24 h', PAD, 104))
+  push(label('drinnen · letzte 24 h', PAD, 104))
 
   const x = PAD, w = SPLIT_X - 30 - PAD
   const top = 150, base = 392, h = base - top
 
   if (d.series.length < 2) {
-    push(`<text x="${x}" y="${top + 60}" font-size="30" fill="#000000">not enough history yet</text>`)
+    push(`<text x="${x}" y="${top + 60}" font-size="30" fill="#000000">noch zu wenig Verlauf</text>`)
     return
   }
 
@@ -316,7 +266,7 @@ function panelDayCourse(d: EpaperData, ctx: Ctx): void {
     const vy = yOf(v)
     push(`<line x1="${x}" y1="${vy.toFixed(1)}" x2="${x + w}" y2="${vy.toFixed(1)}"
       stroke="#000000" stroke-width="1" stroke-dasharray="4 5"/>`)
-    const label = `${v.toFixed(1)}°`
+    const label = `${num(v)}°`
     const lw = label.length * 9 + 10
     push(`<rect x="${(x + w - lw).toFixed(1)}" y="${(vy - 22).toFixed(1)}"
       width="${lw}" height="20" fill="#FFFFFF"/>`)
@@ -327,52 +277,40 @@ function panelDayCourse(d: EpaperData, ctx: Ctx): void {
   // Time axis from the real window rather than assuming a full 24 hours — a
   // sensor gap would otherwise mislabel the whole chart.
   if (d.seriesStart && d.seriesEnd) {
-    const fmt = (t: Date) => t.toLocaleTimeString('en-GB', {
-      hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Berlin',
-    })
     const span_ms = d.seriesEnd.getTime() - d.seriesStart.getTime()
     for (const frac of [0, 0.5, 1]) {
       const t = new Date(d.seriesStart.getTime() + span_ms * frac)
       const anchor = frac === 0 ? 'start' : frac === 1 ? 'end' : 'middle'
-      push(label(fmt(t), x + frac * w, base + 26, '#000000', anchor))
+      push(label(timeDe(t), x + frac * w, base + 26, '#000000', anchor))
     }
   }
 
-  const now = d.series[d.series.length - 1]
+  const now = d.series[d.series.length - 1]!
+  const change = now - d.series[0]!
   push(`<text x="${x}" y="${base + 62}" font-size="20" fill="#000000">${esc(
-    `now ${now.toFixed(1)}° · ${(now - d.series[0] >= 0 ? '+' : '')}${(now - d.series[0]).toFixed(1)}° over the window`,
+    `jetzt ${num(now)}° · ${change >= 0 ? '+' : ''}${num(change)}° in dieser Zeit`,
   )}</text>`)
 }
 
-
-function layoutDashboard(d: EpaperData, ctx: Ctx, forecast: Forecast | null, hour: number): void {
+function layoutDashboard(d: EpaperData, ctx: Ctx, forecast: Forecast | null, place: WeatherPlace | null, hour: number): void {
   ctx.push(`<rect x="${SPLIT_X}" y="64" width="3" height="${SCREEN_H - 64}" fill="${RULE}"/>`)
   panelIndoor(d, ctx)
   // 21:00 through 10:00: the window where the coming day is the useful
   // question. Outside it, the day the flat has actually had.
-  if (hour >= FORECAST_FROM_HOUR || hour < FORECAST_UNTIL_HOUR) panelForecast(forecast, ctx)
+  if (hour >= FORECAST_FROM_HOUR || hour < FORECAST_UNTIL_HOUR) panelForecast(forecast, place, ctx)
   else panelDayCourse(d, ctx)
 }
 
-
-export function buildDashboardSvg(
+export function buildLayout2Svg(
   d: EpaperData,
-  palette: PaletteName = 'spectra6',
-  batteryPct: number | null = null,
-  forecast: Forecast | null = null,
-  hour: number = new Date().getHours(),
+  palette: PaletteName,
+  batteryPct: number | null,
+  forecast: Forecast | null,
+  place: WeatherPlace | null,
+  hour: number,
 ): string {
-  const parts: string[] = []
-  const ctx: Ctx = {
-    mono: palette === 'mono',
-    accent: palette === 'mono' ? '#000000' : '#0000FF',
-    push: (s: string) => parts.push(s),
-  }
-
-  ctx.push(`<rect width="${SCREEN_W}" height="${SCREEN_H}" fill="#FFFFFF"/>`)
+  const { ctx, parts } = makeCtx(palette)
   header(d, batteryPct, ctx)
-  layoutDashboard(d, ctx, forecast, hour)
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${SCREEN_W}" height="${SCREEN_H}"
-    viewBox="0 0 ${SCREEN_W} ${SCREEN_H}" font-family="${FONT}">${parts.join('')}</svg>`
+  layoutDashboard(d, ctx, forecast, place, hour)
+  return svgDocument(parts)
 }
