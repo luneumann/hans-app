@@ -71,7 +71,11 @@ Anforderungen in [PRD.md](PRD.md). Reihenfolge, noch nicht bestätigt:
    Geräteübersicht. Für Sparrows und Panel. Geräteseite der Sparrows baut
    „Sparrow Code“, Schnittstelle mit ihm abgestimmt. Vorlage: Fern-Updates im
    Projekt Vogelhaus, nur ansehen.
-8. **Web-Dashboard abschalten**, Server für das E-Ink-Bild behalten.
+8. **Web-Dashboard abschalten**, Server für das E-Ink-Bild behalten. Von Luki
+   freigegeben (15. Dezember), in Arbeit. An seine Stelle tritt eine schlichte
+   Startseite. Letzter Stand mit Dashboard: Commit `c3ca705`.
+9. **Alte Meldewege abschalten**, sobald Lukis Sparrows und das Panel die neue
+   Firmware haben und die Vogelzahlen aus Piepmatz kommen.
 
 Zurückgestellt: **Schnittstelle zu Piepmatz.** Die Nestbude läuft dort
 seit Dezember 2026.
