@@ -52,9 +52,32 @@ Haushalt: Der Status wurde gespeichert, die Messungen verworfen.
 Schlüssels an (`register_sparrow`, siehe
 [SPARROW-EINRICHTUNG.md](SPARROW-EINRICHTUNG.md#anmelden)). Einen QR-Code gibt es nicht.
 
-**Displays** legt der Admin mit `admin_register_device(kind, label)` an. Die Antwort enthält
-**einmalig** `device_id`, `secret` (beides aufs Gerät) und `pair_code` (Kopplungscode für
-`claim_device`). `label` ist die Bezeichnung für den Admin, ohne Bezug zur Wohnung.
+**Displays** erzeugen ihren Schlüssel ebenfalls selbst (64 Zeichen Hex, klein) und melden sich
+damit beim Bildabruf, siehe unten. Der Weg über `admin_register_device(kind, label)` geht
+weiter: Sobald das Panel ein Bild abruft, gilt der angezeigte Code statt des `pair_code`.
 
 `label` ist nur unter den vom Admin angelegten Geräten eindeutig. Bei Sparrows steht dort der
 Kurzname, der doppelt vorkommen kann. Geräte immer über die ID unterscheiden.
+
+## Bild fürs Panel
+
+`GET /api/epaper.png?token=<Geräteschlüssel>&battery=<0–100>` auf dem Nuxt-Server, Antwort ist
+ein PNG mit 800 × 480 in den sechs Panel-Farben. `battery` ist freiwillig. Vorschauen liegen
+unter [panel/](panel/), neu erzeugt mit `npm run panel:vorschau`.
+
+| Code | Bedeutung |
+|---|---|
+| 200 | Bild des Haushalts, oder der Code-Bildschirm, solange das Panel keinem gehört |
+| 401 | Schlüssel fehlt oder hat das falsche Format |
+| 503 | zu viele neue Panels auf einmal, später erneut |
+
+Der Code (8 Zeichen) bleibt gleich, bis er eingelöst ist. Die App ordnet mit
+`claim_device(code, household, room)` zu, `room` ist der Ort des Panels. Danach setzt
+`set_display(device, layout, rooms)` Layout (1 oder 2) und bis zu drei Sparrows als Räume
+(`display_settings` lesen), `set_weather_place` den Wetterort, `remove_device` löst das
+Panel wieder. Hat der Haushalt einen Draußen-Sparrow und ist keiner gewählt, nimmt er in
+Layout 1 die letzte Spalte, ein dritter gewählter Innenraum entfällt dann.
+
+`image_at` ist der letzte Bildabruf, `last_seen_at` nur die letzte Meldung an `device`.
+
+Der alte gemeinsame `EPAPER_TOKEN` steht bis zur neuen Panel-Firmware für Lukis Panel.

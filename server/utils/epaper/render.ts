@@ -46,8 +46,11 @@ async function ensureFonts(): Promise<string[]> {
  * Rasterise an SVG to a PNG the panel can consume directly: exact palette
  * colours, no alpha, no grey.
  */
-export async function svgToPng(svg: string, palette: PaletteName): Promise<Buffer> {
-  const fontFiles = await ensureFonts()
+export async function svgToPng(
+  svg: string, palette: PaletteName, fonts?: string[],
+): Promise<Buffer> {
+  // Tests and the preview script run outside Nitro and pass the files themselves.
+  const fontFiles = fonts ?? await ensureFonts()
 
   const resvg = new Resvg(svg, {
     fitTo: { mode: 'width', value: SCREEN_W },

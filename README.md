@@ -78,7 +78,8 @@ You need Node 20+, a Supabase project, and (optionally) the hardware.
 
 2. **Fill in `.env`** — `SUPABASE_URL` and `SUPABASE_KEY` from your project's API
    settings. `SUPABASE_SERVICE_ROLE_KEY` is only needed for the e-paper endpoint, which
-   reads without a user session. `EPAPER_TOKEN` is any long random string.
+   reads without a user session. `EPAPER_TOKEN` is any long random string;
+   it only stands for the panel that predates per-device keys.
 
 3. **Create the schema** — a `devices` table and a `sensor_readings` table
    (`sparrow_id`, `metric`, `value`, `recorded_at`), with RLS enabled: insert-only for
@@ -95,7 +96,9 @@ You need Node 20+, a Supabase project, and (optionally) the hardware.
    ```
 
    Sign in at `/login` with a Supabase user. Without sensors the dashboard renders
-   empty; `/api/epaper.png` works as soon as there is one reading.
+   empty; `/api/epaper.png` needs the `hans` schema from
+   `supabase/migrations/` ([steps, in German](docs/DATENBANK-EINSPIELEN.md)) and draws one
+   image per display and household ([previews](docs/panel/)).
 
 5. **Hardware (optional)** — flashing instructions for the panel are in
    [firmware/hans_display/README.md](firmware/hans_display/README.md). For a sensor, copy
@@ -117,10 +120,10 @@ it stands:
 - **Stubs:** the camera page is a placeholder for a feed that was never wired up, and
   `server/api/readings.get.ts` is a leftover that returns an empty array. The client
   queries Supabase directly instead.
-- **No tests.** There is no test suite and no CI.
-- **Not hardened for public deployment.** The e-paper endpoint is protected by a shared
-  token over the home LAN, which is proportionate to the threat model of my living room
-  and nothing more.
+- **Tests, but no CI:** `npm test` (panel images), `npm run typecheck` (server only),
+  `supabase/tests` (database) and `mobile`. The web dashboard has none.
+- **Not hardened for public deployment.** Each panel identifies itself with its own key, of
+  which the database stores only the hash; the pre-migration panel still uses a shared token.
 
 ## License
 
