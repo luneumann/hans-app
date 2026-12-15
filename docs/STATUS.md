@@ -4,9 +4,10 @@
 
 *Stand: 15. Dezember 2026, beschriebener Commit `297c63a`*
 
-Sensoren und Akkus sind da, die Boards sind unterwegs (Luki, 15. Dezember). Akku:
-LP603449, 1100 mAh, laut Aufdruck höchstens 7 × 35 × 50 mm, Schutzschaltung noch
-ungeprüft. Firmware und Einrichtung stehen unter „Sparrow“.
+Sensoren und Akkus sind da, fünf XIAO ESP32-C3 und die 220-kΩ-Widerstände sind
+unterwegs (Luki, 15. Dezember). Akku: LP603449, 1100 mAh, laut Aufdruck höchstens
+7 × 35 × 50 mm, mit Schutzschaltung. Sein Stecker passt nicht ans Board, er wird
+angelötet, am besten über eine passende Buchse mit Kabel. Vorher Polung messen. Firmware und Einrichtung stehen unter „Sparrow“.
 
 Läuft heute: ESP8266 (D1 Mini) mit BME280 und BH1750 am Netzteil, Messung alle
 5 Minuten.
@@ -39,12 +40,9 @@ Mit Luki direkt geklärt (12. Dezember):
   muss aufgesteckt sein.
 
 Offen, braucht Luki:
-- Boards: Stückzahl (empfohlen 3: Dauertest, Geschenk, Reserve), wirklich
-  XIAO ESP32-**C3**, Antenne dabei?
-- Akku mit Schutzschaltung? Sonst Ersatz mit Schutzschaltung (Amazon `B0HDBYZMRF`).
+- Liegt den Boards die Antenne bei? Beim Auspacken prüfen.
 - Chip-ID des BME280. Nur wenn nicht `0x60`: `DEBO SEN BME280` (Reichelt).
-- Widerstände 220 kΩ da, zwei je Sparrow? Sonst `METALL 220K` (Reichelt).
-- Gibt es Multimeter, Labornetzteil und 3D-Drucker?
+- Gibt es Multimeter, Lötkolben, Labornetzteil und 3D-Drucker?
 
 Laufende Subtasks: keine.
 
