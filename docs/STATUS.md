@@ -67,11 +67,12 @@ Geräte-ID und Schlüssel selbst, WLAN kommt per Bluetooth aus der App. Build un
   [UPDATES.md](UPDATES.md). Signiert wird mit dem zentralen Schlüssel aus luki-dev,
   die öffentlichen Schlüssel liegen bereit.
 
-Laufende Subtasks: keine. Für 1.0.1 ist ein Subtask vorgeschlagen.
+Laufende Subtasks: keine. 1.0.1 ist fertig und geprüft (24 Tests, Build), liegt auf
+`claude/happy-torvalds-349f36` und wartet auf Lukis Freigabe zum Zusammenführen.
 
 ## App
 
-*Stand: 15. Dezember 2026, beschriebener Commit `50bfa14`*
+*Stand: 15. Dezember 2026, beschriebener Commit `e700bba`*
 
 **PRD steht ([PRD.md](PRD.md)), die Datenbank für mehrere Haushalte ist eingespielt (Migrationen 1 bis 5).** Freunde bekommen Sparrows und
 wahlweise ein E-Ink-Dashboard und richten beides per iPhone-App ein.
@@ -119,5 +120,21 @@ macht Luki: Migration 9 einspielen, `device` und `release` ausrollen, Release-To
 anlegen ([DATENBANK-EINSPIELEN.md](DATENBANK-EINSPIELEN.md), Schritt 10). Ungetestet
 gegen das echte Supabase. Fehlt noch: Geräteübersicht in der App, Panel-Releases.
 
-Laufende Subtasks (seit 14. Dezember): „E-Ink-Bild je Display, zwei Layouts,
-Migration 8“, „Android-App, Datenschutz und Store-Texte“.
+Android und Store-Entwürfe: auf `main` (`33adf76`, vom Orchestrator geprüft: 86
+Tests, Typecheck und Produktions-Build des Servers grün). Eine Android-App ist
+noch nicht gebaut, die Festplatte war voll (nötig sind rund 10 GB). Auf Android
+ist zur Laufzeit alles ungetestet, auf iOS die Änderungen ebenso. `/datenschutz`
+und `/konto-loeschen` sind öffentlich. Luki trägt die drei `HANS_PRIVACY_…`-Werte
+in Vercel ein ([Checkliste](store/checkliste.md)). Konto löschen
+ohne Haushalt, Link zur Datenschutzerklärung und Kamera-Text sind drin (`e700bba`,
+89 App- und 68 Datenbank-Tests grün), aber auf keinem Gerät angesehen. Der Link
+erscheint nur mit `EXPO_PUBLIC_SITE_URL`. Nötig ist ein neuer nativer iOS-Build.
+
+E-Ink-Bild je Display: fertig und geprüft (102 Datenbank- und 27 Server-Tests grün),
+Branch `claude/objective-aryabhata-97673a` (`9d3dde2`). Auf `main` liegt davon nur
+Migration 8. **Der Server-Teil kommt erst auf `main`, wenn Luki Migration 8 und den
+Wetterort eingespielt hat** ([Schritt 11](DATENBANK-EINSPIELEN.md)), sonst bekommt
+das Panel kein Bild. Reihenfolge zu Migration 9 ist egal. Ungetestet: echtes
+Supabase, echtes Panel, echte Wetterabfrage. Danach: Panel aus der App einrichten.
+
+Zurzeit läuft kein App-Subtask.

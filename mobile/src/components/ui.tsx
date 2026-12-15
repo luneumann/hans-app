@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text as RNText, TextInput, useWindowDimensions, View, type ScrollViewProps, type TextInputProps, type TextProps, type ViewStyle } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text as RNText, TextInput, useWindowDimensions, View, type ScrollViewProps, type TextInputProps, type TextProps, type ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 import { useBackend } from "@/lib/backend";
@@ -143,22 +143,39 @@ export function ProbeMark() {
   return <View style={s.mark}><Text kind="small" maxFontSizeMultiplier={1.4} style={{ fontFamily: font.semi }}>Probe</Text></View>;
 }
 
+/**
+ * Platz für die Tastatur auf Android. Auf iOS macht das automaticallyAdjustKeyboardInsets an der ScrollView.
+ * Der Versatz ist der Probe-Balken über der Seite (components/probe.tsx).
+ */
+export function KeyboardRoom({ children }: { children: ReactNode }) {
+  const { probe } = useBackend();
+  if (Platform.OS !== "android") return children;
+  return <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={probe ? 44 + (StatusBar.currentHeight ?? 0) : 0} style={{ flex: 1 }}>{children}</KeyboardAvoidingView>;
+}
+
+/** Unten liegt auf Android die Navigationsleiste über der App. */
+export const EDGES = Platform.OS === "android" ? ["top", "bottom"] as const : ["top"] as const;
+
+// Nur iOS zeigt Fenster als Blatt unter der Statusleiste. Auf Android liegen sie bildschirmfüllend darunter.
+const sheet = Platform.OS === "ios";
 /** Seite mit Kopfzeile. `modal` zeigt ein Kreuz statt des Pfeils. */
 export function Screen({ title, modal, children, ...scroll }: { title: string; modal?: boolean; children: ReactNode } & ScrollViewProps) {
   const router = useRouter();
   const { probe } = useBackend();
   const close = () => (router.canGoBack() ? router.back() : router.replace("/"));
   return (
-    <SafeAreaView style={s.screen} edges={modal ? [] : ["top"]}>
-      <View style={[s.header, modal && { paddingTop: space.l }]}>
-        <IconButton name={modal ? "close" : "back"} label={modal ? "Schließen" : "Zurück"} onPress={close} />
-        <Text kind="title" accessibilityRole="header" numberOfLines={2} maxFontSizeMultiplier={1.6} style={{ flex: 1 }}>{title}</Text>
-        {modal && probe && <ProbeMark />}
-      </View>
-      <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets {...scroll}>
-        {children}
-      </ScrollView>
-    </SafeAreaView>
+    <KeyboardRoom>
+      <SafeAreaView style={s.screen} edges={modal && sheet ? [] : EDGES}>
+        <View style={[s.header, modal && sheet && { paddingTop: space.l }]}>
+          <IconButton name={modal ? "close" : "back"} label={modal ? "Schließen" : "Zurück"} onPress={close} />
+          <Text kind="title" accessibilityRole="header" numberOfLines={2} maxFontSizeMultiplier={1.6} style={{ flex: 1 }}>{title}</Text>
+          {modal && probe && <ProbeMark />}
+        </View>
+        <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets {...scroll}>
+          {children}
+        </ScrollView>
+      </SafeAreaView>
+    </KeyboardRoom>
   );
 }
 

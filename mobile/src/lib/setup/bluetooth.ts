@@ -1,4 +1,6 @@
 import { ESPBluetoothState, ESPDevice, ESPProvisionManager, ESPSecurity, ESPTransport, ESPWifiAuthMode, type ESPWifiList } from "@orbital-systems/react-native-esp-idf-provisioning";
+import { PermissionsAndroid, Platform, type Permission } from "react-native";
+import { askBluetooth } from "./permissions";
 import { parseInfo, parseStatus, RadioError, type Net, type SparrowLink, type SparrowRadio } from "./radio";
 import { accepted, applyConfig, setConfig } from "./wifiConfig";
 
@@ -54,6 +56,14 @@ function linkTo(device: ESPDevice): SparrowLink {
 
 export const bluetooth: SparrowRadio = {
   async state() {
+    // Android meldet fehlende Rechte nie als Zustand, also vorher fragen. iOS fragt die Bibliothek selbst.
+    if (Platform.OS === "android") {
+      const os = {
+        check: (p: string) => PermissionsAndroid.check(p as Permission),
+        request: (p: string, r: Parameters<typeof PermissionsAndroid.request>[1]) => PermissionsAndroid.request(p as Permission, r),
+      };
+      if ((await askBluetooth(os, Platform.Version as number)) === "denied") return "denied";
+    }
     // Solange iOS nach der Erlaubnis fragt, ist der Zustand unbekannt
     for (let i = 0; i < 60; i++) {
       const s = await ESPProvisionManager.getBluetoothState();

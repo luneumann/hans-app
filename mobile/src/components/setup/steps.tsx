@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, View } from "react-native";
 import { Hans } from "@/components/hans";
 import { Button, Card, ErrorText, Field, Icon, Label, Row, Segments, Text } from "@/components/ui";
 import { useBackend } from "@/lib/backend";
@@ -11,6 +11,10 @@ import type { Net } from "@/lib/setup/radio";
 import { color, font, radius, space } from "@/lib/theme";
 
 type At<K extends Step["at"]> = Extract<Step, { at: K }>;
+
+const android = Platform.OS === "android";
+/** iOS-Wortlaut bleibt, Android bekommt seine eigenen Namen. */
+const PHONE = android ? "Handy" : "iPhone";
 
 /** Jede Seite: eine Überschrift, höchstens zwei kurze Sätze. */
 function Page({ title, text, children }: { title: string; text?: string; children?: ReactNode }) {
@@ -126,7 +130,7 @@ export function KnownStep({ step, onWifi, onAnother }: { step: At<"known">; onWi
 }
 
 const SEARCHING = {
-  search: { title: "Hans sucht deinen Sparrow", text: "Bleib mit dem iPhone in der Nähe." },
+  search: { title: "Hans sucht deinen Sparrow", text: `Bleib mit dem ${PHONE} in der Nähe.` },
   connect: { title: "Hans verbindet sich", text: "Das dauert ein paar Sekunden." },
   restart: { title: "Dein Sparrow startet neu", text: "Gleich kannst du ein anderes WLAN wählen." },
 };
@@ -136,9 +140,11 @@ const minutes = (n?: number) => (n === 1 ? "einer Minute" : `${n ?? 15} Minuten`
 type ProblemText = { title: string; text: string; tips?: string[]; settings?: boolean; again?: string; other?: boolean };
 /** again: Beschriftung, leer = kein Knopf · other: einen anderen Sparrow nehmen */
 const PROBLEMS: Record<Problem, ProblemText> = {
-  bt_off: { title: "Bluetooth ist aus", text: "Schalte es im Kontrollzentrum ein, dann geht es hier weiter." },
-  bt_denied: { title: "Bluetooth ist nicht erlaubt", text: "Nur so findet Hans deinen Sparrow. Erlaube es in den Einstellungen unter „Hans“.", settings: true },
-  not_found: { ...NOT_FOUND, tips: [`War er schon im WLAN? Dann drück RESET und halte danach BOOT ${BOOT_HOLD} Sekunden.`, "Geh mit dem iPhone näher heran."] },
+  bt_off: { title: "Bluetooth ist aus", text: `Schalte es ${android ? "in den Schnelleinstellungen" : "im Kontrollzentrum"} ein, dann geht es hier weiter.` },
+  bt_denied: { title: "Bluetooth ist nicht erlaubt", text: android
+    ? `Nur so findet Hans deinen Sparrow. Erlaube in den Einstellungen unter „Berechtigungen“ „${Number(Platform.Version) >= 31 ? "Geräte in der Nähe" : "Standort"}“.`
+    : "Nur so findet Hans deinen Sparrow. Erlaube es in den Einstellungen unter „Hans“.", settings: true },
+  not_found: { ...NOT_FOUND, tips: [`War er schon im WLAN? Dann drück RESET und halte danach BOOT ${BOOT_HOLD} Sekunden.`, `Geh mit dem ${PHONE} näher heran.`] },
   lost: { title: "Die Verbindung ist abgerissen", text: "Geh näher an den Sparrow und versuch es noch einmal. Findet Hans ihn nicht, drück an ihm RESET." },
   update: { title: "Hans braucht ein Update", text: "Dein Sparrow ist neuer als diese App. Lade die neueste Version, dann geht es weiter.", again: "" },
   foreign: { title: "Der gehört nicht hierher", text: "Dieser Sparrow ist nicht in deiner Wohnung angemeldet. Vergleich den Namen auf der Karte in der Box.", again: "", other: true },

@@ -7,23 +7,59 @@
     "icon": "./assets/icon.png",
     "scheme": "hans",
     "userInterfaceStyle": "light",
-    "platforms": ["ios"],
+    "platforms": [
+      "ios",
+      "android"
+    ],
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.hanssparrow.app",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
+        "NSCameraUsageDescription": "Hans nutzt die Kamera nicht.",
         "CFBundleDevelopmentRegion": "de",
-        "CFBundleLocalizations": ["de"]
+        "CFBundleLocalizations": [
+          "de"
+        ]
       }
     },
-    "web": { "favicon": "./assets/favicon.png" },
+    "android": {
+      "package": "com.hanssparrow.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#002B8F"
+      },
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
     "plugins": [
       "expo-router",
       "expo-font",
       "expo-secure-store",
-      ["@orbital-systems/react-native-esp-idf-provisioning", { "transport": "ble", "bluetoothAlwaysPermission": "Damit findet Hans deinen Sparrow und verbindet ihn mit dem WLAN." }],
-      ["expo-splash-screen", { "backgroundColor": "#f2f0eb", "image": "./assets/hans/good.png", "imageWidth": 140 }]
+      [
+        "@orbital-systems/react-native-esp-idf-provisioning",
+        {
+          "transport": "ble",
+          "bluetoothAlwaysPermission": "Damit findet Hans deinen Sparrow und verbindet ihn mit dem WLAN.",
+          "neverForLocation": true
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#f2f0eb",
+          "image": "./assets/hans/good.png",
+          "imageWidth": 140
+        }
+      ]
     ]
   }
 }

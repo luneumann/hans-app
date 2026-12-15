@@ -31,6 +31,13 @@ Reihenfolge:
    verweigert ein Image ohne sie und gibt am Ende den Befehl für die Quick-Start-Karte aus:
    `tools/karte/karte.sh "Sparrow XXXX"` (liegt auf `main`, Pfad ab Repo-Wurzel, weil
    `flash.sh` in `firmware/sparrow/` läuft). Braucht die Hardware-Revision von Hans - Hardware. Jeder Sparrow, der das Haus verlässt, bekommt mindestens 1.1.
+   Beim Bauen beachten:
+   - Die Version im `esp_app_desc_t` kommt sonst aus der Arduino-Bibliothek, der Server
+     lehnt das Image dann ab. Eigene Datei mit `esp_app_desc`,
+     `esp_ota_get_app_description` und `esp_ota_get_app_elf_sha256` ersetzt sie
+     (Probebau gelungen, am Board offen).
+   - Nach dem ersten Start wach bleiben, bis eine Meldung HTTP 200 bekommt: Tiefschlaf
+     vorher löst den Rückfall aus. Bei 429 30 s warten und noch einmal melden.
 4. **Beim Laden „lädt“ statt Prozent melden**, falls erkennbar (Hinweis von Hardware:
    die Ladespannung täuscht zu viel Akku vor).
 

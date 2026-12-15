@@ -5,7 +5,7 @@ const LINK = "hans://invite?token=";
 export function inviteMessage(household: string, token: string): string {
   return [
     `Du bist eingeladen, bei Hans die Werte von „${household}“ zu sehen.`,
-    `Öffne diesen Link auf deinem iPhone mit Hans:\n${LINK}${token}`,
+    `Öffne diesen Link auf deinem Handy mit Hans:\n${LINK}${token}`,
     "Lässt er sich nicht antippen? Kopier diese ganze Nachricht und füg sie in Hans unter „Einladung annehmen“ ein.",
     "Der Link gilt 48 Stunden und nur für eine Person.",
   ].join("\n\n");
