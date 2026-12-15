@@ -1,6 +1,6 @@
-# Hans für iOS
+# Hans für iOS und Android
 
-Zeigt Temperatur, Luftfeuchtigkeit und Luftdruck der eigenen Wohnung. Gebaut mit Expo 54, nur für iPhones.
+Zeigt Temperatur, Luftfeuchtigkeit und Luftdruck der eigenen Wohnung. Gebaut mit Expo 54, für iPhones und Android-Handys.
 
 ## Starten
 
@@ -20,6 +20,32 @@ In der Demo gilt jeder sechsstellige Code, nur `000000` ist falsch. Andere Zust�
 ```bash
 xcrun simctl openurl booted hans://demo
 ```
+
+## Android
+
+Braucht JDK 17, das Android SDK und rund 10 GB freien Platz. Das JDK 25 aus Android Studio ist für Gradle 8.14 zu neu.
+
+```bash
+brew install openjdk@17
+```
+
+```bash
+export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
+```
+
+```bash
+npx expo prebuild -p android && cd android && ./gradlew assembleDebug -PreactNativeArchitectures=arm64-v8a
+```
+
+NDK, Build-Tools und CMake lädt Gradle beim ersten Mal selbst. `android/` wird wie `ios/` erzeugt und nicht eingecheckt. Ein vollständiger Build ist noch nicht gelaufen, Bluetooth auf Android ist ungetestet.
+
+Was auf Android anders ist:
+
+- **Rechte:** Vor jeder Suche fragt `src/lib/setup/permissions.ts` nach „Geräte in der Nähe“, bis Android 11 nach dem Standort.
+- **Zurück-Taste:** Beim Einrichten wirkt sie wie das Kreuz oben und fragt nach.
+- **Ränder und Tastatur:** `EDGES` und `KeyboardRoom` in `src/components/ui.tsx`.
+
+Store-Builds laufen über EAS (`eas.json`), siehe [Checkliste](../docs/store/checkliste.md).
 
 ## Mit echten Daten anmelden
 
@@ -64,7 +90,7 @@ Danach einmal mit einer neuen Adresse testen: Neue Konten bekommen die Mail „C
 
 Protokoll und Anmeldung: [SPARROW-EINRICHTUNG.md](../docs/SPARROW-EINRICHTUNG.md). Voraussetzungen:
 
-- **Ein echtes iPhone.** Im Simulator gibt es kein Bluetooth, in der Demo fehlen die Knöpfe.
+- **Ein echtes Handy.** Im Simulator gibt es kein Bluetooth, in der Demo fehlen die Knöpfe.
 - **Migration `20261211000700_sparrow_anmeldung.sql`** in Supabase. Fehlt sie, sagt die App „Das geht noch nicht“ und legt nichts an.
 
 So öffnet man die Einrichtung am Sparrow:
@@ -84,7 +110,7 @@ Alle Anfragen an den Sparrow laufen strikt nacheinander. Das Passwort geht nicht
 
 - Werte ab 20 Minuten gelten als veraltet, Räume ohne Werte seit 24 Stunden werden eingeklappt.
 - Sie lädt beim Öffnen, jede Minute und beim Herunterziehen neu. Ohne Netz bleibt der letzte Stand sichtbar.
-- Die Sitzung liegt im Schlüsselbund des iPhones. Beim Abmelden verschwindet auch der gespeicherte Stand.
+- Die Sitzung liegt im Schlüsselbund des iPhones, auf Android verschlüsselt im Keystore. Beim Abmelden verschwindet auch der gespeicherte Stand.
 - Einladungen gehen als Link. Macht ein Messenger ihn nicht antippbar, fügt man die ganze Nachricht in der App ein.
 
 ## Aufbau

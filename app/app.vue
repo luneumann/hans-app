@@ -10,7 +10,10 @@
     />
 
     <!-- Intro splash (first visit only) -->
-    <HansIntro v-if="showIntro" @done="onIntroDone"/>
+    <!-- Öffentliche Seiten (Datenschutz, Konto löschen) ohne Intro und Navigation -->
+    <NuxtPage v-if="route.meta.public"/>
+
+    <HansIntro v-else-if="showIntro" @done="onIntroDone"/>
 
     <template v-else>
       <!-- Navbar -->
@@ -81,6 +84,15 @@
 
 <script setup lang="ts">
 const route = useRoute()
+
+// Google Fonts nur hinter der Anmeldung: Öffentliche Seiten schicken keine IP-Adressen an Google.
+useHead(() => ({
+  link: route.meta.public ? [] : [
+    { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+    { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+    { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@300;400;500&family=Inter:wght@400;500;600&display=swap' },
+  ],
+}))
 
 // Online/total count published by the dashboard; shown compactly in the
 // mobile top nav next to the status dot.

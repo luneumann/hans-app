@@ -9,7 +9,7 @@ import { useStore } from "@/lib/store";
 import { space } from "@/lib/theme";
 import { Hans } from "./hans";
 import { Privacy } from "./privacy";
-import { Button, ErrorText, Field, s, Text } from "./ui";
+import { KeyboardRoom, Button, ErrorText, Field, s, Text } from "./ui";
 
 /** Angemeldet, aber noch ohne Haushalt. */
 export function Start() {
@@ -35,28 +35,30 @@ export function Start() {
   }
 
   return (
-    <SafeAreaView style={s.screen}>
-      <ScrollView contentContainerStyle={[s.content, { paddingTop: space.xl }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-        <View style={{ alignItems: "center", gap: space.m }}>
-          <Hans size={130} />
-          <Text kind="display" style={{ textAlign: "center" }}>{radio ? "Was hast du?" : "Willkommen bei Hans"}</Text>
-        </View>
-        {radio ? (
-        <View style={{ gap: space.m }}>
-          <Button title="Ich habe einen Sparrow" onPress={() => router.push("/setup")} />
-          <Button title="Ich habe eine Einladung" kind="quiet" onPress={() => router.push("/invite")} />
-        </View>
-        ) : (
-        <View style={{ gap: space.m }}>
-          <Field label="Name deiner Wohnung" value={name} onChangeText={setName} maxLength={NAME_MAX} returnKeyType="done" onSubmitEditing={create} />
-          <ErrorText>{error}</ErrorText>
-          <Button title="Wohnung anlegen" onPress={create} loading={busy} disabled={!cleanName(name)} />
-          <Button title="Einladung annehmen" kind="quiet" onPress={() => router.push("/invite")} />
-        </View>
-        )}
-        <Privacy />
-        <Button title="Abmelden" kind="quiet" onPress={() => { api.signOut(); }} style={{ alignSelf: "center" }} />
-      </ScrollView>
-    </SafeAreaView>
+    <KeyboardRoom>
+      <SafeAreaView style={s.screen}>
+        <ScrollView contentContainerStyle={[s.content, { paddingTop: space.xl }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+          <View style={{ alignItems: "center", gap: space.m }}>
+            <Hans size={130} />
+            <Text kind="display" style={{ textAlign: "center" }}>{radio ? "Was hast du?" : "Willkommen bei Hans"}</Text>
+          </View>
+          {radio ? (
+          <View style={{ gap: space.m }}>
+            <Button title="Ich habe einen Sparrow" onPress={() => router.push("/setup")} />
+            <Button title="Ich habe eine Einladung" kind="quiet" onPress={() => router.push("/invite")} />
+          </View>
+          ) : (
+          <View style={{ gap: space.m }}>
+            <Field label="Name deiner Wohnung" value={name} onChangeText={setName} maxLength={NAME_MAX} returnKeyType="done" onSubmitEditing={create} />
+            <ErrorText>{error}</ErrorText>
+            <Button title="Wohnung anlegen" onPress={create} loading={busy} disabled={!cleanName(name)} />
+            <Button title="Einladung annehmen" kind="quiet" onPress={() => router.push("/invite")} />
+          </View>
+          )}
+          <Privacy />
+          <Button title="Abmelden" kind="quiet" onPress={() => { api.signOut(); }} style={{ alignSelf: "center" }} />
+        </ScrollView>
+      </SafeAreaView>
+    </KeyboardRoom>
   );
 }

@@ -1,0 +1,66 @@
+# Store-Texte
+
+Entwurf. Längen: Apple Name und Untertitel je 30 Zeichen, Stichwörter 100. Google Name 30, Kurzbeschreibung 80, Langbeschreibung 4000.
+
+## Name und Kurztexte
+
+| Feld | Store | Text |
+|---|---|---|
+| Name | beide | Hans Raumklima |
+| Untertitel | Apple | Das Klima in deiner Wohnung |
+| Kurzbeschreibung | Google | Temperatur, Luftfeuchtigkeit und Luftdruck in jedem Raum deiner Wohnung. |
+| Stichwörter | Apple | raumklima,temperatur,luftfeuchtigkeit,luftdruck,sensor,thermometer,hygrometer,wohnung,sparrow |
+
+„Hans“ allein ist kurz und vielleicht schon vergeben. Auf dem Handy heißt die App trotzdem nur „Hans“.
+
+## Beschreibung (beide Stores)
+
+> Hans sagt dir, wie es bei dir zu Hause ist.
+>
+> Kleine Sensoren, die Sparrows, messen Temperatur, Luftfeuchtigkeit und Luftdruck. Hans zeigt dir jeden Raum auf einen Blick, und an seinem Gesicht siehst du, ob es drinnen angenehm ist.
+>
+> • Alle Räume mit aktuellen Werten, drinnen und draußen
+> • Verlauf je Raum
+> • Sparrow per Bluetooth einrichten
+> • Andere in deinen Haushalt einladen
+> • Anmelden mit einem Code per E-Mail, ohne Passwort
+>
+> Deine Werte sieht in der App nur dein Haushalt. Keine Werbung, kein Tracking.
+>
+> Für eigene Messwerte brauchst du einen Sparrow. Sparrows gibt es nicht zu kaufen, Hans ist ein Projekt für Freunde. Ohne Sparrow kannst du dir die App mit „Probe ansehen“ anschauen. Die Werte darin sind erfunden.
+
+## Einordnung
+
+| Feld | Apple | Google |
+|---|---|---|
+| Kategorie | Wetter oder Dienstprogramme | Haus & Garten |
+| Altersfreigabe | 4+, alle Fragen mit Nein | IARC, alle Fragen mit Nein, erwartet USK 0 |
+| Zielgruppe | – | ab 18, nicht für Kinder gedacht |
+| Werbung, Käufe | nein | nein |
+
+## Hinweise für die Prüfer
+
+**Vorschlag:** Die Prüfer nutzen die Probe und bekommen zusätzlich ein Prüfer-Konto. Hans schickt Codes per E-Mail, ein festes Passwort gibt es nicht. Deshalb braucht das Konto ein eigenes Postfach, dessen Zugangsdaten nur in den Store-Formularen stehen. Was Luki dafür tut, steht in der [Checkliste](checkliste.md).
+
+Reicht Apple die Probe nicht, hilft ein kurzes Video, das einen echten Sparrow beim Einrichten zeigt.
+
+Text für „App Review Information“ und „App-Zugriff“:
+
+> Hans shows temperature, humidity and air pressure measured by "Sparrow" sensors. Sparrows are our own hardware, handmade for friends and not sold. The app is intended for a small group and will be distributed by link only.
+>
+> HOW TO REVIEW WITHOUT HARDWARE OR ACCOUNT
+> 1. Open the app and tap "Probe ansehen" (demo mode).
+> 2. Tap "Los geht's", enter any e-mail address. No e-mail is sent in demo mode. The code is 123456.
+> 3. Tap "Ich habe einen Sparrow" and follow the steps. Pick any sensor from the list. Bluetooth is simulated.
+> 4. All values are invented and disappear when you leave demo mode ("Beenden" in the yellow bar).
+>
+> REVIEW ACCOUNT (real backend)
+> Sign-in uses a one-time code sent by e-mail, there are no passwords. Mailbox access: see the sign-in fields.
+>
+> ACCOUNT DELETION
+> Overview > gear icon > "Konto löschen".
+>
+> PERMISSIONS
+> Bluetooth is used only to find a Sparrow and hand over the Wi-Fi credentials. On Android 11 and older the system requires the location permission for Bluetooth scanning. The app does not determine or store a location. The app does not use the camera.
+
+Vor dem Einreichen einmal genau so durchspielen.
