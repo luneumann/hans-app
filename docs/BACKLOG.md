@@ -62,14 +62,16 @@ aufeinander auf, innerhalb eines Schritts geht vieles nebeneinander.
 
 | | Was | Wer | Braucht |
 |---|---|---|---|
-| 1.1 | Teile bestellen, erster Aufbau am Board | Luki, Hardware | – |
-| 1.2 | Firmware am Board: Prüfliste in `firmware/sparrow/README.md`, zusammen mit der echten App am iPhone. Mit 1.0.1, oder gleich mit 1.1, falls sie vorher fertig ist | Luki, Sparrow Code | 1.1 |
+| 1.1 | Teile bestellen, erster Aufbau am Board. Empfohlen drei XIAO: Dauertest, Geschenk, Reserve. Einer reicht nicht, weil 1.6 ständig neu flasht. Polung vor dem Löten messen, Akku mit Schutzschaltung, erstes Laden unter Aufsicht | Luki, Hardware | – |
+| 1.2 | Firmware am Board: Prüfliste in `firmware/sparrow/README.md`, zusammen mit der echten App am iPhone. Mit 1.0.1, oder gleich mit 1.1, falls sie vorher fertig ist | Luki, Sparrow Code | 1.1, 1.3 |
 | 1.3 | Neuer iOS-Build aufs iPhone, vorher `EXPO_PUBLIC_SITE_URL` eintragen | Luki, App | – |
 | 1.4 | Sparrow 1.1 mit Updates bauen (in Arbeit) | Sparrow Code | – |
 | 1.5 | `device` und `release` ausrollen, Release-Token anlegen ([Schritt 10](DATENBANK-EINSPIELEN.md)). Geht jederzeit, unabhängig von 1.1 | Luki | – |
 | 1.6 | Updates am Board: 1.1 per USB, dann eine höhere Version über das Internet, dann eine absichtlich defekte für den Rückfall. Dafür zwei zusätzliche Testversionen, Luki bestätigt jede Signatur mit Touch ID | Luki, Sparrow Code | 1.2, 1.4, 1.5 |
-| 1.7 | Dauertest: mindestens eine Woche am Akku in Lukis Wohnung, mit der Version, die verschenkt wird. Dabei Laufzeit messen. Gemeldet wird alle 5 Minuten, per Update später änderbar | Hardware, Luki | 1.6 |
-| 1.8 | Gehäuse mit Gravur „V2.0“ | Hardware | 1.2 |
+| 1.7 | Laufzeit: Strom messen und hochrechnen, mit 1.1 kurz nachmessen. Ein Dauerlauf geht nebenher | Hardware | 1.2 |
+| 1.8 | Dauertest: mindestens eine Woche am Akku in Lukis Wohnung, mit der Version, die verschenkt wird. Gemeldet wird alle 5 Minuten, per Update später änderbar | Luki, Sparrow Code | 1.6 |
+| 1.9 | Gehäuse mit Gravur „V2.0“. Der Entwurf kann nach 1.1 beginnen, fertig wird es nach 1.2, weil ein Kondensator dazukommen könnte | Hardware | 1.2 |
+| 1.10 | Temperatur im fertigen Gehäuse gegen ein Vergleichsthermometer prüfen, auch beim Laden. Board und Akku können den Sensor erwärmen | Hardware, Luki | 1.9 |
 
 **2. Die App ist vollständig**
 
@@ -109,11 +111,12 @@ aufeinander auf, innerhalb eines Schritts geht vieles nebeneinander.
 |---|---|---|---|
 | 5.1 | Eigene Domain ja oder nein, vor dem Druck der Karten | Luki | – |
 | 5.2 | Kurze, dauerhafte Adresse für den QR-Code, die in den richtigen Store führt. Store-Links auf die Startseite | App | 4.4, 5.1 |
-| 5.3 | Quick-Start-Karte für den Sparrow drucken, eigene Karte für das Panel gestalten | App, Luki | 2.4, 5.2 |
-| 5.4 | Jeden Sparrow leeren, der schon in einem WLAN war, sonst verschenkt man das WLAN-Passwort mit: in der App entfernen, vollständig löschen, neu flashen, Karte drucken | Luki | 2.2, 5.3 |
-| 5.5 | Version für `stable` freigeben. Geräte von Freunden hängen nie im Kanal `luki` | Luki | 1.7, 3.5 |
-| 5.6 | Einpacken: mindestens 1.1, Kanal `stable`, geladen, Antenne gesteckt, Karte in der Box | Luki | 1.8, 5.4, 5.5 |
-| 5.7 | Google-Adresse des Freunds in den Test eintragen, Link schicken | Luki | 4.4 |
+| 5.3 | Quick-Start-Karte für den Sparrow drucken (Akku-Hinweis „nur für drinnen, nie bei Frost laden“ steht drauf), eigene Karte für das Panel gestalten | App, Luki | 2.4, 5.2 |
+| 5.4 | Endprüfung je Gerät: lädt, meldet Werte und Akkustand, Antenne fest | Luki, Hardware | 1.9, 1.10 |
+| 5.5 | Danach leeren, sonst verschenkt man das WLAN-Passwort mit: in der App entfernen, vollständig löschen, neu flashen, Karte drucken | Luki | 2.2, 5.3, 5.4 |
+| 5.6 | Version für `stable` freigeben. Geräte von Freunden hängen nie im Kanal `luki` | Luki | 1.8, 3.5 |
+| 5.7 | Einpacken: mindestens 1.1, Kanal `stable`, geladen, Karte in der Box | Luki | 5.5, 5.6 |
+| 5.8 | Google-Adresse des Freunds in den Test eintragen, Link schicken | Luki | 4.4 |
 
 Bekommt der erste Freund nur einen Sparrow und kein Panel, sind 2.3, 2.4 und die
 Panel-Karte keine Voraussetzung. Das entscheidet Luki.

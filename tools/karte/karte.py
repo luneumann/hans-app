@@ -91,6 +91,8 @@ body {{ font-family: Geist, sans-serif; color: {INK}; }}
 .steps p {{ font-size: 9pt; line-height: 1.4; color: {MUTED}; margin-top: .8mm; }}
 .notes {{ margin-top: auto; border-top: .3mm solid {LINE}; padding-top: 4mm;
          font-size: 7.5pt; line-height: 1.45; color: {MUTED}; display: flex; flex-direction: column; gap: 1.5mm; }}
+.notes .care, .notes b {{ color: {INK}; }}
+.notes b {{ font-weight: 600; }}
 </style></head><body>
 
 <section class="page front">
@@ -118,6 +120,7 @@ body {{ font-family: Geist, sans-serif; color: {INK}; }}
   <div class="notes">
     <p>Halte dein WLAN-Passwort bereit. Der Sparrow kann nur 2,4 GHz.</p>
     <p>Ist der Akku leer, macht das nichts: Am Kabel startet die Einrichtung trotzdem. Nach RESET findet Hans ihn zehn Minuten lang.</p>
+    <p class="care"><b>Nur für drinnen.</b> Lade den Sparrow nie bei Frost, halte ihn trocken und öffne ihn nicht.</p>
   </div>
 </section>
 </body></html>"""
