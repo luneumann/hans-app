@@ -63,8 +63,8 @@ describe("Sparrow-Protokoll", () => {
     expect(parseStatus('{"state":"neu"}')).toBe("waiting");
   });
   it("kennt alle Zustände der Firmware", () => {
-    const src = readFileSync(join(__dirname, "../../../../firmware/sparrow/src/setup_mode.cpp"), "utf8");
-    const names = [...src.match(/PHASE_NAMES\[\] = \{([^}]+)\}/)![1].matchAll(/"(\w+)"/g)].map((m) => m[1]);
+    const src = readFileSync(join(__dirname, "../../../../firmware/sparrow/lib/core/core.cpp"), "utf8");
+    const names = [...src.match(/phaseName\(Phase p\) \{\s*static const char\* const names\[\] = \{([^}]+)\}/)![1].matchAll(/"(\w+)"/g)].map((m) => m[1]);
     expect(names).toHaveLength(9);
     for (const n of names) expect(parseStatus(JSON.stringify({ state: n }))).toBe(n);
   });
