@@ -131,11 +131,9 @@ ohne Haushalt, Link zur Datenschutzerklärung und Kamera-Text sind drin (`e700bb
 erscheint nur mit `EXPO_PUBLIC_SITE_URL`. Nötig ist ein neuer nativer iOS-Build.
 
 E-Ink-Bild je Display: fertig und geprüft (102 Datenbank- und 27 Server-Tests grün),
-Branch `claude/objective-aryabhata-97673a` (`9d3dde2`). Auf `main` liegt davon nur
-Migration 8. Migration 8 und der Wetterort sind eingespielt (15. Dezember, Prüfabfrage stimmt).
-**Der Server-Teil wartet nur noch darauf, dass `hans` in Supabase unter „Exposed
-schemas“ steht.** Er liest anders als das alte Bild aus diesem Schema, ohne die
-Freigabe bekommt das Panel kein Bild. Migration 9 spielt Luki später ein, sie hat
+auf `main` (`9d3dde2`). Migration 8 und der Wetterort sind eingespielt (15. Dezember, Prüfabfrage stimmt).
+`hans` steht unter „Exposed schemas“, der Service-Schlüssel ist in Vercel. Layout 1,
+zwei Räume plus Draußen und die Wäsche-Regel hat Luki abgenommen. Migration 9 spielt Luki später ein, sie hat
 Zeit bis zum ersten Update mit Sparrow 1.1. Ungetestet: echtes
 Supabase, echtes Panel, echte Wetterabfrage. Danach: Panel aus der App einrichten.
 
