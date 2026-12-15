@@ -72,7 +72,7 @@ Laufende Subtasks: keine. 1.0.1 ist fertig und geprüft (24 Tests, Build), liegt
 
 ## App
 
-*Stand: 15. Dezember 2026, beschriebener Commit `33adf76`*
+*Stand: 15. Dezember 2026, beschriebener Commit `e700bba`*
 
 **PRD steht ([PRD.md](PRD.md)), die Datenbank für mehrere Haushalte ist eingespielt (Migrationen 1 bis 5).** Freunde bekommen Sparrows und
 wahlweise ein E-Ink-Dashboard und richten beides per iPhone-App ein.
@@ -125,8 +125,10 @@ Tests, Typecheck und Produktions-Build des Servers grün). Eine Android-App ist
 noch nicht gebaut, die Festplatte war voll (nötig sind rund 10 GB). Auf Android
 ist zur Laufzeit alles ungetestet, auf iOS die Änderungen ebenso. `/datenschutz`
 und `/konto-loeschen` sind öffentlich. Luki trägt die drei `HANS_PRIVACY_…`-Werte
-in Vercel ein ([Checkliste](store/checkliste.md)). Vor dem Einreichen fehlen in der
-App: Konto löschen ohne Haushalt, Link zur Datenschutzerklärung, Kamera-Text.
+in Vercel ein ([Checkliste](store/checkliste.md)). Konto löschen
+ohne Haushalt, Link zur Datenschutzerklärung und Kamera-Text sind drin (`e700bba`,
+89 App- und 68 Datenbank-Tests grün), aber auf keinem Gerät angesehen. Der Link
+erscheint nur mit `EXPO_PUBLIC_SITE_URL`. Nötig ist ein neuer nativer iOS-Build.
 
 E-Ink-Bild je Display: fertig und geprüft (102 Datenbank- und 27 Server-Tests grün),
 Branch `claude/objective-aryabhata-97673a` (`9d3dde2`). Auf `main` liegt davon nur
@@ -135,4 +137,4 @@ Wetterort eingespielt hat** ([Schritt 11](DATENBANK-EINSPIELEN.md)), sonst bekom
 das Panel kein Bild. Reihenfolge zu Migration 9 ist egal. Ungetestet: echtes
 Supabase, echtes Panel, echte Wetterabfrage. Danach: Panel aus der App einrichten.
 
-Laufender Subtask: die drei Lücken in „Android-App, Datenschutz und Store-Texte“.
+Zurzeit läuft kein App-Subtask.
