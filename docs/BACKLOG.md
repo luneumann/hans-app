@@ -40,39 +40,75 @@ Reihenfolge:
 
 ## App
 
-Anforderungen in [PRD.md](PRD.md). Reihenfolge, noch nicht bestätigt:
+Anforderungen in [PRD.md](PRD.md).
 
-1. **App-Grundgerüst:** Anmelden, Werte und Verlauf mit Lukis heutigen Sparrows,
-   Einladungen.
-2. **Sparrow einrichten:** WLAN per Bluetooth, eigener Geräteschlüssel, Updates
-   über das Internet. Nach Hardware-Schritt 2, die Firmware mit der Hardware
-   abstimmen.
-3. **Mitteilungen:** Akku und Ausfall. Dazu der Gerätestatus für Luki.
-4. **E-Ink-Dashboard je Haushalt, aus der App eingerichtet.** Heute fest auf
-   Lukis Wohnung: Daten, Wetterort, Vogelhaus, ein Zugriffsschlüssel für alle.
-   Zwei Layouts: Lukis Entwurf (drei Räume, drei Tage Wetter) und das heutige.
-   Die neue Panel-Firmware (einmal per USB) bringt gleich Updates über den Server
-   mit, nur signierte Images, geprüft von einer eigenen ESPHome-Erweiterung
-   (`docs/UPDATES.md`). Erst Lukis Panel, dann die Freunde.
-   Danach muss kein Panel mehr ans Kabel.
-   Den Wetterort wählt man per Ortsnamen-Suche (Lukis Wunsch, 15. Dezember), nie
-   per Koordinaten: Suche von Open-Meteo, kostenlos und ohne Schlüssel. Region und
-   Land in der Trefferliste zeigen, gleichnamige Orte sind häufig. Speichern mit
-   dem vorhandenen `set_weather_place`. Danach Datenschutzseite und Store-Angaben
-   anpassen (`docs/store/datenschutz-angaben.md`, ungefährer Standort).
-5. **Android:** dieselbe App, dieselbe Version wie iOS.
-6. **App Store und Google Play:** Datenschutzerklärung, Store-Texte, Bilder,
-   Prüfung. Erst wenn 4 und 5 stehen.
-7. **Firmware-Updates über den Server, Serverseite:** Wo die Images liegen,
-   welches Gerät welche Version bekommt, Freigabe und Signatur, Version in der
-   Geräteübersicht. Für Sparrows und Panel. Geräteseite der Sparrows baut
-   „Sparrow Code“, Schnittstelle mit ihm abgestimmt. Vorlage: Fern-Updates im
-   Projekt Vogelhaus, nur ansehen.
-8. **Startseite:** Store-Links statt „Bald für iPhone und Android“, dazu eine
-   kurze, dauerhafte Adresse für den QR-Code der Karte. Eigene Domain entscheidet
-   Luki, am besten vor dem Druck der ersten Karten.
-9. **Alte Meldewege abschalten**, sobald Lukis Sparrows und das Panel die neue
-   Firmware haben und die Vogelzahlen aus Piepmatz kommen.
+### Auslieferung an den ersten Freund
+
+iOS und Android erscheinen gleichzeitig (Luki, 15. Dezember). Die Schritte bauen
+aufeinander auf, innerhalb eines Schritts geht vieles nebeneinander.
+
+**1. Ein Sparrow läuft**
+
+| | Was | Wer | Braucht |
+|---|---|---|---|
+| 1.1 | Teile bestellen, erster Aufbau am Board | Luki, Hardware | – |
+| 1.2 | Firmware 1.0.1 am Board: Prüfliste in `firmware/sparrow/README.md`, zusammen mit der echten App am iPhone | Luki, Sparrow Code | 1.1 |
+| 1.3 | Neuer iOS-Build aufs iPhone, vorher `EXPO_PUBLIC_SITE_URL` eintragen | Luki, App | – |
+| 1.4 | Sparrow 1.1 mit Updates bauen (wartet auf Lukis Start) | Sparrow Code | – |
+| 1.5 | `device` und `release` ausrollen, Release-Token anlegen ([Schritt 10](DATENBANK-EINSPIELEN.md)) | Luki | – |
+| 1.6 | Ein Update über das Internet und ein Rückfall auf die alte Version klappen | Luki, Sparrow Code | 1.2, 1.4, 1.5 |
+| 1.7 | Laufzeit messen, Messintervall 5 oder 10 Minuten festlegen | Hardware, Luki | 1.2 |
+| 1.8 | Gehäuse mit Gravur „V2.0“ | Hardware | 1.2 |
+
+**2. Die App ist vollständig**
+
+| | Was | Wer | Braucht |
+|---|---|---|---|
+| 2.1 | Panel in der App: Code, Layout, Räume, Ortssuche (in Arbeit) | App | – |
+| 2.2 | Sparrow entfernen (in Arbeit, mit 2.1) | App | – |
+| 2.3 | Panel-Firmware mit Bluetooth, eigenem Schlüssel und Updates (in Arbeit) | App | – |
+| 2.4 | Lukis Panel einmal per USB umstellen, Ablauf mit der App testen | Luki | 2.1, 2.3 |
+| 2.5 | Mitteilungen bei schwachem Akku und Ausfall. Braucht eine Migration und Schlüssel bei Apple und Google | App, Luki | – |
+| 2.6 | Geräteübersicht für Luki: online, Akku, WLAN-Signal, Version, Update-Ergebnis | App | 1.5 |
+| 2.7 | Entscheiden: Messwerte nach 30 Tagen verdichten (Migration 6)? Die Datenschutzerklärung muss dazu passen | Luki, App | – |
+| 2.8 | Regelmäßige Sicherung der Datenbank klären | App, Luki | – |
+
+**3. Test wie ein Freund**
+
+| | Was | Wer | Braucht |
+|---|---|---|---|
+| 3.1 | Registrierung in Supabase einschalten, „Confirm email“ an, Mailversand prüfen | Luki | – |
+| 3.2 | Mit neuer Adresse und echtem Code anmelden, einladen, Konto löschen | Luki, App | 3.1, 1.3 |
+| 3.3 | **Echtes Android-Handy.** Ohne Gerät bleibt Bluetooth auf Android ungetestet, dann wird nicht ausgeliefert. Möglich ist auch ein Freund mit Android-Handy als Tester | Luki | – |
+| 3.4 | Auf iPhone und Android: Einrichten, WLAN wechseln, Mitteilung, Panel | Luki, App | 1.6, 2.1 bis 2.6, 3.3 |
+| 3.5 | Generalprobe: Jemand ohne Vorwissen richtet mit Karte und App alles allein ein | Luki | 3.4 |
+
+**4. Stores**
+
+| | Was | Wer | Braucht |
+|---|---|---|---|
+| 4.1 | Verträge zur Auftragsverarbeitung und Regionen bei Supabase, Vercel, Resend prüfen, Datenschutzerklärung ergänzen | Luki, App | 2.7 |
+| 4.2 | Expo (EAS) einrichten, Store-Builds für beide Plattformen | Luki, App | 2.1 bis 2.6 |
+| 4.3 | Postfach und Konto für die Prüfer, Texte, Bilder | Luki, App | 3.1 |
+| 4.4 | Beide Stores mit derselben Version einreichen, bei Apple „nicht gelistet“ beantragen ([Checkliste](store/checkliste.md)) | Luki | 3.4, 4.1 bis 4.3 |
+
+**5. Übergabe**
+
+| | Was | Wer | Braucht |
+|---|---|---|---|
+| 5.1 | Eigene Domain ja oder nein, vor dem Druck der Karten | Luki | – |
+| 5.2 | Kurze, dauerhafte Adresse für den QR-Code, die in den richtigen Store führt. Store-Links auf die Startseite | App | 4.4, 5.1 |
+| 5.3 | Quick-Start-Karte für den Sparrow drucken, eigene Karte für das Panel gestalten | App, Luki | 2.4, 5.2 |
+| 5.4 | Sparrow mit mindestens 1.1 im Kanal `stable`, geladen, Antenne gesteckt, Karte in der Box | Luki | 1.6 bis 1.8, 5.3 |
+| 5.5 | Google-Adresse des Freunds in den Test eintragen, Link schicken | Luki | 4.4 |
+
+Bekommt der erste Freund nur einen Sparrow und kein Panel, sind 2.3, 2.4 und die
+Panel-Karte keine Voraussetzung. Das entscheidet Luki.
+
+### Unabhängig davon
+
+- **Alte Meldewege abschalten**, sobald Lukis Sparrows und das Panel die neue
+  Firmware haben und die Vogelzahlen aus Piepmatz kommen.
 
 Zurückgestellt: **Schnittstelle zu Piepmatz.** Die Nestbude läuft dort
 seit Dezember 2026.
