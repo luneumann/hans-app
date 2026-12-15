@@ -11,8 +11,16 @@ Reihenfolge:
    ohne 100-nF-Kondensator am Messpunkt stabil ist.
 2. **Akkustand im Dashboard**, mit Warnung bei niedrigem Stand. Lichtanzeige
    entfernen. Weggabelung: Messintervall 5 oder 10 Minuten.
-3. **Laufzeit messen**, dann die übrigen Sparrows umbauen. Offen: Balkon im
-   Winter, LiPo nicht unter 0 °C laden.
+3. **Laufzeit messen**: Tiefschlafstrom und Verbrauch je Meldung messen und
+   hochrechnen, der Dauerlauf bestätigt es nebenher. Mit 1.1 kurz nachmessen.
+4. **Gehäuse** mit Gravur „V2.0“. USB-C, RESET und BOOT erreichbar, Luft an den BME280,
+   Sensor weg von Board und Akku, Antenne frei, Akku ohne Druck und scharfe Kanten.
+   Entwurf ab den Teilemaßen, fertig erst nach Schritt 1. Danach Temperatur im Gehäuse
+   gegen ein Vergleichsthermometer prüfen, auch beim Laden.
+5. **Akku-Sicherheit**, vor dem ersten verschenkten Sparrow: nur Akkus mit
+   Schutzschaltung, Polung vor dem Löten messen, erstes Laden unter Aufsicht. LiPo nicht
+   unter 0 °C laden, deshalb verschenkte Sparrows nur für drinnen. Balkon bleibt offen.
+6. **Endprüfung je Gerät** vor der Übergabe, dann die übrigen Sparrows umbauen.
 
 ## Sparrow
 

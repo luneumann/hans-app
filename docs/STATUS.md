@@ -2,7 +2,7 @@
 
 ## Hardware
 
-*Stand: 13. Dezember 2026, beschriebener Commit `d51349b`*
+*Stand: 15. Dezember 2026, beschriebener Commit `297c63a`*
 
 Akku und BME280 sind da, ob ein XIAO ESP32-C3 da ist, ist offen. Firmware und
 Einrichtung stehen jetzt unter „Sparrow“.
@@ -38,8 +38,12 @@ Mit Luki direkt geklärt (12. Dezember):
   muss aufgesteckt sein.
 
 Vorgeschlagen, noch nicht bestätigt:
-- Reichelt: `XIAO ESP32C3`, `DEBO SEN BME280`, `METALL 220K`
-- Amazon: LiPo 1000 mAh mit Schutzschaltung (`B0HDBYZMRF`, 2er-Pack)
+- Reichelt: 3 × `XIAO ESP32C3` (Dauertest, Geschenk, Reserve), 10 × `METALL 220K`
+- Nur falls die vorhandenen Teile nicht taugen: `DEBO SEN BME280` (Reichelt, wenn die
+  Chip-ID nicht `0x60` ist), LiPo 1000 mAh mit Schutzschaltung (Amazon `B0HDBYZMRF`)
+
+Offen, braucht Luki: Ist ein XIAO da? Hat der vorhandene Akku eine Schutzschaltung,
+und wie viel mAh? Gibt es Multimeter, Labornetzteil und 3D-Drucker?
 
 Laufende Subtasks: keine.
 
