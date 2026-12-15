@@ -1,6 +1,6 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { BackHandler, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Hans } from "@/components/hans";
 import { PrivacyLink } from "@/components/privacy";
@@ -28,6 +28,12 @@ export default function Login() {
     const timer = setTimeout(() => setWait(wait - 1), 1000);
     return () => clearTimeout(timer);
   }, [wait]);
+  // Android-Zurück führt vom Code zur Adresse, statt die App zu verlassen. iOS hat die Taste nicht.
+  useFocusEffect(useCallback(() => {
+    if (!sent) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => { setSent(false); setError(""); return true; });
+    return () => sub.remove();
+  }, [sent]));
 
   const address = email.trim().toLowerCase();
   const digits = code.replace(/\D/g, "");

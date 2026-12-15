@@ -23,7 +23,7 @@ xcrun simctl openurl booted hans://demo
 
 ## Android
 
-Braucht JDK 17, das Android SDK und rund 10 GB freien Platz. Das JDK 25 aus Android Studio ist für Gradle 8.14 zu neu.
+Braucht JDK 17, das Android SDK und mindestens 8 GB freien Platz (der erste Build belegt gut 5 GB). Das JDK 25 aus Android Studio ist für Gradle 8.14 zu neu.
 
 ```bash
 brew install openjdk@17
@@ -37,12 +37,16 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home 
 npx expo prebuild -p android && cd android && ./gradlew assembleDebug -PreactNativeArchitectures=arm64-v8a
 ```
 
-NDK, Build-Tools und CMake lädt Gradle beim ersten Mal selbst. `android/` wird wie `ios/` erzeugt und nicht eingecheckt. Ein vollständiger Build ist noch nicht gelaufen, Bluetooth auf Android ist ungetestet.
+NDK, Build-Tools und CMake lädt Gradle beim ersten Mal selbst. `android/` wird wie `ios/` erzeugt und nicht eingecheckt. Die Debug-APK liegt danach unter `android/app/build/outputs/apk/debug/` (rund 50 MB).
+
+Stand 15.12.2026: Der Debug-Build für `arm64-v8a` läuft durch. Im Emulator (Android 16) ist die Probe von der Anmeldung bis „Konto löschen“ durchgespielt, samt Tastatur und Zurück-Taste. Ungetestet sind die Rechte-Abfrage, Bluetooth, die Anmeldung mit echtem Konto, ältere Android-Versionen und der Store-Build.
+
+Der Emulator verlangt beim ersten Start rund 7,4 GB freien Platz. Die Debug-APK hat das Recht `SYSTEM_ALERT_WINDOW` und erlaubt unverschlüsselte Verbindungen, beides braucht nur der Entwicklungsserver. Im Release-Manifest fehlt beides.
 
 Was auf Android anders ist:
 
 - **Rechte:** Vor jeder Suche fragt `src/lib/setup/permissions.ts` nach „Geräte in der Nähe“, bis Android 11 nach dem Standort.
-- **Zurück-Taste:** Beim Einrichten wirkt sie wie das Kreuz oben und fragt nach.
+- **Zurück-Taste:** Beim Einrichten wirkt sie wie das Kreuz oben und fragt nach. Bei der Anmeldung führt sie vom Code zur Adresse.
 - **Ränder und Tastatur:** `EDGES` und `KeyboardRoom` in `src/components/ui.tsx`.
 
 Store-Builds laufen über EAS (`eas.json`), siehe [Checkliste](../docs/store/checkliste.md).

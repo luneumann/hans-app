@@ -56,7 +56,7 @@ export function Start() {
           </View>
           )}
           <Privacy />
-          <View style={{ alignItems: "center" }}>
+          <View style={{ alignItems: "center", gap: space.m }}>
             <Button title="Abmelden" kind="quiet" onPress={() => { api.signOut(); }} />
             {/* Auch ohne Haushalt muss man sein Konto loswerden können. Bestätigt wird auf derselben Seite wie sonst. */}
             <Button title="Konto löschen" kind="quiet" onPress={() => router.push("/delete-account")} />
