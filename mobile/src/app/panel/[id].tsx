@@ -55,7 +55,7 @@ export default function PanelScreen() {
       </View>
 
       {owner && (
-        <RemoveDevice id={id} title="Panel entfernen" question={`Panel „${panel.name}“ entfernen?`} action={panel.measured ? "Verlauf löschen" : "Entfernen"}
+        <RemoveDevice id={id} title="Panel entfernen" question={`Panel „${panel.name}“ entfernen?`} action={panel.measured ? "Entfernen und löschen" : "Entfernen"}
           text={`${panel.measured ? "Was es selbst gemessen hat, wird gelöscht. Das lässt sich nicht rückgängig machen. " : ""}Es zeigt eure Werte noch bis zum nächsten Bild, danach einen neuen Code.`} />
       )}
     </Screen>
