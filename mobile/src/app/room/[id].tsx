@@ -2,6 +2,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, RefreshControl, View } from "react-native";
 import { Chart } from "@/components/chart";
+import { RemoveDevice } from "@/components/remove";
 import { Button, Card, Screen, Segments, Text } from "@/components/ui";
 import { comfortText, feelsLike } from "@/lib/comfort";
 import { useBackend } from "@/lib/backend";
@@ -18,7 +19,7 @@ const EVERY = 5 * 60_000;
 export default function RoomScreen() {
   const { api } = useBackend();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { rooms, now, refresh } = useStore();
+  const { household, rooms, now, refresh } = useStore();
   const room = rooms?.find((r) => r.id === id);
   const [metric, setMetric] = useState<Metric>("temperature");
   const [range, setRange] = useState<Range>("24h");
@@ -108,6 +109,11 @@ export default function RoomScreen() {
         </Card>
         <Segments value={metric} onChange={setMetric} options={(["temperature", "humidity", "pressure"] as const).map((key) => ({ key, text: METRIC_NAME[key] }))} />
       </View>
+
+      {household?.role === "owner" && (
+        <RemoveDevice id={room.id} title="Sparrow entfernen" question={`Sparrow „${room.name}“ entfernen?`} action="Verlauf löschen"
+          text="Sein ganzer Verlauf wird gelöscht, für alle im Haushalt. Das lässt sich nicht rückgängig machen." />
+      )}
     </Screen>
   );
 }

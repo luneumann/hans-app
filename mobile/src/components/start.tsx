@@ -45,6 +45,7 @@ export function Start() {
           {radio ? (
           <View style={{ gap: space.m }}>
             <Button title="Ich habe einen Sparrow" onPress={() => router.push("/setup")} />
+            <Button title="Ich habe ein Panel" kind="quiet" onPress={() => router.push("/panel-setup")} />
             <Button title="Ich habe eine Einladung" kind="quiet" onPress={() => router.push("/invite")} />
           </View>
           ) : (

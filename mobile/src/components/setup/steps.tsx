@@ -1,62 +1,19 @@
-import { useState, type ReactNode } from "react";
-import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, View } from "react-native";
+import { useState } from "react";
+import { ActivityIndicator, Linking, Platform, StyleSheet, View } from "react-native";
 import { Hans } from "@/components/hans";
-import { Button, Card, ErrorText, Field, Icon, Label, Row, Segments, Text } from "@/components/ui";
+import { Busy, Page } from "@/components/setup/shared";
+import { Button, Card, ErrorText, Field, Icon, Label, Row, Text } from "@/components/ui";
 import { useBackend } from "@/lib/backend";
 import { value } from "@/lib/format";
-import { cleanName, NAME_MAX } from "@/lib/inviteText";
-import { isUnfinished } from "@/lib/readings";
 import type { Problem, Step, Stuck } from "@/lib/setup/flow";
 import type { Net } from "@/lib/setup/radio";
-import { color, font, radius, space } from "@/lib/theme";
+import { color, font, space } from "@/lib/theme";
 
 type At<K extends Step["at"]> = Extract<Step, { at: K }>;
 
 const android = Platform.OS === "android";
 /** iOS-Wortlaut bleibt, Android bekommt seine eigenen Namen. */
 const PHONE = android ? "Handy" : "iPhone";
-
-/** Jede Seite: eine Überschrift, höchstens zwei kurze Sätze. */
-function Page({ title, text, children }: { title: string; text?: string; children?: ReactNode }) {
-  return (
-    <View style={{ gap: space.xl }}>
-      <View style={{ gap: space.s }}>
-        <Text kind="display" accessibilityRole="header">{title}</Text>
-        {text ? <Text tone="muted">{text}</Text> : null}
-      </View>
-      {children}
-    </View>
-  );
-}
-
-function Busy({ title, text, children }: { title: string; text?: string; children?: ReactNode }) {
-  return (
-    <View style={st.center}>
-      <Hans />
-      <View style={{ gap: space.s }} accessibilityLiveRegion="polite">
-        <Text kind="display" style={{ textAlign: "center" }}>{title}</Text>
-        {text ? <Text tone="muted" style={{ textAlign: "center" }}>{text}</Text> : null}
-      </View>
-      <ActivityIndicator color={color.accent} />
-      {children}
-    </View>
-  );
-}
-
-export function HomeStep({ step, onSave }: { step: At<"home">; onSave: (name: string) => void }) {
-  const [name, setName] = useState("Zuhause");
-  const clean = cleanName(name);
-  const save = () => { if (clean) onSave(clean); };
-  return (
-    <Page title="Wie heißt deine Wohnung?">
-      <View style={{ gap: space.m }}>
-        <Field label="Name" value={name} onChangeText={setName} maxLength={NAME_MAX} returnKeyType="done" onSubmitEditing={save} />
-        <ErrorText>{step.error}</ErrorText>
-        <Button title="Weiter" onPress={save} loading={step.busy} disabled={!clean} />
-      </View>
-    </Page>
-  );
-}
 
 export function ResumeStep({ onGo, onDiscard }: { onGo: () => void; onDiscard: () => Promise<void> }) {
   const [busy, setBusy] = useState(false);
@@ -263,42 +220,6 @@ export function JoiningStep({ step, onOther }: { step: At<"joining">; onOther: (
   );
 }
 
-const INSIDE = ["Wohnzimmer", "Schlafzimmer", "Küche", "Bad", "Kinderzimmer", "Flur"];
-const OUTSIDE = ["Balkon", "Terrasse", "Garten"];
-
-export function RoomStep({ step, taken, onSave }: { step: At<"room">; taken: string[]; onSave: (name: string, outdoor: boolean) => void }) {
-  const [name, setName] = useState(step.name);
-  const [outdoor, setOutdoor] = useState(step.outdoor);
-  const clean = cleanName(name);
-  const reserved = !!clean && isUnfinished({ name: clean });
-  const doubled = !!clean && clean !== step.name && taken.includes(clean);
-  const ok = !!clean && !reserved;
-  const ideas = [...INSIDE, ...OUTSIDE].filter((n) => !taken.includes(n));
-  return (
-    <Page title="Wo steht dein Sparrow?">
-      <View style={st.chips}>
-        {ideas.map((n) => {
-          const on = n === clean;
-          return (
-            <Pressable key={n} onPress={() => { setName(n); setOutdoor(OUTSIDE.includes(n)); }} accessibilityRole="button" accessibilityState={{ selected: on }}
-              style={({ pressed }) => [st.chip, on && { backgroundColor: color.accent }, pressed && { opacity: 0.6 }]}>
-              <Text tone={on ? "onAccent" : "ink"}>{n}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-      <View style={{ gap: space.m }}>
-        <Field label="Oder ein eigener Name" value={name} onChangeText={setName} maxLength={NAME_MAX} returnKeyType="done" />
-        <Segments value={outdoor ? "out" : "in"} onChange={(k) => setOutdoor(k === "out")} options={[{ key: "in", text: "Drinnen" }, { key: "out", text: "Draußen" }]} />
-        {doubled && <Text kind="small" tone="muted">Den Raum „{clean}“ gibt es schon.</Text>}
-        {reserved && <Text kind="small" tone="muted">Bitte nimm einen anderen Namen.</Text>}
-        <ErrorText>{step.error}</ErrorText>
-        <Button title="Weiter" onPress={() => ok && onSave(clean, outdoor)} loading={step.busy} disabled={!ok} />
-      </View>
-    </Page>
-  );
-}
-
 export function WaitingStep({ step, onClose }: { step: At<"waiting">; onClose: () => void }) {
   return (
     <Busy title="Gleich kommt der erste Wert" text={step.slow ? "Das dauert länger als sonst. Du musst nicht warten, der Wert erscheint von selbst in der Übersicht." : `Hans hört auf deinen Sparrow: ${step.name}.`}>
@@ -337,7 +258,5 @@ export function DoneStep({ step, onAnother, onClose }: { step: At<"done">; onAno
 
 const st = StyleSheet.create({
   center: { flexGrow: 1, justifyContent: "center", alignItems: "center", gap: space.xl, paddingBottom: space.xl },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: space.s },
-  chip: { minHeight: 44, justifyContent: "center", paddingHorizontal: space.l, borderRadius: radius.pill, backgroundColor: color.surface },
   big: { fontFamily: font.medium, fontSize: 64, lineHeight: 74, letterSpacing: -2, fontVariant: ["tabular-nums"] },
 });

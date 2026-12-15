@@ -103,6 +103,7 @@ export default function Overview() {
                   {!(owner && radio) && <Text tone="muted" style={{ textAlign: "center" }}>Sobald ein Sparrow zu dieser Wohnung gehört, siehst du hier seine Werte.</Text>}
                 </View>
                 {owner && radio && !unfinished.length && <Button title="Sparrow hinzufügen" onPress={() => router.push("/setup")} style={{ alignSelf: "stretch" }} />}
+                {owner && !unfinished.length && <Button title="Panel einrichten" kind="quiet" onPress={() => router.push("/panel-setup")} style={{ alignSelf: "stretch" }} />}
               </View>
             ) : (
               <>

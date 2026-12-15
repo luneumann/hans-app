@@ -2,25 +2,29 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, Alert, View } from "react-native";
 import { Privacy } from "@/components/privacy";
+import { usePanels } from "@/components/panel";
 import { Button, Card, ErrorText, Icon, IconButton, Label, Row, Screen, Text } from "@/components/ui";
 import type { Invite, Member } from "@/lib/api";
 import { useBackend } from "@/lib/backend";
 import { errorText } from "@/lib/errors";
 import { shortDate } from "@/lib/format";
-import { splitRooms } from "@/lib/readings";
+import { NEW_PANEL } from "@/lib/panel/panel";
+import { agoText, splitRooms } from "@/lib/readings";
 import { useStore } from "@/lib/store";
 import { color, space } from "@/lib/theme";
 
 export default function HouseholdScreen() {
   const { api, radio, probe, startProbe } = useBackend();
   const router = useRouter();
-  const { user, household, rooms: all, refresh } = useStore();
+  const { user, household, rooms: all, now, refresh } = useStore();
   const rooms = all && splitRooms(all).ready;
   const [people, setPeople] = useState<{ id: string; members: Member[]; invites: Invite[] } | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const hid = household?.id;
   const owner = household?.role === "owner";
+
+  const panels = usePanels(hid);
 
   const load = useCallback(async () => {
     if (!hid) return;
@@ -104,6 +108,34 @@ export default function HouseholdScreen() {
         )}
         </View>
         {owner && radio && <Button title="Sparrow hinzufügen" kind="quiet" onPress={() => router.push("/setup")} />}
+      </View>
+
+      <View style={{ gap: space.m }}>
+        <View>
+          <Label>Panels</Label>
+          {panels.error ? (
+            <View style={{ gap: space.m }}>
+              <ErrorText>{panels.error}</ErrorText>
+              <Button title="Nochmal versuchen" kind="quiet" onPress={panels.load} />
+            </View>
+          ) : !panels.data ? (
+            <ActivityIndicator color={color.accent} style={{ padding: space.l }} accessibilityLabel="Lädt" />
+          ) : panels.data.panels.length ? (
+            <Card>
+              {panels.data.panels.map((p, i) => {
+                const unfinished = owner && p.name === NEW_PANEL;
+                return (
+                  <Row key={p.id} first={i === 0} title={p.name} detail={unfinished ? "Einrichten fortsetzen" : p.imageAt ? `Letztes Bild ${agoText(p.imageAt, now)}` : "Noch kein Bild"}
+                    onPress={() => router.push(unfinished ? { pathname: "/panel-setup", params: { resume: p.id } } : { pathname: "/panel/[id]", params: { id: p.id } })}
+                    right={<Icon name="right" size={18} tint={color.muted} />} />
+                );
+              })}
+            </Card>
+          ) : (
+            <Text tone="muted" style={{ paddingHorizontal: space.xs }}>{owner ? "Noch kein Panel." : "Noch kein Panel. Einrichten kann es nur, wem der Haushalt gehört."}</Text>
+          )}
+        </View>
+        {owner && <Button title="Panel einrichten" kind="quiet" onPress={() => router.push("/panel-setup")} />}
       </View>
 
       <View style={{ gap: space.m }}>

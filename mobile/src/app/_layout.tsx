@@ -35,6 +35,9 @@ function Routes() {
         <Stack.Screen name="rename" options={modal} />
         <Stack.Screen name="share" options={modal} />
         <Stack.Screen name="delete-account" options={modal} />
+        <Stack.Screen name="panel/[id]" />
+        <Stack.Screen name="panel-edit" options={modal} />
+        <Stack.Screen name="panel-setup" options={{ gestureEnabled: false }} />
         {/* Ohne Wegwischen: beim Schließen wird gefragt, was mit dem angefangenen Sparrow passiert */}
         <Stack.Screen name="setup" options={{ gestureEnabled: false }} />
       </Stack.Protected>
