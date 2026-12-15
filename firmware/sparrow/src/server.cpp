@@ -1,9 +1,13 @@
 #include "server.h"
 
+#include <Arduino.h>
 #include <esp_http_client.h>
 #include <fcntl.h>
 #include <lwip/netdb.h>
 #include <lwip/sockets.h>
+
+#include <algorithm>
+#include <memory>
 
 #include "supabase_url.h"  // legt supabase_url.py beim Bauen an
 
@@ -12,16 +16,28 @@ extern "C" esp_err_t esp_crt_bundle_attach(void* conf);
 
 namespace {
 constexpr const char* URL = SUPABASE_URL "/functions/v1/device";
+constexpr size_t MAX_REPLY = 4096;
 
-esp_http_client_handle_t open(esp_http_client_method_t method) {
+esp_err_t collect(esp_http_client_event_t* e) {
+  if (e->event_id != HTTP_EVENT_ON_DATA || !e->user_data) return ESP_OK;
+  std::string& out = *(std::string*)e->user_data;
+  // Ein Byte über der Grenze merkt sich "zu lang", mehr kommt nicht in den Speicher
+  out.append((const char*)e->data, std::min((size_t)e->data_len, MAX_REPLY + 1 - out.size()));
+  return ESP_OK;
+}
+
+esp_http_client_handle_t open(const char* url, esp_http_client_method_t method, std::string* reply = nullptr) {
   esp_http_client_config_t c = {};
-  c.url = URL;
+  c.url = url;
   c.method = method;
   c.timeout_ms = 10000;
   c.crt_bundle_attach = esp_crt_bundle_attach;  // Zertifikat gegen die Mozilla-Liste prüfen
   c.disable_auto_redirect = true;               // der Schlüssel geht nur an diese Adresse
   c.max_authorization_retries = -1;             // 401 ist eine Antwort, kein Anlass für einen zweiten Versuch
-  c.buffer_size_tx = 1024;
+  c.buffer_size = 2048;
+  c.buffer_size_tx = 2560;  // die Download-Adresse steht in einer Zeile, core::safeUrl erlaubt 2000 Zeichen
+  c.event_handler = collect;
+  c.user_data = reply;
   return esp_http_client_init(&c);
 }
 
@@ -61,19 +77,45 @@ bool tcpReachable() {
 }
 }  // namespace
 
-int postReport(const Identity& id, const std::string& body) {
-  esp_http_client_handle_t h = open(HTTP_METHOD_POST);
+int postReport(const Identity& id, const std::string& body, std::string& reply) {
+  reply.clear();
+  esp_http_client_handle_t h = open(URL, HTTP_METHOD_POST, &reply);
   if (!h) return -1;
   esp_http_client_set_header(h, "Content-Type", "application/json");
   esp_http_client_set_header(h, "x-device-id", id.id.c_str());
   esp_http_client_set_header(h, "x-device-secret", id.secret.c_str());
   esp_http_client_set_post_field(h, body.data(), body.size());
-  return run(h);
+  int code = run(h);
+  if (reply.size() > MAX_REPLY) reply.clear();
+  return code;
+}
+
+bool download(const std::string& url, uint32_t size, uint32_t deadlineMs,
+              const std::function<bool(const uint8_t*, size_t)>& sink) {
+  constexpr size_t CHUNK = 4096;
+  std::unique_ptr<uint8_t[]> buf(new (std::nothrow) uint8_t[CHUNK]);
+  esp_http_client_handle_t h = buf ? open(url.c_str(), HTTP_METHOD_GET) : nullptr;
+  if (!h) return false;
+  uint32_t got = 0;
+  if (esp_http_client_open(h, 0) == ESP_OK) {
+    int length = esp_http_client_fetch_headers(h);
+    int code = esp_http_client_get_status_code(h);
+    Serial.printf("[Update] HTTP %d, %d Bytes\n", code, length);
+    if (code == 200 && (length <= 0 || (uint32_t)length == size)) {  // <= 0: ohne Längenangabe
+      while (got < size && (int32_t)(millis() - deadlineMs) < 0) {
+        int n = esp_http_client_read(h, (char*)buf.get(), std::min((uint32_t)CHUNK, size - got));
+        if (n <= 0 || !sink(buf.get(), n)) break;
+        got += n;
+      }
+    }
+  }
+  esp_http_client_cleanup(h);
+  return got == size;
 }
 
 Reach checkServer() {
   if (!tcpReachable()) return Reach::NoInternet;
   // Ein GET lehnt die Function ab, ohne etwas zu speichern. Jede geprüfte Antwort genügt.
-  esp_http_client_handle_t h = open(HTTP_METHOD_GET);
+  esp_http_client_handle_t h = open(URL, HTTP_METHOD_GET);
   return h && run(h) > 0 ? Reach::Online : Reach::ServerUnreachable;
 }

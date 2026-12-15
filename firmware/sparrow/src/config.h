@@ -3,7 +3,7 @@
 #include <driver/adc.h>
 #include <driver/gpio.h>
 
-#define FIRMWARE_VERSION "1.0.1"
+#include "version.h"
 
 constexpr uint32_t INTERVAL_S = 5 * 60;             // Messintervall
 constexpr uint32_t LOW_BATTERY_SLEEP_S = 6 * 3600;  // Akku leer: so lange schlafen, ohne zu funken
@@ -13,6 +13,9 @@ constexpr uint32_t BOOT_WINDOW_MS = 10 * 1000;      // nach RESET: so lange auf 
 constexpr uint32_t HELLO_EVERY_MS = 500;            // nach RESET: Abstand der Zeilen für flash.sh
 constexpr uint32_t BOOT_HOLD_MS = 2 * 1000;         // so lange BOOT halten
 constexpr uint32_t MAX_AWAKE_S = 60;                // Notbremse im Messbetrieb
+constexpr uint32_t UPDATE_AWAKE_S = 180;            // Notbremse beim Laden eines Updates, ab Start
+constexpr uint32_t TRIAL_S = 5 * 60;                // neue Firmware: so lange bis zur ersten angenommenen Meldung
+constexpr uint32_t TRIAL_RETRY_S = 31;              // Abstand dabei, der Server nimmt höchstens alle 30 s eine an
 constexpr size_t BUFFER_SIZE = 500;                 // Messungen ohne WLAN, bei 5 min rund 41 Stunden
 
 // Akkumessung an D1 (GPIO3): A0 (GPIO2) ist ein Strapping-Pin, der Teiler könnte dort das

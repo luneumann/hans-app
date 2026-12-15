@@ -82,6 +82,23 @@ bool saveWifi(const WifiCreds& c) {
   return ok;
 }
 
+core::OtaMemory loadOta() {
+  core::OtaMemory m;
+  Preferences p;
+  if (!p.begin("ota", true)) return m;
+  bool ok = p.getBytesLength("v1") == sizeof m && p.getBytes("v1", &m, sizeof m) == sizeof m && m.format == 1;
+  p.end();
+  return ok ? m : core::OtaMemory{};
+}
+
+bool saveOta(const core::OtaMemory& m) {
+  Preferences p;
+  if (!p.begin("ota", false)) return false;
+  bool ok = p.putBytes("v1", &m, sizeof m) == sizeof m;
+  p.end();
+  return ok;
+}
+
 std::string deviceName() {
   uint8_t mac[6];
   esp_efuse_mac_get_default(mac);

@@ -61,19 +61,24 @@ struct Status {
   int batteryPct = 0;
   int rssi = 0;
   const char* firmware = "";
+  const char* hw = "";
 };
 
 std::string statusJson(const Status& s);
 void appendReading(std::string& out, const Reading& r, uint32_t now);
 uint32_t ageOf(const Reading& r, uint32_t now);
 
-// Meldung mit den ältesten höchstens 300 Messungen; included = wie viele
+// Meldung mit den ältesten höchstens 300 Messungen; included = wie viele.
+// ota: fertiges JSON für das gleichnamige Feld oder leer
 template <size_t N>
-std::string buildReport(const Status& s, const ReadingBuffer<N>& buf, uint32_t now, size_t& included) {
+std::string buildReport(const Status& s, const ReadingBuffer<N>& buf, uint32_t now, size_t& included,
+                        const std::string& ota = "") {
   included = buf.count < MAX_PER_REPORT ? buf.count : MAX_PER_REPORT;
   std::string out;
-  out.reserve(160 + included * 80);
-  out += "{\"status\":" + statusJson(s) + ",\"measurements\":[";
+  out.reserve(260 + included * 80);
+  out += "{\"status\":" + statusJson(s);
+  if (!ota.empty()) out += ",\"ota\":" + ota;
+  out += ",\"measurements\":[";
   for (size_t i = 0; i < included; i++) {
     if (i) out += ',';
     appendReading(out, buf.at(i), now);
@@ -99,7 +104,8 @@ bool batteryTooLow(float volts, bool wasLow);
 enum class Reset { Sleep, Button, Software, Crash };
 enum class Start { Measure, Setup, SleepShort, SleepForever };
 // ready: WLAN-Daten und Identität sind gespeichert
-Start decideStart(Reset reset, bool ready, bool bootHeld, bool setupRequested);
+// trial: neue Firmware auf Bewährung. Sie meldet als Erstes, eine Einrichtung endete im Rückfall.
+Start decideStart(Reset reset, bool ready, bool bootHeld, bool setupRequested, bool trial = false);
 
 // BOOT nach RESET, gezählt ab dem Start der Firmware. Während des Resets selbst entscheidet
 // GPIO9 über den Flash-Modus, deshalb heißt es: RESET loslassen, dann BOOT halten.

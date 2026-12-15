@@ -4,8 +4,10 @@
 
 *Stand: 15. Dezember 2026, beschriebener Commit `297c63a`*
 
-Akku und BME280 sind da, ob ein XIAO ESP32-C3 da ist, ist offen. Firmware und
-Einrichtung stehen jetzt unter „Sparrow“.
+Sensoren und Akkus sind da, fünf XIAO ESP32-C3 und die 220-kΩ-Widerstände sind
+unterwegs (Luki, 15. Dezember). Akku: LP603449, 1100 mAh, laut Aufdruck höchstens
+7 × 35 × 50 mm, mit Schutzschaltung. Sein Stecker passt nicht ans Board, er wird
+angelötet, am besten über eine passende Buchse mit Kabel. Vorher Polung messen. Firmware und Einrichtung stehen unter „Sparrow“.
 
 Läuft heute: ESP8266 (D1 Mini) mit BME280 und BH1750 am Netzteil, Messung alle
 5 Minuten.
@@ -37,13 +39,10 @@ Mit Luki direkt geklärt (12. Dezember):
   einen XIAO ESP32-C3, der das NodeMCU ganz ersetzt. Die WLAN-Antenne des XIAO
   muss aufgesteckt sein.
 
-Vorgeschlagen, noch nicht bestätigt:
-- Reichelt: 3 × `XIAO ESP32C3` (Dauertest, Geschenk, Reserve), 10 × `METALL 220K`
-- Nur falls die vorhandenen Teile nicht taugen: `DEBO SEN BME280` (Reichelt, wenn die
-  Chip-ID nicht `0x60` ist), LiPo 1000 mAh mit Schutzschaltung (Amazon `B0HDBYZMRF`)
-
-Offen, braucht Luki: Ist ein XIAO da? Hat der vorhandene Akku eine Schutzschaltung,
-und wie viel mAh? Gibt es Multimeter, Labornetzteil und 3D-Drucker?
+Offen, braucht Luki:
+- Liegt den Boards die Antenne bei? Beim Auspacken prüfen.
+- Chip-ID des BME280. Nur wenn nicht `0x60`: `DEBO SEN BME280` (Reichelt).
+- Gibt es Multimeter, Lötkolben, Labornetzteil und 3D-Drucker?
 
 Laufende Subtasks: keine.
 
@@ -51,10 +50,10 @@ Laufende Subtasks: keine.
 
 *Stand: 15. Dezember 2026*
 
-**Firmware 1.0.1 liegt in `firmware/sparrow/` auf `main`, gepusht, auf einem Board ist sie
+**Firmware 1.1.0 liegt in `firmware/sparrow/` auf `main`, gepusht, auf einem Board ist sie
 noch nie gelaufen.** Ein Image für alle Sparrows: flashen mit `flash.sh`, jeder erzeugt
 Geräte-ID und Schlüssel selbst, WLAN kommt per Bluetooth aus der App. Build und
-24 Tests laufen. Protokoll für die App: [SPARROW-EINRICHTUNG.md](SPARROW-EINRICHTUNG.md).
+45 Tests laufen. Protokoll für die App: [SPARROW-EINRICHTUNG.md](SPARROW-EINRICHTUNG.md).
 
 - Server: Edge Function `device` ist seit 11. Dezember live. Migration 7
   (`register_sparrow`) ist eingespielt, kein QR-Code.
@@ -75,8 +74,12 @@ Geräte-ID und Schlüssel selbst, WLAN kommt per Bluetooth aus der App. Build un
   von 10 s. `wifi_failed` ist endgültig, weiter nur mit `again`. Am Board offen: BOOT
   direkt nach RESET, zweites `apply` nach `wifi_failed`, Dauer der Internetprüfung.
 
-Laufender Subtask: Sparrow 1.1 in „Sparrow 1.1: Updates über den Server“ (Start Luki,
-15. Dezember).
+- 1.1.0 (Freigabe Luki, 15. Dezember): signierte Updates über den Server, `release.sh`. Eine neue
+  Firmware hat 5 Minuten für die erste angenommene Meldung, sonst läuft wieder die alte.
+  Ohne Akkuteiler lädt ein Sparrow keine Updates. Nur am Board prüfbar: Signaturprüfung,
+  Laden, Umschalten, Rückfall.
+
+Laufende Subtasks: keine. Als Nächstes der erste Test am Board.
 
 ## App
 
@@ -150,5 +153,6 @@ Unter `/` steht eine schlichte Startseite, Suchmaschinen sind ausgesperrt. Letzt
 Stand mit Dashboard: `c3ca705`.
 
 Laufende Subtasks (seit 15. Dezember, von Luki gestartet): „Panel-Firmware:
-Bluetooth, Schlüssel, Updates“ und „Panel in der App einrichten“. Zuerst klärt die
-Firmware, ob das Panel das WLAN über dasselbe Verfahren bekommt wie der Sparrow.
+Bluetooth, Schlüssel, Updates“ und „Panel in der App einrichten“. Das Panel
+bekommt das WLAN verschlüsselt per Bluetooth, mit demselben Verfahren wie der Sparrow.
+Am echten Panel ist das noch nicht gelaufen.
