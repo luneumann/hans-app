@@ -43,7 +43,10 @@ Reihenfolge:
      (Probebau gelungen, am Board offen).
    - Nach dem ersten Start wach bleiben, bis eine Meldung HTTP 200 bekommt: Tiefschlaf
      vorher löst den Rückfall aus. Bei 429 30 s warten und noch einmal melden.
-3. **Beim Laden „lädt“ statt Prozent melden**, falls erkennbar (Hinweis von Hardware:
+3. **Vor dem Verschenken, je Sparrow:** in der App entfernen, dann vollständig löschen
+   (`pio run -t erase`) und neu flashen. Sonst bleibt Lukis WLAN-Passwort auf dem Gerät.
+   Danach nicht mehr mit Lukis WLAN einrichten.
+4. **Beim Laden „lädt“ statt Prozent melden**, falls erkennbar (Hinweis von Hardware:
    die Ladespannung täuscht zu viel Akku vor).
 
 ## App

@@ -75,7 +75,8 @@ Geräte-ID und Schlüssel selbst, WLAN kommt per Bluetooth aus der App. Build un
   von 10 s. `wifi_failed` ist endgültig, weiter nur mit `again`. Am Board offen: BOOT
   direkt nach RESET, zweites `apply` nach `wifi_failed`, Dauer der Internetprüfung.
 
-Laufende Subtasks: keine. Sparrow 1.1 ist vorbereitet und wartet auf Lukis Start.
+Laufender Subtask: Sparrow 1.1 in „Sparrow 1.1: Updates über den Server“ (Start Luki,
+15. Dezember).
 
 ## App
 
