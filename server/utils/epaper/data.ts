@@ -1,26 +1,40 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import {
-  comfortScore, comfortLabel, dewPoint, feelsLike, isOutdoorSparrow,
-  type ComfortTone,
-} from '../../../app/composables/useComfort'
+import { createClient } from '@supabase/supabase-js'
+import { comfortScore, dewPoint, feelsLike, type ComfortTone } from '../../../app/composables/useComfort'
+import { comfortDe } from './common'
+import { fetchBirdVisits, type BirdVisits } from './birds'
+import type { WeatherPlace } from './weather'
 
-interface Reading {
-  sparrow_id: string
-  metric: string
-  value: number
-  recorded_at: string
+/** A Sparrow as the database knows it. Displays also measure, but never count as a room. */
+export interface DeviceRow {
+  id: string
+  room_name: string | null
+  is_outdoor: boolean | null
+}
+
+export interface MeasurementRow {
+  device_id: string
+  measured_at: string
+  temperature: number | null
+  humidity: number | null
 }
 
 export interface Room {
   id: string
   name: string
+  outdoor: boolean
   temp: number | null
   humidity: number | null
   score: number | null
+  /** German verdict, e.g. "ideal" or "warm & feucht". */
+  label: string
   tone: ComfortTone
+  updatedAt: Date | null
+  /** Nothing measured in the last hour. */
+  stale: boolean
 }
 
 export interface EpaperData {
+  /** Every Sparrow of the household, sorted by name, outdoor ones included. */
   rooms: Room[]
   outdoor: { name: string; temp: number | null; humidity: number | null; feels: number | null } | null
   house: {
@@ -43,140 +57,16 @@ export interface EpaperData {
   birdVisits?: BirdVisits | null
 }
 
-export interface BirdVisits {
-  /** Berlin calendar day the count belongs to, YYYY-MM-DD. */
-  day: string
-  yesterday: boolean
-  count: number | null
-  /**
-   * Total visits over the seven days ending with `day`, that day included;
-   * null when none of them has a row. Days the Pi sent nothing for add
-   * nothing, so an offline stretch shows as a smaller week, not a wrong one.
-   */
-  weekSum: number | null
-}
-
-export const BIRD_WEEK_DAYS = 7
-
-/**
- * Before this Berlin hour the panel shows yesterday's visits: early in the
- * morning today's count is still close to zero and says nothing.
- */
-export const BIRD_TODAY_FROM_HOUR = 9
-
-function berlinParts(now: Date): { day: string; hour: number } {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', hourCycle: 'h23',
-  }).formatToParts(now).map(x => [x.type, x.value]))
-  return { day: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) }
-}
-
-/** Which Berlin day the panel should count, given the time. Pure, for testing. */
-export function birdDay(now: Date): { day: string; yesterday: boolean } {
-  const { day, hour } = berlinParts(now)
-  if (hour >= BIRD_TODAY_FROM_HOUR) return { day, yesterday: false }
-  return { day: shiftDay(day, -1), yesterday: true }
-}
-
-function shiftDay(day: string, by: number): string {
-  const d = new Date(`${day}T12:00:00Z`)
-  d.setUTCDate(d.getUTCDate() + by)
-  return d.toISOString().slice(0, 10)
-}
-
-interface BirdRow { day: string; visits: number }
-
-/**
- * The shown day's count and the week's total, from rows ordered newest first.
- * Pure, for testing: the first row seen for a day is its current count.
- */
-export function shapeBirdVisits(day: string, yesterday: boolean, rows: BirdRow[]): BirdVisits {
-  const latest = new Map<string, number>()
-  for (const r of rows) if (!latest.has(r.day)) latest.set(r.day, r.visits)
-
-  let weekSum: number | null = null
-  for (let i = 0; i < BIRD_WEEK_DAYS; i++) {
-    const v = latest.get(shiftDay(day, -i))
-    if (v !== undefined) weekSum = (weekSum ?? 0) + v
-  }
-  return { day, yesterday, count: latest.get(day) ?? null, weekSum }
-}
-
-/**
- * The birdhouse Pi appends a row to `birdhouse_visits` whenever a day's count
- * changes (today and yesterday, so late deletions land too). The newest row of
- * a day is the current count. The Pi does the counting because grouping clips
- * into visits and discarding false triggers lives there.
- *
- * One query covers the shown day and the six before it, for the week's total.
- */
-async function fetchBirdVisits(supabase: SupabaseClient, now = new Date()): Promise<BirdVisits> {
-  const { day, yesterday } = birdDay(now)
-  const { data, error } = await supabase
-    .from('birdhouse_visits')
-    .select('day, visits')
-    .gte('day', shiftDay(day, -(BIRD_WEEK_DAYS - 1)))
-    .lte('day', day)
-    .order('recorded_at', { ascending: false })
-    .order('id', { ascending: false })
-    .limit(5000)
-  if (error) throw error
-  return shapeBirdVisits(day, yesterday, (data ?? []) as BirdRow[])
-}
-
 const WINDOW_HOURS = 24
+const STALE_MS = 60 * 60 * 1000
 
 /**
- * PostgREST caps a single response at roughly 10 000 rows regardless of the
- * `limit` asked for, and it truncates silently — no error, just a short array.
- * A week of readings is well past that, so the window has to be walked in
- * pages or the oldest days simply vanish.
+ * PostgREST caps a single response regardless of the `limit` asked for, and it
+ * truncates silently — no error, just a short array. So the window is walked in
+ * pages, by what actually came back rather than by the size asked for.
  */
-const PAGE_SIZE = 9000
-
-async function fetchReadings(
-  supabase: SupabaseClient,
-  sinceIso: string,
-  maxRows: number,
-): Promise<Reading[]> {
-  const out: Reading[] = []
-  for (let from = 0; from < maxRows; from += PAGE_SIZE) {
-    const { data, error } = await supabase
-      .from('sensor_readings')
-      .select('sparrow_id, metric, value, recorded_at')
-      .gte('recorded_at', sinceIso)
-      .in('metric', ['temperature', 'humidity'])
-      // Newest first so a short final page trims the far end of the window,
-      // never the present. Reversed once the whole range is in hand.
-      .order('recorded_at', { ascending: false })
-      .range(from, from + PAGE_SIZE - 1)
-    if (error) throw error
-    const rows = (data ?? []) as Reading[]
-    out.push(...rows)
-    if (rows.length < PAGE_SIZE) break
-  }
-  return out.reverse()
-}
-
-/**
- * Sensors that keep recording but stay off the panel.
- *
- * `hallway` is the display's own SHT4x, sitting inside a warm enclosure and
- * reading several degrees above the room. It stands in the open space that
- * `living` also covers, so whether the two track linearly — or are simply not
- * comparable — is worth measuring properly later. Until then it would only
- * skew the house average that the hero number shows.
- *
- * This hides it from the display only; the inserts continue, so the history
- * needed for that comparison keeps accumulating.
- */
-const HIDDEN_SPARROWS = new Set(['hallway'])
-
-function prettyName(id: string): string {
-  const s = id.replace(/[_-]+/g, ' ').trim()
-  return s.charAt(0).toUpperCase() + s.slice(1)
-}
+const PAGE_SIZE = 1000
+const MAX_ROWS = 30000
 
 function mean(vals: number[]): number | null {
   if (!vals.length) return null
@@ -208,75 +98,126 @@ function serviceKey(): string | undefined {
   return process.env.SUPABASE_KEY
 }
 
-export async function fetchEpaperData(): Promise<EpaperData> {
+/** Server-side client for the `hans` schema. Never reaches a browser. */
+export function hansClient() {
   const url = process.env.SUPABASE_URL
   const key = serviceKey()
   if (!url || !key) throw new Error('SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are not set')
+  return createClient(url, key, { auth: { persistSession: false }, db: { schema: 'hans' } })
+}
+export type HansClient = ReturnType<typeof hansClient>
 
-  const supabase = createClient(url, key, { auth: { persistSession: false } })
-  const since = new Date(Date.now() - WINDOW_HOURS * 60 * 60 * 1000).toISOString()
-
-  const [rows, birdVisits] = await Promise.all([
-    fetchReadings(supabase, since, 27000),
-    // The birdhouse is a side note; its outage must not take the panel down.
-    fetchBirdVisits(supabase).catch((err): null => {
-      console.warn('[epaper] bird visits unavailable:', err instanceof Error ? err.message : err)
-      return null
-    }),
-  ])
-  return { ...deriveEpaperData(rows), birdVisits }
+async function fetchMeasurements(supabase: HansClient, ids: string[], sinceIso: string): Promise<MeasurementRow[]> {
+  const out: MeasurementRow[] = []
+  while (ids.length && out.length < MAX_ROWS) {
+    const { data, error } = await supabase
+      .from('measurements')
+      .select('device_id, measured_at, temperature, humidity')
+      .in('device_id', ids)
+      .gte('measured_at', sinceIso)
+      // Newest first so the row limit trims the far end of the window, never
+      // the present. Reversed once the whole range is in hand.
+      .order('measured_at', { ascending: false })
+      .order('device_id')
+      .range(out.length, out.length + PAGE_SIZE - 1)
+    if (error) throw error
+    if (!data?.length) break
+    out.push(...data as MeasurementRow[])
+  }
+  return out.reverse()
 }
 
-/** Pure shaping step, split out so it can be exercised without a database. */
-export function deriveEpaperData(rows: Reading[]): EpaperData {
-  rows = rows.filter(r => !HIDDEN_SPARROWS.has(r.sparrow_id))
-  const ids = [...new Set(rows.map(r => r.sparrow_id))].sort()
+export async function fetchEpaperData(
+  supabase: HansClient, householdId: string, withBirds: boolean,
+): Promise<EpaperData> {
+  const since = new Date(Date.now() - WINDOW_HOURS * 60 * 60 * 1000).toISOString()
+  const devices = supabase
+    .from('household_devices')
+    .select('id, room_name, is_outdoor')
+    .eq('household_id', householdId)
+    .eq('kind', 'sparrow')
+    .then(({ data, error }) => {
+      if (error) throw error
+      return (data ?? []) as DeviceRow[]
+    })
 
-  const latest = (id: string, metric: string): number | null => {
-    let out: number | null = null
-    for (const r of rows) if (r.sparrow_id === id && r.metric === metric) out = r.value
-    return out
-  }
+  const [rows, birdVisits] = await Promise.all([
+    devices.then(d => fetchMeasurements(supabase, d.map(x => x.id), since)),
+    // The birdhouse is a side note; its outage must not take the panel down.
+    withBirds
+      ? fetchBirdVisits(supabase).catch((err): null => {
+          console.warn('[epaper] bird visits unavailable:', err instanceof Error ? err.message : err)
+          return null
+        })
+      : null,
+  ])
+  return { ...deriveEpaperData(await devices, rows), birdVisits }
+}
 
-  const indoorIds = ids.filter(id => !isOutdoorSparrow(id))
-  const outdoorId = ids.find(isOutdoorSparrow) ?? null
+/** Where the household wants its forecast for; null until it is set in the app. */
+export async function fetchWeatherPlace(supabase: HansClient, householdId: string): Promise<WeatherPlace | null> {
+  const { data, error } = await supabase
+    .from('household_settings')
+    .select('weather_place, weather_lat, weather_lon')
+    .eq('household_id', householdId)
+    .maybeSingle()
+  if (error) throw error
+  if (!data || data.weather_lat === null || data.weather_lon === null) return null
+  return { name: data.weather_place ?? '', lat: data.weather_lat, lon: data.weather_lon }
+}
 
-  const rooms: Room[] = indoorIds.map(id => {
-    const temp = latest(id, 'temperature')
-    const humidity = latest(id, 'humidity')
+/** Pure shaping step, split out so it can be exercised without a database. Rows oldest first. */
+export function deriveEpaperData(devices: DeviceRow[], rows: MeasurementRow[], now = new Date()): EpaperData {
+  const latest = (id: string, metric: 'temperature' | 'humidity'): number | null =>
+    rows.findLast(r => r.device_id === id && r[metric] !== null)?.[metric] ?? null
+
+  const rooms: Room[] = devices.map((d) => {
+    const temp = latest(d.id, 'temperature')
+    const humidity = latest(d.id, 'humidity')
+    const last = rows.findLast(r => r.device_id === d.id)
+    const updatedAt = last ? new Date(last.measured_at) : null
+    const verdict = comfortDe(temp, humidity)
     return {
-      id,
-      name: prettyName(id),
+      id: d.id,
+      name: d.room_name ?? 'Ohne Namen',
+      outdoor: d.is_outdoor === true,
       temp,
       humidity,
       score: comfortScore(temp, humidity),
-      tone: comfortLabel(temp, humidity).tone,
+      label: verdict.text,
+      tone: verdict.tone,
+      updatedAt,
+      stale: !updatedAt || now.getTime() - updatedAt.getTime() > STALE_MS,
     }
-  })
+  }).sort((a, b) => a.name.localeCompare(b.name, 'de') || a.id.localeCompare(b.id))
 
-  const houseTemp = mean(rooms.map(r => r.temp).filter((v): v is number => v !== null))
-  const houseHum = mean(rooms.map(r => r.humidity).filter((v): v is number => v !== null))
-  const verdict = comfortLabel(houseTemp, houseHum)
+  const indoor = rooms.filter(r => !r.outdoor)
+  const outdoor = rooms.find(r => r.outdoor) ?? null
 
-  // Indoor average temperature bucketed into ~5-minute slots, so the sparkline
+  const houseTemp = mean(indoor.map(r => r.temp).filter((v): v is number => v !== null))
+  const houseHum = mean(indoor.map(r => r.humidity).filter((v): v is number => v !== null))
+  const verdict = comfortDe(houseTemp, houseHum)
+
+  // Indoor average temperature bucketed into ~15-minute slots, so the line
   // reflects elapsed time rather than however many rows each sensor happened
   // to produce.
-  const tempRows = rows.filter(r => !isOutdoorSparrow(r.sparrow_id) && r.metric === 'temperature')
-  const series = buildSeries(tempRows)
+  const indoorIds = new Set(indoor.map(r => r.id))
+  const temps = rows.flatMap(r => indoorIds.has(r.device_id) && r.temperature !== null
+    ? [{ at: new Date(r.measured_at).getTime(), value: r.temperature }]
+    : [])
+  const first = temps[0], lastTemp = temps[temps.length - 1]
 
-  const lastIso = rows.length ? rows[rows.length - 1].recorded_at : null
-  const updatedAt = lastIso ? new Date(lastIso) : null
+  const newest = rows[rows.length - 1]
+  const updatedAt = newest ? new Date(newest.measured_at) : null
 
   return {
     rooms,
-    outdoor: outdoorId
-      ? {
-          name: prettyName(outdoorId),
-          temp: latest(outdoorId, 'temperature'),
-          humidity: latest(outdoorId, 'humidity'),
-          feels: feelsLike(latest(outdoorId, 'temperature'), latest(outdoorId, 'humidity')),
-        }
-      : null,
+    outdoor: outdoor && {
+      name: outdoor.name,
+      temp: outdoor.temp,
+      humidity: outdoor.humidity,
+      feels: feelsLike(outdoor.temp, outdoor.humidity),
+    },
     house: {
       temp: houseTemp,
       humidity: houseHum,
@@ -285,25 +226,24 @@ export function deriveEpaperData(rows: Reading[]): EpaperData {
       label: verdict.text,
       tone: verdict.tone,
     },
-    series,
-    seriesStart: tempRows.length ? new Date(tempRows[0].recorded_at) : null,
-    seriesEnd: tempRows.length ? new Date(tempRows[tempRows.length - 1].recorded_at) : null,
+    series: buildSeries(temps),
+    seriesStart: first ? new Date(first.at) : null,
+    seriesEnd: lastTemp ? new Date(lastTemp.at) : null,
     updatedAt,
-    stale: !updatedAt || Date.now() - updatedAt.getTime() > 60 * 60 * 1000,
+    stale: !updatedAt || now.getTime() - updatedAt.getTime() > STALE_MS,
   }
 }
 
-function buildSeries(rows: Reading[], buckets = 96): number[] {
+function buildSeries(rows: { at: number; value: number }[], buckets = 96): number[] {
   if (!rows.length) return []
-  const start = new Date(rows[0].recorded_at).getTime()
-  const end = new Date(rows[rows.length - 1].recorded_at).getTime()
+  const start = rows[0]!.at
+  const end = rows[rows.length - 1]!.at
   const span = Math.max(1, end - start)
 
   const sums = new Array(buckets).fill(0)
   const counts = new Array(buckets).fill(0)
   for (const r of rows) {
-    const t = new Date(r.recorded_at).getTime()
-    const b = Math.min(buckets - 1, Math.floor(((t - start) / span) * buckets))
+    const b = Math.min(buckets - 1, Math.floor(((r.at - start) / span) * buckets))
     sums[b] += r.value
     counts[b]++
   }

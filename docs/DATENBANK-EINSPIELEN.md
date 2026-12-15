@@ -111,6 +111,39 @@ from (values ('hans.register_sparrow(uuid,uuid,text,text,text,boolean)')) v(f);
 Richtig ist `app` = true und `anonym` = false. Damit die App die Funktion erreicht, muss
 `hans` unter **Settings → API → Exposed schemas** stehen (wie in Schritt 8).
 
+## 10. Displays je Haushalt
+
+Braucht die Migrationen 1 bis 5 und 7, Schritt 7 (Verdichtung) darf offen bleiben.
+**Vor** dem Ausrollen des neuen Servers einspielen, sonst zeigt das Panel einen Fehler.
+
+1. `20261214000800_displays.sql` einspielen. Das bisherige Panel (Flur) wird dabei das
+   erste Display des eigenen Haushalts, mit Layout 2 (dem bisherigen Bild). Es meldet sich
+   weiter mit dem alten `EPAPER_TOKEN`, der in Vercel bleibt, bis das Panel die neue
+   Firmware hat.
+2. Wetterort setzen. Der Server kennt keinen Ort mehr, ohne diesen Schritt fehlt auf dem
+   Panel das Wetter. Ortsname und Koordinaten einsetzen (Dezimalgrad, Punkt statt Komma):
+
+```sql
+update hans.household_settings
+   set weather_place = 'ORT', weather_lat = BREITE, weather_lon = LÄNGE, updated_at = now()
+ where household_id = (select household_id from hans.legacy_home);
+```
+
+3. Prüfen:
+
+```sql
+select has_function_privilege('authenticated', 'hans.set_display(uuid,smallint,uuid[])', 'execute') as app,
+       has_function_privilege('anon', 'hans.display_hello(text,smallint,boolean)', 'execute') as anonym,
+       (select layout from hans.display_settings s join hans.legacy_sparrows l on l.device_id = s.device_id
+         where l.sparrow_id = 'hallway') as layout_panel,
+       (select weather_place is not null and weather_lat is not null from hans.household_settings
+         where household_id = (select household_id from hans.legacy_home)) as wetterort;
+```
+
+Richtig ist `app` = true, `anonym` = false, `layout_panel` = 2 und `wetterort` = true.
+Danach den Server ausrollen und das Panel einmal aufwecken: Es zeigt das bisherige Bild,
+jetzt auf Deutsch.
+
 ## Rückweg
 
 Dateien gleichen Namens aus `supabase/rollback/`, in **umgekehrter** Reihenfolge, nur für

@@ -43,7 +43,7 @@ export function isPaletteName(v: string): v is PaletteName {
 }
 
 function nearest(palette: Rgb[], r: number, g: number, b: number): Rgb {
-  let best = palette[0]
+  let best = palette[0]!
   let bestDist = Infinity
   for (const c of palette) {
     // Squared euclidean distance in sRGB. Good enough for six primaries that
