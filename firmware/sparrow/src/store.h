@@ -2,6 +2,8 @@
 #pragma once
 #include <string>
 
+#include "update.h"
+
 struct Identity {
   std::string id;      // UUID
   std::string secret;  // 64 Hex-Zeichen, darf nie ins Log
@@ -21,5 +23,10 @@ std::string secretHash(const Identity& id);  // wie hans.sha256_hex: über den H
 
 bool loadWifi(WifiCreds& out);
 bool saveWifi(const WifiCreds& c);
+
+// Stand des letzten Updates, eigener Namensraum in "nvs" neben den WLAN-Daten. Fehlt er oder stammt
+// er aus einem anderen Format, beginnt er leer.
+core::OtaMemory loadOta();
+bool saveOta(const core::OtaMemory& m);
 
 std::string deviceName();

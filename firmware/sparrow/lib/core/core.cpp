@@ -51,7 +51,7 @@ std::string statusJson(const Status& s) {
     out += b;
   }
   snprintf(b, sizeof b, "\"rssi\":%d,\"firmware\":\"", s.rssi);
-  return out + b + s.firmware + "\"}";
+  return out + b + s.firmware + "\",\"hw\":\"" + s.hw + "\"}";
 }
 
 uint32_t ageOf(const Reading& r, uint32_t now) { return now > r.at ? now - r.at : 0; }
@@ -106,7 +106,8 @@ bool dividerPresent(int plainMv, int pulledMv) {
 
 bool batteryTooLow(float v, bool wasLow) { return v < (wasLow ? 3.45f : 3.30f); }
 
-Start decideStart(Reset reset, bool ready, bool bootHeld, bool setupRequested) {
+Start decideStart(Reset reset, bool ready, bool bootHeld, bool setupRequested, bool trial) {
+  if (trial) return ready ? Start::Measure : Start::SleepForever;
   if (reset == Reset::Button && (bootHeld || !ready)) return Start::Setup;
   if (reset == Reset::Software && setupRequested) return Start::Setup;
   if (!ready) return Start::SleepForever;  // ohne WLAN gibt es nichts zu tun, RESET öffnet die Einrichtung

@@ -11,8 +11,9 @@ Sparrow per USB anstecken, dann:
 ./flash.sh
 ```
 
-Am Ende steht der Name, z. B. `Sparrow A3F2`. Den auf die Quick-Start-Karte für die Box
-schreiben. Außen am Gehäuse steht nur die Hardware-Revision.
+Am Ende steht der Name, z. B. `Sparrow A3F2`, und der fertige Befehl für die Quick-Start-Karte.
+Der Befehl gilt ab der Repo-Wurzel, nicht hier im Ordner. Außen am Gehäuse steht nur die
+Hardware-Revision.
 
 - **Findet das Skript keinen Sparrow:** einmal kurz RESET drücken. Ein schlafender Sparrow ist
   am USB nicht zu sehen. Hilft das nicht: BOOT halten, RESET drücken, BOOT loslassen.
@@ -20,6 +21,8 @@ schreiben. Außen am Gehäuse steht nur die Hardware-Revision.
   (`pio run -t erase`) entfernt sie. Dann ist es für die Datenbank ein neues Gerät.
 - **Supabase-URL:** wird aus `../sparrow_sensor/secrets.h` gelesen, sonst aus der
   Umgebungsvariable `HANS_SUPABASE_URL`.
+- **Update-Schlüssel:** Fehlt im Image einer der zwei echten öffentlichen Schlüssel
+  (`lib/core/keys.h`), flasht das Skript nicht. Der Sparrow bekäme sonst nie ein Update.
 
 ## Verkabelung
 
@@ -31,8 +34,8 @@ schreiben. Außen am Gehäuse steht nur die Hardware-Revision.
 | LiPo + und − | BAT+ und BAT− auf der Unterseite |
 | Teiler: BAT+ → 220 kΩ → **D1** → 220 kΩ → GND | D1 (GPIO3) |
 
-Der Teiler darf fehlen, dann meldet der Sparrow keinen Akkustand und schützt den Akku auch
-nicht vor dem Leerlaufen. D1 statt A0, weil A0 (GPIO2) beim Einschalten mitbestimmt, ob das
+Der Teiler darf fehlen, dann meldet der Sparrow keinen Akkustand, schützt den Akku nicht vor
+dem Leerlaufen und lädt keine Updates. D1 statt A0, weil A0 (GPIO2) beim Einschalten mitbestimmt, ob das
 Board startet. Das Gehäuse muss RESET und BOOT erreichbar lassen.
 
 ## Einrichten
@@ -57,11 +60,47 @@ Protokoll für die App: [SPARROW-EINRICHTUNG.md](../../docs/SPARROW-EINRICHTUNG.
   gilt auch nach RESET: Unter 3,30 V öffnet sich die Einrichtung nicht. Mit USB-C misst er die
   Ladespannung, dann öffnet sie sich sofort.
 
+## Updates
+
+Format und Regeln: [UPDATES.md](../../docs/UPDATES.md). Der Sparrow bekommt ein Angebot mit der
+Antwort auf seine Meldung. Er prüft Signatur, Revision und Version, lädt in den freien Slot,
+prüft das Image und startet neu.
+
+- **Nur ab 3,80 V**, gemessen vor dem Funken. Gepufferte Messungen gehen vorher raus, der
+  Neustart löscht den Puffer.
+- **Bewährung:** Die neue Firmware bleibt wach, bis der Server eine Meldung annimmt, höchstens
+  5 Minuten. Sonst startet wieder die alte. Auch RESET, Absturz oder Stromausfall in dieser Zeit
+  führen zurück. Die Einrichtung öffnet sich solange nicht.
+- **Nach einem Fehlschlag** frühestens nach einem Tag wieder. Zu wenig Akku zählt nicht als
+  Versuch: Es wird höchstens einmal am Tag gemeldet, geladen wird, sobald die Spannung reicht.
+- **Gemeldet** wird das Ergebnis mit der nächsten angenommenen Meldung. Bis dahin liegt es im
+  eigenen Namensraum `ota` in `nvs`, neben den WLAN-Daten.
+
+## Release
+
+Version in `src/version.h` erhöhen und committen. Eine neue Hardware-Revision steht ebenfalls dort.
+
+```bash
+./release.sh --trocken
+```
+
+Baut und prüft nur. Ohne `--trocken` signiert das Skript mit Touch ID (Werkzeug aus dem Projekt
+Vogelhaus, `tools/signer/`) und lädt hoch. Das Release gilt dann nur für Lukis Geräte. Für alle:
+
+```bash
+./release.sh stable 1.1.0
+```
+
+Den Release-Token legt Luki einmal an: [UPDATES.md](../../docs/UPDATES.md), „Release-Token“.
+
 ## Prüfen
 
 ```bash
 pio test -e native
 ```
+
+Die Signaturtests nutzen `openssl` und einen Wegwerfschlüssel. Den mbedtls-Aufruf in
+`src/updater.cpp` prüft erst das Board.
 
 ### Erster Test am Gerät
 
@@ -81,3 +120,27 @@ Noch nie auf einem Board gelaufen. Zu prüfen:
 8. Tiefschlafstrom und Wachzeit, daraus die Laufzeit.
 9. Router eine Stunde aus: Die Messungen kommen nach und `age_s` stimmt.
 10. Unterspannung (Labornetzteil): Er hört unter 3,30 V auf zu funken.
+
+### Updates am Gerät
+
+Ausgabe mitlesen mit `pio device monitor`. Zum Testen in `src/version.h` vorübergehend 1.0.9
+eintragen und mit `./flash.sh` flashen, dann bietet der Server 1.1.0 an. Nach einem Fehlschlag
+wartet der Sparrow einen Tag. Sofort noch einmal geht es so (löscht auch das WLAN, nicht die
+Geräte-ID):
+
+```bash
+pio pkg exec -p tool-esptoolpy -- esptool.py --chip esp32c3 erase_region 0x9000 0x5000
+```
+
+11. Update: lädt, startet neu, „bestätigt“. Der Server zeigt 1.1.0 und `ok`, genau einmal.
+    Geräte-ID und WLAN sind geblieben. Wie lange war er wach (Grenze 180 s)?
+12. Direkt danach RESET und BOOT 2 s halten: Einrichtung per Bluetooth geht mit der neuen Firmware.
+13. Falsche Signatur: in `lib/core/keys.h` in beiden Schlüsseln ein Zeichen ändern und mit
+    `pio run -t upload` flashen (`flash.sh` lehnt ab). Das Angebot endet mit `bad_signature`,
+    geladen wird nichts. Danach wieder richtig flashen.
+14. Rückfall: bei „starte neu“ den Router ausschalten. Nach 5 Minuten läuft wieder die alte
+    Firmware und meldet später `rolled_back`, genau einmal.
+15. Rückfall durch RESET: während „auf Bewährung“ RESET drücken. Gleiches Ergebnis.
+16. Abbruch beim Laden: Router aus, beim zweiten Mal den Strom trennen. Die alte Firmware läuft
+    weiter und meldet `download_failed`.
+17. Akku unter 3,80 V (Labornetzteil): `low_battery`, einmal am Tag. Über 3,80 V lädt er sofort.
