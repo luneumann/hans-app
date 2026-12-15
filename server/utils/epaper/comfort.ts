@@ -3,12 +3,12 @@
  *
  * Indoor rooms are judged against the ASHRAE-55 comfort zone
  * (≈20–24 °C and 30–60 % RH) — the industry standard for indoor thermal
- * comfort — producing a 0–100 proximity score (for the heatmap gradient)
- * plus a human-readable label. Air "heaviness" is reported separately via
- * the dew point, which is the definitive measure of how humid air feels.
+ * comfort — producing a 0–100 proximity score
+ * plus a human-readable label. The dew point is the definitive measure of how
+ * humid air feels.
  *
  * Outdoor sensors (the balcony) are NOT held to indoor comfort rules; they
- * get a "feels like" reading (heat index when warm) and a dew-point label.
+ * get a "feels like" reading (heat index when warm) and the dew point.
  */
 
 // ASHRAE-55 comfort band (typical, light clothing, sedentary) — used for the
@@ -58,17 +58,6 @@ export function dewPoint(T: number | null, RH: number | null): number | null {
   return +((b * gamma) / (a - gamma)).toFixed(1)
 }
 
-/** How "heavy" the air feels, keyed off dew point (universal, indoor + out). */
-export function dewPointLabel(dp: number | null): { text: string; tone: ComfortTone } {
-  if (dp === null) return { text: 'no data', tone: 'neutral' }
-  if (dp < 10) return { text: 'dry air', tone: 'good' }
-  if (dp < 13) return { text: 'very comfortable', tone: 'good' }
-  if (dp < 16) return { text: 'comfortable', tone: 'good' }
-  if (dp < 18) return { text: 'slightly humid', tone: 'warn' }
-  if (dp < 21) return { text: 'humid', tone: 'warn' }
-  return { text: 'oppressive', tone: 'bad' }
-}
-
 /**
  * Apparent temperature for outdoor readings. Uses the NWS heat-index
  * regression when it's warm enough to matter (≥27 °C), otherwise returns the
@@ -85,9 +74,4 @@ export function feelsLike(T: number | null, RH: number | null): number | null {
   // Low-humidity adjustment
   if (RH < 13 && Tf >= 80 && Tf <= 112) hi -= ((13 - RH) / 4) * Math.sqrt((17 - Math.abs(Tf - 95)) / 17)
   return +(((hi - 32) * 5) / 9).toFixed(1)
-}
-
-/** Single source of truth for which sensors live outdoors. */
-export function isOutdoorSparrow(id: string): boolean {
-  return id.toLowerCase().includes('balcony')
 }

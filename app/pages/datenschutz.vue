@@ -88,7 +88,3 @@
     <p class="legal-date">Stand: Dezember 2026</p>
   </LegalPage>
 </template>
-
-<script setup lang="ts">
-definePageMeta({ public: true })
-</script>

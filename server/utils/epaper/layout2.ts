@@ -1,6 +1,6 @@
 import type { EpaperData } from './data'
 import type { Forecast, WeatherPlace } from './weather'
-import type { ComfortTone } from '../../../app/composables/useComfort'
+import type { ComfortTone } from './comfort'
 import type { PaletteName } from './palette'
 import { SCREEN_W, SCREEN_H } from './render'
 import { battery, dayDe, esc, isoDayDe, label, makeCtx, num, svgDocument, timeDe, type Ctx } from './common'

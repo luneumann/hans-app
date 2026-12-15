@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import { comfortScore, dewPoint, feelsLike, type ComfortTone } from '../../../app/composables/useComfort'
+import { comfortScore, dewPoint, feelsLike, type ComfortTone } from './comfort'
 import { comfortDe } from './common'
 import { fetchBirdVisits, type BirdVisits } from './birds'
 import type { WeatherPlace } from './weather'
@@ -76,9 +76,8 @@ function mean(vals: number[]): number | null {
 /**
  * The key these routes read with.
  *
- * The anon key is INSERT-only under RLS (see firmware/sparrow_sensor) — the
- * browser app reads through a logged-in session, which the panel has no way to
- * hold. So a service role key is required, and both spellings in circulation
+ * The anon key is INSERT-only under RLS (see firmware/sparrow_sensor) and
+ * the panel has no way to hold a logged-in session. So a service role key is required, and both spellings in circulation
  * are accepted: Supabase's dashboard calls it `service_role`, and this project
  * shortened it at first.
  *

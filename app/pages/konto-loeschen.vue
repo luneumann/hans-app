@@ -23,7 +23,3 @@
       gespeichert. Schreib uns, wenn er auch weg soll. Dein WLAN-Passwort liegt nur auf dem Sparrow.</p>
   </LegalPage>
 </template>
-
-<script setup lang="ts">
-definePageMeta({ public: true })
-</script>

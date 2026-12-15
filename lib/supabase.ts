@@ -1,1 +1,0 @@
-export { useSupabaseClient } from '#imports'
