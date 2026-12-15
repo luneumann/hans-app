@@ -124,9 +124,10 @@ Update mit Sparrow 1.1: `device` und `release` ausrollen, Release-Token anlegen 
 gegen das echte Supabase. Fehlt noch: Geräteübersicht in der App, Panel-Releases.
 
 Android und Store-Entwürfe: auf `main` (`33adf76`, vom Orchestrator geprüft: 86
-Tests, Typecheck und Produktions-Build des Servers grün). Eine Android-App ist
-noch nicht gebaut, die Festplatte war voll (nötig sind rund 10 GB). Auf Android
-ist zur Laufzeit alles ungetestet, auf iOS die Änderungen ebenso. `/datenschutz`
+Tests, Typecheck und Produktions-Build des Servers grün). Der
+Android-Debug-Build läuft (`f40c426`), die Probe ist im Emulator durchgespielt.
+Ungetestet auf Android: Bluetooth, Rechte-Abfrage, echte Anmeldung, Store-Build. Auf
+iOS sind die Änderungen auf keinem Gerät angesehen. `/datenschutz`
 und `/konto-loeschen` sind öffentlich. Luki trägt die drei `HANS_PRIVACY_…`-Werte
 in Vercel ein ([Checkliste](store/checkliste.md)). Konto löschen
 ohne Haushalt, Link zur Datenschutzerklärung und Kamera-Text sind drin (`e700bba`,
@@ -143,4 +144,4 @@ Das Web-Dashboard ist weg (15. Dezember, `ff14333`), weil Luki es nicht mehr nut
 Unter `/` steht eine schlichte Startseite, Suchmaschinen sind ausgesperrt. Letzter
 Stand mit Dashboard: `c3ca705`.
 
-Laufender Subtask: Android-Build in „Android-App, Datenschutz und Store-Texte“.
+Zurzeit läuft kein App-Subtask. Als Nächstes: Panel aus der App einrichten.
