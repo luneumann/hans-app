@@ -71,12 +71,11 @@ export function ResumeStep({ onGo, onDiscard }: { onGo: () => void; onDiscard: (
 }
 
 /**
- * Wie lange BOOT nach RESET gehalten wird, um das WLAN zu wechseln. Bis Firmware 1.0.1 auf den Geräten ist,
- * achtet der Sparrow erst rund drei Sekunden nach RESET auf BOOT, darum sechs. Danach: BOOT_HOLD = "zwei" und
- * BOOT_STEP = "2. RESET loslassen, dann BOOT halten" (plus die Sekunden).
+ * Wie lange BOOT nach RESET gehalten wird, um das WLAN zu wechseln. Gilt ab Firmware 1.0.1:
+ * gezählt wird ab dem Start, das Fenster ist 10 s lang (docs/SPARROW-EINRICHTUNG.md).
  */
-const BOOT_HOLD = "sechs";
-const BOOT_STEP = `2. BOOT ${BOOT_HOLD} Sekunden halten`;
+const BOOT_HOLD = "zwei";
+const BOOT_STEP = `2. RESET loslassen, dann BOOT ${BOOT_HOLD} Sekunden halten`;
 
 /** Hinweis, wenn die Suche keinen Sparrow findet. Wortlaut von Luki freigegeben. */
 const NOT_FOUND = {
@@ -144,7 +143,7 @@ const PROBLEMS: Record<Problem, ProblemText> = {
   bt_denied: { title: "Bluetooth ist nicht erlaubt", text: android
     ? `Nur so findet Hans deinen Sparrow. Erlaube in den Einstellungen unter „Berechtigungen“ „${Number(Platform.Version) >= 31 ? "Geräte in der Nähe" : "Standort"}“.`
     : "Nur so findet Hans deinen Sparrow. Erlaube es in den Einstellungen unter „Hans“.", settings: true },
-  not_found: { ...NOT_FOUND, tips: [`War er schon im WLAN? Dann drück RESET und halte danach BOOT ${BOOT_HOLD} Sekunden.`, `Geh mit dem ${PHONE} näher heran.`] },
+  not_found: { ...NOT_FOUND, tips: [`War er schon im WLAN? Dann drück RESET, lass los und halte BOOT ${BOOT_HOLD} Sekunden.`, `Geh mit dem ${PHONE} näher heran.`] },
   lost: { title: "Die Verbindung ist abgerissen", text: "Geh näher an den Sparrow und versuch es noch einmal. Findet Hans ihn nicht, drück an ihm RESET." },
   update: { title: "Hans braucht ein Update", text: "Dein Sparrow ist neuer als diese App. Lade die neueste Version, dann geht es weiter.", again: "" },
   foreign: { title: "Der gehört nicht hierher", text: "Dieser Sparrow ist nicht in deiner Wohnung angemeldet. Vergleich den Namen auf der Karte in der Box.", again: "", other: true },

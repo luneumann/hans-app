@@ -100,7 +100,7 @@ auf `main`. Migration 7 ist eingespielt (12. Dezember, Prüfabfrage: `app` = tru
 `anonym` = false). Echtes Bluetooth ist ungetestet: es fehlt nur noch das erste
 neue Board mit der neuen Firmware. Die App prüft beim Hinzufügen selbst, ob
 `register_sparrow` da ist, eine Freischaltung braucht es nicht. Festgelegt: WLAN-Übergabe 20 s, danach `hans-status` höchstens 75 s.
-BOOT 6 s halten bis Firmware 1.0.1.
+BOOT 2 s halten, umgestellt am 15. Dezember mit Firmware 1.0.1, am Board ungetestet.
 `wifi_failed` ist ein Endzustand: Die App hört auf zu fragen und bietet `again` an. Entfernen eines Sparrows fehlt in der App noch.
 
 Mit Luki geklärt (14. Dezember, über den Projektleiter): Android und die Stores

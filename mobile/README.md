@@ -99,9 +99,9 @@ So öffnet man die Einrichtung am Sparrow:
 | | |
 |---|---|
 | Fabrikneu | RESET drücken, zehn Minuten Zeit |
-| WLAN wechseln | RESET kurz drücken, dann BOOT sechs Sekunden halten |
+| WLAN wechseln | RESET kurz drücken und loslassen, dann BOOT zwei Sekunden halten |
 
-Sechs statt zwei Sekunden, weil der Sparrow bis Firmware 1.0.1 in den ersten drei Sekunden nach RESET noch nicht auf BOOT achtet. Danach reichen zwei („RESET loslassen, dann BOOT halten“). Der Text steht an einer Stelle: `BOOT_HOLD` in `src/components/setup/steps.tsx`.
+Das gilt ab Firmware 1.0.1. Der Text steht an einer Stelle: `BOOT_HOLD` in `src/components/setup/steps.tsx`.
 
 Bei leerem Akku öffnet RESET die Einrichtung erst, wenn der Sparrow an USB-C hängt. Findet die App nichts, sagt sie das (Text: `NOT_FOUND` in `src/components/setup/steps.tsx`).
 
