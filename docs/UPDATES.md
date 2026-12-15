@@ -2,7 +2,8 @@
 
 Abgestimmt am 14. Dezember 2026 zwischen „Hans - App“ (Serverseite) und „Sparrow
 Code“ (Geräteseite). Gilt ab Sparrow 1.1. Das Panel folgt demselben Prinzip,
-Einzelheiten mit der neuen Panel-Firmware. Noch nichts davon ist gebaut.
+Einzelheiten mit der neuen Panel-Firmware. Die Serverseite ist gebaut (Migration 9, noch
+nicht eingespielt), die Firmware noch nicht.
 
 ## Grundsatz
 
@@ -90,7 +91,59 @@ Update-Stand in der Geräteübersicht der App.
   begrenzten Token geschützt, nie mit dem Service-Role-Key. Das Skript liest ihn
   mit `security find-generic-password -s hans-release-token -w`. Luki legt ihn
   unter genau diesem Dienstnamen im Schlüsselbund ab.
-- Die Migration dafür spielt Luki selbst ein.
+- Die Migration dafür spielt Luki selbst ein (Migration 9,
+  [DATENBANK-EINSPIELEN.md](DATENBANK-EINSPIELEN.md) Schritt 10).
+
+Gebaut am 14. Dezember (Serverseite):
+
+- `firmware` und `hw` nimmt `device` in `status` an (wie `firmware` heute), `ota` oben
+  in der Meldung. Beides geht auch an der jeweils anderen Stelle. Ein Angebot gibt es
+  nur, wenn die Meldung selbst `firmware` und `hw` trägt.
+- Ein Release gilt je Revision und numerischer Version einmal (1.1 = 1.1.0).
+- Lukis Geräte: alle in Haushalten, in denen ein Admin Mitglied ist. Ändern über
+  `hans.admin_set_channel(gerät, kanal)` oder per SQL.
+
+### Hochladen (`release`)
+
+`POST …/functions/v1/release` mit Kopfzeile `x-release-token: <Token>` und
+`multipart/form-data`: `image` (die `.bin`), `version`, `hw`, `size`, `sha256`,
+`sig` (Base64 DER, wie im Angebot). Die Function prüft Größe (höchstens ein
+App-Slot, 0x1E0000), sha256, die Version im `esp_app_desc_t` des Images und die
+Signatur über die Zeilen aus „Angebot“ gegen die beiden Schlüssel in
+`supabase/functions/release/keys.ts`. Dann legt sie das Image unter
+`sparrow/<hw>/<version>.bin` ab und das Release an, freigegeben nur für `luki`.
+
+```bash
+curl -fsS "$URL/functions/v1/release" -H "x-release-token: $TOKEN" \
+  -F image=@firmware.bin -F version=1.1.0 -F hw=V2.0 -F size=1634567 \
+  -F sha256=… -F sig=…
+```
+
+Antworten: 201 angelegt, 409 `exists`, 422 `size_mismatch` | `sha256_mismatch` |
+`version_mismatch` | `bad_signature`, 400 Felder ungültig, 401 Token falsch, 503
+Token nicht eingerichtet.
+
+Freigabe für `stable`: `POST …/functions/v1/release/stable` mit demselben Token und
+JSON `{"version":"1.1.0","hw":"V2.0"}`. Antwort 200 (`already: true`, wenn es
+schon frei war) oder 404.
+
+### Release-Token
+
+Ein zufälliger Token, nur im Schlüsselbund. Supabase kennt nur seinen sha256 als
+Secret der Function, nicht den Token selbst. Einmal im Terminal, der Token
+erscheint dabei nicht auf dem Bildschirm:
+
+```bash
+TOKEN=$(openssl rand -hex 32) && security add-generic-password -U -a "$USER" -s hans-release-token -w "$TOKEN" && npx supabase secrets set --project-ref PROJEKT-KENNUNG HANS_RELEASE_TOKEN_SHA256=$(printf %s "$TOKEN" | shasum -a 256 | cut -c1-64); unset TOKEN
+```
+
+Prüfen, dass er da ist (gibt nur die Länge aus, 64):
+
+```bash
+security find-generic-password -s hans-release-token -w | tr -d '\n' | wc -c
+```
+
+Neuer Token: denselben Befehl noch einmal, der alte gilt danach nicht mehr.
 
 ## Schlüssel
 
@@ -101,8 +154,11 @@ für alle Projekte, kein eigener für Hans.
   Luki mit Touch ID, nie Claude.
 - Ersatzschlüssel verschlüsselt in Lukis Google Drive. Claude fragt nie nach dem
   Passwort.
-- In die Firmware kommen die beiden öffentlichen Schlüssel. Sie sind noch nicht
-  angelegt. Bis dahin baut die Firmware mit Platzhaltern.
+- In die Firmware von Sparrow und Panel und in die Edge Function `release`
+  kommen die beiden öffentlichen Schlüssel. Angelegt am 14. Dezember, auf Lukis
+  Mac unter `~/.config/luki-signing/haupt.pem` und `ersatz.pem` (ECDSA P-256).
+  Nur diese zwei öffentlichen Dateien werden verwendet, sonst nichts aus dem
+  Ordner. Platzhalter braucht es nicht mehr.
 
 ## Panel
 

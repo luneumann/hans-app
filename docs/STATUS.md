@@ -65,13 +65,13 @@ Geräte-ID und Schlüssel selbst, WLAN kommt per Bluetooth aus der App. Build un
 - Updates über den Server: Luki will sie vor dem ersten verschenkten Sparrow. Mit Hans -
   App am 14. Dezember als Sparrow 1.1 abgestimmt, Format in
   [UPDATES.md](UPDATES.md). Signiert wird mit dem zentralen Schlüssel aus luki-dev,
-  den Luki noch anlegen muss.
+  die öffentlichen Schlüssel liegen bereit.
 
 Laufende Subtasks: keine. Für 1.0.1 ist ein Subtask vorgeschlagen.
 
 ## App
 
-*Stand: 14. Dezember 2026, beschriebener Commit `dd09a10`*
+*Stand: 15. Dezember 2026, beschriebener Commit `50bfa14`*
 
 **PRD steht ([PRD.md](PRD.md)), die Datenbank für mehrere Haushalte ist eingespielt (Migrationen 1 bis 5).** Freunde bekommen Sparrows und
 wahlweise ein E-Ink-Dashboard und richten beides per iPhone-App ein.
@@ -108,5 +108,16 @@ Panel steht alles auf Deutsch. Für Layout 1 wählt man drei Räume, ein
 Draußen-Raum ist immer dabei. Luki hat kein Android-Handy, Bluetooth auf Android
 bleibt bis dahin ungetestet.
 
-Vorgeschlagen, warten auf Start durch Luki: Subtask „E-Ink-Bild je Display, zwei
-Layouts, Migration 8“ und Subtask „Android-App, Datenschutz und Store-Texte“.
+Apple-Mitgliedschaft und Google-Play-Konto hat Luki schon (FloraDex dient als
+Vorlage). Firmware-Updates über den Server: Format mit „Sparrow Code“ abgestimmt
+([UPDATES.md](UPDATES.md)), zentrale Schlüssel aus luki-dev liegen vor. Das Panel
+prüft Signaturen ebenfalls. Die Quick-Start-Karte erzeugt `tools/karte/karte.sh`.
+
+Firmware-Updates, Serverseite: auf `main` (`50bfa14`, vom Orchestrator geprüft: 67
+Datenbank- und Function-Tests grün). Migration 9 läuft auch ohne 6 und 8. Offen,
+macht Luki: Migration 9 einspielen, `device` und `release` ausrollen, Release-Token
+anlegen ([DATENBANK-EINSPIELEN.md](DATENBANK-EINSPIELEN.md), Schritt 10). Ungetestet
+gegen das echte Supabase. Fehlt noch: Geräteübersicht in der App, Panel-Releases.
+
+Laufende Subtasks (seit 14. Dezember): „E-Ink-Bild je Display, zwei Layouts,
+Migration 8“, „Android-App, Datenschutz und Store-Texte“.

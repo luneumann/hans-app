@@ -1,0 +1,14 @@
+// Die zwei zentralen öffentlichen Schlüssel aus luki-dev (docs/UPDATES.md, „Schlüssel“).
+// Öffentlich, gehören ins Repo. Dieselben stehen in der Firmware von Sparrow und Panel.
+export const PUBLIC_KEYS = [
+  // Hauptschlüssel (Secure Enclave)
+  `-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEdLoT8Ja7/33qel309W/1uBdk/0xg
+llhZZwR4nU8w9c5WSjhFXfvxNtQse3wfBAWqWVB2g9R3l5QJFdGpfUsJyA==
+-----END PUBLIC KEY-----`,
+  // Ersatzschlüssel
+  `-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE9MJikGkRl6kRTHc9regkdMJHHXqQ
+7gqXmdmjf0Tk8kdQWZb0Vl21Z+cKNaa1zNYOmt/xgyLplmvAVIyobU4YLg==
+-----END PUBLIC KEY-----`,
+];

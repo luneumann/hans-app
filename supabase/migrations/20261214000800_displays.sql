@@ -1,5 +1,6 @@
 -- Hans: E-Ink-Displays je Haushalt. Layout, gewählte Räume, Zuordnung per Code.
--- Einspielen nach 20261211000700, unabhängig von 20261211000500/600 (Verdichtung).
+-- Einspielen nach 20261211000700, unabhängig von 20261211000600 (Verdichtung) und
+-- 20261214000900 (Firmware-Updates): läuft davor und danach.
 -- Rückweg: supabase/rollback/20261214000800_displays.sql
 --
 -- Baut auf household_devices auf: Ein Display ist dort eine Zeile mit kind = 'display', der
@@ -24,11 +25,19 @@ begin
   if to_regprocedure('hans.register_sparrow(uuid,uuid,text,text,text,boolean)') is null then
     raise exception 'Zuerst 20261211000700_sparrow_anmeldung.sql einspielen';
   end if;
+  if to_regclass('hans.display_settings') is not null then
+    raise exception 'Migration 8 ist schon eingespielt, es wurde nichts geändert';
+  end if;
 end;
 $$;
 
 -- Runde des Codes: Mit jeder Zuordnung eine weiter, damit ein alter Code nicht mehr passt
-alter table hans.household_devices add column code_round integer not null default 0;
+-- image_at: letzter Bildabruf. Nicht last_seen_at, denn daran bremst device_report, und ein
+-- Panel soll direkt nach dem Bild auch seine Messung melden können.
+alter table hans.household_devices
+  add column code_round integer not null default 0,
+  add column image_at   timestamptz;
+grant select (image_at) on hans.household_devices to authenticated;
 
 -- Ein Schlüssel gehört zu höchstens einem Display
 create unique index household_devices_display_secret on hans.household_devices (secret_hash)
@@ -114,16 +123,17 @@ begin
     select * into dev from household_devices
      where kind = 'display' and secret_hash = sha256_hex(secret) for update;
     if not found then
+      -- Nie zugeordnete Panels, die seit 30 Tagen nicht gefragt haben, räumen wir hier weg.
+      -- Meldet sich eins doch wieder, wird es neu angelegt. War ein Panel schon zugeordnet,
+      -- bleibt die Zeile, sonst ginge die Runde verloren und sein erster Code gälte wieder.
+      delete from household_devices where kind = 'display' and household_id is null
+         and code_round = 0 and image_at < now() - interval '30 days';
       -- Neues Panel. Gegen Fluten: höchstens 30 neue je Stunde und 500 ohne Haushalt insgesamt.
       if (select count(*) from household_devices where kind = 'display' and household_id is null
             and created_at > now() - interval '1 hour') >= 30
          or (select count(*) from household_devices where kind = 'display' and household_id is null) >= 500 then
         return jsonb_build_object('status', 'busy');
       end if;
-      -- Panels, die seit 30 Tagen nicht gefragt haben und keinem Haushalt gehören, räumen
-      -- wir hier mit weg. Meldet sich eins doch wieder, wird es einfach neu angelegt.
-      delete from household_devices where kind = 'display' and household_id is null
-         and last_seen_at < now() - interval '30 days';
       insert into household_devices (kind, label, secret_hash)
       values ('display', 'Display ' || upper(left(sha256_hex(secret), 8)), sha256_hex(secret))
       on conflict (secret_hash) where kind = 'display' do nothing;
@@ -132,7 +142,7 @@ begin
     end if;
   end if;
 
-  update household_devices set last_seen_at = clock_timestamp(), battery_pct = coalesce(bat, battery_pct)
+  update household_devices set image_at = clock_timestamp(), battery_pct = coalesce(bat, battery_pct)
    where id = dev.id;
 
   if dev.household_id is null then

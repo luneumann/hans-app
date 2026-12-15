@@ -111,15 +111,53 @@ from (values ('hans.register_sparrow(uuid,uuid,text,text,text,boolean)')) v(f);
 Richtig ist `app` = true und `anonym` = false. Damit die App die Funktion erreicht, muss
 `hans` unter **Settings → API → Exposed schemas** stehen (wie in Schritt 8).
 
-## 10. Displays je Haushalt
+## 10. Firmware-Updates
 
-Braucht die Migrationen 1 bis 5 und 7, Schritt 7 (Verdichtung) darf offen bleiben.
+Braucht Schritt 9, Schritt 7 darf offen bleiben. Migration 8 ist unabhängig davon.
+`20261214000900_firmware_updates.sql` einspielen. Sie legt den privaten Bucket
+`hans-firmware` an und setzt alle Geräte in Haushalten, in denen ein Admin Mitglied ist,
+auf den Kanal `luki`, alle übrigen auf `stable`. Dann prüfen:
+
+```sql
+select (select public from storage.buckets where id = 'hans-firmware') as bucket_oeffentlich,
+       has_table_privilege('authenticated', 'hans.firmware_releases', 'select') as releases_lesbar,
+       has_function_privilege('service_role', 'hans.device_report(uuid,text,jsonb)', 'execute') as annahme,
+       (select string_agg(channel || ': ' || n, ', ' order by channel)
+          from (select channel, count(*) n from hans.household_devices group by 1) k) as kanaele;
+```
+
+Richtig ist `bucket_oeffentlich` = false, `releases_lesbar` = false, `annahme` = true. Unter
+`kanaele` stehen Lukis Geräte bei `luki`. Fehlt ein eigenes Gerät dort, in der App angemeldet
+als Admin oder hier:
+
+```sql
+update hans.household_devices set channel = 'luki' where id = 'GERAETE-ID';
+```
+
+Danach beide Functions neu ausrollen und den Release-Token anlegen, wie in
+[UPDATES.md](UPDATES.md) unter „Release-Token“ beschrieben:
+
+```bash
+npx supabase functions deploy device --use-api --project-ref PROJEKT-KENNUNG
+```
+
+```bash
+npx supabase functions deploy release --use-api --project-ref PROJEKT-KENNUNG
+```
+
+Rückweg: Der Bucket bleibt stehen, er lässt sich nur unter **Storage** im Dashboard löschen.
+
+## 11. Displays je Haushalt
+
+Braucht die Migrationen 1 bis 5 und 7. Schritt 7 (Verdichtung) darf offen bleiben, und
+ob Schritt 10 vorher oder nachher kommt, ist egal.
 **Vor** dem Ausrollen des neuen Servers einspielen, sonst zeigt das Panel einen Fehler.
 
 1. `20261214000800_displays.sql` einspielen. Das bisherige Panel (Flur) wird dabei das
    erste Display des eigenen Haushalts, mit Layout 2 (dem bisherigen Bild). Es meldet sich
    weiter mit dem alten `EPAPER_TOKEN`, der in Vercel bleibt, bis das Panel die neue
-   Firmware hat.
+   Firmware hat. Versehentlich ein zweites Mal ausgeführt, bricht die Datei mit
+   „Migration 8 ist schon eingespielt“ ab und ändert nichts.
 2. Wetterort setzen. Der Server kennt keinen Ort mehr, ohne diesen Schritt fehlt auf dem
    Panel das Wetter. Ortsname und Koordinaten einsetzen (Dezimalgrad, Punkt statt Komma):
 

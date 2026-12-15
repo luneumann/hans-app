@@ -8,6 +8,6 @@ drop trigger display_household_changed on hans.household_devices;
 drop function hans.display_household_changed();
 drop table hans.display_settings;
 drop index hans.household_devices_display_secret;
-alter table hans.household_devices drop column code_round;
+alter table hans.household_devices drop column code_round, drop column image_at;
 notify pgrst, 'reload schema';
 commit;

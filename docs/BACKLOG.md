@@ -26,8 +26,9 @@ Reihenfolge:
    Signatur (ECDSA P-256) über Version, Hardware-Revision, Größe und sha256, Haupt- und
    Ersatzschlüssel, Kanäle `luki`/`stable`, laden nur ab 3,80 V, Rollback per
    Bootloader, Ergebnis wird gemeldet. Format: `docs/UPDATES.md` (schreibt Hans - App).
-   Schlüssel: die zwei zentralen aus luki-dev (noch nicht angelegt), `flash.sh`
-   verweigert Platzhalter und gibt am Ende den Befehl für die Quick-Start-Karte aus:
+   Schlüssel: die zwei zentralen aus luki-dev, angelegt unter
+   `~/.config/luki-signing/haupt.pem` und `ersatz.pem` (P-256, geprüft), `flash.sh`
+   verweigert ein Image ohne sie und gibt am Ende den Befehl für die Quick-Start-Karte aus:
    `tools/karte/karte.sh "Sparrow XXXX"` (liegt auf `main`, Pfad ab Repo-Wurzel, weil
    `flash.sh` in `firmware/sparrow/` läuft). Braucht die Hardware-Revision von Hans - Hardware. Jeder Sparrow, der das Haus verlässt, bekommt mindestens 1.1.
 4. **Beim Laden „lädt“ statt Prozent melden**, falls erkennbar (Hinweis von Hardware:
