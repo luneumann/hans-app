@@ -1,26 +1,33 @@
 // Ohne Deno-Abhängigkeiten, damit die Tests dieselbe Datei unter Node prüfen.
 // Format und Ablauf: docs/UPDATES.md, Abschnitte „Angebot“ und „Releases und Kanäle“.
 
-/** Erste Zeile des signierten Textes für Sparrow-Firmware */
-export const FIRST_LINE = "hans-sparrow-fw";
-/** Größe eines App-Slots (app0/app1) laut firmware/sparrow/partitions.csv */
-export const MAX_SIZE = 0x1e0000;
+/**
+ * Je Gerätetyp: erste Zeile des signierten Textes, Größe eines App-Slots (partitions.csv der
+ * jeweiligen Firmware) und Ordner im Bucket. Die Namen sind die aus hans.firmware_releases.kind.
+ */
+export const KINDS = {
+  sparrow: { firstLine: "hans-sparrow-fw", maxSize: 0x1e0000, folder: "sparrow" },
+  display: { firstLine: "hans-panel-fw", maxSize: 0x400000, folder: "panel" },
+} as const;
+export type Kind = keyof typeof KINDS;
+const isKind = (k: unknown): k is Kind => typeof k === "string" && Object.hasOwn(KINDS, k);
+const BIGGEST = Math.max(...Object.values(KINDS).map((k) => k.maxSize));
 
 const VERSION = /^[0-9]{1,9}(\.[0-9]{1,9}){0,3}$/;
 const HW = /^[A-Za-z0-9._-]{1,20}$/;
 const SHA256 = /^[0-9a-f]{64}$/;
 const SIG = /^[A-Za-z0-9+/]{40,200}={0,2}$/;
 
-export type Release = { version: string; hw: string; size: number; sha256: string; sig: string; path: string };
+export type Release = { kind: Kind; version: string; hw: string; size: number; sha256: string; sig: string; path: string };
 export type Store = {
-  /** Gibt es dieses Release (gleiche Revision, numerisch gleiche Version) schon? */
-  exists(hw: string, version: string): Promise<boolean>;
+  /** Gibt es dieses Release (gleicher Gerätetyp, gleiche Revision, numerisch gleiche Version) schon? */
+  exists(kind: Kind, hw: string, version: string): Promise<boolean>;
   upload(path: string, image: Uint8Array): Promise<void>;
   remove(path: string): Promise<void>;
   /** Neue Zeile, freigegeben nur für den Kanal „luki“ */
   insert(release: Release): Promise<void>;
   /** Freigabe für „stable“ */
-  promote(hw: string, version: string): Promise<"ok" | "missing" | "already">;
+  promote(kind: Kind, hw: string, version: string): Promise<"ok" | "missing" | "already">;
 };
 export type Config = {
   /** sha256 (hex) des Release-Tokens. Fehlt er, nimmt die Funktion nichts an. */
@@ -57,7 +64,7 @@ function fromBase64(s: string): Uint8Array | null {
 }
 
 /** Die Zeilen, über die signiert wird: Zeilenende \n, kein \n am Schluss */
-export function signedText(r: { version: string; hw: string; size: number; sha256: string }, first = FIRST_LINE) {
+export function signedText(r: { version: string; hw: string; size: number; sha256: string }, first: string) {
   return [first, r.version, r.hw, String(r.size), r.sha256].join("\n");
 }
 
@@ -109,7 +116,7 @@ export async function verifySignature(keys: CryptoKey[], text: string, sigBase64
 
 /**
  * Version aus esp_app_desc_t eines ESP32-Images (nach 24 Byte Image- und 8 Byte Segmentkopf),
- * oder null, wenn es keins ist. Der Sparrow vergleicht sie vor dem Umschalten ebenso.
+ * oder null, wenn es keins ist. Das Gerät vergleicht sie vor dem Umschalten ebenso.
  */
 export function appVersion(image: Uint8Array): string | null {
   if (image.length < 80 || image[0] !== 0xe9) return null;
@@ -120,8 +127,8 @@ export function appVersion(image: Uint8Array): string | null {
   return new TextDecoder().decode(end < 0 ? field : field.subarray(0, end));
 }
 
-export function releasePath(hw: string, version: string) {
-  return `sparrow/${hw}/${version}.bin`;
+export function releasePath(kind: Kind, hw: string, version: string) {
+  return `${KINDS[kind].folder}/${hw}/${version}.bin`;
 }
 
 /** Prüft den Token aus x-release-token gegen den Hash. Antwort bei Fehler, sonst null. */
@@ -139,7 +146,7 @@ export async function handle(req: Request, cfg: Config, store: Store): Promise<R
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   const denied = await guard(req, cfg);
   if (denied) return denied;
-  if (Number(req.headers.get("content-length") ?? 0) > MAX_SIZE + 64 * 1024) return json({ error: "too_large" }, 413);
+  if (Number(req.headers.get("content-length") ?? 0) > BIGGEST + 64 * 1024) return json({ error: "too_large" }, 413);
   try {
     return new URL(req.url).pathname.replace(/\/+$/, "").endsWith("/stable")
       ? await promote(req, store)
@@ -150,7 +157,7 @@ export async function handle(req: Request, cfg: Config, store: Store): Promise<R
   }
 }
 
-/** multipart/form-data: image (Datei), version, hw, size, sha256, sig */
+/** multipart/form-data: image (Datei), version, hw, size, sha256, sig, kind (fehlt beim Sparrow) */
 async function create(req: Request, cfg: Config, store: Store): Promise<Response> {
   if (cfg.keys.length === 0) return json({ error: "not_configured" }, 503);
   let form: FormData;
@@ -166,25 +173,26 @@ async function create(req: Request, cfg: Config, store: Store): Promise<Response
   const image = form.get("image");
   const version = field("version"), hw = field("hw"), sha256 = field("sha256").toLowerCase(), sig = field("sig");
   const size = Number(field("size"));
-  if (!image || typeof image === "string" || !VERSION.test(version) || !HW.test(hw) || !SHA256.test(sha256)
+  const kind = form.has("kind") ? field("kind") : "sparrow";
+  if (!isKind(kind) || !image || typeof image === "string" || !VERSION.test(version) || !HW.test(hw) || !SHA256.test(sha256)
       || !SIG.test(sig) || !Number.isInteger(size) || size < 1) {
     return json({ error: "bad_request" }, 400);
   }
-  if (size > MAX_SIZE) return json({ error: "too_large" }, 413);
+  if (size > KINDS[kind].maxSize) return json({ error: "too_large" }, 413);
 
   const bytes = new Uint8Array(await image.arrayBuffer());
   if (bytes.length !== size) return json({ error: "size_mismatch" }, 422);
   if ((await sha256Hex(bytes)) !== sha256) return json({ error: "sha256_mismatch" }, 422);
   if (appVersion(bytes) !== version) return json({ error: "version_mismatch" }, 422);
-  if (!(await verifySignature(cfg.keys, signedText({ version, hw, size, sha256 }), sig))) {
+  if (!(await verifySignature(cfg.keys, signedText({ version, hw, size, sha256 }, KINDS[kind].firstLine), sig))) {
     return json({ error: "bad_signature" }, 422);
   }
-  if (await store.exists(hw, version)) return json({ error: "exists" }, 409);
+  if (await store.exists(kind, hw, version)) return json({ error: "exists" }, 409);
 
-  const path = releasePath(hw, version);
+  const path = releasePath(kind, hw, version);
   await store.upload(path, bytes);
   try {
-    await store.insert({ version, hw, size, sha256, sig, path });
+    await store.insert({ kind, version, hw, size, sha256, sig, path });
   } catch (e) {
     await store.remove(path).catch(() => {});
     throw e;
@@ -192,19 +200,19 @@ async function create(req: Request, cfg: Config, store: Store): Promise<Response
   return json({ ok: true, version, hw, channel: "luki" }, 201);
 }
 
-/** JSON {version, hw}: gibt ein vorhandenes Release für „stable“ frei */
+/** JSON {version, hw, kind?}: gibt ein vorhandenes Release für „stable“ frei */
 async function promote(req: Request, store: Store): Promise<Response> {
-  let body: { version?: unknown; hw?: unknown };
+  let body: { version?: unknown; hw?: unknown; kind?: unknown };
   try {
     body = await req.json();
   } catch {
     return json({ error: "bad_request" }, 400);
   }
-  const { version, hw } = body ?? {};
-  if (typeof version !== "string" || typeof hw !== "string" || !VERSION.test(version) || !HW.test(hw)) {
+  const { version, hw, kind = "sparrow" } = body ?? {};
+  if (!isKind(kind) || typeof version !== "string" || typeof hw !== "string" || !VERSION.test(version) || !HW.test(hw)) {
     return json({ error: "bad_request" }, 400);
   }
-  const res = await store.promote(hw, version);
+  const res = await store.promote(kind, hw, version);
   if (res === "missing") return json({ error: "not_found" }, 404);
   return json({ ok: true, version, hw, channel: "stable", already: res === "already" }, 200);
 }
