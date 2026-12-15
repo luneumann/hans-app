@@ -2,7 +2,7 @@
 
 ## Hardware
 
-Reihenfolge:
+Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md). Reihenfolge:
 
 1. **Testaufbau mit einem Sparrow.** Flashen mit `firmware/sparrow/flash.sh`,
    dann die Prüfliste in `firmware/sparrow/README.md`. Festgelegt: Akkuteiler
