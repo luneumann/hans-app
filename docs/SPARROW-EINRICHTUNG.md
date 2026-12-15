@@ -12,8 +12,8 @@ Für Hans - App:
    statt `provision()`, wartet höchstens 20 s auf die Antwort auf `apply` und fragt erst danach
    `hans-status` ab, höchstens 75 s lang. Siehe [WLAN übergeben](#wlan-übergeben).
 2. **BOOT zählt ab dem Start.** RESET loslassen, dann BOOT 2 Sekunden halten. Bisher zählte
-   BOOT erst nach rund 3 s. Das Fenster bleibt 10 s ab Start. Die 6 s Haltezeit in der App
-   können auf 2 s.
+   BOOT erst nach rund 3 s. Das Fenster bleibt 10 s ab Start. Die App nennt
+   seit `30408be` ebenfalls 2 s.
 3. **Leerer Akku.** Unter 3,30 V öffnet RESET die Einrichtung nicht. Findet die App keinen
    Sparrow, gehört der Hinweis „Akku laden, USB-C einstecken“ dazu (Wortlaut entscheidet Luki).
    Siehe [Findet die App keinen Sparrow](#findet-die-app-keinen-sparrow).
