@@ -7,15 +7,12 @@ import time
 import serial
 from serial.tools import list_ports
 
+from image import build, checked_image, fail
+
 # USB-Kennungen des XIAO ESP32-C3. Andere ESP32 (z. B. im E-Paper-Panel) tragen teils dieselbe:
 # esptool bricht dann ab, weil es kein ESP32-C3 ist.
 USB_IDS = {(0x303A, 0x1001), (0x2886, 0x0046)}
 WAIT_S = 120
-
-
-def fail(text):
-    print(f"\n{text}", file=sys.stderr)
-    sys.exit(1)
 
 
 def short_name(mac):
@@ -63,10 +60,8 @@ def says_hello(port, name, seconds=25):
 
 
 def main():
-    print("Baue ...", flush=True)
-    build = subprocess.run(["pio", "run"], capture_output=True, text=True)
-    if build.returncode:
-        fail(build.stdout + build.stderr + "\nBauen fehlgeschlagen.")
+    build()
+    checked_image()  # ohne die echten Schlüssel bekäme dieser Sparrow nie ein Update
 
     port = wait_for_port()
     print(f"Flashe {port} ...", flush=True)
@@ -83,7 +78,8 @@ def main():
     print(f"\n  ┌{'─' * (len(name) + 4)}┐\n  │  {name}  │\n  └{'─' * (len(name) + 4)}┘\n")
     if not ok:
         fail("Geflasht, aber der Sparrow hat sich nicht gemeldet. Einmal RESET drücken und noch einmal starten.")
-    print("Fertig. Diesen Namen auf die Quick-Start-Karte für die Box schreiben.")
+    print("Fertig. Quick-Start-Karte für die Box erzeugen, der Befehl gilt ab der Repo-Wurzel:\n")
+    print(f'tools/karte/karte.sh "{name}"')
 
 
 if __name__ == "__main__":
