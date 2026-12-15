@@ -1,5 +1,7 @@
 import type { Api, Household, Invite, Member, User } from "./api";
 import { ApiError, OFFLINE_TEXT } from "./errors";
+import type { Panel } from "./panel/panel";
+import { fakeSearch } from "./panel/places";
 import { mergeLatest, type Measurement, type Room } from "./readings";
 
 /** Erfundene Wohnung zum Ausprobieren und Prüfen. Alle Werte sind gerechnet, nichts davon ist gemessen. */
@@ -28,6 +30,9 @@ let households: Household[] = [];
 let members: Record<string, Member[]> = {};
 let invites: (Invite & { household: string })[] = [];
 let names: Record<string, string> = {};
+let gone: string[] = [];
+let panels: (Panel & { household: string })[] = [];
+let places: Record<string, string> = {};
 let seq = 0;
 const listeners = new Set<(u: User | null) => void>();
 const emit = () => listeners.forEach((l) => l(user));
@@ -46,6 +51,12 @@ export function setScenario(s: Scenario) {
   };
   invites = s === "normal" ? [{ id: "i1", name: "Sascha", expiresAt: new Date(Date.now() + 30 * 3600_000).toISOString(), household: "h1" }] : [];
   names = {};
+  gone = [];
+  places = { h1: "Musterstadt" };
+  panels = s === "neu" || s === "login" || s === "leer" ? [] : [{
+    household: "h1", id: "p1", name: "Flur", pairedAt: "2026-01-01T00:00:00Z", imageAt: new Date(Date.now() - 6 * MIN).toISOString(),
+    battery: 87, layout: 1, rooms: ["r1", "r2"], measured: false,
+  }];
   emit();
 }
 setScenario("normal");
@@ -60,7 +71,8 @@ async function net<T>(job: () => T): Promise<T> {
 }
 
 type Spec = { id: string; name: string; outdoor: boolean; t: number; swing: number; h: number; ageMin: number };
-function specs(household: string): Spec[] {
+const specs = (household: string) => allSpecs(household).filter((s) => !gone.includes(s.id));
+function allSpecs(household: string): Spec[] {
   if (scenario === "leer") return [];
   const age = scenario === "veraltet" ? 62 : scenario === "still" ? 3 * 24 * 60 : 3;
   const cold = scenario === "kalt" ? -5 : 0;
@@ -116,6 +128,9 @@ export const demoApi: Api = {
     }
     return out;
   }),
+  panels: (h) => net(() => panels.filter((p) => p.household === h).map((p) => ({ ...p }))),
+  weatherPlace: (h) => net(() => places[h] ?? null),
+  searchPlaces: (text) => net(() => fakeSearch(text)),
   members: (h) => net(() => members[h] ?? []),
   invites: (h) => net(() => invites.filter((i) => i.household === h)),
 
@@ -131,8 +146,19 @@ export const demoApi: Api = {
   // Einrichten gibt es in der Demo nicht, dafür ist die Probe da
   canRegister: () => net(() => false),
   registerSparrow: () => net(() => ({ status: "full" as const })),
-  updateDevice: (id, name) => net(() => { names[id] = name; }),
-  removeDevice: () => net(() => {}),
+  claimPanel: (household, code, name) => net(() => {
+    if (!code.startsWith("K7MX")) return { status: "unknown" as const };
+    const id = `p${++seq}x`;
+    panels.push({ household, id, name, pairedAt: new Date().toISOString(), imageAt: new Date().toISOString(), battery: 87, layout: 1, rooms: [], measured: false });
+    return { status: "ok" as const, id };
+  }),
+  setPanel: (id, layout, rooms) => net(() => { panels = panels.map((p) => (p.id === id ? { ...p, layout, rooms } : p)); }),
+  setWeatherPlace: (h, place) => net(() => { places[h] = place.name; }),
+  updateDevice: (id, name) => net(() => {
+    names[id] = name;
+    panels = panels.map((p) => (p.id === id ? { ...p, name } : p));
+  }),
+  removeDevice: (id) => net(() => { gone.push(id); panels = panels.filter((p) => p.id !== id); }),
   createInvite: (household, name) => net(() => {
     const id = `i${++seq}x`;
     invites.push({ id, name, expiresAt: new Date(Date.now() + 48 * 3600_000).toISOString(), household });

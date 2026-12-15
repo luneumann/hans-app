@@ -1,4 +1,6 @@
 import type { RedeemStatus } from "./inviteText";
+import type { Claimed, Layout, Panel } from "./panel/panel";
+import type { Place } from "./panel/places";
 import type { Measurement, Room } from "./readings";
 import type { SparrowInfo } from "./setup/radio";
 
@@ -20,10 +22,16 @@ export interface Api {
   signOut(): Promise<void>;
   // Lesen
   households(userId: string): Promise<Household[]>;
+  /** Nur Sparrows. Ein Panel ist kein Raum, auch wenn es selbst misst. */
   rooms(householdId: string): Promise<Room[]>;
   history(deviceId: string, since: string): Promise<Measurement[]>;
   members(householdId: string): Promise<Member[]>;
   invites(householdId: string): Promise<Invite[]>;
+  panels(householdId: string): Promise<Panel[]>;
+  /** Ortsname fürs Wetter, gilt für alle Panels des Haushalts. */
+  weatherPlace(householdId: string): Promise<string | null>;
+  /** Fragt Open-Meteo, nicht Hans' Server. */
+  searchPlaces(text: string): Promise<Place[]>;
   // Ändern
   createHousehold(name: string): Promise<string>;
   renameHousehold(id: string, name: string): Promise<void>;
@@ -32,8 +40,12 @@ export interface Api {
   canRegister(): Promise<boolean>;
   /** Nie für einen Sparrow, der schon dazugehört: überschreibt Raum und drinnen/draußen. */
   registerSparrow(householdId: string, sparrow: SparrowInfo, room: string, outdoor: boolean): Promise<Registered>;
+  claimPanel(householdId: string, code: string, room: string): Promise<Claimed>;
+  setPanel(id: string, layout: Layout, rooms: string[]): Promise<void>;
+  setWeatherPlace(householdId: string, place: Place): Promise<void>;
+  /** Sparrow oder Panel: Raum ändern. */
   updateDevice(id: string, room: string, outdoor: boolean): Promise<void>;
-  /** Löscht auch den Verlauf. */
+  /** Sparrow oder Panel. Löscht auch den Verlauf. */
   removeDevice(id: string): Promise<void>;
   createInvite(householdId: string, name: string): Promise<{ id: string; token: string }>;
   revokeInvite(id: string): Promise<"revoked" | "used">;

@@ -7,6 +7,8 @@ import type { Api, Household, User } from "./api";
 import { chunkedStore } from "./chunkedStore";
 import { authErrorText, isSecretKey, toApiError } from "./errors";
 import { loadAll } from "./history";
+import { searchPlaces } from "./panel/openMeteo";
+import { NEW_PANEL, type Layout } from "./panel/panel";
 import { mergeLatest, type Latest, type Measurement, type Room } from "./readings";
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
@@ -143,13 +145,11 @@ export const supabaseApi: Api = {
   },
   async rooms(householdId) {
     const rows = await must<{ id: string; kind: Room["kind"]; label: string; room_name: string | null; is_outdoor: boolean | null; paired_at: string | null }[]>(
-      supabase.from("household_devices").select("id, kind, label, room_name, is_outdoor, paired_at").eq("household_id", householdId),
+      supabase.from("household_devices").select("id, kind, label, room_name, is_outdoor, paired_at").eq("household_id", householdId).eq("kind", "sparrow"),
     );
-    const rooms = await Promise.all(rows.map(async (d): Promise<Room> => ({
+    return Promise.all(rows.map(async (d): Promise<Room> => ({
       id: d.id, kind: d.kind, name: d.room_name ?? d.label, outdoor: d.is_outdoor ?? false, pairedAt: d.paired_at, latest: await latest(d.id),
     })));
-    // Ein reines E-Ink-Display misst nichts und ist kein Raum
-    return rooms.filter((r) => r.kind === "sparrow" || r.latest);
   },
   history(deviceId, since) {
     return loadAll<Measurement>((after, inclusive) => {
@@ -157,6 +157,29 @@ export const supabaseApi: Api = {
       return must<Measurement[]>((inclusive ? q.gte("measured_at", after) : q.gt("measured_at", after)).order("measured_at").limit(1000));
     }, since);
   },
+  async panels(householdId) {
+    const rows = await must<{ id: string; room_name: string | null; paired_at: string | null; image_at: string | null; battery_pct: number | null }[]>(
+      supabase.from("household_devices").select("id, room_name, paired_at, image_at, battery_pct").eq("household_id", householdId).eq("kind", "display").order("paired_at"),
+    );
+    if (!rows.length) return [];
+    const settings = await must<{ device_id: string; layout: Layout; rooms: string[] }[]>(
+      supabase.from("display_settings").select("device_id, layout, rooms").in("device_id", rows.map((r) => r.id)),
+    );
+    return Promise.all(rows.map(async (d) => {
+      const st = settings.find((x) => x.device_id === d.id);
+      return {
+        id: d.id, name: d.room_name ?? NEW_PANEL, pairedAt: d.paired_at, imageAt: d.image_at, battery: d.battery_pct,
+        layout: st?.layout ?? 1, rooms: st?.rooms ?? [], measured: !!(await latest(d.id)),
+      };
+    }));
+  },
+  async weatherPlace(householdId) {
+    const rows = await must<{ weather_place: string | null; weather_lat: number | null }[]>(
+      supabase.from("household_settings").select("weather_place, weather_lat").eq("household_id", householdId),
+    );
+    return rows[0]?.weather_lat == null ? null : rows[0].weather_place ?? "Ort ohne Namen";
+  },
+  searchPlaces: (text) => searchPlaces(text),
   async members(householdId) {
     const rows = await must<{ user_id: string; role: Household["role"]; name: string | null }[]>(
       supabase.from("household_members").select("user_id, role, name").eq("household_id", householdId).order("created_at"),
@@ -187,6 +210,15 @@ export const supabaseApi: Api = {
   },
   registerSparrow: (household, sparrow, room, outdoor) =>
     must(supabase.rpc("register_sparrow", { household, device: sparrow.id, secret_sha256: sparrow.secretHash, name: sparrow.name, room, outdoor })),
+  async claimPanel(household, code, room) {
+    const r = await must<{ status: "ok" | "unknown" | "taken" | "limited"; device_id?: string; kind?: string; minutes?: number }>(
+      supabase.rpc("claim_device", { code, household, room }),
+    );
+    if (r.status !== "ok") return { status: r.status, minutes: r.minutes };
+    return r.kind === "display" ? { status: "ok", id: r.device_id! } : { status: "sparrow" };
+  },
+  async setPanel(device, layout, rooms) { await must(supabase.rpc("set_display", { device, layout, rooms })); },
+  async setWeatherPlace(household, { name, lat, lon }) { await must(supabase.rpc("set_weather_place", { household, place: name, lat, lon })); },
   async updateDevice(device, room, outdoor) { await must(supabase.rpc("update_device", { device, room, outdoor })); },
   async removeDevice(device) { await must(supabase.rpc("remove_device", { device })); },
   createInvite: (household, invitee) => must(supabase.rpc("create_invite", { household, invitee })),

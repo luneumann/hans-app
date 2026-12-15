@@ -1,5 +1,7 @@
 import type { Api, Household, Invite, Member, User } from "./api";
 import { ApiError, OFFLINE_TEXT, SIGNUP_OFF_TEXT } from "./errors";
+import type { Panel } from "./panel/panel";
+import { fakeSearch } from "./panel/places";
 import type { Measurement, Room } from "./readings";
 import { RadioError, type Net, type SparrowRadio, type SparrowStatus } from "./setup/radio";
 
@@ -27,12 +29,17 @@ export const FAULTS = {
   no_internet: "WLAN ohne Internet",
   server_unreachable: "WLAN mit Anmeldeseite",
   slow: "Erster Wert lässt auf sich warten",
+  panel_code: "Panel-Code stimmt nicht",
+  panel_limited: "Zu viele falsche Panel-Codes",
+  place_down: "Ortssuche antwortet nicht",
 } as const;
 export type Fault = keyof typeof FAULTS;
 
 export const PROBE_EMAIL = "du@beispiel.de";
 export const PROBE_LOGIN = "123456";
 export const PROBE_TOKEN = "0123456789abcdef0123456789abcdef01234567";
+/** Steht sonst auf dem Panel. */
+export const PROBE_PANEL = "K7MX P2QD";
 const ME: User = { id: "probe", email: PROBE_EMAIL };
 const NETS: Net[] = [
   { ssid: "Heimnetz", signal: 82, sec: "wpa" },
@@ -54,6 +61,9 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
   let households: Household[] = [];
   let devices: Device[] = [];
   let invites: (Invite & { home: string })[] = [];
+  let panels: (Panel & { home: string })[] = [];
+  const places: Record<string, string> = {};
+  let wrong = 0;
   let seq = 0;
   let fault: Fault | null = null;
   const users = new Set<(u: User | null) => void>();
@@ -74,6 +84,12 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
     if (changes && take("offline")) throw new ApiError("offline", OFFLINE_TEXT);
     return job();
   }
+
+  /** Wie hans.require_owner */
+  const owned = (home: string | undefined) => {
+    if (households.find((h) => h.id === home)?.role !== "owner") throw new ApiError("forbidden", "Das darf nur, wem der Haushalt gehört.");
+  };
+  const homeOf = (id: string) => devices.find((d) => d.id === id)?.home ?? panels.find((p) => p.id === id)?.home;
 
   function measure(d: Device, t: number): Measurement {
     const n = [...d.id].reduce((a, c) => a + c.charCodeAt(0), 0);
@@ -117,6 +133,16 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
       for (let t = d.since; t <= Date.now(); t += 300_000) if (t >= Date.parse(since)) out.push(measure(d, t));
       return out;
     }, false),
+    // Das Panel holt alle fünf Minuten ein Bild, gerechnet ab der Zuordnung
+    panels: (home) => net(() => panels.filter((p) => p.home === home).map(({ home: _, ...p }) => {
+      const from = Date.parse(p.pairedAt!);
+      return { ...p, imageAt: new Date(from + Math.floor((Date.now() - from) / 300_000) * 300_000).toISOString() };
+    }), false),
+    weatherPlace: (home) => net(() => places[home] ?? null, false),
+    searchPlaces: (text) => net(() => {
+      if (take("place_down")) throw new ApiError("other", "Die Ortssuche antwortet gerade nicht. Versuch es gleich noch einmal.");
+      return fakeSearch(text);
+    }),
     members: (home) => net((): Member[] => {
       const owner = households.find((h) => h.id === home)?.role === "owner";
       return owner
@@ -144,8 +170,38 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
       else devices.push({ id: sparrow.id, home, name, outdoor, pairedAt: Date.now(), since: null });
       return { status: "ok" as const };
     }),
-    updateDevice: (id, name, outdoor) => net(() => { devices = devices.map((d) => (d.id === id ? { ...d, name, outdoor } : d)); }),
-    removeDevice: (id) => net(() => { devices = devices.filter((d) => d.id !== id); }),
+    claimPanel: (home, code, name) => net(() => {
+      owned(home);
+      if (take("panel_limited") || wrong >= 5) {
+        wrong = 0; // in der Probe wartet niemand eine Viertelstunde
+        return { status: "limited" as const, minutes: 15 };
+      }
+      // Ein Code gilt nur einmal. Damit man mehrere Panels proben kann, zeigt hier jedes denselben
+      if (take("panel_code") || code.replace(/[^a-z0-9]/gi, "").toUpperCase() !== PROBE_PANEL.replace(" ", "")) {
+        wrong++;
+        return { status: "unknown" as const };
+      }
+      const id = `panel${++seq}`;
+      panels.push({ id, home, name, pairedAt: new Date().toISOString(), imageAt: null, battery: 87, layout: 1, rooms: [], measured: false });
+      return { status: "ok" as const, id };
+    }),
+    setPanel: (id, layout, rooms) => net(() => {
+      owned(homeOf(id));
+      panels = panels.map((p) => (p.id === id ? { ...p, layout, rooms } : p));
+    }),
+    setWeatherPlace: (home, place) => net(() => {
+      owned(home);
+      places[home] = place.name;
+    }),
+    updateDevice: (id, name, outdoor) => net(() => {
+      devices = devices.map((d) => (d.id === id ? { ...d, name, outdoor } : d));
+      panels = panels.map((p) => (p.id === id ? { ...p, name } : p));
+    }),
+    removeDevice: (id) => net(() => {
+      owned(homeOf(id));
+      devices = devices.filter((d) => d.id !== id);
+      panels = panels.filter((p) => p.id !== id);
+    }),
     createInvite: (home, name) => net(() => {
       const id = `e${++seq}`;
       invites.push({ id, name, expiresAt: new Date(Date.now() + 48 * 3600_000).toISOString(), home });
@@ -161,17 +217,21 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
         { id: "a1", home: "alex", name: "Wohnzimmer", outdoor: false, pairedAt: from, since: from },
         { id: "a2", home: "alex", name: "Balkon", outdoor: true, pairedAt: from, since: from },
       );
+      panels.push({ id: "a3", home: "alex", name: "Flur", pairedAt: new Date(from).toISOString(), imageAt: null, battery: 64, layout: 1, rooms: ["a1", "a2"], measured: false });
+      places.alex = "Beispielhausen";
       return { status: "ok" as const, household_id: "alex" };
     }),
     removeMember: () => net(() => {}),
     leaveHousehold: (id) => net(() => {
       households = households.filter((h) => h.id !== id);
       devices = devices.filter((d) => d.home !== id);
+      panels = panels.filter((p) => p.home !== id);
     }),
     deleteAccount: () => net(() => {
       user = null;
       households = [];
       devices = [];
+      panels = [];
       invites = [];
       emit();
     }),
