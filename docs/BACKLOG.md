@@ -63,12 +63,12 @@ aufeinander auf, innerhalb eines Schritts geht vieles nebeneinander.
 | | Was | Wer | Braucht |
 |---|---|---|---|
 | 1.1 | Teile bestellen, erster Aufbau am Board | Luki, Hardware | – |
-| 1.2 | Firmware 1.0.1 am Board: Prüfliste in `firmware/sparrow/README.md`, zusammen mit der echten App am iPhone | Luki, Sparrow Code | 1.1 |
+| 1.2 | Firmware am Board: Prüfliste in `firmware/sparrow/README.md`, zusammen mit der echten App am iPhone. Mit 1.0.1, oder gleich mit 1.1, falls sie vorher fertig ist | Luki, Sparrow Code | 1.1 |
 | 1.3 | Neuer iOS-Build aufs iPhone, vorher `EXPO_PUBLIC_SITE_URL` eintragen | Luki, App | – |
-| 1.4 | Sparrow 1.1 mit Updates bauen (wartet auf Lukis Start) | Sparrow Code | – |
-| 1.5 | `device` und `release` ausrollen, Release-Token anlegen ([Schritt 10](DATENBANK-EINSPIELEN.md)) | Luki | – |
-| 1.6 | Ein Update über das Internet und ein Rückfall auf die alte Version klappen | Luki, Sparrow Code | 1.2, 1.4, 1.5 |
-| 1.7 | Laufzeit messen, Messintervall 5 oder 10 Minuten festlegen | Hardware, Luki | 1.2 |
+| 1.4 | Sparrow 1.1 mit Updates bauen (in Arbeit) | Sparrow Code | – |
+| 1.5 | `device` und `release` ausrollen, Release-Token anlegen ([Schritt 10](DATENBANK-EINSPIELEN.md)). Geht jederzeit, unabhängig von 1.1 | Luki | – |
+| 1.6 | Updates am Board: 1.1 per USB, dann eine höhere Version über das Internet, dann eine absichtlich defekte für den Rückfall. Dafür zwei zusätzliche Testversionen, Luki bestätigt jede Signatur mit Touch ID | Luki, Sparrow Code | 1.2, 1.4, 1.5 |
+| 1.7 | Dauertest: mindestens eine Woche am Akku in Lukis Wohnung, mit der Version, die verschenkt wird. Dabei Laufzeit messen. Gemeldet wird alle 5 Minuten, per Update später änderbar | Hardware, Luki | 1.6 |
 | 1.8 | Gehäuse mit Gravur „V2.0“ | Hardware | 1.2 |
 
 **2. Die App ist vollständig**
@@ -79,7 +79,7 @@ aufeinander auf, innerhalb eines Schritts geht vieles nebeneinander.
 | 2.2 | Sparrow entfernen (in Arbeit, mit 2.1) | App | – |
 | 2.3 | Panel-Firmware mit Bluetooth, eigenem Schlüssel und Updates (in Arbeit) | App | – |
 | 2.4 | Lukis Panel einmal per USB umstellen, Ablauf mit der App testen | Luki | 2.1, 2.3 |
-| 2.5 | Mitteilungen bei schwachem Akku und Ausfall. Braucht eine Migration und Schlüssel bei Apple und Google | App, Luki | – |
+| 2.5 | Mitteilungen bei schwachem Akku und Ausfall. Braucht eine Migration und Schlüssel bei Apple und Google. Schwelle deutlich über 30 Minuten: Ohne WLAN sucht der Sparrow nur alle 30 Minuten, bei leerem Akku schweigt er mindestens 6 Stunden | App, Luki | – |
 | 2.6 | Geräteübersicht für Luki: online, Akku, WLAN-Signal, Version, Update-Ergebnis | App | 1.5 |
 | 2.7 | Entscheiden: Messwerte nach 30 Tagen verdichten (Migration 6)? Die Datenschutzerklärung muss dazu passen | Luki, App | – |
 | 2.8 | Regelmäßige Sicherung der Datenbank klären | App, Luki | – |
@@ -92,7 +92,7 @@ aufeinander auf, innerhalb eines Schritts geht vieles nebeneinander.
 | 3.2 | Mit neuer Adresse und echtem Code anmelden, einladen, Konto löschen | Luki, App | 3.1, 1.3 |
 | 3.3 | **Echtes Android-Handy.** Ohne Gerät bleibt Bluetooth auf Android ungetestet, dann wird nicht ausgeliefert. Möglich ist auch ein Freund mit Android-Handy als Tester | Luki | – |
 | 3.4 | Auf iPhone und Android: Einrichten, WLAN wechseln, Mitteilung, Panel | Luki, App | 1.6, 2.1 bis 2.6, 3.3 |
-| 3.5 | Generalprobe: Jemand ohne Vorwissen richtet mit Karte und App alles allein ein | Luki | 3.4 |
+| 3.5 | Generalprobe: Jemand ohne Vorwissen richtet mit Karte und App alles allein ein. Das Gerät hängt im Kanal `stable` und bekommt dabei ein Update | Luki | 3.4 |
 
 **4. Stores**
 
@@ -110,8 +110,10 @@ aufeinander auf, innerhalb eines Schritts geht vieles nebeneinander.
 | 5.1 | Eigene Domain ja oder nein, vor dem Druck der Karten | Luki | – |
 | 5.2 | Kurze, dauerhafte Adresse für den QR-Code, die in den richtigen Store führt. Store-Links auf die Startseite | App | 4.4, 5.1 |
 | 5.3 | Quick-Start-Karte für den Sparrow drucken, eigene Karte für das Panel gestalten | App, Luki | 2.4, 5.2 |
-| 5.4 | Sparrow mit mindestens 1.1 im Kanal `stable`, geladen, Antenne gesteckt, Karte in der Box | Luki | 1.6 bis 1.8, 5.3 |
-| 5.5 | Google-Adresse des Freunds in den Test eintragen, Link schicken | Luki | 4.4 |
+| 5.4 | Jeden Sparrow leeren, der schon in einem WLAN war, sonst verschenkt man das WLAN-Passwort mit: in der App entfernen, vollständig löschen, neu flashen, Karte drucken | Luki | 2.2, 5.3 |
+| 5.5 | Version für `stable` freigeben. Geräte von Freunden hängen nie im Kanal `luki` | Luki | 1.7, 3.5 |
+| 5.6 | Einpacken: mindestens 1.1, Kanal `stable`, geladen, Antenne gesteckt, Karte in der Box | Luki | 1.8, 5.4, 5.5 |
+| 5.7 | Google-Adresse des Freunds in den Test eintragen, Link schicken | Luki | 4.4 |
 
 Bekommt der erste Freund nur einen Sparrow und kein Panel, sind 2.3, 2.4 und die
 Panel-Karte keine Voraussetzung. Das entscheidet Luki.
