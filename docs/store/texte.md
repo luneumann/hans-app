@@ -48,17 +48,19 @@ Was getestet werden soll:
 
 > Melde dich mit deiner E-Mail-Adresse an oder tippe auf „Probe ansehen“. Sag mir, wo du hängen bleibst oder etwas nicht verstehst.
 
-Prüfhinweise für die Beta: der englische Text unten, ohne den Absatz „REVIEW ACCOUNT“. „Anmeldung erforderlich“ ausschalten, die Probe geht ohne Konto. Besteht Apple auf einem Konto, gilt die [Checkliste](checkliste.md), Abschnitt 4.
+Prüfhinweise für die Beta: der englische Text unten, ohne den Absatz „REVIEW ACCOUNT“ und ohne den Hinweis „unlisted distribution“. „Anmeldung erforderlich“ ausschalten, die Probe geht ohne Konto. Besteht Apple auf einem Konto, gilt die [Checkliste](checkliste.md), Abschnitt 4.
 
 ## Hinweise für die Prüfer
 
 **Vorschlag:** Die Prüfer nutzen die Probe und bekommen zusätzlich ein Prüfer-Konto. Hans schickt Codes per E-Mail, ein festes Passwort gibt es nicht. Deshalb braucht das Konto ein eigenes Postfach, dessen Zugangsdaten nur in den Store-Formularen stehen. Was Luki dafür tut, steht in der [Checkliste](checkliste.md).
 
-Reicht Apple die Probe nicht, hilft ein kurzes Video, das einen echten Sparrow beim Einrichten zeigt.
+Als Zugabe ein kurzes Video, das einen echten Sparrow beim Einrichten zeigt. Allein reicht ein Video Apple laut Berichten nicht.
 
 Text für „App Review Information“ und „App-Zugriff“:
 
-> Hans shows temperature, humidity and air pressure measured by "Sparrow" sensors. Sparrows are our own hardware, handmade for friends and not sold. The app is intended for a small group and will be distributed by link only.
+> Hans shows temperature, humidity and air pressure measured by "Sparrow" sensors. Sparrows are our own hardware, handmade for friends and not sold. The app is intended for a small group of friends.
+>
+> This app is intended for unlisted distribution. Please do not list it publicly.
 >
 > HOW TO REVIEW WITHOUT HARDWARE OR ACCOUNT
 > 1. Open the app and tap "Probe ansehen" (demo mode).

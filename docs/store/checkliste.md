@@ -31,6 +31,16 @@ cd ~/Projects/hans-app/mobile && npx eas-cli@latest env:push production --path .
 cd ~/Projects/hans-app/mobile && npx eas-cli@latest build --platform ios --profile production --auto-submit
 ```
 
+### Öffentlicher TestFlight-Link
+
+Gewählt am 16. Dezember: Freunde bekommen vorerst diesen Link, niemand wird einzeln eingetragen. Texte zum Einfügen stehen in [texte.md](texte.md#testflight).
+
+1. Den Build selbst aus TestFlight öffnen und sich anmelden.
+2. TestFlight → Testinformationen: Beschreibung, Kontakt, Datenschutz-Adresse und Prüfhinweise. „Anmeldung erforderlich“ aus.
+3. Externe Gruppe anlegen, Build hinzufügen, zur Beta-Prüfung senden.
+4. Nach der Freigabe in der Gruppe den öffentlichen Link einschalten, mit Obergrenze.
+5. Vor Ablauf der 90 Tage einen neuen Build hochladen.
+
 Einzelne Testperson ohne Prüfung: in App Store Connect unter „Benutzer und Zugriff“ mit der Rolle Marketing und Zugriff nur auf Hans anlegen, sie nimmt die Einladung von Apple an. Dann TestFlight → interne Gruppe → Tester hinzufügen.
 
 `init` schreibt `projectId` und `owner` in `app.json`. Beides ist nicht geheim. Ins Repo kommt nur `projectId`, Expo braucht `owner` nicht. Für Android dasselbe mit `--platform android` und ohne `--auto-submit`, die erste AAB von Hand in der Play Console hochladen.
@@ -92,14 +102,23 @@ Im kostenlosen Expo-Tarif sind iOS-Cloud-Builds begrenzt. Lokal braucht es fastl
 - [ ] App in App Store Connect anlegen: Bundle-ID `com.hanssparrow.app`, Sprache Deutsch.
 - [ ] Händlerstatus angeben (EU-Gesetz über digitale Dienste). Als Händler zeigt Apple Anschrift, Telefonnummer und E-Mail öffentlich an. Ob ein privates, kostenloses Projekt darunter fällt, entscheidet Luki.
 - [ ] Texte, [Datenschutz-Angaben](datenschutz-angaben.md) und Adresse der Datenschutzerklärung eintragen. Den Wetterort als „Ungefährer Standort“ angeben.
-- [ ] Screenshots vom iPhone, 6,9 Zoll, am besten aus der Probe.
-- [ ] In den Prüfhinweisen schreiben, dass die App nicht gelistet erscheinen soll, und die App einreichen.
-- [ ] „Unlisted App Distribution“ über Apples Formular beantragen. Nach der Zusage ist die App nur noch per Link zu finden.
+- [ ] Screenshots aus [bilder/](bilder/) hochladen (6,9 Zoll, erfundene Werte). Ein Satz reicht.
+- [ ] Prüfhinweise aus [texte.md](texte.md#hinweise-für-die-prüfer) einfügen. Der erste Absatz sagt, dass die App nicht gelistet erscheinen soll. Das verlangt Apple.
+
+**Erst absenden, wenn ein echter Sparrow per Bluetooth eingerichtet wurde.** Apple lehnt den Antrag für Vorabversionen ab. Dann in dieser Reihenfolge:
+
+1. Veröffentlichung auf „manuell“ stellen, sonst steht die App nach der Prüfung öffentlich im Store.
+2. App zur Prüfung einreichen.
+3. Nicht gelistete Verteilung über [Apples Formular](https://developer.apple.com/support/unlisted-app-distribution/) beantragen und die Fallnummer aufheben.
+4. Erst veröffentlichen, wenn Apple die nicht gelistete Verteilung bestätigt hat. Manche warten darauf Wochen.
+
+Danach gilt „nicht gelistet“ auch für alle späteren Versionen.
 
 ## 6. Google Play
 
 - [ ] App anlegen: Paket `com.hanssparrow.app`. Der Paketname lässt sich später nicht ändern.
 - [ ] Texte, [Datensicherheit](datenschutz-angaben.md), Inhaltsbewertung, App-Zugriff und beide Adressen (Datenschutz, Löschung) eintragen. Den Wetterort als „Ungefährer Standort“ angeben.
 - [ ] Symbol 512 × 512, Feature-Grafik 1024 × 500 und mindestens zwei Screenshots zwischen 16:9 und 9:16.
-- [ ] Internen Test anlegen (bis 100 Personen) und die Google-Adressen der Freunde eintragen. Die Produktion mit 12 Testern über 14 Tage braucht Hans nicht.
+- [ ] Ohne einzelne Adressen: geschlossener Test mit einer Google-Gruppe, der jeder selbst beitreten kann. Erst der Gruppe beitreten, dann den Testlink öffnen. Den Link gibt es erst, wenn Google den Test veröffentlicht hat.
+- [ ] Oder mit einzelnen Adressen: internen Test anlegen (bis 100 Personen) und die Google-Adressen der Freunde eintragen. Die Produktion mit 12 Testern über 14 Tage braucht Hans nicht.
 - [ ] Beitrittslink selbst verschicken. **Google verschickt keine Einladungen.** Jeder muss den Link mit dem Google-Konto öffnen, das auf dem Handy im Play Store angemeldet ist. Ein anderes Konto ist der häufigste Grund für „nicht gefunden“.

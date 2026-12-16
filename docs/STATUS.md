@@ -190,14 +190,17 @@ Einrichten. Wetterort in den Stores als „Ungefährer Standort“ angeben.
 Eigene Messwerte des Panels stehen in der App wieder in der Übersicht und auf der
 Panel-Seite (16. Dezember, auf `main`, 135 App-Tests grün, nicht auf einem Gerät geprüft).
 
-Laufende Subtasks: keine.
+Laufender Subtask: Prüfer-Konto mit Passwort und kein Hängenbleiben beim Start ohne Schlüsselbund (`claude/panel-app-fc5991`).
 
 **TestFlight statt Kabel (Luki, 16. Dezember):** Die App soll gleich so weit kommen, dass er sie per
 Link weitergeben kann. Vorbereitet: Version 1.0.0, `eas.json`, Texte für die Beta, Weg in der
 [Checkliste](store/checkliste.md), Abschnitt 0. Datenschutzseite vollständig, Mail-Vorlagen und
 Lukis Anmelde-Adresse geprüft. Der Mailversand läuft über Resend
-(Luki: „aktiviert und getestet“). Offen bei Luki: Build starten, Registrierung in Supabase
+(Luki: „aktiviert und getestet“). Offen bei Luki: Build testen (gestartet am 16. Dezember), Registrierung in Supabase
 einschalten und mit fremder Adresse testen, Beta-Prüfung, Play Console. Android bleibt ohne echtes Handy ungetestet.
+Freunde bekommen vorerst den **öffentlichen TestFlight-Link** (Luki: „ja lass uns mit dem öffentlichen
+TestFlight Link arbeiten“). Ziel bleibt die nicht gelistete App bei Apple: vorbereitet samt Bildern in
+`docs/store/bilder/`, abgesendet erst nach der ersten Einrichtung eines echten Sparrows.
 
 Als Nächstes bei Luki: TestFlight-Build, Panel umstellen. Migration 11 ist
 eingespielt (16. Dezember, Prüfabfrage stimmt, vier alte Geräte gesperrt). Das Panel kann jetzt umgestellt werden, Firmware 2.0.0 ist vollständig.
