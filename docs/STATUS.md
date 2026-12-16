@@ -162,7 +162,7 @@ Rechner und Befehle in [EINRICHTUNG.md](EINRICHTUNG.md). Einstieg für andere
 Werkzeuge: [AGENTS.md](../AGENTS.md).
 
 **Panel aus der App einrichten: gebaut und auf `main` (16. Dezember, vom Orchestrator
-geprüft).** Grün: 129 App-Tests, 114 Datenbank- und Function-Tests, Panel-Tests am Mac,
+geprüft).** Grün: 135 App-Tests, 114 Datenbank- und Function-Tests, Panel-Tests am Mac,
 Typecheck, Bau des Servers und der Firmware. Auf einem echten Panel, gegen das echte
 Supabase und auf Android ist nichts davon gelaufen.
 
@@ -185,5 +185,8 @@ Prüfabfrage steht noch aus.
 Offene Entscheidungen: Entfernen alter Geräte in der App sperren. Zusätzlicher Code vom
 Bildschirm beim Einrichten. Wetterort in den Stores als „Ungefährer Standort“ angeben.
 
-Laufende Subtasks: „Panel in der App einrichten“ bessert nach, dass die eigenen Messwerte des
-Panels in der App zu sehen sind. „Panel-Firmware“ baut die Nachtzeiten ein.
+Eigene Messwerte des Panels stehen in der App wieder in der Übersicht und auf der
+Panel-Seite (16. Dezember, auf `main`, 135 App-Tests grün, nicht auf einem Gerät geprüft).
+
+Laufende Subtasks: „Panel-Firmware“ baut die Nachtzeiten ein. Bis das auf `main` ist, Lukis
+Panel nicht umstellen.
