@@ -85,9 +85,12 @@ Geräte-ID und Schlüssel selbst, WLAN kommt per Bluetooth aus der App. Build un
   Laden, Umschalten, Rückfall.
 
 Laufende Subtasks: keine. Test am Board, bisher nur mit Antenne und USB-C: Die
-Firmware startet, die Einrichtung öffnete sich nicht. Ursache war `flash.sh`, es ließ Partitionen
-und Bootloader weg. Behoben am 16. Dezember, `F67C` muss noch einmal geflasht werden.
-Als Nächstes die Einrichtung aus der App, sie wartet auf den TestFlight-Build. Danach Sensor,
+Einrichtung öffnete sich zuerst nicht, weil `flash.sh` Partitionen und Bootloader wegließ (behoben,
+`F67C` neu geflasht). Danach gingen Bluetooth, Anmeldung und WLAN, und der Sparrow meldet sich
+(HTTP 200). **Offener Fehler:** Während der Einrichtung zeigt die App „Das WLAN lässt Hans nicht
+durch“ (`server_unreachable`), obwohl alles stimmt. Die TLS-Prüfung scheitert nur, solange
+Bluetooth läuft, vermutlich reicht der Arbeitsspeicher nicht. Kommt als 1.1.1.
+Als Nächstes der Sensor,
 zuletzt Teiler und Akku (Hans - Hardware), erst dann Updates und Rückfall.
 
 ## App

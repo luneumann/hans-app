@@ -24,6 +24,9 @@ Teile, Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md).
 
 ## Sparrow
 
+0. **Sparrow 1.1.1: Internetprüfung während der Einrichtung.** Vor dem ersten verschenkten Sparrow.
+   Neben Bluetooth scheitert TLS, vermutlich am Arbeitsspeicher, und die App zeigt einen falschen
+   Fehler. Erst am Board messen, dann Speicher sparen oder anders prüfen.
 1. **Erster Test am Board**, gemeinsam mit Hardware-Schritt 1: Prüfliste in
    `firmware/sparrow/README.md`.
 2. **Sparrow 1.1, Updates über den Server**, vor dem ersten verschenkten Sparrow.
