@@ -110,6 +110,9 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
     return { at: m.measured_at, temperature: m.temperature, humidity: m.humidity, pressure: m.pressure };
   };
 
+  /** Ein Panel misst selbst, ab der Zuordnung und ohne Luftdruck. */
+  const asDevice = (p: Panel & { home: string }): Device => ({ id: p.id, home: p.home, name: p.name, outdoor: false, pairedAt: Date.parse(p.pairedAt!), since: Date.parse(p.pairedAt!) });
+
   const api: Api = {
     onUser(l) {
       users.add(l);
@@ -135,16 +138,18 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
       id: d.id, kind: "sparrow", name: d.name, outdoor: d.outdoor, pairedAt: new Date(d.pairedAt).toISOString(), latest: last(d),
     })), false),
     history: (id, since) => net(() => {
-      const d = devices.find((x) => x.id === id);
+      const p = panels.find((x) => x.id === id);
+      const d = devices.find((x) => x.id === id) ?? (p && asDevice(p));
       const out: Measurement[] = [];
       if (!d || d.since === null) return out;
-      for (let t = d.since; t <= Date.now(); t += 300_000) if (t >= Date.parse(since)) out.push(measure(d, t));
+      for (let t = d.since; t <= Date.now(); t += 300_000) if (t >= Date.parse(since)) out.push(p ? { ...measure(d, t), pressure: null } : measure(d, t));
       return out;
     }, false),
     // Das Panel holt alle fünf Minuten ein Bild, gerechnet ab der Zuordnung
     panels: (home) => net(() => panels.filter((p) => p.home === home).map(({ home: _, ...p }) => {
       const from = Date.parse(p.pairedAt!);
-      return { ...p, imageAt: new Date(from + Math.floor((Date.now() - from) / 300_000) * 300_000).toISOString() };
+      const own = last(asDevice({ ...p, home }));
+      return { ...p, latest: own && { ...own, pressure: null }, imageAt: new Date(from + Math.floor((Date.now() - from) / 300_000) * 300_000).toISOString() };
     }), false),
     weatherPlace: (home) => net(() => places[home] ?? null, false),
     searchPlaces: (text) => net(() => {
@@ -193,7 +198,7 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
       const device = showing ?? PANELS.find((p) => !claimed.has(p));
       if (device) claimed.set(device, id);
       showing = null;
-      panels.push({ id, home, name, pairedAt: new Date().toISOString(), imageAt: null, battery: 87, layout: 1, rooms: [], measured: false });
+      panels.push({ id, home, name, pairedAt: new Date().toISOString(), imageAt: null, battery: 87, layout: 1, rooms: [], latest: null });
       return { status: "ok" as const, id };
     }),
     setPanel: (id, layout, rooms) => net(() => {
@@ -228,7 +233,7 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
         { id: "a1", home: "alex", name: "Wohnzimmer", outdoor: false, pairedAt: from, since: from },
         { id: "a2", home: "alex", name: "Balkon", outdoor: true, pairedAt: from, since: from },
       );
-      panels.push({ id: "a3", home: "alex", name: "Flur", pairedAt: new Date(from).toISOString(), imageAt: null, battery: 64, layout: 1, rooms: ["a1", "a2"], measured: false });
+      panels.push({ id: "a3", home: "alex", name: "Flur", pairedAt: new Date(from).toISOString(), imageAt: null, battery: 64, layout: 1, rooms: ["a1", "a2"], latest: null });
       places.alex = "Beispielhausen";
       return { status: "ok" as const, household_id: "alex" };
     }),

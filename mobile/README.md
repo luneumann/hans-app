@@ -160,6 +160,12 @@ Die Vorschaubilder erzeugt `npm run panel:vorschau` im Hauptordner.
 - Der Server rechnet das Wetter in deutscher Zeit, Wetterorte in anderen Zeitzonen werden ungenau.
 - Der Text der Bluetooth-Abfrage auf dem iPhone nennt das Panel erst nach dem nächsten nativen Build (`app.json`).
 
+### Eigene Messwerte
+
+Ein Panel misst selbst Temperatur und Feuchte, aber keinen Luftdruck. Aktuelle Werte und Verlauf stehen auf seiner Seite, mit denselben Bausteinen wie beim Raum (`src/components/measured.tsx`). In der Übersicht erscheint es mit dem Zusatz „Panel“ und zählt bei Hans' Satz „Drinnen ist es …“ mit. Hat es nie gemessen, fehlt beides.
+
+`api.rooms()` liefert weiter nur Sparrows. Die messenden Panels hält `store.tsx` getrennt in `panels`, damit sie nie in die Raumwahl für Layout 1 geraten: Dort nimmt der Server nur Sparrows.
+
 Entfernen: einen Sparrow unten auf seiner Raumseite, ein Panel unten auf seiner Seite. Beides löscht den Verlauf.
 
 ## Wie die App sich verhält

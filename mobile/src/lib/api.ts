@@ -22,7 +22,7 @@ export interface Api {
   signOut(): Promise<void>;
   // Lesen
   households(userId: string): Promise<Household[]>;
-  /** Nur Sparrows. Ein Panel ist kein Raum, auch wenn es selbst misst. */
+  /** Nur Sparrows. Was ein Panel selbst misst, steht bei panels(). */
   rooms(householdId: string): Promise<Room[]>;
   history(deviceId: string, since: string): Promise<Measurement[]>;
   members(householdId: string): Promise<Member[]>;

@@ -8,14 +8,14 @@ import { Button, EDGES, Icon, IconButton, Label, s, Text, useBigText } from "@/c
 import { useBackend } from "@/lib/backend";
 import { comfortText } from "@/lib/comfort";
 import { spoken, value } from "@/lib/format";
-import { agoText, freshness, groupRooms, indoorSummary, splitRooms, type Room } from "@/lib/readings";
+import { agoText, freshness, groupRooms, indoorSummary, silentText, splitRooms, type Room } from "@/lib/readings";
 import { useStore } from "@/lib/store";
 import { color, font, radius, space } from "@/lib/theme";
 
 export default function Overview() {
   const { api, pending, radio } = useBackend();
   const router = useRouter();
-  const { household, households, rooms: all, error, now, refresh } = useStore();
+  const { household, households, rooms: all, panels, error, now, refresh } = useStore();
   const [pulling, setPulling] = useState(false);
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
@@ -35,7 +35,9 @@ export default function Overview() {
   const retry = async () => { setBusy(true); await refresh(); setBusy(false); };
   const owner = household?.role === "owner";
   // Angefangene Sparrows sieht nur, wer sie fertig einrichten kann
-  const { ready: rooms, unfinished } = all ? splitRooms(all) : { ready: null, unfinished: [] };
+  const { ready: sparrows, unfinished } = all ? splitRooms(all) : { ready: null, unfinished: [] };
+  // Panels, die selbst messen, stehen mit dabei, als Panel gekennzeichnet
+  const rooms = sparrows && [...sparrows, ...panels];
   const groups = rooms && groupRooms(rooms, now);
   const summary = rooms && indoorSummary(rooms, now);
   const several = (households?.length ?? 0) > 1;
@@ -116,12 +118,13 @@ export default function Overview() {
                 {groups.silent.length > 0 && (
                   <View style={{ gap: space.s }}>
                     <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} style={({ pressed }) => [styles.fold, pressed && { opacity: 0.6 }]}>
-                      <Text kind="small" tone="muted">{groups.silent.length === 1 ? "1 Raum still" : `${groups.silent.length} Räume still`}</Text>
+                      <Text kind="small" tone="muted">{silentText(groups.silent)}</Text>
                       <Icon name={open ? "up" : "down"} size={16} tint={color.muted} />
                     </Pressable>
                     {open && groups.silent.map((r) => <RoomCard key={r.id} room={r} />)}
                   </View>
                 )}
+                {owner && radio && !sparrows?.length && !unfinished.length && <Button title="Sparrow hinzufügen" onPress={() => router.push("/setup")} />}
               </>
             )}
           </>
@@ -146,6 +149,7 @@ function RoomCard({ room }: { room: Room }) {
   const big = useBigText();
   const state = freshness(room, now);
   const l = room.latest;
+  const panel = room.kind === "display";
   const old = state === "stale" || state === "silent";
   const note =
     state === "waiting" ? "wartet auf die ersten Werte"
@@ -154,13 +158,16 @@ function RoomCard({ room }: { room: Room }) {
     : room.outdoor ? "" : comfortText(l.temperature, l.humidity) ?? "";
   return (
     <Pressable
-      onPress={() => router.push({ pathname: "/room/[id]", params: { id: room.id } })}
+      onPress={() => router.push({ pathname: panel ? "/panel/[id]" : "/room/[id]", params: { id: room.id } })}
       accessibilityRole="button"
-      accessibilityLabel={[room.name, l && spoken(l.temperature, "temperature"), l && spoken(l.humidity, "humidity"), old && l ? `veraltet, ${note}` : note].filter(Boolean).join(", ")}
+      accessibilityLabel={[panel ? `Panel ${room.name}` : room.name, l && spoken(l.temperature, "temperature"), l && spoken(l.humidity, "humidity"), old && l ? `veraltet, ${note}` : note].filter(Boolean).join(", ")}
       style={({ pressed }) => [styles.room, big && { flexDirection: "column", alignItems: "stretch" }, pressed && { backgroundColor: color.pressed }]}
     >
       <View style={[!big && { flex: 1 }, { gap: 2 }]}>
-        <Text kind="strong">{room.name}</Text>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: space.s }}>
+          <Text kind="strong" style={{ flexShrink: 1 }}>{room.name}</Text>
+          {panel && <View style={styles.tag}><Text maxFontSizeMultiplier={1.6} style={styles.tagText}>Panel</Text></View>}
+        </View>
         {note !== "" && (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
             {state === "stale" && <View style={styles.dot} />}
@@ -187,5 +194,7 @@ const styles = StyleSheet.create({
   unfinished: { flexDirection: "row", alignItems: "center", gap: space.m, backgroundColor: color.accentSoft, borderRadius: radius.l, paddingHorizontal: space.l, paddingVertical: 14 },
   temp: { fontFamily: font.medium, fontSize: 30, lineHeight: 36, letterSpacing: -0.5, fontVariant: ["tabular-nums"] },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: color.neutral },
+  tag: { backgroundColor: color.accentSoft, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 1 },
+  tagText: { fontSize: 12, lineHeight: 18, color: color.accent },
   fold: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: space.xs },
 });

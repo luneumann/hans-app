@@ -169,7 +169,7 @@ export const supabaseApi: Api = {
       const st = settings.find((x) => x.device_id === d.id);
       return {
         id: d.id, name: d.room_name ?? NEW_PANEL, pairedAt: d.paired_at, imageAt: d.image_at, battery: d.battery_pct,
-        layout: st?.layout ?? 1, rooms: st?.rooms ?? [], measured: !!(await latest(d.id)),
+        layout: st?.layout ?? 1, rooms: st?.rooms ?? [], latest: await latest(d.id),
       };
     }));
   },

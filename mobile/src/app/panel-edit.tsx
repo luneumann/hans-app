@@ -17,7 +17,7 @@ export default function PanelEdit() {
   const { api } = useBackend();
   const router = useRouter();
   const { id, what } = useLocalSearchParams<{ id: string; what: keyof typeof TITLE }>();
-  const { household, rooms } = useStore();
+  const { household, rooms, refresh } = useStore();
   const { data, error: failed } = usePanels(household?.id);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -29,6 +29,7 @@ export default function PanelEdit() {
     setError("");
     try {
       await job();
+      refresh(); // die Übersicht zeigt den Namen des Panels
       if (what === "room") router.back(); // steht nur in der App
       else setSaved(true);
     } catch (e) {

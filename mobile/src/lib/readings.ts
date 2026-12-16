@@ -72,6 +72,13 @@ export function groupRooms(rooms: Room[], now: number): Grouped {
   };
 }
 
+/** Zeile über den eingeklappten. Ein Panel ist kein Raum und heißt auch nicht so. */
+export function silentText(silent: Room[]): string {
+  const panels = silent.filter((r) => r.kind === "display").length, rooms = silent.length - panels;
+  const parts = [rooms && (rooms === 1 ? "1 Raum" : `${rooms} Räume`), panels && (panels === 1 ? "1 Panel" : `${panels} Panels`)];
+  return `${parts.filter(Boolean).join(" und ")} still`;
+}
+
 /** Hans' Gesicht und Satz: nur aus aktuellen Werten drinnen. */
 export function indoorSummary(rooms: Room[], now: number): { mood: Mood; text: string } {
   const fresh = rooms.filter((r) => !r.outdoor && freshness(r, now) === "fresh");

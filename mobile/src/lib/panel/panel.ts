@@ -1,5 +1,5 @@
 import type { Household } from "../api";
-import { isUnfinished, type Room } from "../readings";
+import { isUnfinished, type Latest, type Room } from "../readings";
 
 export type Layout = 1 | 2;
 /** Ein E-Ink-Panel des Haushalts. */
@@ -14,8 +14,8 @@ export type Panel = {
   layout: Layout;
   /** Sparrows für Layout 1 in der Reihenfolge der Spalten. Leer: Der Server wählt. */
   rooms: string[];
-  /** Hat selbst gemessen. Beim Entfernen ginge das verloren. */
-  measured: boolean;
+  /** Was es selbst misst. null: hat nie gemessen. Beim Entfernen geht es samt Verlauf verloren. */
+  latest: Latest | null;
 };
 /** Antwort auf einen Code. sparrow: Der Code gehörte zu keinem Panel, sondern zu einem Sparrow. */
 export type Claimed = { status: "ok"; id: string } | { status: "unknown" | "taken" | "limited" | "sparrow"; minutes?: number };
@@ -84,3 +84,8 @@ export function toggleRoom(o: Options, chosen: string[], id: string): string[] {
 
 /** Freie Spalten würde der Server selbst füllen. Deshalb erst weiter, wenn alle vergeben sind. */
 export const roomsMissing = (o: Options, chosen: string[]) => o.need - chosen.filter((c) => o.indoor.some((r) => r.id === c)).length;
+
+/** Ein Panel, das misst, in der Form eines Raums: für Anzeige und Übersicht, nie für die Raumwahl. */
+export const asRoom = (p: Panel): Room => ({ id: p.id, kind: "display", name: p.name, outdoor: false, pairedAt: p.pairedAt, latest: p.latest });
+/** Panels für die Übersicht: nur mit eigenen Messwerten und fertig eingerichtet. */
+export const measuringPanels = (panels: Panel[]): Room[] => panels.filter((p) => p.latest && p.name !== NEW_PANEL).map(asRoom);
