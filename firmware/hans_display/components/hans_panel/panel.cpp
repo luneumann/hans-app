@@ -4,6 +4,7 @@
 #include <driver/rtc_io.h>
 #include <esp_attr.h>
 #include <esp_crc.h>
+#include <esp_heap_caps.h>
 #include <esp_ota_ops.h>
 #include <esp_sleep.h>
 #include <esp_system.h>
@@ -159,13 +160,15 @@ void HansPanel::loop() {
   paintStep();
   if (paintBusy_) return;  // erst fertig zeichnen: Ein abgebrochener Aufbau bleibt als Schmutz stehen
 
-  if (wantSetup_ && !busyUpdating_) {
+  // Lampe stehen lassen, bis die Taste los ist: Sie sagt, dass die 5 Sekunden um sind
+  uint32_t held = millis() - wantSetupAt_;
+  if (wantSetup_ && !busyUpdating_ && held > 800 && (!keyDown(KEY_GREEN) || held > 10000)) {
     kept.setupRequested = true;
     keep();
     esp_restart();
   }
   int64_t seconds = sleepFor_;
-  if (seconds >= 0) sleepNow(seconds);
+  if (seconds >= 0 && !wantSetup_) sleepNow(seconds);
 }
 
 // Vor dem Funk messen: Der zieht die Akkuspannung herunter und wärmt das Gehäuse
@@ -204,6 +207,7 @@ void HansPanel::readKeys() {
   if (event == core::Keys::Event::GreenHeld && !busyUpdating_) {
     led_ = Led::On;
     wantSetup_ = true;
+    wantSetupAt_ = millis();
   }
 }
 
@@ -280,7 +284,8 @@ void HansPanel::sleepNow(uint32_t seconds) {
     keep();
     esp_restart();
   }
-  ESP_LOGI(TAG, "Schlafe %u s", (unsigned)seconds);
+  ESP_LOGI(TAG, "Schlafe %u s, kleinster freier interner Speicher %u", (unsigned)seconds,
+           (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL));
   App.run_safe_shutdown_hooks();
   gpio_set_level(LED, 1);
   gpio_set_level(BATTERY_ENABLE, 0);
@@ -412,12 +417,12 @@ void HansPanel::work() {
     trial_ ? rollBackOrSleep() : endWork(3600);
   }
 
-  if (start_ == core::Start::Setup) setupMode(!wifiKnown_);
+  if (start_ == core::Start::Setup) setupMode();
   if (trial_) prove(secret);
   run(secret);
 }
 
-void HansPanel::setupMode(bool firstTime) {
+void HansPanel::setupMode() {
   const std::string info = core::infoJson(name_, VERSION, hw_, hans::loadPaired());
   hans::SetupEnd end = hans::runSetup(
       name_, info,
@@ -426,6 +431,8 @@ void HansPanel::setupMode(bool firstTime) {
         if (kept.shown != Screen::Instructions) paint(Screen::Instructions, nullptr, 0, false);
       },
       [] { brakeIn(STEP_LIMIT_S); });
+  ESP_LOGI(TAG, "Einrichtung beendet, kleinster freier interner Speicher %u",
+           (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL));
   led_ = Led::Off;
   if (end == hans::SetupEnd::Again) {
     kept.setupRequested = true;
@@ -439,7 +446,6 @@ void HansPanel::setupMode(bool firstTime) {
     restart();  // Bluetooth gibt seinen Speicher erst mit dem Neustart ganz frei
   }
   if (kept.shown != Screen::Instructions && !paintBusy_) paint(Screen::Instructions);
-  ESP_LOGI(TAG, "Einrichtung %s", firstTime ? "nicht abgeschlossen" : "beendet");
   endWork(FOREVER);
 }
 

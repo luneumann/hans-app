@@ -24,6 +24,9 @@ esp32:
   partitions: partitions.csv
   framework:
     type: esp-idf
+    advanced:
+      # Alle Zertifikatsstellen: Wechselt ein Server seine, braucht es keine neue Firmware
+      use_full_certificate_bundle: true
 
 psram:
   mode: octal

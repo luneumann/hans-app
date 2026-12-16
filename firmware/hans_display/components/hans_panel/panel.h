@@ -53,7 +53,7 @@ class HansPanel : public Component {
   // ── eigener Task
   static void workerMain(void* self);
   void work();
-  void setupMode(bool firstTime);
+  void setupMode();
   void run(const std::string& secret);
   void prove(const std::string& secret);
   int report(const std::string& secret);
@@ -80,6 +80,7 @@ class HansPanel : public Component {
   core::Keys keys_{5000};
   std::atomic<Led> led_{Led::Off};
   bool wantSetup_{false};
+  uint32_t wantSetupAt_{0};
   std::atomic<bool> pressed_{false};
   std::atomic<bool> busyUpdating_{false};  // Bewährung oder Laden: Tasten warten
 

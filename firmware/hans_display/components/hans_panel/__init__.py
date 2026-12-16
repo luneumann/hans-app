@@ -12,7 +12,6 @@ from esphome.components.adc.sensor import ADCSensor
 from esphome.components.esp32 import (
     add_idf_sdkconfig_option,
     include_builtin_idf_component,
-    require_full_certificate_bundle,
 )
 from esphome.components.sht4x.sensor import SHT4XComponent
 import esphome.config_validation as cv
@@ -83,8 +82,7 @@ async def to_code(config):
     add_idf_sdkconfig_option("CONFIG_BT_NIMBLE_HOST_TASK_STACK_SIZE", 6144)
     add_idf_sdkconfig_option("CONFIG_ESP_PROTOCOMM_SUPPORT_SECURITY_VERSION_1", True)
 
-    # Zertifikate prüfen, Puffer dafür ins PSRAM
-    require_full_certificate_bundle()
+    # Zertifikate prüfen, Puffer dafür ins PSRAM. Die vollständige Liste steht in der YAML.
     add_idf_sdkconfig_option("CONFIG_MBEDTLS_CERTIFICATE_BUNDLE", True)
     add_idf_sdkconfig_option("CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC", True)
 
