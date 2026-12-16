@@ -9,7 +9,7 @@ Orte.
 |---|---|
 | `app/`, `server/` | Nuxt-Server: Startseite, Datenschutz, Konto löschen, Panel-Bild `/api/epaper.png` |
 | `mobile/` | App für iPhone und Android (Expo) |
-| `firmware/sparrow/` | Firmware der neuen Sparrows (PlatformIO) |
+| `firmware/sparrow/` | Firmware der neuen Sparrows (PlatformIO). Teile und Aufbau: [HARDWARE.md](HARDWARE.md) |
 | `firmware/sparrow_sensor/` | alte Sensoren mit ESP8266, laufen noch bei Luki |
 | `firmware/hans_display/` | Panel-Firmware (ESPHome) |
 | `supabase/` | Migrationen, Rückwege, Edge Functions `device` und `release`, Tests |
@@ -42,7 +42,7 @@ Play. Ohne Schlüssel genutzt wird Open-Meteo (Wetter und Ortssuche).
 | Werte für den Server | Vercel → Environment Variables, lokal `.env` (Vorlage `.env.example`) |
 | Werte für die App | `mobile/.env` (Vorlage `mobile/.env.example`) |
 | Werte für das Panel | `firmware/hans_display/secrets.yaml` (Vorlage daneben) |
-| Werte für alte Sensoren | `firmware/sparrow_sensor/secrets.h` (Vorlage daneben) |
+| Werte für alte Sensoren, Supabase-URL auch für die neue Sparrow-Firmware | `firmware/sparrow_sensor/secrets.h` (Vorlage daneben). Auch behalten, wenn die alten Sensoren aus sind |
 | Öffentliche und geschützte Signaturschlüssel | `~/.config/luki-signing/`, Ersatz verschlüsselt in Lukis Google Drive |
 | Signierwerkzeug | Projekt Vogelhaus, dort `tools/signer/bauen.sh`. Läuft nur auf Lukis Mac, mit dem Ersatzschlüssel kann `release.py` noch nicht signieren |
 | Release-Token | macOS-Schlüsselbund, Eintrag `hans-release-token` |
@@ -62,6 +62,7 @@ Supabase und ein neuer Release-Token ([UPDATES.md](UPDATES.md)).
 | `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_KEY` | App | nur der öffentliche Schlüssel, er steckt lesbar in der App |
 | `EXPO_PUBLIC_SITE_URL` | App | Link zur Datenschutzerklärung |
 | `EXPO_PUBLIC_DEMO` | App | `1` zeigt erfundene Daten |
+| `HANS_SUPABASE_URL` | Sparrow-Firmware, beim Bauen | Adresse von Supabase, ersetzt den Eintrag in `secrets.h`. Fehlt beides, bricht der Bau ab |
 | `HANS_RELEASE_TOKEN_SHA256` | Supabase, Function `release` | Prüft den Release-Token |
 
 ## Prüfen
