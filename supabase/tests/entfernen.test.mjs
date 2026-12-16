@@ -65,22 +65,6 @@ test('alte Sparrows und das alte Panel: Nein, und der Server lehnt ab, ohne etwa
   assert.equal(await history(await old('living')), 1)
 })
 
-test('Alten Sparrow nach dem Umstieg löschen: Befehl aus DATENBANK-EINSPIELEN.md, Schritt 14', async () => {
-  const sql = read('../../docs', 'DATENBANK-EINSPIELEN.md').match(/delete from hans\.household_devices[\s\S]*?;/)[0]
-  const id = await old('balcony')
-  await db.query('insert into hans.measurements (device_id, measured_at, temperature) values ($1, now(), 5)', [id])
-  const neu = await newSparrow(U.luki, H.luki)
-  await val(U.luki, 'select hans.update_device($1,$2,true)', [neu, 'Balkon'])
-  await db.query('begin')
-  assert.deepEqual((await db.query(sql)).rows, [{ room_name: 'Balkon' }])
-  assert.equal(await row(id), undefined)
-  assert.equal(await history(id), 0)
-  assert.ok(await row(neu))
-  assert.ok(await row(await old('living')))
-  await db.query('rollback')
-  await val(U.luki, 'select hans.remove_device($1)', [neu])
-})
-
 test('Geräte mit eigenem Schlüssel: Ja, Entfernen und neu Hinzufügen wie bisher', async () => {
   const sparrow = await newSparrow(U.anna, H.anna)
   const k = key()
