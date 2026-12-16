@@ -186,7 +186,8 @@ export const s = StyleSheet.create({
   round: { minWidth: 44, minHeight: 44, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
   button: { minHeight: 52, borderRadius: radius.pill, paddingHorizontal: space.xl, paddingVertical: space.m, justifyContent: "center" },
   mark: { backgroundColor: color.probe, borderRadius: radius.pill, paddingHorizontal: space.m, paddingVertical: 3, marginRight: space.s },
-  input: { backgroundColor: color.surface, borderRadius: radius.m, paddingHorizontal: space.l, paddingVertical: space.m, minHeight: 52, fontFamily: font.body, fontSize: 17, color: color.ink },
+  // letterSpacing ausdrücklich 0: iOS verwendet Textfelder wieder, sonst bleibt der Abstand aus einem Code-Feld stehen
+  input: { backgroundColor: color.surface, borderRadius: radius.m, paddingHorizontal: space.l, paddingVertical: space.m, minHeight: 52, fontFamily: font.body, fontSize: 17, letterSpacing: 0, color: color.ink },
   card: { backgroundColor: color.surface, borderRadius: radius.l, overflow: "hidden" },
   row: { flexDirection: "row", alignItems: "center", gap: space.m, minHeight: 56, paddingHorizontal: space.l, paddingVertical: space.m },
   segments: { flexDirection: "row", backgroundColor: color.pressed, borderRadius: radius.pill, padding: 3 },

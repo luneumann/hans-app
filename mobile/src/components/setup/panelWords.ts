@@ -6,7 +6,7 @@ const android = Platform.OS === "android";
 const nearby = Number(Platform.Version) >= 31 ? "Geräte in der Nähe" : "Standort";
 
 export const PANEL: Words = {
-  choose: { title: "Welches ist deins?", text: "Der Name steht groß auf dem Bildschirm.", missing: "Deins fehlt? Drück noch einmal die grüne Taste." },
+  choose: { title: "Welches ist deins?", text: "Der Name steht groß auf dem Bildschirm.", missing: "Deins fehlt? Drück noch einmal die grüne Taste. Zeigt es schon ein Bild, halte sie 5 Sekunden." },
   searching: {
     search: { title: "Hans sucht dein Panel", text: `Bleib mit dem ${PHONE} in der Nähe.` },
     connect: { title: "Hans verbindet sich", text: "Das dauert ein paar Sekunden." },

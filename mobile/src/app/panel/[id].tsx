@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
-import { LAYOUTS, NEXT_IMAGE, Preview, usePanels } from "@/components/panel";
+import { LAYOUTS, Preview, usePanels } from "@/components/panel";
 import { RemoveDevice } from "@/components/remove";
 import { Button, Card, ErrorText, Icon, Row, Screen, Text } from "@/components/ui";
 import { useBackend } from "@/lib/backend";
@@ -53,7 +53,7 @@ export default function PanelScreen() {
           <Row title="Wetterort" detail={data!.place ? `${data!.place}, für alle Panels` : "Fehlt noch, ohne ihn kein Wetter"} {...edit("place")} />
           <Row title="Steht in" detail={panel.name} {...edit("room")} />
         </Card>
-        <Text kind="small" tone="muted" style={{ paddingHorizontal: space.xs }}>{owner ? `Das Bild ist ein Beispiel. ${NEXT_IMAGE}` : "Das Bild ist ein Beispiel. Ändern kann das nur, wem der Haushalt gehört."}</Text>
+        <Text kind="small" tone="muted" style={{ paddingHorizontal: space.xs }}>{owner ? "Das Bild ist ein Beispiel. Nach einer Änderung kurz eine Taste am Panel drücken, sonst dauert es bis zu 15 Minuten." : "Das Bild ist ein Beispiel. Ändern kann das nur, wem der Haushalt gehört."}</Text>
       </View>
 
       {owner && panelRadio && <Button title="WLAN wechseln" kind="quiet" onPress={() => router.push({ pathname: "/panel-setup", params: { wifi: "1" } })} />}
