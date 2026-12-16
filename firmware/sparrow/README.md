@@ -2,6 +2,7 @@
 
 Für Seeed XIAO ESP32-C3 mit BME280 und LiPo. Ein Image für alle Geräte: Nichts wird je
 Gerät eingetragen. Die alte Firmware für ESP8266 liegt in `../sparrow_sensor/`.
+Aufbau des Codes, Werkzeuge, Entscheidungen und Release: [ENTWICKLUNG.md](ENTWICKLUNG.md).
 
 ## Flashen
 
