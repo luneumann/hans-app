@@ -8,7 +8,7 @@ Für Sparrows und Displays mit eigenem Geräteschlüssel. Die alten ESP8266 nutz
 
 | Header | Inhalt |
 |---|---|
-| `x-device-id` | Geräte-ID (UUID) |
+| `x-device-id` | Geräte-ID (UUID). **Displays lassen die Kopfzeile weg**, siehe unten |
 | `x-device-secret` | Geräteschlüssel, 64 Zeichen Hex, klein |
 | `Content-Type` | `application/json` |
 
@@ -28,6 +28,10 @@ Für Sparrows und Displays mit eigenem Geräteschlüssel. Die alten ESP8266 nutz
 - Höchstens 300 Messungen und 64 KB je Anfrage.
 - Werte außerhalb dieser Grenzen werden verworfen: Temperatur −60 bis 85 °C, Feuchte
   0 bis 100 %, Druck 300 bis 1200 hPa, Licht (`light`) 0 bis 200 000 lx.
+
+**Displays** kennen ihre Geräte-ID nicht, der Server findet sie am Schlüssel (Migration 10). Vor
+dem ersten Bildabruf ist ein Display unbekannt und bekommt 401. Alles andere ist gleich. Ein
+Sparrow ohne `x-device-id` bekommt immer 401.
 
 ## Antwort
 
@@ -80,4 +84,5 @@ Layout 1 die letzte Spalte, ein dritter gewählter Innenraum entfällt dann.
 
 `image_at` ist der letzte Bildabruf, `last_seen_at` nur die letzte Meldung an `device`.
 
-Der alte gemeinsame `EPAPER_TOKEN` steht bis zur neuen Panel-Firmware für Lukis Panel.
+Der alte gemeinsame `EPAPER_TOKEN` steht für Lukis bisheriges Panel, bis es umgestellt ist
+([README der Panel-Firmware](../firmware/hans_display/README.md#lukis-bisheriges-panel-umstellen)).

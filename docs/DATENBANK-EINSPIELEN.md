@@ -182,6 +182,36 @@ Richtig ist `app` = true, `anonym` = false, `layout_panel` = 2 und `wetterort` =
 Danach den Server ausrollen und das Panel einmal aufwecken: Es zeigt das bisherige Bild,
 jetzt auf Deutsch.
 
+## 12. Neue Panel-Firmware
+
+Braucht die Schritte 10 und 11. Vor dem ersten Panel mit neuer Firmware. Das bisherige Panel und
+alle Sparrows laufen dabei unverändert weiter.
+
+1. `20261215001000_panel_firmware.sql` einspielen. Fehlt Migration 8 oder 9, oder läuft die Datei ein
+   zweites Mal, bricht sie mit einer klaren Meldung ab und ändert nichts. Dann prüfen:
+
+```sql
+select has_function_privilege('service_role', 'hans.display_report(text,jsonb)', 'execute') as meldung,
+       has_function_privilege('anon', 'hans.display_report(text,jsonb)', 'execute')
+         or has_function_privilege('authenticated', 'hans.takeover_legacy_display(text)', 'execute') as offen,
+       (select file_size_limit from storage.buckets where id = 'hans-firmware') as groesse;
+```
+
+Richtig ist `meldung` = true, `offen` = false und `groesse` = 4194304.
+
+2. Danach, nicht vorher, beide Functions neu ausrollen:
+
+```bash
+npx supabase functions deploy device --use-api --project-ref PROJEKT-KENNUNG
+```
+
+```bash
+npx supabase functions deploy release --use-api --project-ref PROJEKT-KENNUNG
+```
+
+3. Weiter mit dem Panel selbst:
+   [README der Panel-Firmware](../firmware/hans_display/README.md#lukis-bisheriges-panel-umstellen).
+
 ## Rückweg
 
 Dateien gleichen Namens aus `supabase/rollback/`, in **umgekehrter** Reihenfolge, nur für
