@@ -21,6 +21,15 @@ offen ist, steht in [STATUS.md](STATUS.md). Verkabelung und Prüfliste der Firmw
 - **Verworfen:** ESP8266 (D1 Mini, NodeMCU), weil ohne Bluetooth. Mikrofon und Lichtsensor,
   weil nicht gebraucht. CO₂ (SCD41) ginge später am selben I2C-Bus.
 
+**Offen: Ladekabel erkennen** (Vorschlag von Sparrow Code, damit Einstecken die Einrichtung
+öffnet). Laut Schaltplan des XIAO v1.3 hängen D− und D+ über 22 Ω an GPIO18 und GPIO19, VBUS
+an keinem GPIO.
+- Nur über D−/D+: kein Bauteil nötig, aber diese Pins wecken nicht aus dem Tiefschlaf
+  (nur D0 bis D3), und Ladekabel ohne Datenleitungen sind nicht erkennbar.
+- Empfohlen: Pin 5V → 220 kΩ → **D2** (GPIO4) → 2 × 220 kΩ in Reihe → GND. Ergibt rund 3,3 V
+  bei eingestecktem Kabel, weckt sofort und braucht im Akkubetrieb praktisch keinen Strom.
+  Noch nicht entschieden und nicht erprobt.
+
 ## 1. Das erste Board
 
 Reihenfolge einhalten: erst das Board allein, dann der Sensor, zuletzt Teiler und Akku.
