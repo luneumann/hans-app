@@ -10,6 +10,7 @@ Was nur Luki tun kann. Apple-Mitgliedschaft und Google-Play-Konto gibt es schon.
 | **TestFlight, öffentlicher Link** | jeder mit dem Link, bis 10.000 | Apple prüft die erste Version | Jeder Build läuft nach 90 Tagen ab, vorher einen neuen hochladen |
 | **Apple, nicht gelistet** | jeder mit dem Link, dauerhaft | volle Prüfung, dazu ein Antrag | Für verschenkte Geräte auf Dauer der richtige Weg |
 | **Google, interner Test** | eingetragene Google-Adressen | keine volle Prüfung vorab | Jede Adresse vorher eintragen |
+| **Google, geschlossener Test** | jeder, der der Google-Gruppe beitritt | Google kann vorab prüfen | Zwei Schritte für Freunde: Gruppe, dann Testlink. Gewählter Weg (Abschnitt 6) |
 
 Erster iOS-Build. **Jeden Befehl mit dem `cd` davor:** Im Hauptordner legt `eas` ein falsches Projekt an und lädt die `.env` des Servers hoch, samt geheimer Schlüssel.
 
@@ -134,9 +135,16 @@ Danach gilt „nicht gelistet“ auch für alle späteren Versionen.
 
 ## 6. Google Play
 
-- [ ] App anlegen: Paket `com.hanssparrow.app`. Der Paketname lässt sich später nicht ändern.
-- [ ] Texte, [Datensicherheit](datenschutz-angaben.md), Inhaltsbewertung, App-Zugriff und beide Adressen (Datenschutz, Löschung) eintragen. Den Wetterort als „Ungefährer Standort“ angeben.
-- [ ] Symbol 512 × 512, Feature-Grafik 1024 × 500 und mindestens zwei Screenshots zwischen 16:9 und 9:16.
-- [ ] Ohne einzelne Adressen: geschlossener Test mit einer Google-Gruppe, der jeder selbst beitreten kann. Erst der Gruppe beitreten, dann den Testlink öffnen. Den Link gibt es erst, wenn Google den Test veröffentlicht hat.
-- [ ] Oder mit einzelnen Adressen: internen Test anlegen (bis 100 Personen) und die Google-Adressen der Freunde eintragen. Die Produktion mit 12 Testern über 14 Tage braucht Hans nicht.
-- [ ] Beitrittslink selbst verschicken. **Google verschickt keine Einladungen.** Jeder muss den Link mit dem Google-Konto öffnen, das auf dem Handy im Play Store angemeldet ist. Ein anderes Konto ist der häufigste Grund für „nicht gefunden“.
+Ziel: ein geschlossener Test mit einer Google-Gruppe. Niemand wird einzeln eingetragen. Öffentlich im Store steht Hans damit nicht.
+
+- [ ] **Google-Gruppe** auf groups.google.com anlegen. Beitreten darf jeder im Web, Mitgliederliste und Beiträge sehen nur Inhaber.
+- [ ] **App anlegen:** Name und Texte aus [texte.md](texte.md), App, kostenlos, Standardsprache Deutsch. Der Paketname `com.hanssparrow.app` kommt mit der ersten Datei und lässt sich später nicht ändern.
+- [ ] **App-Inhalte:** Datenschutz-Adresse `/datenschutz`, Werbung nein, App-Zugriff (Text in [texte.md](texte.md#google-app-zugriff)), Inhaltsbewertung, Zielgruppe ab 18, [Datensicherheit](datenschutz-angaben.md) samt Lösch-Adresse `/konto-loeschen`. Den Wetterort als „Ungefährer Standort“ angeben.
+- [ ] **Store-Eintrag:** Symbol, Banner und vier Bilder aus [bilder/play/](bilder/play/).
+- [ ] **Build:** Datei mit der Endung `.aab` von expo.dev laden und unter Geschlossener Test als neuen Release von Hand hochladen.
+- [ ] **Tester:** Google-Gruppe eintragen, Land Deutschland (und weitere nach Bedarf), Feedback-Adresse, zur Überprüfung senden.
+- [ ] **Links verschicken,** erst den zur Gruppe, dann den zum Test. Der Testlink kann nach der Veröffentlichung einige Stunden brauchen. Beides mit dem Google-Konto öffnen, das auf dem Handy im Play Store angemeldet ist. Ein anderes Konto ist der häufigste Grund für „nicht gefunden“.
+
+**12 Tester über 14 Tage:** gilt für private Konten, die nach dem 13. November 2023 angelegt wurden, und nur für die Veröffentlichung in der Produktion. Den geschlossenen Test sperrt die Regel nicht ([Google](https://support.google.com/googleplay/android-developer/answer/14151465)). Hans braucht die Produktion nicht.
+
+**Echtes Android-Handy:** Bei neuen privaten Konten verlangt Google eine Bestätigung mit der Play-Console-App auf einem echten Gerät ab Android 10, ohne Root. Die Aufgabe steht dann auf der Startseite der Play Console ([Google](https://support.google.com/googleplay/android-developer/answer/14316361)).

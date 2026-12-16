@@ -194,6 +194,8 @@ Laufende Subtasks: keine. Neu auf `main` (16. Dezember, 150 App- und 136 Datenba
 einem Gerät geprüft): Prüfer-Konto mit Passwort samt `supabase/testwohnung.sql` (von Luki noch nicht
 angelegt), und die App hängt nicht mehr, wenn der Schlüsselbund beim Start gesperrt ist. Beides erst im
 nächsten Build. Store-Name: **Hans Hauswart**.
+Android läuft parallel an (Luki, 16. Dezember): geschlossener Test mit Google-Gruppe, Bilder in
+`docs/store/bilder/play/`, Schritte in der Checkliste, Abschnitt 6.
 
 **TestFlight statt Kabel (Luki, 16. Dezember):** Die App soll gleich so weit kommen, dass er sie per
 Link weitergeben kann. Vorbereitet: Version 1.0.0, `eas.json`, Texte für die Beta, Weg in der

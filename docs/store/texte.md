@@ -50,6 +50,16 @@ Was getestet werden soll:
 
 Prüfhinweise für die Beta: der englische Text unten, ohne den Absatz „REVIEW ACCOUNT“ und ohne den Hinweis „unlisted distribution“. „Anmeldung erforderlich“ ausschalten, die Probe geht ohne Konto. Besteht Apple auf einem Konto, gilt die [Checkliste](checkliste.md), Abschnitt 4.
 
+## Google: App-Zugriff
+
+„Funktionen sind ganz oder teilweise eingeschränkt“ wählen. Name der Anleitung: `Demo mode`. Nutzername und Passwort leer lassen, solange es das Prüfer-Konto nicht gibt. Text:
+
+> No account or hardware needed. Tap "Probe ansehen" (demo mode), then "Los geht's". Enter any e-mail address, the code is 123456. Tap "Ich habe einen Sparrow", pick any sensor and any Wi-Fi network. Any password with 8 or more characters works. Bluetooth and Wi-Fi are simulated.
+
+Versionshinweise für den Test:
+
+> Erste Testversion. Melde dich mit deiner E-Mail-Adresse an oder tippe auf „Probe ansehen“. Sag mir, wo du hängen bleibst.
+
 ## Hinweise für die Prüfer
 
 **Vorschlag:** Die Prüfer nutzen die Probe und bekommen zusätzlich ein Prüfer-Konto. Nur dieses Konto meldet sich mit Passwort an, alle anderen mit einem Code per E-Mail. Die Zugangsdaten stehen nur in den Store-Formularen. Was Luki dafür tut, steht in der [Checkliste](checkliste.md).
