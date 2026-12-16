@@ -4,6 +4,7 @@ import type { Panel } from "./panel/panel";
 import { fakeSearch } from "./panel/places";
 import type { Measurement, Room } from "./readings";
 import { RadioError, type Link, type LinkStatus, type Net, type PanelRadio, type SparrowRadio } from "./setup/radio";
+import { createWifiMemory, memoryKV } from "./wifiMemory";
 
 /**
  * Die Probe: der ganze Weg eines neuen Nutzers, nur im Arbeitsspeicher. Läuft auch in der fertigen App.
@@ -76,7 +77,8 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
   let fault: Fault | null = null;
   const users = new Set<(u: User | null) => void>();
   const watchers = new Set<() => void>();
-  const emit = () => users.forEach((l) => l(user));
+  const wifi = createWifiMemory(memoryKV()); // nur für diese Probe, der echte Speicher bleibt unberührt
+  const emit = () => { wifi.as(user?.id ?? null); users.forEach((l) => l(user)); };
   const setFault = (f: Fault | null) => { fault = f; watchers.forEach((w) => w()); };
   /** Jede Störung passiert genau einmal, danach klappt der nächste Versuch. */
   const take = (...f: Fault[]): Fault | null => {
@@ -350,6 +352,7 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
     api,
     radio,
     panelRadio,
+    wifi,
     setFault,
     fault: () => fault,
     watch: (l: () => void) => { watchers.add(l); return () => { watchers.delete(l); }; },

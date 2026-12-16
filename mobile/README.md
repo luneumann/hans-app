@@ -140,6 +140,17 @@ Bei leerem Akku öffnet RESET die Einrichtung erst, wenn der Sparrow an USB-C h�
 
 Alle Anfragen an den Sparrow laufen strikt nacheinander. Das Passwort geht nicht über `provision()` der Bibliothek, sondern über `src/lib/setup/wifiConfig.ts`; `hans-status` fragt die App erst, wenn diese Übergabe zu Ende ist, mit der Zeitgrenze `HANDOVER_MS` (20 s) in `bluetooth.ts`. Danach fragt sie `hans-status` im Sekundentakt, höchstens `JOIN_DEADLINE_MS` (75 s nach der Uhr) in `connect.ts`; ohne Endzustand hört sie auf und bietet „Nochmal oder anderes WLAN“ an. Der Grund steht in `wifiConfig.ts`.
 
+### Gemerktes WLAN-Passwort
+
+Meldet ein Gerät `online`, merkt sich die App das Passwort und schlägt es beim nächsten Sparrow oder Panel im selben Netz vor (`src/lib/wifiMemory.ts`).
+
+- **Wo:** ein einziger Eintrag `hans.wifi` im Schlüsselbund, gleich geschützt wie die Sitzung, nur auf diesem Gerät. WLAN-Namen stehen nie im Schlüsselnamen, SecureStore erlaubt dort keine Leerzeichen, Umlaute oder Emojis. Wird es zu voll, fällt das älteste Netz heraus.
+- **Wem:** Die Konto-ID steht mit drin. `onUser()` in `api.supabase.ts` löscht den Eintrag beim Abmelden, beim Kontowechsel und bei `SIGNED_OUT`, die Neuinstallation löscht ihn zusammen mit der Sitzung. Scheitert das Löschen, wird es vor dem nächsten Zugriff nachgeholt.
+- **Im Feld** stehen nur Punkte als Platzhalter, nie das Passwort selbst. Wer tippt, fängt neu an, deshalb kann „Passwort zeigen“ es nicht verraten (`passwordField()`).
+- **`wrong_password`** löscht das gemerkte Passwort für dieses Netz. Offene Netze werden nicht gemerkt.
+- **Klemmt der Schlüsselbund,** gibt es nur keinen Vorschlag. Fehler werden verschluckt und nie geloggt.
+- **Die Probe** hat ihren eigenen Speicher, nur im Arbeitsspeicher.
+
 ## Panel einrichten
 
 Protokoll: `docs/PANEL-EINRICHTUNG.md`, dasselbe wie beim Sparrow bis auf `hans-info` und die Anmeldung. „Panel einrichten“ steht unter Haushalt, auf der leeren Übersicht und auf der ersten Seite ohne Haushalt. Nur Besitzer dürfen das, Gäste sehen das Panel und einen Hinweis.

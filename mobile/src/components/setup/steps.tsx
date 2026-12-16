@@ -8,6 +8,7 @@ import { value } from "@/lib/format";
 import type { LinkStep, Problem, Step, Stuck } from "@/lib/setup/flow";
 import type { Net } from "@/lib/setup/radio";
 import { color, font, space } from "@/lib/theme";
+import { passwordField } from "@/lib/wifiMemory";
 
 type At<K extends (Step | LinkStep)["at"]> = Extract<Step | LinkStep, { at: K }>;
 type Say = { title: string; text: string };
@@ -174,17 +175,21 @@ export function NetsStep({ step, words = SPARROW, onPick, onReload }: { words?: 
   );
 }
 
+const REMEMBERED = "Gemerkt vom letzten Mal. Zum Ändern einfach neu tippen.";
+
 export function PasswordStep({ step, words = SPARROW, value: text, onChange, onJoin }: { words?: Words; step: At<"password">; value: string; onChange: (t: string) => void; onJoin: (p: string) => void }) {
   const [show, setShow] = useState(false);
-  const ok = text.length >= 8 && text.length <= 63;
+  const { remembered, password, canJoin, canShow } = passwordField(text, step.saved);
   return (
     <Page title={`Passwort für „${step.net.ssid}“`} text={words.password}>
       <View style={{ gap: space.m }}>
-        <Field label="WLAN-Passwort" value={text} onChangeText={onChange} autoFocus secureTextEntry={!show} autoCapitalize="none" autoCorrect={false} spellCheck={false}
-          textContentType="none" returnKeyType="go" onSubmitEditing={() => ok && onJoin(text)} />
+        <Field label="WLAN-Passwort" value={text} onChangeText={onChange} autoFocus secureTextEntry={!show || !canShow}
+          placeholder={remembered ? "••••••••••" : undefined} placeholderTextColor={color.ink} accessibilityHint={remembered ? REMEMBERED : undefined} autoCapitalize="none" autoCorrect={false} spellCheck={false}
+          textContentType="none" returnKeyType="go" onSubmitEditing={() => canJoin && onJoin(password)} />
+        {remembered && <Text kind="small" tone="muted">{REMEMBERED}</Text>}
         <ErrorText>{step.error}</ErrorText>
-        <Button title="Verbinden" onPress={() => onJoin(text)} disabled={!ok} />
-        <Button title={show ? "Passwort verbergen" : "Passwort zeigen"} kind="quiet" onPress={() => setShow(!show)} />
+        <Button title="Verbinden" onPress={() => onJoin(password)} disabled={!canJoin} />
+        {canShow && <Button title={show ? "Passwort verbergen" : "Passwort zeigen"} kind="quiet" onPress={() => setShow(!show)} />}
       </View>
     </Page>
   );
@@ -243,7 +248,7 @@ const SPARROW: Words = {
     unsupported: "kann der Sparrow nicht",
     band: "Fehlt deins? Der Sparrow kann nur 2,4 GHz. Das lässt sich im Router einschalten.",
   },
-  password: "Es geht direkt an den Sparrow und wird sonst nirgends gespeichert.",
+  password: `Es geht direkt an den Sparrow. Hans merkt es sich nur auf diesem ${PHONE}.`,
   joining: "Dein Sparrow verbindet sich",
   retrying: "Dein Sparrow versucht es weiter.",
   stuck: STUCK,

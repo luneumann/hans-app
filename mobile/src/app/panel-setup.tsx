@@ -37,9 +37,9 @@ export default function PanelSetup() {
 
 function Wizard({ resume, wifi }: { resume?: string; wifi: boolean }) {
   const router = useRouter();
-  const { api, panelRadio, probe } = useBackend();
+  const { api, panelRadio, probe, wifi: wifiMemory } = useBackend();
   const { household, refresh, select } = useStore();
-  const [flow] = useState(() => new PanelFlow({ api, radio: panelRadio }, { household, resume }));
+  const [flow] = useState(() => new PanelFlow({ api, radio: panelRadio, wifi: wifiMemory }, { household, resume }));
   const step = useSyncExternalStore(flow.subscribe, flow.current);
   useEffect(() => () => flow.stop(), [flow]);
   useEffect(() => {

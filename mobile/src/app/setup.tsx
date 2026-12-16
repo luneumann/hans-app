@@ -26,7 +26,7 @@ export default function Setup() {
 
 function Wizard({ resume, wifi }: { resume?: string; wifi?: string }) {
   const router = useRouter();
-  const { api, radio } = useBackend();
+  const { api, radio, wifi: wifiMemory } = useBackend();
   const { household, households, rooms, refresh, select } = useStore();
 
   const [flow] = useState(() => {
@@ -37,7 +37,7 @@ function Wizard({ resume, wifi }: { resume?: string; wifi?: string }) {
       home && room ? { mode: "resume", household: home, room }
       : home && wifi ? { mode: "wifi", household: home }
       : { mode: "add", household: home };
-    return new SetupFlow({ api, radio: radio! }, start);
+    return new SetupFlow({ api, radio: radio!, wifi: wifiMemory }, start);
   });
   const step = useSyncExternalStore(flow.subscribe, flow.current);
   useEffect(() => () => flow.stop(), [flow]);

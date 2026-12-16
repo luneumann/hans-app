@@ -1,5 +1,6 @@
 import type { Api, Household } from "../api";
 import { toApiError } from "../errors";
+import type { WifiMemory } from "../wifiMemory";
 import { ConnectFlow, type LinkStep } from "../setup/connect";
 import type { PanelInfo, PanelRadio } from "../setup/radio";
 import { claimText, NEW_PANEL, roomOptions, shownRooms, type Layout, type Options } from "./panel";
@@ -23,6 +24,8 @@ type Deps = {
   api: Pick<Api, "createHousehold" | "rooms" | "panels" | "claimPanel" | "updateDevice" | "setPanel" | "weatherPlace" | "setWeatherPlace">;
   /** null: kein Bluetooth, dann beginnt es beim Code */
   radio?: PanelRadio | null;
+  /** Gemerkte WLAN-Passwörter. Fehlt das, gibt es keinen Vorschlag. */
+  wifi?: WifiMemory | null;
   sleep?: (ms: number) => Promise<void>;
 };
 
@@ -45,7 +48,7 @@ export class PanelFlow extends ConnectFlow<PanelInfo, PanelStep> {
   private lost = false;
 
   constructor(private deps: Deps, start: { household: Household | null; resume?: string }) {
-    super(deps.radio ?? null, deps.sleep);
+    super(deps.radio ?? null, deps.sleep, deps.wifi);
     this.household = start.household;
     this.id = start.resume ?? null;
     this.step = !start.household ? { at: "home" } : start.resume ? { at: "room", name: "", outdoor: false } : this.first();

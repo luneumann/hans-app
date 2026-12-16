@@ -20,6 +20,9 @@
         ist, übernimmt ihn. Die Messwerte bleiben dann für sie sichtbar.</li>
     </ul>
     <p>Hat dich jemand eingeladen, bleibt der Name, den die Person dabei eingegeben hat, in deren Haushalt
-      gespeichert. Schreib uns, wenn er auch weg soll. Dein WLAN-Passwort liegt nur auf dem Sparrow.</p>
+      gespeichert. Schreib uns, wenn er auch weg soll.</p>
+    <p>Dein WLAN-Passwort war nie auf Hans' Server. Es liegt auf deinen Geräten, also auf Sparrow und Panel. Neuere
+      Versionen der App merken es sich auch auf deinem Handy und löschen es dort zusammen mit dem Konto. Löschen
+      wir dein Konto für dich, melde dich danach in der App ab.</p>
   </LegalPage>
 </template>

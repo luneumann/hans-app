@@ -3,6 +3,7 @@ import { createContext, useContext } from "react";
 import type { Api } from "./api";
 import * as pending from "./pending";
 import type { Probe } from "./probe";
+import type { WifiMemory } from "./wifiMemory";
 import type { PanelRadio, SparrowRadio } from "./setup/radio";
 
 /** Demo-Daten gibt es nur in der Entwicklung, in fertigen Builds sind sie immer aus. */
@@ -24,6 +25,8 @@ export type Backend = {
   radio: SparrowRadio | null;
   /** Verbindung zum Panel. null (Demo): Das Einrichten beginnt beim Code. */
   panelRadio: PanelRadio | null;
+  /** Gemerkte WLAN-Passwörter, für Sparrow und Panel dieselben. null (Demo): kein Vorschlag. */
+  wifi: WifiMemory | null;
   probe: Probe | null;
 };
 
@@ -36,6 +39,7 @@ export const realBackend: Backend = {
   pending,
   radio: isDemo ? null : (require("./setup/bluetooth") as typeof import("./setup/bluetooth")).bluetooth,
   panelRadio: isDemo ? null : (require("./setup/bluetooth") as typeof import("./setup/bluetooth")).panelBluetooth,
+  wifi: isDemo ? null : (require("./api.supabase") as typeof import("./api.supabase")).wifiMemory,
   probe: null,
 };
 
@@ -47,6 +51,7 @@ export function probeBackend(probe: Probe): Backend {
     api: probe.api,
     radio: probe.radio,
     panelRadio: probe.panelRadio,
+    wifi: probe.wifi,
     probe,
     cache: {
       getItem: async (k) => memory.get(k) ?? null,

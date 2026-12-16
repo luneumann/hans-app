@@ -29,6 +29,7 @@ Gründe der Sparrow-Firmware in [ENTWICKLUNG.md](../firmware/sparrow/ENTWICKLUNG
 | Entscheidung | Grund |
 |---|---|
 | WLAN per Bluetooth mit Espressifs verschlüsselter Bereitstellung, kein QR-Code | Das Passwort geht verschlüsselt über die Luft. Zum Erkennen reicht der Name auf der Karte. Preis für „kein Code“: [Grenze der Verschlüsselung](SPARROW-EINRICHTUNG.md) |
+| Die App merkt sich das WLAN-Passwort, nur im Schlüsselbund dieses Handys (16. Dez.) | Von Luki gewünscht: beim nächsten Gerät nicht neu tippen. Gemerkt wird erst, wenn das Gerät online ist, beim Abmelden ist es weg |
 | WLAN wechseln: RESET loslassen, dann BOOT 2 s halten | Beim XIAO startet BOOT während RESET das Programmieren statt der Firmware |
 | Updates über das Internet vor dem ersten verschenkten Sparrow | Sonst käme jedes Gerät bei einem Fehler zurück auf den Tisch |
 | Updates sind signiert, Rückfall auf die alte Version nach 5 Minuten ohne angenommene Meldung | Auch ein übernommener Server kann keine fremde Firmware aufspielen. Startet oder meldet die neue Version nicht, läuft wieder die alte. Spätere Fehler fängt der Test auf Lukis Geräten ab, deshalb erst `luki`, dann `stable` |

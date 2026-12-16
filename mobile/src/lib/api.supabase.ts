@@ -4,12 +4,13 @@ import { createClient } from "@supabase/supabase-js";
 import * as SecureStore from "expo-secure-store";
 import { AppState } from "react-native";
 import type { Api, Household, User } from "./api";
-import { chunkedStore } from "./chunkedStore";
+import { chunkedStore, type KV } from "./chunkedStore";
 import { authErrorText, isSecretKey, toApiError } from "./errors";
 import { loadAll } from "./history";
 import { searchPlaces } from "./panel/openMeteo";
 import { NEW_PANEL, type Layout } from "./panel/panel";
 import { isReviewer } from "./review";
+import { createWifiMemory, WIFI } from "./wifiMemory";
 import { mergeLatest, type Latest, type Measurement, type Room } from "./readings";
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
@@ -25,17 +26,19 @@ const INSTALLED = "hans.installed";
 /** Pausen vor dem zweiten und dritten Versuch, den Schlüsselbund zu lesen. */
 const RETRY_MS = [300, 1000];
 const opts = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
-const store = chunkedStore({
+const keychain: KV = {
   get: (k) => SecureStore.getItemAsync(k, opts),
   set: (k, v) => SecureStore.setItemAsync(k, v, opts),
   del: (k) => SecureStore.deleteItemAsync(k, opts),
-});
-// Der Schlüsselbund überlebt das Löschen der App. Nach einer Neuinstallation fängt Hans ohne Sitzung an.
+};
+const store = chunkedStore(keychain);
+// Der Schlüsselbund überlebt das Löschen der App. Nach einer Neuinstallation fängt Hans ohne Sitzung und ohne WLAN-Passwörter an.
 // Scheitert das, beim nächsten Zugriff noch einmal: Sonst löschte erst der nächste Start, und dann eine neue Anmeldung.
 let cleaned: Promise<void> | null = null;
 const ready = () => (cleaned ??= (async () => {
   if (await AsyncStorage.getItem(INSTALLED)) return;
   await store.removeItem(SESSION);
+  await keychain.del(WIFI);
   await AsyncStorage.setItem(INSTALLED, "1");
 })().catch(() => { cleaned = null; }));
 
@@ -55,6 +58,13 @@ const storage = {
   setItem: async (k: string, v: string) => { await ready(); return store.setItem(k, v); },
   removeItem: async (k: string) => { await ready(); return store.removeItem(k); },
 };
+
+/** Gemerkte WLAN-Passwörter, gleich geschützt wie die Sitzung. Wem sie gehören, sagt onUser(). */
+export const wifiMemory = createWifiMemory({
+  get: async (k) => { await ready(); return keychain.get(k); },
+  set: async (k, v) => { await ready(); return keychain.set(k, v); },
+  del: async (k) => { await ready(); return keychain.del(k); },
+});
 
 /** Ohne Grenze hinge eine Anfrage im schlechten Netz ewig. */
 const timedFetch: typeof fetch = (input, init) => {
@@ -130,7 +140,7 @@ export const supabaseApi: Api = {
   onUser(tell) {
     let state: "unknown" | "reading" | "known" = "unknown";
     let busy = false, shown = false, alive = true;
-    const listener = (u: User | null) => { state = "known"; reviewer = isReviewer(u?.email); tell(u); };
+    const listener = (u: User | null) => { state = "known"; reviewer = isReviewer(u?.email); wifiMemory.as(u?.id ?? null); tell(u); };
     listeners.add(listener);
 
     // Liest die Sitzung selbst nach. Klappt es nicht, erscheint die Anmeldung, damit die App nicht beim

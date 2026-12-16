@@ -64,6 +64,6 @@ Die Datenschutzseite sagt dasselbe (Abschnitt 2, „Wetterort“). Die App fragt
 
 ## Häufige Fehler
 
-- **WLAN-Passwort:** nicht angeben. Es geht per Bluetooth an den Sparrow oder das Panel und nie an den Server.
+- **WLAN-Passwort:** nicht angeben. Es geht per Bluetooth an den Sparrow oder das Panel und nie an den Server. Die App merkt es sich nur im geschützten Speicher des Handys, ohne iCloud. Was das Handy nur zum eigenen Gerät verlässt, gilt nicht als erhoben.
 - **Push-Tokens:** nicht angeben. Das PRD sieht sie vor, im Code und in der Datenbank gibt es sie noch nicht.
 - **Tracking bei Apple:** überall Nein. Dienstleister sind kein Tracking.

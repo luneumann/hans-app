@@ -1,4 +1,5 @@
 import { toApiError } from "../errors";
+import type { WifiMemory } from "../wifiMemory";
 import { RadioError, type Link, type LinkStatus, type Net, type Radio } from "./radio";
 
 /**
@@ -16,7 +17,8 @@ export type LinkStep =
   | { at: "choose"; names: string[] }
   | { at: "problem"; kind: Problem; text?: string; minutes?: number }
   | { at: "nets"; nets: Net[] | null; error?: string }
-  | { at: "password"; net: Net; error?: string }
+  /** saved: gemerktes Passwort für dieses Netz */
+  | { at: "password"; net: Net; saved?: string; error?: string }
   | { at: "joining"; ssid: string | null; phase: "connecting" | "checking"; stuck?: Stuck; gaveUp?: boolean };
 
 /**
@@ -35,10 +37,12 @@ export abstract class ConnectFlow<I, S extends { at: string }> {
   protected name = "";
   protected link: Link<I> | null = null;
   private nets: Net[] = [];
+  /** Diesem Gerät zuletzt übergeben */
+  private tried: { name: string; ssid: string } | null = null;
   private run = 0;
   private listeners = new Set<() => void>();
 
-  constructor(private radio: Radio<I> | null, protected sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms))) {}
+  constructor(private radio: Radio<I> | null, protected sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)), private wifi?: WifiMemory | null) {}
 
   /** Für Sätze: „den Sparrow“, „das Panel“ */
   protected abstract readonly it: string;
@@ -142,6 +146,8 @@ export abstract class ConnectFlow<I, S extends { at: string }> {
   protected async carryOn(ok: () => boolean) {
     const status = await this.link!.status();
     if (!ok()) return;
+    // Das Ergebnis kam erst nach einem Abriss an
+    if (status === "wrong_password" && this.tried?.name === this.name) this.wifi?.drop(this.tried.ssid);
     if (status === "waiting" || status === "wrong_password" || status === "network_not_found") return this.look(ok);
     return this.watch(null, ok);
   }
@@ -169,8 +175,11 @@ export abstract class ConnectFlow<I, S extends { at: string }> {
 
   pick(net: Net) {
     if (net.sec === "unsupported") return;
-    if (net.sec === "open") this.join(net, "");
-    else this.go({ at: "password", net });
+    if (net.sec === "open") return void this.join(net, "");
+    const ok = this.begin();
+    this.go({ at: "password", net });
+    // Der Vorschlag kommt nach, damit ein klemmender Schlüsselbund niemanden aufhält
+    this.wifi?.find(net.ssid).then((saved) => { if (saved && ok()) this.go({ at: "password", net, saved }); });
   }
 
   toNets() {
@@ -187,14 +196,15 @@ export abstract class ConnectFlow<I, S extends { at: string }> {
       const taken = await link.join(net, password);
       if (!ok()) return;
       if (!taken) return this.go({ at: "joining", ssid: net.ssid, phase: "connecting", stuck: "wifi_failed" });
-      await this.watch(net, ok);
+      this.tried = { name: this.name, ssid: net.ssid };
+      await this.watch(net, ok, password);
     } catch (e) {
       if (ok()) this.trouble(e);
     }
   }
 
   /** Fragt den Sparrow, wie weit er ist, bis er online ist, jemand etwas ändern muss oder die Frist um ist. */
-  protected async watch(net: Net | null, ok: () => boolean) {
+  protected async watch(net: Net | null, ok: () => boolean, password = "") {
     const ssid = net?.ssid ?? null;
     const deadline = Date.now() + JOIN_DEADLINE_MS;
     const phase = (status: LinkStatus) => (status === "waiting" || status === "connecting" || status === "wifi_failed" ? "connecting" : "checking");
@@ -210,8 +220,11 @@ export abstract class ConnectFlow<I, S extends { at: string }> {
       if (!ok()) return;
       last = status;
       switch (status) {
-        case "online": return this.finish(ok);
+        case "online":
+          if (net && net.sec !== "open") this.wifi?.keep(net.ssid, password); // erst jetzt ist sicher, dass es stimmt
+          return this.finish(ok);
         case "wrong_password":
+          if (net) this.wifi?.drop(net.ssid);
           return this.go(net && net.sec !== "open"
             ? { at: "password", net, error: "Das hat nicht geklappt. Prüf das Passwort." }
             : { at: "nets", nets: this.nets, error: `Das WLAN hat ${this.it} nicht hereingelassen. Versuch es noch einmal.` });

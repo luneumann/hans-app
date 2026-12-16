@@ -41,7 +41,10 @@
         Auf älteren Android-Versionen verlangt das System dafür die Standort-Berechtigung. Hans ermittelt und
         speichert dabei keinen Standort.</li>
       <li><strong>Dein WLAN-Passwort</strong> geht verschlüsselt per Bluetooth direkt an den Sparrow
-        oder das Panel und bleibt nur dort. Es wird weder an Hans' Server geschickt noch in der App gespeichert.</li>
+        oder das Panel und wird nie an Hans' Server geschickt. Neuere Versionen der App merken es sich für dein
+        nächstes Gerät, nur im geschützten Speicher deines Handys und ohne Abgleich mit der iCloud. Sie löschen es, wenn
+        du dich abmeldest oder dein Konto löschst. Entfernst du auf dem iPhone nur die App, verschwindet es erst,
+        wenn du sie wieder installierst und öffnest. Melde dich deshalb vorher ab.</li>
       <li><strong>Die Anmeldung</strong> liegt im geschützten Speicher deines Handys (Schlüsselbund bzw.
         Keystore), der zuletzt geladene Stand im Speicher der App. Beim Abmelden wird beides gelöscht.</li>
     </ul>

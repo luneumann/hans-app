@@ -31,7 +31,7 @@ export const PANEL: Words = {
     unsupported: "kann das Panel nicht",
     band: "Fehlt deins? Das Panel kann nur 2,4 GHz. Das lässt sich im Router einschalten.",
   },
-  password: "Es geht direkt an das Panel und wird sonst nirgends gespeichert.",
+  password: `Es geht direkt an das Panel. Hans merkt es sich nur auf diesem ${PHONE}.`,
   joining: "Dein Panel verbindet sich",
   retrying: "Dein Panel versucht es weiter.",
   stuck: {

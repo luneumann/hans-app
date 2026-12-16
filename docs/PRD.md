@@ -81,7 +81,7 @@ tun.
 |---|---|---|---|
 | Messwerte, Raumnamen, Wetterort | ja | nein | nein |
 | Gerätestatus | ja | nein | ja |
-| WLAN-Passwort | nur auf dem Gerät | nein | nein |
+| WLAN-Passwort | nur auf dem Gerät und auf dem Handy, das es eingerichtet hat | nein | nein |
 
 - Messwerte verraten, wann jemand zu Hause ist, und gelten deshalb als privat.
 - Als Eigentümer der Datenbank könnte Luki technisch trotzdem an die Werte kommen.

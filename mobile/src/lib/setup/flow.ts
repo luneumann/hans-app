@@ -1,5 +1,6 @@
 import type { Api, Household } from "../api";
 import { toApiError } from "../errors";
+import type { WifiMemory } from "../wifiMemory";
 import { isUnfinished, NEW_SPARROW, type Room } from "../readings";
 import { ConnectFlow, type LinkStep } from "./connect";
 import type { SparrowInfo, SparrowRadio } from "./radio";
@@ -25,6 +26,8 @@ export type Start =
 type Deps = {
   api: Pick<Api, "createHousehold" | "rooms" | "canRegister" | "registerSparrow" | "updateDevice" | "removeDevice">;
   radio: SparrowRadio;
+  /** Gemerkte WLAN-Passwörter. Fehlt das, gibt es keinen Vorschlag. */
+  wifi?: WifiMemory | null;
   sleep?: (ms: number) => Promise<void>;
 };
 
@@ -47,7 +50,7 @@ export class SetupFlow extends ConnectFlow<SparrowInfo, Step> {
   private measured = false;
 
   constructor(private deps: Deps, readonly start: Start) {
-    super(deps.radio, deps.sleep);
+    super(deps.radio, deps.sleep, deps.wifi);
     this.household = start.household;
     if (start.mode === "resume") {
       this.device = this.unfinished = start.room.id;
