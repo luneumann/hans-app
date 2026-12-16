@@ -190,7 +190,10 @@ Einrichten. Wetterort in den Stores als „Ungefährer Standort“ angeben.
 Eigene Messwerte des Panels stehen in der App wieder in der Übersicht und auf der
 Panel-Seite (16. Dezember, auf `main`, 135 App-Tests grün, nicht auf einem Gerät geprüft).
 
-Laufender Subtask: Prüfer-Konto mit Passwort und kein Hängenbleiben beim Start ohne Schlüsselbund (`claude/panel-app-fc5991`).
+Laufende Subtasks: keine. Neu auf `main` (16. Dezember, 150 App- und 136 Datenbank-Tests grün, nicht auf
+einem Gerät geprüft): Prüfer-Konto mit Passwort samt `supabase/testwohnung.sql` (von Luki noch nicht
+angelegt), und die App hängt nicht mehr, wenn der Schlüsselbund beim Start gesperrt ist. Beides erst im
+nächsten Build. Store-Name: **Hans Hauswart**.
 
 **TestFlight statt Kabel (Luki, 16. Dezember):** Die App soll gleich so weit kommen, dass er sie per
 Link weitergeben kann. Vorbereitet: Version 1.0.0, `eas.json`, Texte für die Beta, Weg in der

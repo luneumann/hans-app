@@ -52,7 +52,7 @@ Prüfhinweise für die Beta: der englische Text unten, ohne den Absatz „REVIEW
 
 ## Hinweise für die Prüfer
 
-**Vorschlag:** Die Prüfer nutzen die Probe und bekommen zusätzlich ein Prüfer-Konto. Hans schickt Codes per E-Mail, ein festes Passwort gibt es nicht. Deshalb braucht das Konto ein eigenes Postfach, dessen Zugangsdaten nur in den Store-Formularen stehen. Was Luki dafür tut, steht in der [Checkliste](checkliste.md).
+**Vorschlag:** Die Prüfer nutzen die Probe und bekommen zusätzlich ein Prüfer-Konto. Nur dieses Konto meldet sich mit Passwort an, alle anderen mit einem Code per E-Mail. Die Zugangsdaten stehen nur in den Store-Formularen. Was Luki dafür tut, steht in der [Checkliste](checkliste.md).
 
 Als Zugabe ein kurzes Video, das einen echten Sparrow beim Einrichten zeigt. Allein reicht ein Video Apple laut Berichten nicht.
 
@@ -69,7 +69,7 @@ Text für „App Review Information“ und „App-Zugriff“:
 > 4. All values are invented and disappear when you leave demo mode ("Beenden" in the yellow bar).
 >
 > REVIEW ACCOUNT (real backend)
-> Sign-in uses a one-time code sent by e-mail, there are no passwords. Mailbox access: see the sign-in fields.
+> Leave demo mode first. Tap "Los geht's", enter the e-mail address from the sign-in fields and tap "Code senden". For this account the app then asks for the password, no e-mail is sent. All other users sign in with a one-time code sent by e-mail.
 >
 > ACCOUNT DELETION
 > Overview > gear icon > "Konto löschen". Without a household: "Konto löschen" at the bottom of the start screen.
