@@ -21,12 +21,12 @@ export type AndroidPermissions = {
 export type Rationale = { title: string; message: string; buttonPositive: string; buttonNegative: string };
 
 /** Zeigt Android, wenn jemand schon einmal abgelehnt hat. */
-export function rationale(apiLevel: number): Rationale {
+export function rationale(apiLevel: number, what = "deinen Sparrow"): Rationale {
   return {
     title: apiLevel >= 31 ? "Geräte in der Nähe" : "Standort für Bluetooth",
     message: apiLevel >= 31
-      ? "Damit findet Hans deinen Sparrow per Bluetooth."
-      : "Android erlaubt die Bluetooth-Suche nur mit Standort. Hans nutzt ihn nur, um deinen Sparrow zu finden.",
+      ? `Damit findet Hans ${what} per Bluetooth.`
+      : `Android erlaubt die Bluetooth-Suche nur mit Standort. Hans nutzt ihn nur, um ${what} zu finden.`,
     buttonPositive: "Weiter",
     buttonNegative: "Nicht jetzt",
   };
@@ -37,10 +37,10 @@ export function needed(apiLevel: number): string[] {
 }
 
 /** Fragt nur, was noch fehlt, eins nach dem anderen. SCAN und CONNECT teilen sich einen Dialog. */
-export async function askBluetooth(os: AndroidPermissions, apiLevel: number): Promise<"granted" | "denied"> {
+export async function askBluetooth(os: AndroidPermissions, apiLevel: number, what?: string): Promise<"granted" | "denied"> {
   for (const p of needed(apiLevel)) {
     if (await os.check(p)) continue;
-    if ((await os.request(p, rationale(apiLevel))) !== "granted") return "denied";
+    if ((await os.request(p, rationale(apiLevel, what))) !== "granted") return "denied";
   }
   return "granted";
 }

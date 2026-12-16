@@ -1,7 +1,9 @@
 import type { Api, Household, Invite, Member, User } from "./api";
 import { ApiError, OFFLINE_TEXT, SIGNUP_OFF_TEXT } from "./errors";
+import type { Panel } from "./panel/panel";
+import { fakeSearch } from "./panel/places";
 import type { Measurement, Room } from "./readings";
-import { RadioError, type Net, type SparrowRadio, type SparrowStatus } from "./setup/radio";
+import { RadioError, type Link, type LinkStatus, type Net, type PanelRadio, type SparrowRadio } from "./setup/radio";
 
 /**
  * Die Probe: der ganze Weg eines neuen Nutzers, nur im Arbeitsspeicher. Läuft auch in der fertigen App.
@@ -13,13 +15,14 @@ export const FAULTS = {
   not_ready: "Sparrows anmelden geht noch nicht",
   bt_off: "Bluetooth ist aus",
   bt_denied: "Bluetooth abgelehnt",
-  not_found: "Sparrow nicht gefunden",
-  update: "Sparrow neuer als die App",
+  not_found: "Gerät nicht gefunden",
+  update: "Gerät neuer als die App",
   foreign: "Fremder Sparrow in der Nähe",
   taken: "Sparrow schon vergeben",
   full: "Wohnung ist voll",
   limited: "Zu viele Versuche",
   lost: "Verbindung reißt ab",
+  expired: "Zehn Minuten sind um",
   no_nets: "Kein WLAN in der Nähe",
   password: "Falsches WLAN-Passwort",
   wifi_gone: "WLAN verschwunden",
@@ -27,12 +30,18 @@ export const FAULTS = {
   no_internet: "WLAN ohne Internet",
   server_unreachable: "WLAN mit Anmeldeseite",
   slow: "Erster Wert lässt auf sich warten",
+  panel_paired: "Panel hatte schon einen Haushalt",
+  panel_code: "Panel-Code stimmt nicht",
+  panel_limited: "Zu viele falsche Panel-Codes",
+  place_down: "Ortssuche antwortet nicht",
 } as const;
 export type Fault = keyof typeof FAULTS;
 
 export const PROBE_EMAIL = "du@beispiel.de";
 export const PROBE_LOGIN = "123456";
 export const PROBE_TOKEN = "0123456789abcdef0123456789abcdef01234567";
+/** Steht sonst auf dem Panel. */
+export const PROBE_PANEL = "K7MX P2QD";
 const ME: User = { id: "probe", email: PROBE_EMAIL };
 const NETS: Net[] = [
   { ssid: "Heimnetz", signal: 82, sec: "wpa" },
@@ -44,6 +53,8 @@ const NETS: Net[] = [
 
 /** Alle Sparrows, die es in der Probe gibt. Die Namen stehen sonst auf der Karte in der Box. */
 const SPARROWS = ["Sparrow A3F2", "Sparrow 7C1E", "Sparrow 04B9", "Sparrow E85D"];
+/** Alle Panels der Probe. Die Namen stehen sonst auf ihrem Bildschirm. */
+const PANELS = ["Panel 5B0D", "Panel A3F2", "Panel C41E"];
 const FOREIGN = "Sparrow FFFF";
 
 type Device = { id: string; home: string; name: string; outdoor: boolean; pairedAt: number; since: number | null };
@@ -54,6 +65,13 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
   let households: Household[] = [];
   let devices: Device[] = [];
   let invites: (Invite & { home: string })[] = [];
+  let panels: (Panel & { home: string })[] = [];
+  const places: Record<string, string> = {};
+  /** Bluetooth-Name → ID, sobald ein Panel zugeordnet ist */
+  const claimed = new Map<string, string>();
+  /** Dieses Panel zeigt gerade seinen Code. */
+  let showing: string | null = null;
+  let wrong = 0;
   let seq = 0;
   let fault: Fault | null = null;
   const users = new Set<(u: User | null) => void>();
@@ -74,6 +92,12 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
     if (changes && take("offline")) throw new ApiError("offline", OFFLINE_TEXT);
     return job();
   }
+
+  /** Wie hans.require_owner */
+  const owned = (home: string | undefined) => {
+    if (households.find((h) => h.id === home)?.role !== "owner") throw new ApiError("forbidden", "Das darf nur, wem der Haushalt gehört.");
+  };
+  const homeOf = (id: string) => devices.find((d) => d.id === id)?.home ?? panels.find((p) => p.id === id)?.home;
 
   function measure(d: Device, t: number): Measurement {
     const n = [...d.id].reduce((a, c) => a + c.charCodeAt(0), 0);
@@ -117,6 +141,16 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
       for (let t = d.since; t <= Date.now(); t += 300_000) if (t >= Date.parse(since)) out.push(measure(d, t));
       return out;
     }, false),
+    // Das Panel holt alle fünf Minuten ein Bild, gerechnet ab der Zuordnung
+    panels: (home) => net(() => panels.filter((p) => p.home === home).map(({ home: _, ...p }) => {
+      const from = Date.parse(p.pairedAt!);
+      return { ...p, imageAt: new Date(from + Math.floor((Date.now() - from) / 300_000) * 300_000).toISOString() };
+    }), false),
+    weatherPlace: (home) => net(() => places[home] ?? null, false),
+    searchPlaces: (text) => net(() => {
+      if (take("place_down")) throw new ApiError("other", "Die Ortssuche antwortet gerade nicht. Versuch es gleich noch einmal.");
+      return fakeSearch(text);
+    }),
     members: (home) => net((): Member[] => {
       const owner = households.find((h) => h.id === home)?.role === "owner";
       return owner
@@ -144,8 +178,41 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
       else devices.push({ id: sparrow.id, home, name, outdoor, pairedAt: Date.now(), since: null });
       return { status: "ok" as const };
     }),
-    updateDevice: (id, name, outdoor) => net(() => { devices = devices.map((d) => (d.id === id ? { ...d, name, outdoor } : d)); }),
-    removeDevice: (id) => net(() => { devices = devices.filter((d) => d.id !== id); }),
+    claimPanel: (home, code, name) => net(() => {
+      owned(home);
+      if (take("panel_limited") || wrong >= 5) {
+        wrong = 0; // in der Probe wartet niemand eine Viertelstunde
+        return { status: "limited" as const, minutes: 15 };
+      }
+      // Ein Code gilt nur einmal. Damit man mehrere Panels proben kann, zeigt hier jedes denselben
+      if (take("panel_code") || code.replace(/[^a-z0-9]/gi, "").toUpperCase() !== PROBE_PANEL.replace(" ", "")) {
+        wrong++;
+        return { status: "unknown" as const };
+      }
+      const id = `panel${++seq}`;
+      const device = showing ?? PANELS.find((p) => !claimed.has(p));
+      if (device) claimed.set(device, id);
+      showing = null;
+      panels.push({ id, home, name, pairedAt: new Date().toISOString(), imageAt: null, battery: 87, layout: 1, rooms: [], measured: false });
+      return { status: "ok" as const, id };
+    }),
+    setPanel: (id, layout, rooms) => net(() => {
+      owned(homeOf(id));
+      panels = panels.map((p) => (p.id === id ? { ...p, layout, rooms } : p));
+    }),
+    setWeatherPlace: (home, place) => net(() => {
+      owned(home);
+      places[home] = place.name;
+    }),
+    updateDevice: (id, name, outdoor) => net(() => {
+      devices = devices.map((d) => (d.id === id ? { ...d, name, outdoor } : d));
+      panels = panels.map((p) => (p.id === id ? { ...p, name } : p));
+    }),
+    removeDevice: (id) => net(() => {
+      owned(homeOf(id));
+      devices = devices.filter((d) => d.id !== id);
+      panels = panels.filter((p) => p.id !== id);
+    }),
     createInvite: (home, name) => net(() => {
       const id = `e${++seq}`;
       invites.push({ id, name, expiresAt: new Date(Date.now() + 48 * 3600_000).toISOString(), home });
@@ -161,90 +228,120 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
         { id: "a1", home: "alex", name: "Wohnzimmer", outdoor: false, pairedAt: from, since: from },
         { id: "a2", home: "alex", name: "Balkon", outdoor: true, pairedAt: from, since: from },
       );
+      panels.push({ id: "a3", home: "alex", name: "Flur", pairedAt: new Date(from).toISOString(), imageAt: null, battery: 64, layout: 1, rooms: ["a1", "a2"], measured: false });
+      places.alex = "Beispielhausen";
       return { status: "ok" as const, household_id: "alex" };
     }),
     removeMember: () => net(() => {}),
     leaveHousehold: (id) => net(() => {
       households = households.filter((h) => h.id !== id);
       devices = devices.filter((d) => d.home !== id);
+      panels = panels.filter((p) => p.home !== id);
     }),
     deleteAccount: () => net(() => {
       user = null;
       households = [];
       devices = [];
+      panels = [];
       invites = [];
       emit();
     }),
   };
 
+  const state = async () => {
+    await wait(300);
+    const hit = take("bt_off", "bt_denied");
+    return hit === "bt_off" ? "off" as const : hit ? "denied" as const : "on" as const;
+  };
+  const seek = async (names: () => string[]) => {
+    await wait(1800);
+    if (take("not_found")) throw new RadioError("not_found");
+    return names().sort();
+  };
+  /** Ein Gerät in der Einrichtung. done: was nach dem Beenden passiert. */
+  async function dial<I>(info: () => I, done: () => void): Promise<Link<I>> {
+    await wait(1500);
+    if (take("update")) throw new RadioError("update");
+    let open = true;
+    let status: LinkStatus = "waiting";
+    const tick = async (ms: number) => {
+      await wait(ms);
+      if (!open) throw new RadioError("lost");
+    };
+    /** So geht der laufende Versuch weiter: ein Zustand je Nachfrage. */
+    let ahead: LinkStatus[] = [];
+    return {
+      async info() {
+        await tick(200);
+        return info();
+      },
+      async scan() {
+        await tick(1500);
+        return take("no_nets") ? [] : NETS;
+      },
+      async join(network, password) {
+        await tick(300);
+        if (status !== "waiting" && status !== "wrong_password" && status !== "network_not_found") return false;
+        status = "connecting";
+        const bad = network.sec === "wpa" && password.length < 8;
+        const hit = bad ? "password" : take("lost", "expired", "password", "wifi_gone", "wifi_failed", "no_internet", "server_unreachable");
+        if (hit === "lost" || hit === "expired") open = false;
+        if (hit === "expired") setFault("not_found"); // ohne geöffnete Einrichtung ist es auch nicht mehr zu sehen
+        ahead = hit === "password" ? ["connecting", "wrong_password"]
+          : hit === "wifi_gone" ? ["connecting", "network_not_found"]
+          : hit === "wifi_failed" ? ["connecting", "wifi_failed"]
+          : hit === "no_internet" || hit === "server_unreachable" ? ["connecting", "checking", hit]
+          : ["connecting", "checking", "online"];
+        return true;
+      },
+      async status() {
+        await tick(100);
+        status = ahead.shift() ?? status;
+        return status;
+      },
+      async end(how) {
+        await tick(100);
+        if (how === "done") done();
+        open = false;
+      },
+      close() { open = false; },
+    };
+  }
+
   const radio: SparrowRadio = {
-    async state() {
-      await wait(300);
-      const hit = take("bt_off", "bt_denied");
-      return hit === "bt_off" ? "off" : hit ? "denied" : "on";
-    },
-    async search() {
-      await wait(1800);
-      if (take("not_found")) throw new RadioError("not_found");
+    state,
+    search: () => seek(() => {
       // Alle eingerichteten und zwei neue, damit man wirklich nach dem Namen wählen muss
       const set = SPARROWS.filter((n) => devices.some((d) => d.id === n && d.since !== null));
       const fresh = SPARROWS.filter((n) => !set.includes(n)).slice(0, 2);
-      return [...set, ...fresh, ...(fault === "foreign" ? [FOREIGN] : [])].sort();
-    },
+      return [...set, ...fresh, ...(fault === "foreign" ? [FOREIGN] : [])];
+    }),
     async connect(name) {
-      await wait(1500);
-      if (take("update")) throw new RadioError("update");
+      const link = await dial(() => ({ id: name, name, secretHash: "0".repeat(64) }), () => {
+        const d = devices.find((x) => x.id === name);
+        if (d) d.since ??= Date.now() + (take("slow") ? 90_000 : 15_000);
+      });
       if (name === FOREIGN) take("foreign");
-      let open = true;
-      let status: SparrowStatus = "waiting";
-      const tick = async (ms: number) => {
-        await wait(ms);
-        if (!open) throw new RadioError("lost");
-      };
-      /** So geht der laufende Versuch weiter: ein Zustand je Nachfrage. */
-      let ahead: SparrowStatus[] = [];
-      return {
-        async info() {
-          await tick(200);
-          return { id: name, name, secretHash: "0".repeat(64) };
-        },
-        async scan() {
-          await tick(1500);
-          return take("no_nets") ? [] : NETS;
-        },
-        async join(network, password) {
-          await tick(300);
-          if (status !== "waiting" && status !== "wrong_password" && status !== "network_not_found") return false;
-          status = "connecting";
-          const bad = network.sec === "wpa" && password.length < 8;
-          const hit = bad ? "password" : take("lost", "password", "wifi_gone", "wifi_failed", "no_internet", "server_unreachable");
-          if (hit === "lost") open = false;
-          ahead = hit === "password" ? ["connecting", "wrong_password"]
-            : hit === "wifi_gone" ? ["connecting", "network_not_found"]
-            : hit === "wifi_failed" ? ["connecting", "wifi_failed"]
-            : hit === "no_internet" || hit === "server_unreachable" ? ["connecting", "checking", hit]
-            : ["connecting", "checking", "online"];
-          return true;
-        },
-        async status() {
-          await tick(100);
-          status = ahead.shift() ?? status;
-          return status;
-        },
-        async end(how) {
-          await tick(100);
-          const d = devices.find((x) => x.id === name);
-          if (how === "done" && d) d.since ??= Date.now() + (take("slow") ? 90_000 : 15_000);
-          open = false;
-        },
-        close() { open = false; },
-      };
+      return link;
     },
+  };
+
+  const panelRadio: PanelRadio = {
+    state,
+    search: () => seek(() => [...PANELS]),
+    connect: (name) => dial(() => ({ name, paired: !!take("panel_paired") || claimed.has(name) }), () => {
+      // Wie das echte: Dass es entfernt wurde, erfährt es erst jetzt vom Server
+      if (!panels.some((p) => p.id === claimed.get(name))) {
+        claimed.delete(name);
+        showing = name;
+      }
+    }),
   };
 
   return {
     api,
     radio,
+    panelRadio,
     setFault,
     fault: () => fault,
     watch: (l: () => void) => { watchers.add(l); return () => { watchers.delete(l); }; },

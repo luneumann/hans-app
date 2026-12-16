@@ -1,62 +1,32 @@
-import { useState, type ReactNode } from "react";
-import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, View } from "react-native";
+import { useState } from "react";
+import { ActivityIndicator, Linking, Platform, StyleSheet, View } from "react-native";
 import { Hans } from "@/components/hans";
-import { Button, Card, ErrorText, Field, Icon, Label, Row, Segments, Text } from "@/components/ui";
+import { Busy, Page } from "@/components/setup/shared";
+import { Button, Card, ErrorText, Field, Icon, Label, Row, Text } from "@/components/ui";
 import { useBackend } from "@/lib/backend";
 import { value } from "@/lib/format";
-import { cleanName, NAME_MAX } from "@/lib/inviteText";
-import { isUnfinished } from "@/lib/readings";
-import type { Problem, Step, Stuck } from "@/lib/setup/flow";
+import type { LinkStep, Problem, Step, Stuck } from "@/lib/setup/flow";
 import type { Net } from "@/lib/setup/radio";
-import { color, font, radius, space } from "@/lib/theme";
+import { color, font, space } from "@/lib/theme";
 
-type At<K extends Step["at"]> = Extract<Step, { at: K }>;
+type At<K extends (Step | LinkStep)["at"]> = Extract<Step | LinkStep, { at: K }>;
+type Say = { title: string; text: string };
+
+/** Was sich zwischen Sparrow und Panel unterscheidet, sind nur die Texte. Das Panel hat seine in panelWords.ts. */
+export type Words = {
+  choose: { title: string; text: string; missing: string };
+  searching: Record<"search" | "connect" | "restart", Say>;
+  problems: Partial<Record<Problem, ProblemText>> & { server: ProblemText };
+  nets: { searching: string; none: string; unsupported: string; band: string };
+  password: string;
+  joining: string;
+  retrying: string;
+  stuck: Record<Stuck, Say>;
+};
 
 const android = Platform.OS === "android";
 /** iOS-Wortlaut bleibt, Android bekommt seine eigenen Namen. */
-const PHONE = android ? "Handy" : "iPhone";
-
-/** Jede Seite: eine Überschrift, höchstens zwei kurze Sätze. */
-function Page({ title, text, children }: { title: string; text?: string; children?: ReactNode }) {
-  return (
-    <View style={{ gap: space.xl }}>
-      <View style={{ gap: space.s }}>
-        <Text kind="display" accessibilityRole="header">{title}</Text>
-        {text ? <Text tone="muted">{text}</Text> : null}
-      </View>
-      {children}
-    </View>
-  );
-}
-
-function Busy({ title, text, children }: { title: string; text?: string; children?: ReactNode }) {
-  return (
-    <View style={st.center}>
-      <Hans />
-      <View style={{ gap: space.s }} accessibilityLiveRegion="polite">
-        <Text kind="display" style={{ textAlign: "center" }}>{title}</Text>
-        {text ? <Text tone="muted" style={{ textAlign: "center" }}>{text}</Text> : null}
-      </View>
-      <ActivityIndicator color={color.accent} />
-      {children}
-    </View>
-  );
-}
-
-export function HomeStep({ step, onSave }: { step: At<"home">; onSave: (name: string) => void }) {
-  const [name, setName] = useState("Zuhause");
-  const clean = cleanName(name);
-  const save = () => { if (clean) onSave(clean); };
-  return (
-    <Page title="Wie heißt deine Wohnung?">
-      <View style={{ gap: space.m }}>
-        <Field label="Name" value={name} onChangeText={setName} maxLength={NAME_MAX} returnKeyType="done" onSubmitEditing={save} />
-        <ErrorText>{step.error}</ErrorText>
-        <Button title="Weiter" onPress={save} loading={step.busy} disabled={!clean} />
-      </View>
-    </Page>
-  );
-}
+export const PHONE = android ? "Handy" : "iPhone";
 
 export function ResumeStep({ onGo, onDiscard }: { onGo: () => void; onDiscard: () => Promise<void> }) {
   const [busy, setBusy] = useState(false);
@@ -103,14 +73,14 @@ export function GuideStep({ wifi, onGo }: { wifi: boolean; onGo: () => void }) {
   );
 }
 
-export function ChooseStep({ step, onPick, onAgain }: { step: At<"choose">; onPick: (name: string) => void; onAgain: () => void }) {
+export function ChooseStep({ step, words = SPARROW, onPick, onAgain }: { words?: Words; step: At<"choose">; onPick: (name: string) => void; onAgain: () => void }) {
   return (
-    <Page title="Welcher ist deiner?" text="Der Name steht auf der Karte in der Box.">
+    <Page title={words.choose.title} text={words.choose.text}>
       <Card>
         {step.names.map((n, i) => <Row key={n} first={i === 0} title={n} onPress={() => onPick(n)} right={<Icon name="right" size={18} tint={color.muted} />} />)}
       </Card>
       <View style={{ gap: space.m }}>
-        <Text kind="small" tone="muted">Deiner fehlt? Weck ihn noch einmal.</Text>
+        <Text kind="small" tone="muted">{words.choose.missing}</Text>
         <Button title="Neu suchen" kind="quiet" onPress={onAgain} />
       </View>
     </Page>
@@ -133,10 +103,10 @@ const SEARCHING = {
   connect: { title: "Hans verbindet sich", text: "Das dauert ein paar Sekunden." },
   restart: { title: "Dein Sparrow startet neu", text: "Gleich kannst du ein anderes WLAN wählen." },
 };
-export const SearchStep = ({ step }: { step: At<"search"> }) => <Busy {...SEARCHING[step.what]} />;
+export const SearchStep = ({ step, words = SPARROW }: { step: At<"search">; words?: Words }) => <Busy {...words.searching[step.what]} />;
 
 const minutes = (n?: number) => (n === 1 ? "einer Minute" : `${n ?? 15} Minuten`);
-type ProblemText = { title: string; text: string; tips?: string[]; settings?: boolean; again?: string; other?: boolean };
+export type ProblemText = { title: string; text: string; tips?: string[]; settings?: boolean; again?: string; other?: boolean };
 /** again: Beschriftung, leer = kein Knopf · other: einen anderen Sparrow nehmen */
 const PROBLEMS: Record<Problem, ProblemText> = {
   bt_off: { title: "Bluetooth ist aus", text: `Schalte es ${android ? "in den Schnelleinstellungen" : "im Kontrollzentrum"} ein, dann geht es hier weiter.` },
@@ -154,8 +124,8 @@ const PROBLEMS: Record<Problem, ProblemText> = {
   server: { title: "Das hat nicht geklappt", text: "Versuch es noch einmal." },
 };
 
-export function ProblemStep({ step, onAgain, onOther, onClose }: { step: At<"problem">; onAgain: () => void; onOther: () => void; onClose: () => void }) {
-  const p = PROBLEMS[step.kind];
+export function ProblemStep({ step, words = SPARROW, onAgain, onOther, onClose }: { words?: Words; step: At<"problem">; onAgain: () => void; onOther?: () => void; onClose: () => void }) {
+  const p = words.problems[step.kind] ?? words.problems.server;
   const again = p.again ?? "Nochmal versuchen";
   return (
     <Page title={p.title} text={step.kind === "limited" ? `Probier es in ${minutes(step.minutes)} wieder.` : step.text ?? p.text}>
@@ -163,7 +133,7 @@ export function ProblemStep({ step, onAgain, onOther, onClose }: { step: At<"pro
       <View style={{ gap: space.m }}>
         {p.settings && <Button title="Einstellungen öffnen" onPress={() => Linking.openSettings()} />}
         {again && <Button title={again} kind={p.settings ? "quiet" : "primary"} onPress={onAgain} />}
-        {p.other && <Button title="Anderen Sparrow suchen" onPress={onOther} />}
+        {p.other && onOther && <Button title="Anderen Sparrow suchen" onPress={onOther} />}
         {!again && !p.other && <Button title="Schließen" onPress={onClose} />}
       </View>
     </Page>
@@ -180,35 +150,35 @@ function Bars({ signal }: { signal: number }) {
   );
 }
 const strength = (n: number) => (n >= 65 ? "sehr gut" : n >= 45 ? "gut" : n >= 25 ? "schwach" : "sehr schwach");
-const netNote = (n: Net) => (n.sec === "unsupported" ? "kann der Sparrow nicht" : n.sec === "open" ? "ohne Passwort" : null);
+const netNote = (n: Net, words: Words) => (n.sec === "unsupported" ? words.nets.unsupported : n.sec === "open" ? "ohne Passwort" : null);
 
-export function NetsStep({ step, onPick, onReload }: { step: At<"nets">; onPick: (n: Net) => void; onReload: () => void }) {
-  if (!step.nets) return <Busy title="Gefunden" text="Dein Sparrow sucht jetzt nach WLAN." />;
+export function NetsStep({ step, words = SPARROW, onPick, onReload }: { words?: Words; step: At<"nets">; onPick: (n: Net) => void; onReload: () => void }) {
+  if (!step.nets) return <Busy title="Gefunden" text={words.nets.searching} />;
   const none = step.nets.length === 0;
   return (
-    <Page title={none ? "Kein WLAN gefunden" : "Welches WLAN?"} text={none ? "Stell den Sparrow näher an deinen Router." : undefined}>
+    <Page title={none ? "Kein WLAN gefunden" : "Welches WLAN?"} text={none ? words.nets.none : undefined}>
       <ErrorText>{step.error}</ErrorText>
       {!none && (
         <Card>
           {step.nets.map((n, i) => (
-            <Row key={n.ssid} first={i === 0} title={n.ssid} detail={netNote(n)} tone={n.sec === "unsupported" ? "muted" : undefined}
+            <Row key={n.ssid} first={i === 0} title={n.ssid} detail={netNote(n, words)} tone={n.sec === "unsupported" ? "muted" : undefined}
               label={`${n.ssid}, Empfang ${strength(n.signal)}`} onPress={n.sec === "unsupported" ? undefined : () => onPick(n)} right={<Bars signal={n.signal} />} />
           ))}
         </Card>
       )}
       <View style={{ gap: space.m }}>
-        {!none && <Text kind="small" tone="muted">Fehlt deins? Der Sparrow kann nur 2,4 GHz. Das lässt sich im Router einschalten.</Text>}
+        {!none && <Text kind="small" tone="muted">{words.nets.band}</Text>}
         <Button title="Neu suchen" kind="quiet" onPress={onReload} />
       </View>
     </Page>
   );
 }
 
-export function PasswordStep({ step, value: text, onChange, onJoin }: { step: At<"password">; value: string; onChange: (t: string) => void; onJoin: (p: string) => void }) {
+export function PasswordStep({ step, words = SPARROW, value: text, onChange, onJoin }: { words?: Words; step: At<"password">; value: string; onChange: (t: string) => void; onJoin: (p: string) => void }) {
   const [show, setShow] = useState(false);
   const ok = text.length >= 8 && text.length <= 63;
   return (
-    <Page title={`Passwort für „${step.net.ssid}“`} text="Es geht direkt an den Sparrow und wird sonst nirgends gespeichert.">
+    <Page title={`Passwort für „${step.net.ssid}“`} text={words.password}>
       <View style={{ gap: space.m }}>
         <Field label="WLAN-Passwort" value={text} onChangeText={onChange} autoFocus secureTextEntry={!show} autoCapitalize="none" autoCorrect={false} spellCheck={false}
           textContentType="none" returnKeyType="go" onSubmitEditing={() => ok && onJoin(text)} />
@@ -234,9 +204,9 @@ const GAVE_UP: Partial<Record<Stuck, string>> = {
   no_internet: "Prüf den Router. Dann versuch es noch einmal oder nimm ein anderes WLAN.",
 };
 
-export function JoiningStep({ step, onOther }: { step: At<"joining">; onOther: () => void }) {
+export function JoiningStep({ step, words = SPARROW, onOther }: { words?: Words; step: At<"joining">; onOther: () => void }) {
   if (step.stuck) {
-    const p = STUCK[step.stuck];
+    const p = words.stuck[step.stuck];
     const over = step.stuck === "wifi_failed" || step.gaveUp;
     return (
       <Page title={p.title} text={(step.gaveUp && GAVE_UP[step.stuck]) || p.text}>
@@ -244,7 +214,7 @@ export function JoiningStep({ step, onOther }: { step: At<"joining">; onOther: (
         {!over && (
           <View style={{ flexDirection: "row", alignItems: "center", gap: space.m }}>
             <ActivityIndicator color={color.accent} />
-            <Text tone="muted" style={{ flexShrink: 1 }}>Dein Sparrow versucht es weiter.</Text>
+            <Text tone="muted" style={{ flexShrink: 1 }}>{words.retrying}</Text>
           </View>
         )}
       </Page>
@@ -252,7 +222,7 @@ export function JoiningStep({ step, onOther }: { step: At<"joining">; onOther: (
   }
   const now = PHASES.findIndex((p) => p.key === step.phase);
   return (
-    <Page title="Dein Sparrow verbindet sich" text="Das dauert bis zu einer Minute.">
+    <Page title={words.joining} text="Das dauert bis zu einer Minute.">
       <Card>
         {PHASES.map((p, i) => (
           <Row key={p.key} first={i === 0} title={p.text} tone={i > now ? "muted" : undefined}
@@ -263,41 +233,21 @@ export function JoiningStep({ step, onOther }: { step: At<"joining">; onOther: (
   );
 }
 
-const INSIDE = ["Wohnzimmer", "Schlafzimmer", "Küche", "Bad", "Kinderzimmer", "Flur"];
-const OUTSIDE = ["Balkon", "Terrasse", "Garten"];
-
-export function RoomStep({ step, taken, onSave }: { step: At<"room">; taken: string[]; onSave: (name: string, outdoor: boolean) => void }) {
-  const [name, setName] = useState(step.name);
-  const [outdoor, setOutdoor] = useState(step.outdoor);
-  const clean = cleanName(name);
-  const reserved = !!clean && isUnfinished({ name: clean });
-  const doubled = !!clean && clean !== step.name && taken.includes(clean);
-  const ok = !!clean && !reserved;
-  const ideas = [...INSIDE, ...OUTSIDE].filter((n) => !taken.includes(n));
-  return (
-    <Page title="Wo steht dein Sparrow?">
-      <View style={st.chips}>
-        {ideas.map((n) => {
-          const on = n === clean;
-          return (
-            <Pressable key={n} onPress={() => { setName(n); setOutdoor(OUTSIDE.includes(n)); }} accessibilityRole="button" accessibilityState={{ selected: on }}
-              style={({ pressed }) => [st.chip, on && { backgroundColor: color.accent }, pressed && { opacity: 0.6 }]}>
-              <Text tone={on ? "onAccent" : "ink"}>{n}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-      <View style={{ gap: space.m }}>
-        <Field label="Oder ein eigener Name" value={name} onChangeText={setName} maxLength={NAME_MAX} returnKeyType="done" />
-        <Segments value={outdoor ? "out" : "in"} onChange={(k) => setOutdoor(k === "out")} options={[{ key: "in", text: "Drinnen" }, { key: "out", text: "Draußen" }]} />
-        {doubled && <Text kind="small" tone="muted">Den Raum „{clean}“ gibt es schon.</Text>}
-        {reserved && <Text kind="small" tone="muted">Bitte nimm einen anderen Namen.</Text>}
-        <ErrorText>{step.error}</ErrorText>
-        <Button title="Weiter" onPress={() => ok && onSave(clean, outdoor)} loading={step.busy} disabled={!ok} />
-      </View>
-    </Page>
-  );
-}
+const SPARROW: Words = {
+  choose: { title: "Welcher ist deiner?", text: "Der Name steht auf der Karte in der Box.", missing: "Deiner fehlt? Weck ihn noch einmal." },
+  searching: SEARCHING,
+  problems: PROBLEMS,
+  nets: {
+    searching: "Dein Sparrow sucht jetzt nach WLAN.",
+    none: "Stell den Sparrow näher an deinen Router.",
+    unsupported: "kann der Sparrow nicht",
+    band: "Fehlt deins? Der Sparrow kann nur 2,4 GHz. Das lässt sich im Router einschalten.",
+  },
+  password: "Es geht direkt an den Sparrow und wird sonst nirgends gespeichert.",
+  joining: "Dein Sparrow verbindet sich",
+  retrying: "Dein Sparrow versucht es weiter.",
+  stuck: STUCK,
+};
 
 export function WaitingStep({ step, onClose }: { step: At<"waiting">; onClose: () => void }) {
   return (
@@ -337,7 +287,5 @@ export function DoneStep({ step, onAnother, onClose }: { step: At<"done">; onAno
 
 const st = StyleSheet.create({
   center: { flexGrow: 1, justifyContent: "center", alignItems: "center", gap: space.xl, paddingBottom: space.xl },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: space.s },
-  chip: { minHeight: 44, justifyContent: "center", paddingHorizontal: space.l, borderRadius: radius.pill, backgroundColor: color.surface },
   big: { fontFamily: font.medium, fontSize: 64, lineHeight: 74, letterSpacing: -2, fontVariant: ["tabular-nums"] },
 });

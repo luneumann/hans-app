@@ -11,10 +11,11 @@ Aus Code und Datenbank abgeleitet, Stand Dezember 2026. Ändert sich, was Hans s
 | E-Mail-Adresse | Anmeldung mit Code (`signInWithOtp`) |
 | Name | Beim Einladen gibt man einen Namen ein (`invites.name`, `household_members.name`) |
 | Benutzer-ID | Konto bei Supabase |
+| Ungefährer Standort | Wetterort fürs Panel (`household_settings`), freiwillig, per Ortsname gewählt. Vorsichtig angegeben, siehe [unten](#wetterort-und-ungefährer-standort) |
 | Andere Benutzerinhalte | Namen von Haushalt und Räumen |
-| Andere Daten | Messwerte und Zustand der Sparrows (Akku, WLAN-Signal, Firmware) |
+| Andere Daten | Messwerte, Zustand der Sparrows (Akku, WLAN-Signal, Firmware) und der Panels (Akku, letzter Bildabruf, Layout, Räume) |
 
-Nicht ankreuzen: Standort, Kontakte, Fotos, Nutzungsdaten, Diagnose, Geräte-ID, Käufe. Die App enthält keine Analyse-, Werbe- oder Absturz-Werkzeuge (`mobile/package.json`).
+Nicht ankreuzen: Genauer Standort, Suchverlauf (Hans speichert die Ortssuche nicht, ob Open-Meteo sie protokolliert, vor dem Ausfüllen dort nachlesen), Kontakte, Fotos, Nutzungsdaten, Diagnose, Geräte-ID, Käufe. Die App enthält keine Analyse-, Werbe- oder Absturz-Werkzeuge (`mobile/package.json`).
 
 ## Google: Datensicherheit
 
@@ -30,19 +31,28 @@ Nicht ankreuzen: Standort, Kontakte, Fotos, Nutzungsdaten, Diagnose, Geräte-ID,
 | Nutzer-IDs | ja | nein | ja | Kontoverwaltung, App-Funktionalität |
 | Name | ja | nein | nein | App-Funktionalität |
 | Andere nutzergenerierte Inhalte (Haushalt, Räume) | ja | nein | ja | App-Funktionalität |
+| Ungefährer Standort (Wetterort) | ja | nein | nein | App-Funktionalität |
 
-Messwerte haben bei Google keine eigene Kategorie. Sie kommen vom Sparrow und nicht vom Handy. Supabase, Vercel und Resend sind Dienstleister und zählen bei Google nicht als Weitergabe.
+Messwerte haben bei Google keine eigene Kategorie. Sie kommen vom Sparrow und nicht vom Handy. Supabase, Vercel und Resend sind Dienstleister und zählen bei Google nicht als Weitergabe. An Open-Meteo geht der Suchtext nur, weil der Nutzer selbst sucht und die App dort darauf hinweist. Auch das zählt nicht als Weitergabe.
 
 ## Berechtigungen auf Android
 
 | Recht | Wofür |
 |---|---|
-| `BLUETOOTH_SCAN` (`neverForLocation`), `BLUETOOTH_CONNECT` | Sparrow finden und einrichten, ab Android 12 |
+| `BLUETOOTH_SCAN` (`neverForLocation`), `BLUETOOTH_CONNECT` | Sparrow oder Panel finden und einrichten, ab Android 12 |
 | `ACCESS_FINE_LOCATION`, nur bis Android 11 | Ohne dieses Recht erlaubt Android dort keine Bluetooth-Suche |
+
+## Wetterort und ungefährer Standort
+
+Die App fragt den Standort des Handys nie ab, es gibt dafür keine Berechtigung. Sie speichert aber einen Ort, den jemand für seine Wohnung auswählt, samt Koordinaten auf Ortsgenauigkeit.
+
+- **Google** meint mit „Standort“ den Standort von Nutzer oder Gerät in einem Gebiet ab 3 km², ohne zu sagen, woher er kommt.
+- **Apple** beschreibt „Coarse Location“ als Standort von Nutzer oder Gerät mit geringerer Genauigkeit als drei Nachkommastellen. Die gespeicherten Koordinaten haben mehr Stellen, bezeichnen aber die Ortsmitte und nicht die Person.
+
+Der Wetterort verrät, wo jemand ungefähr wohnt. Deshalb ist er hier bei beiden angegeben, als freiwillig und nur für die Funktion. Wer ihn weglässt, muss das gegenüber den Stores begründen können. **Entscheiden muss Luki beim Ausfüllen.** Auf das Recht `ACCESS_FINE_LOCATION` hat das keinen Einfluss, es bleibt allein für Bluetooth bis Android 11.
 
 ## Häufige Fehler
 
-- **WLAN-Passwort:** nicht angeben. Es geht per Bluetooth an den Sparrow und nie an den Server.
+- **WLAN-Passwort:** nicht angeben. Es geht per Bluetooth an den Sparrow oder das Panel und nie an den Server.
 - **Push-Tokens:** nicht angeben. Das PRD sieht sie vor, im Code und in der Datenbank gibt es sie noch nicht.
-- **Wetterort:** Die Datenbank hat Felder dafür, die App fragt ihn noch nicht ab. Kommt das dazu, bei beiden Stores „Ungefährer Standort“ prüfen.
 - **Tracking bei Apple:** überall Nein. Dienstleister sind kein Tracking.
