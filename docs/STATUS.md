@@ -178,8 +178,12 @@ Supabase und auf Android ist nichts davon gelaufen.
 - **Bis dahin in der App weder das Panel „Flur“ noch die alten Sparrows entfernen:** Der
   Verlauf wäre weg, und ohne eigenen Schlüssel lassen sie sich nicht neu koppeln.
 
-Offene Entscheidungen: Panel nachts seltener wecken, um Akku zu sparen. Zusätzlicher Code vom
+Entschieden (Luki, 16. Dezember): Das Panel wacht nachts seltener auf. Vorschlag in Arbeit:
+0 bis 6 Uhr stündlich, sonst alle 15 Minuten. Migration 10 hat Luki ausgeführt, die
+Prüfabfrage steht noch aus.
+
+Offene Entscheidungen: Entfernen alter Geräte in der App sperren. Zusätzlicher Code vom
 Bildschirm beim Einrichten. Wetterort in den Stores als „Ungefährer Standort“ angeben.
 
 Laufende Subtasks: „Panel in der App einrichten“ bessert nach, dass die eigenen Messwerte des
-Panels in der App zu sehen sind.
+Panels in der App zu sehen sind. „Panel-Firmware“ baut die Nachtzeiten ein.

@@ -43,6 +43,7 @@ Gründe der Sparrow-Firmware in [ENTWICKLUNG.md](../firmware/sparrow/ENTWICKLUNG
 | Gleiches Bluetooth-Verfahren wie beim Sparrow, nicht Improv | Improv überträgt das WLAN-Passwort unverschlüsselt. Die App braucht keine zweite Bibliothek |
 | Das Panel prüft Signaturen selbst, mit eigener ESPHome-Erweiterung | Gleicher Schutz wie beim Sparrow |
 | Zwei Layouts, alles auf Deutsch. Vorhersage in Layout 2 nur von 21 bis 10 Uhr | Von Luki so gewählt |
+| Nachts wacht das Panel seltener auf (16. Dez.), die Zeiten gibt der Server vor | Spart Akku. Zeiten lassen sich ohne neue Firmware ändern |
 | Wetterort per Ortssuche, nie per Koordinaten oder Standort des Handys | Einfacher, und die App braucht kein Standortrecht |
 
 ## Signaturen
