@@ -29,6 +29,8 @@ npx eas-cli@latest env:push production --path .env
 npx eas-cli@latest build --platform ios --profile production --auto-submit
 ```
 
+Einzelne Testperson ohne Prüfung: in App Store Connect unter „Benutzer und Zugriff“ mit der Rolle Marketing und Zugriff nur auf Hans anlegen, sie nimmt die Einladung von Apple an. Dann TestFlight → interne Gruppe → Tester hinzufügen.
+
 `init` schreibt `projectId` und `owner` in `app.json`. Beides ist nicht geheim. Ins Repo kommt nur `projectId`, Expo braucht `owner` nicht. Für Android dasselbe mit `--platform android` und ohne `--auto-submit`, die erste AAB von Hand in der Play Console hochladen.
 
 ## 1. Datenschutzseite
