@@ -240,7 +240,7 @@ Der neue Sparrow ist ein eigenes Board und kommt als neues Gerät in die App. De
 daneben stehen und lässt sich dort nicht entfernen. Hier wandert sein Verlauf zum neuen Sparrow,
 danach verschwindet er (Luki, 16. Dezember).
 
-**Einmal vorbereiten.** Braucht Schritt 11, Schritt 7 darf offen bleiben.
+**Einmal vorbereiten.** Braucht die Schritte 10 und 11, Schritt 7 darf offen bleiben.
 `20261216001200_alten_sparrow_uebernehmen.sql` einspielen. Das ändert noch keine Daten. Ein zweites
 Mal ausgeführt, bricht die Datei mit „Migration 12 ist schon eingespielt“ ab. Dann prüfen:
 
@@ -273,6 +273,7 @@ Fehlermeldung, hat sich nichts geändert, sie nennt den Grund.
   in der App an.
 - Liefen beide nebeneinander, gilt für diese Zeit der neue. Alte Werte füllen nur seine Lücken.
 - Zeigt ein Panel den alten Raum, zeigt es danach den neuen in derselben Spalte.
+- Der Update-Kanal (`luki`) zieht mit um.
 - Ob der Raum draußen ist, bestimmt die Angabe beim neuen Sparrow.
 
 ## Rückweg

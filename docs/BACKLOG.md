@@ -73,7 +73,7 @@ aufeinander auf, innerhalb eines Schritts geht vieles nebeneinander.
 | | Was | Wer | Braucht |
 |---|---|---|---|
 | 2.1 | **Gebaut:** Panel in der App: Code, Layout, Räume, Ortssuche. | App | – |
-| 2.2 | **Gebaut:** Sparrow entfernen, alte Geräte ohne eigenen Schlüssel gesperrt (Migration 11). In Arbeit: alte Sparrows samt Verlauf übernehmen (Migration 12) | App | – |
+| 2.2 | **Gebaut:** Sparrow entfernen, alte Geräte ohne eigenen Schlüssel gesperrt (Migration 11). **Gebaut:** alte Sparrows samt Verlauf übernehmen (Migration 12) | App | – |
 | 2.3 | **Gebaut:** Panel-Firmware 2.0.0 mit Bluetooth, eigenem Schlüssel und Updates. Vorher Migration 10 | App | – |
 | 2.4 | Lukis Panel einmal per USB umstellen, Ablauf mit der App testen | Luki | 2.1, 2.3 |
 | 2.5 | Mitteilungen bei schwachem Akku und Ausfall. Braucht eine Migration und Schlüssel bei Apple und Google. Schwelle deutlich über 30 Minuten: Ohne WLAN sucht der Sparrow nur alle 30 Minuten, bei leerem Akku schweigt er mindestens 6 Stunden | App, Luki | – |

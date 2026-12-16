@@ -190,12 +190,11 @@ Einrichten. Wetterort in den Stores als „Ungefährer Standort“ angeben.
 Eigene Messwerte des Panels stehen in der App wieder in der Übersicht und auf der
 Panel-Seite (16. Dezember, auf `main`, 135 App-Tests grün, nicht auf einem Gerät geprüft).
 
-Laufende Subtasks: „Panel-Firmware“ (Übernahme der alten Sparrows).
+Laufende Subtasks: keine.
 
 Als Nächstes bei Luki: neuer iOS-Build, Panel umstellen. Migration 11 ist
 eingespielt (16. Dezember, Prüfabfrage stimmt, vier alte Geräte gesperrt). Das Panel kann jetzt umgestellt werden, Firmware 2.0.0 ist vollständig.
 
-Alte Sparrows auf neuer Firmware kommen als neue Geräte an. Ihr Verlauf soll mitkommen (Luki,
-16. Dezember). Die Übernahme baut „Panel-Firmware“ als Migration 12. Bis sie eingespielt ist,
-keinen alten Sparrow umstellen und Schritt 14 in
-[DATENBANK-EINSPIELEN.md](DATENBANK-EINSPIELEN.md) nicht ausführen, er löscht den Verlauf.
+Alte Sparrows auf neuer Firmware kommen als neue Geräte an. Migration 12 nimmt ihren Verlauf mit
+(gebaut, noch nicht eingespielt): [DATENBANK-EINSPIELEN.md](DATENBANK-EINSPIELEN.md), Schritt 14.
+Ohne sie keinen alten Sparrow umstellen.

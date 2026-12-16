@@ -1,5 +1,5 @@
 -- Hans: Umstieg eines alten Sparrows. Sein Verlauf geht auf den neuen Sparrow im selben Raum über.
--- Einspielen nach 20261214000800. Unabhängig von 20261211000600 (Verdichtung): läuft davor und danach.
+-- Einspielen nach 20261214000800 und 20261214000900. Unabhängig von 20261211000600 (Verdichtung): läuft davor und danach.
 -- Legt nur die Funktion an und ändert noch nichts. Ablauf: docs/DATENBANK-EINSPIELEN.md, Schritt 14.
 -- Rückweg: supabase/rollback/20261216001200_alten_sparrow_uebernehmen.sql
 
@@ -9,6 +9,9 @@ do $$
 begin
   if to_regclass('hans.display_settings') is null then
     raise exception 'Zuerst 20261214000800_displays.sql einspielen';
+  end if;
+  if to_regprocedure('hans.admin_set_channel(uuid,text)') is null then
+    raise exception 'Zuerst 20261214000900_firmware_updates.sql einspielen';
   end if;
   if to_regprocedure('hans.takeover_legacy_sparrow(text)') is not null then
     raise exception 'Migration 12 ist schon eingespielt, es wurde nichts geändert';
@@ -80,6 +83,9 @@ begin
   update display_settings
      set rooms = array_replace(array_remove(rooms, neu.id), old.id, neu.id), updated_at = now()
    where old.id = any (rooms);
+
+  -- Lukis Geräte bekommen Firmware zuerst (Kanal luki), auch nach dem Umstieg
+  update household_devices set channel = old.channel where id = neu.id;
 
   -- Nimmt den restlichen Verlauf und den Eintrag in legacy_sparrows mit
   delete from household_devices where id = old.id;
