@@ -65,7 +65,7 @@ Text für „App Review Information“ und „App-Zugriff“:
 > HOW TO REVIEW WITHOUT HARDWARE OR ACCOUNT
 > 1. Open the app and tap "Probe ansehen" (demo mode).
 > 2. Tap "Los geht's", enter any e-mail address. No e-mail is sent in demo mode. The code is 123456.
-> 3. Tap "Ich habe einen Sparrow" and follow the steps. Pick any sensor from the list. Bluetooth is simulated.
+> 3. Tap "Ich habe einen Sparrow" and follow the steps. Pick any sensor and any Wi-Fi network from the list. Any password with 8 or more characters works. Bluetooth and Wi-Fi are simulated.
 > 4. All values are invented and disappear when you leave demo mode ("Beenden" in the yellow bar).
 >
 > REVIEW ACCOUNT (real backend)
@@ -77,4 +77,4 @@ Text für „App Review Information“ und „App-Zugriff“:
 > PERMISSIONS
 > Bluetooth is used only to find a Sparrow or an e-ink panel and hand over the Wi-Fi credentials. On Android 11 and older the system requires the location permission for Bluetooth scanning. The app does not determine or store a location. The app does not use the camera. A third-party Bluetooth setup library contains QR scanning code that the app never calls.
 
-Vor dem Einreichen einmal genau so durchspielen.
+Den Weg durch die Probe am 16. Dezember im Simulator durchgespielt. Vor dem Einreichen mit dem fertigen Build wiederholen, auch das Prüfer-Konto.
