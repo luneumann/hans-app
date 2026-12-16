@@ -2,7 +2,7 @@
 
 ## Hardware
 
-Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md). Reihenfolge:
+Teile, Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md). Reihenfolge:
 
 1. **Testaufbau mit einem Sparrow.** Flashen mit `firmware/sparrow/flash.sh`,
    dann die Prüfliste in `firmware/sparrow/README.md`. Festgelegt: Akkuteiler
@@ -12,7 +12,7 @@ Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md). Reihen
 2. **Akkustand im Dashboard**, mit Warnung bei niedrigem Stand. Lichtanzeige
    entfernen. Weggabelung: Messintervall 5 oder 10 Minuten.
 3. **Laufzeit messen**: Tiefschlafstrom und Verbrauch je Meldung messen und
-   hochrechnen, der Dauerlauf bestätigt es nebenher. Mit 1.1 kurz nachmessen.
+   hochrechnen, der Dauerlauf bestätigt es nebenher.
 4. **Gehäuse** mit Gravur „V2.0“. USB-C, RESET und BOOT erreichbar, Luft an den BME280,
    Sensor weg von Board und Akku, Antenne frei, Akku ohne Druck und scharfe Kanten.
    Entwurf ab den Teilemaßen, fertig erst nach Schritt 1. Danach Temperatur im Gehäuse

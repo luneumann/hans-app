@@ -4,6 +4,23 @@ Vorbereitet, bevor die Boards da sind. Nichts davon ist am Gerät erprobt. Was g
 offen ist, steht in [STATUS.md](STATUS.md). Verkabelung und Prüfliste der Firmware stehen in
 [firmware/sparrow/README.md](../firmware/sparrow/README.md).
 
+## Teile und Gründe
+
+| Teil | Wahl | Warum |
+|---|---|---|
+| Board | Seeed XIAO ESP32-C3 (Reichelt `XIAO ESP32C3`) | Bluetooth für die Einrichtung, Akkulader an USB-C, klein, sparsam im Schlaf. C6 und S3 sehen fast gleich aus, dafür ist die Firmware nicht gebaut |
+| Sensor | BME280, Modul „GY-BME/P280“ vorhanden, Ersatz `DEBO SEN BME280` (Reichelt) | Misst alle drei Werte. Der fast gleiche BMP280 misst keine Feuchtigkeit |
+| Akku | LP603449, 3,7 V, 1100 mAh, mit Schutzschaltung. Ersatz: 1000 mAh mit Schutzschaltung (Amazon `B0HDBYZMRF`) | Der XIAO lädt mit rund 380 mA (Datenblatt), das passt zur Größe. Reichelt hat keinen kleinen Akku mit Schutzschaltung |
+| Teiler | 2 × 220 kΩ je Sparrow (Reichelt `METALL 220K`) | Halbiert die Akkuspannung für den Messeingang und braucht dauerhaft nur rund 10 µA |
+| Akkubuchse | passend zum Stecker, noch nicht bestellt | Kontaktabstand messen: 2,0 mm ist meist JST PH, 1,25 mm meist Molex PicoBlade oder JST 1.25 |
+
+- **Abschaltung unter 3,30 V, wieder an ab 3,45 V:** Darunter ist kaum noch Ladung da. Die
+  Schutzschaltung trennt erst bei etwa 2,5 bis 3,0 V und ist nur die letzte Sicherung. Der
+  Abstand verhindert, dass der Sparrow ständig aus- und angeht.
+- **Nicht unter 0 °C laden:** Das schadet dem Akku, und der XIAO misst die Akkutemperatur nicht.
+- **Verworfen:** ESP8266 (D1 Mini, NodeMCU), weil ohne Bluetooth. Mikrofon und Lichtsensor,
+  weil nicht gebraucht. CO₂ (SCD41) ginge später am selben I2C-Bus.
+
 ## 1. Das erste Board
 
 Reihenfolge einhalten: Der Akku kommt zuletzt.
@@ -14,20 +31,63 @@ Reihenfolge einhalten: Der Akku kommt zuletzt.
 
 **Nur USB-C, ohne Akku**
 - [ ] Antenne aufstecken
-- [ ] Chip-ID des BME280 ist `0x60`
-- [ ] BME280 nach der Tabelle in der README verkabeln
+- [ ] BME280 nach der Tabelle in der README verkabeln, nur an 3V3
+- [ ] Chip-ID des BME280 ist `0x60` (Sketch unten)
 - [ ] Prüfliste der Firmware, Punkte 1 bis 6 und 9
 
 **Mit Akku**
 - [ ] USB-C abziehen, Akku ist nicht verbunden
-- [ ] Polung am Akkukabel mit dem Multimeter messen (Gleichspannung, Bereich 20 V). Die
-      Kabelfarbe zählt nicht. Verpolt kann das Board kaputtgehen.
-- [ ] Akkubuchse an BAT+ und BAT−, Teiler an D1. Nie an der Akkuzelle oder ihrer Platine
-      löten. Ohne Buchse: Akkukabel einzeln kürzen und sofort isolieren.
+- [ ] Buchse auf den Akkustecker stecken und an ihren freien Kabelenden die Polung messen
+      (Multimeter, Gleichspannung, Bereich 20 V). Rund 3 bis 4,2 V ohne Minus: Das Kabel an
+      der roten Spitze ist Plus. Markieren, die Kabelfarbe zählt nicht. Verpolt kann das
+      Board kaputtgehen. Die Enden dürfen sich nicht berühren.
+- [ ] Buchse wieder abziehen, dann Plus an BAT+ und Minus an BAT− löten, Teiler an D1
+- [ ] Ohne Buchse: Stecker abschneiden, immer nur ein Kabel auf einmal, jedes Ende sofort
+      isolieren. Polung messen, erst Minus, dann Plus anlöten.
+- [ ] Nie an der Akkuzelle oder ihrer kleinen Platine löten
 - [ ] Keine Lötbrücke zwischen BAT+ und BAT−
 - [ ] Akku anstecken, nichts wird warm
 - [ ] Erstes Laden unter Aufsicht auf nicht brennbarer Unterlage
-- [ ] Prüfliste der Firmware, Punkte 7, 8 und 10
+- [ ] Prüfliste der Firmware, Punkte 7, 8 und 10, danach die Updates ab Punkt 11
+
+**Chip-ID prüfen**
+
+`0x60` ist ein BME280, `0x58` ein BMP280 ohne Feuchtigkeit. Der Sketch läuft auf dem XIAO und
+auf einem NodeMCU V3 (SDA an D2, SCL an D1), ohne Bibliothek. Für den XIAO gebaut, auf keinem
+Board gelaufen. Danach die Sparrow-Firmware flashen.
+
+```cpp
+#include <Arduino.h>
+#include <Wire.h>
+
+#ifdef ESP8266
+const int SDA_PIN = D2, SCL_PIN = D1;  // NodeMCU V3
+#else
+const int SDA_PIN = 6, SCL_PIN = 7;    // XIAO ESP32-C3: D4, D5
+#endif
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(SDA_PIN, SCL_PIN);
+}
+
+void loop() {
+  bool found = false;
+  for (uint8_t addr : {0x76, 0x77}) {
+    Wire.beginTransmission(addr);
+    Wire.write(0xD0);
+    if (Wire.endTransmission() != 0) continue;
+    Wire.requestFrom(addr, (uint8_t)1);
+    if (!Wire.available()) continue;
+    uint8_t id = Wire.read();
+    found = true;
+    Serial.printf("Adresse 0x%02X, Chip-ID 0x%02X: %s\n", addr, id,
+                  id == 0x60 ? "BME280" : id == 0x58 ? "BMP280" : "unbekannt");
+  }
+  if (!found) Serial.println("Kein Sensor gefunden, Kabel prüfen");
+  delay(3000);
+}
+```
 
 ## 2. Laufzeit
 
@@ -46,7 +106,8 @@ altert. Meldungen je Tag: 288 bei 5 Minuten, 144 bei 10 Minuten.
 | 3 s bei 80 mA | rund 46 Tage | rund 88 Tage |
 | 6 s bei 100 mA | rund 19 Tage | rund 37 Tage |
 
-Das sind Schätzungen mit 44 µA Schlafstrom laut Datenblatt, keine Messwerte.
+Das sind Schätzungen mit 44 µA Schlafstrom laut Datenblatt, keine Messwerte. Teiler und
+Sensor kommen dazu, ändern aber wenig.
 
 - Schlafstrom: Multimeter in die Plusleitung des Akkus, ohne USB-C. Im mA-Bereich starten und
   erst im Schlaf auf µA umschalten, ohne die Leitung zu unterbrechen. Beim Funken wieder auf
@@ -64,8 +125,8 @@ Das sind Schätzungen mit 44 µA Schlafstrom laut Datenblatt, keine Messwerte.
    nicht ein Dreisatz aus wenigen Tagen: Die Akkukurve ist nicht gerade.
 
 Mit fünf Boards können zwei nebeneinander laufen, eins mit 5 und eins mit 10 Minuten. Danach
-entscheidet Luki das Intervall. Nach dem Wechsel auf Firmware 1.1 Schlafstrom und Wachzeit
-kurz nachmessen.
+entscheidet Luki das Intervall. Die Datenbank speichert nur den letzten Akkustand,
+keinen Verlauf, deshalb das tägliche Notieren.
 
 ## 3. Gehäuse, Entwurf
 

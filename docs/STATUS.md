@@ -2,12 +2,16 @@
 
 ## Hardware
 
-*Stand: 15. Dezember 2026, beschriebener Commit `297c63a`*
+*Stand: 16. Dezember 2026*
+
+**Pause:** Luki macht nichts an der Hardware, bis die Boards da sind. Teile, Gründe, Aufbau,
+Messung und Gehäuse stehen in [HARDWARE.md](HARDWARE.md).
 
 Sensoren und Akkus sind da, fünf XIAO ESP32-C3 und die 220-kΩ-Widerstände sind
 unterwegs (Luki, 15. Dezember). Akku: LP603449, 1100 mAh, laut Aufdruck höchstens
 7 × 35 × 50 mm, mit Schutzschaltung. Sein Stecker passt nicht ans Board, er wird
-angelötet, am besten über eine passende Buchse mit Kabel. Vorher Polung messen. Firmware und Einrichtung stehen unter „Sparrow“.
+angelötet, am besten über eine passende Buchse mit Kabel. Vorher Polung messen.
+Firmware und Einrichtung stehen unter „Sparrow“.
 
 Läuft heute: ESP8266 (D1 Mini) mit BME280 und BH1750 am Netzteil, Messung alle
 5 Minuten.
