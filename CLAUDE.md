@@ -8,6 +8,12 @@ Aufbau und Einrichtung stehen in der [README](README.md).
 Nur diese Datei, `git log -1` und [docs/STATUS.md](docs/STATUS.md) lesen. Alles
 Weitere nur auf konkrete Frage. Weicht der Stand ab, gilt der Code.
 
+Bei Bedarf:
+- [docs/ARBEITSWEISE.md](docs/ARBEITSWEISE.md): Rollen, Aufträge, feste Regeln
+- [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md): was gilt und warum
+- [docs/EINRICHTUNG.md](docs/EINRICHTUNG.md): frischer Rechner, Befehle, Veröffentlichen
+- [firmware/sparrow/ENTWICKLUNG.md](firmware/sparrow/ENTWICKLUNG.md): Sparrow-Firmware
+
 ## Kategorien
 
 Jede Kategorie hat einen Orchestrator-Chat. Er plant, startet Subtasks, prüft und

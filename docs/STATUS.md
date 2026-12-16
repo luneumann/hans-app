@@ -158,8 +158,8 @@ Stand mit Dashboard: `c3ca705`.
 
 Weiterarbeiten ohne Chatverläufe (Vorgabe von Luki, 16. Dezember): Regeln in
 [ARBEITSWEISE.md](ARBEITSWEISE.md), Gründe in [ENTSCHEIDUNGEN.md](ENTSCHEIDUNGEN.md),
-Rechner und Befehle in [EINRICHTUNG.md](EINRICHTUNG.md). Offen: `AGENTS.md` und der
-Verweis in `CLAUDE.md`, beides braucht Lukis Wort.
+Rechner und Befehle in [EINRICHTUNG.md](EINRICHTUNG.md). Einstieg für andere
+Werkzeuge: [AGENTS.md](../AGENTS.md).
 
 **Panel aus der App einrichten: gebaut und auf `main` (16. Dezember, vom Orchestrator
 geprüft).** Grün: 129 App-Tests, 114 Datenbank- und Function-Tests, Panel-Tests am Mac,
