@@ -190,7 +190,7 @@ Einrichten. Wetterort in den Stores als „Ungefährer Standort“ angeben.
 Eigene Messwerte des Panels stehen in der App wieder in der Übersicht und auf der
 Panel-Seite (16. Dezember, auf `main`, 135 App-Tests grün, nicht auf einem Gerät geprüft).
 
-Laufende Subtasks: keine.
+Laufende Subtasks: „Panel-Firmware“ (Übernahme der alten Sparrows).
 
 Als Nächstes bei Luki: neuer iOS-Build, Panel umstellen. Migration 11 ist
 eingespielt (16. Dezember, Prüfabfrage stimmt, vier alte Geräte gesperrt). Das Panel kann jetzt umgestellt werden, Firmware 2.0.0 ist vollständig.
