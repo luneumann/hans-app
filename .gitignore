@@ -51,3 +51,7 @@ docs/screenshots/*.mov
 
 # Supabase CLI, lokal
 supabase/.temp
+
+# Arbeitsordner der Claude-Sitzungen. Steht hier und nicht nur in .git/info/exclude,
+# weil eas build nur .gitignore liest und sie sonst zu Expo hochlädt.
+.claude/worktrees/
