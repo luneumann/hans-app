@@ -12,5 +12,9 @@
       "android": { "buildType": "app-bundle" }
     }
   },
-  "submit": { "production": {} }
+  "submit": {
+    "production": {
+      "ios": { "appName": "Hans Raumklima", "language": "de-DE" }
+    }
+  }
 }

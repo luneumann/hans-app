@@ -38,6 +38,18 @@ Entwurf. Längen: Apple Name und Untertitel je 30 Zeichen, Stichwörter 100. Goo
 | Zielgruppe | – | ab 18, nicht für Kinder gedacht |
 | Werbung, Käufe | nein | nein |
 
+## TestFlight
+
+Beta-App-Beschreibung:
+
+> Hans zeigt Temperatur, Luftfeuchtigkeit und Luftdruck in deiner Wohnung. Die Werte messen kleine Sensoren, die Sparrows. Ohne Sparrow kannst du dir alles mit „Probe ansehen“ anschauen, die Werte darin sind erfunden.
+
+Was getestet werden soll:
+
+> Melde dich mit deiner E-Mail-Adresse an oder tippe auf „Probe ansehen“. Sag mir, wo du hängen bleibst oder etwas nicht verstehst.
+
+Prüfhinweise für die Beta: der englische Text unten, ohne den Absatz „REVIEW ACCOUNT“. „Anmeldung erforderlich“ ausschalten, die Probe geht ohne Konto. Besteht Apple auf einem Konto, gilt die [Checkliste](checkliste.md), Abschnitt 4.
+
 ## Hinweise für die Prüfer
 
 **Vorschlag:** Die Prüfer nutzen die Probe und bekommen zusätzlich ein Prüfer-Konto. Hans schickt Codes per E-Mail, ein festes Passwort gibt es nicht. Deshalb braucht das Konto ein eigenes Postfach, dessen Zugangsdaten nur in den Store-Formularen stehen. Was Luki dafür tut, steht in der [Checkliste](checkliste.md).

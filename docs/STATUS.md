@@ -192,7 +192,13 @@ Panel-Seite (16. Dezember, auf `main`, 135 App-Tests grün, nicht auf einem Ger�
 
 Laufende Subtasks: keine.
 
-Als Nächstes bei Luki: neuer iOS-Build, Panel umstellen. Migration 11 ist
+**TestFlight statt Kabel (Luki, 16. Dezember):** Die App soll gleich so weit kommen, dass er sie per
+Link weitergeben kann. Vorbereitet: Version 1.0.0, `eas.json`, Texte für die Beta, Weg in der
+[Checkliste](store/checkliste.md), Abschnitt 0. Datenschutzseite vollständig, Mail-Vorlagen und
+Lukis Anmelde-Adresse geprüft. Offen bei Luki: Build starten, eigener Mailversand und Registrierung
+in Supabase, Beta-Prüfung, Play Console. Android bleibt ohne echtes Handy ungetestet.
+
+Als Nächstes bei Luki: TestFlight-Build, Panel umstellen. Migration 11 ist
 eingespielt (16. Dezember, Prüfabfrage stimmt, vier alte Geräte gesperrt). Das Panel kann jetzt umgestellt werden, Firmware 2.0.0 ist vollständig.
 
 Alte Sparrows auf neuer Firmware kommen als neue Geräte an. Migration 12 nimmt ihren Verlauf mit

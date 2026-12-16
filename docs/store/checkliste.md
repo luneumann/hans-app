@@ -2,9 +2,38 @@
 
 Was nur Luki tun kann. Apple-Mitgliedschaft und Google-Play-Konto gibt es schon. Werte, Adressen und Zugangsdaten gehören nie in dieses Repo.
 
+## 0. Schnellster Weg zum Link
+
+| | Kommt an | Prüfung | Grenze |
+|---|---|---|---|
+| **TestFlight, intern** | Luki selbst | keine | nur Personen aus App Store Connect |
+| **TestFlight, öffentlicher Link** | jeder mit dem Link, bis 10.000 | Apple prüft die erste Version | Jeder Build läuft nach 90 Tagen ab, vorher einen neuen hochladen |
+| **Apple, nicht gelistet** | jeder mit dem Link, dauerhaft | volle Prüfung, dazu ein Antrag | Für verschenkte Geräte auf Dauer der richtige Weg |
+| **Google, interner Test** | eingetragene Google-Adressen | keine volle Prüfung vorab | Jede Adresse vorher eintragen |
+
+Erster iOS-Build, in `mobile/` (`.env` wie in der [README](../../mobile/README.md)):
+
+```bash
+npm ci
+```
+
+```bash
+npx eas-cli@latest init
+```
+
+```bash
+npx eas-cli@latest env:push production --path .env
+```
+
+```bash
+npx eas-cli@latest build --platform ios --profile production --auto-submit
+```
+
+`init` schreibt `projectId` und `owner` in `app.json`. Beides ist nicht geheim. Ins Repo kommt nur `projectId`, Expo braucht `owner` nicht. Für Android dasselbe mit `--platform android` und ohne `--auto-submit`, die erste AAB von Hand in der Play Console hochladen.
+
 ## 1. Datenschutzseite
 
-- [ ] In Vercel unter Settings → Environment Variables für **Production** eintragen, dann neu deployen:
+- [x] In Vercel unter Settings → Environment Variables für **Production** eintragen, dann neu deployen (erledigt, 16. Dezember geprüft):
 
 | Variable | Inhalt |
 |---|---|
@@ -29,8 +58,7 @@ Was nur Luki tun kann. Apple-Mitgliedschaft und Google-Play-Konto gibt es schon.
 
 Die Profile stehen in `mobile/eas.json`: `preview` baut eine APK zum direkten Installieren, `production` baut für die Stores.
 
-- [ ] In `mobile` `npx eas-cli login` und `npx eas-cli init`. Das schreibt eine Projekt-ID in `app.json`. Vor dem Commit entscheiden, ob sie ins öffentliche Repo darf.
-- [ ] Mit `npx eas-cli env:create` je für `preview` und `production` anlegen:
+- [ ] Projekt anlegen und Werte hochladen, siehe Abschnitt 0. Gebraucht werden:
 
 | Variable | Inhalt |
 |---|---|
