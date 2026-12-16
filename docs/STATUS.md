@@ -46,8 +46,9 @@ Mit Luki direkt geklärt (12. Dezember):
   muss aufgesteckt sein.
 
 Offen, braucht Luki:
-- Öffnet das Ladekabel künftig die Einrichtung? Dann kommen 5,1 kΩ und 10 kΩ an D2 dazu
-  ([HARDWARE.md](HARDWARE.md)). Vorher Teiler und Akku nicht anlöten.
+- Ja zu 5,1 kΩ und 10 kΩ an D2, damit das Ladekabel auch mit Akku die Einrichtung öffnet
+  ([HARDWARE.md](HARDWARE.md), gefragt über den Projektleiter). Vorher Teiler und Akku
+  nicht anlöten.
 - Chip-ID des BME280, die Firmware prüft sie selbst mit. Nur wenn nicht `0x60`: `DEBO SEN BME280` (Reichelt).
 - Gibt es Multimeter, Lötkolben, Labornetzteil und 3D-Drucker?
 
