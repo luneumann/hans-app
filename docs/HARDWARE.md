@@ -152,8 +152,14 @@ Aufbau: zwei Kammern, dazwischen eine Wand mit Kabeldurchlass.
 - Außen bei 2 mm Wand rund 74 × 42 × 22 mm.
 
 Anforderungen:
-- USB-C von außen erreichbar. RESET und BOOT mit einer Büroklammer drückbar, beide auch
-  nacheinander (BOOT erst nach dem Loslassen von RESET).
+- USB-C von außen erreichbar.
+- RESET und BOOT ohne Öffnen und ohne Werkzeug drückbar. Beide sitzen auf der Oberseite des
+  XIAO, an der Schmalseite gegenüber von USB-C, links und rechts vom Antennenstecker, rund
+  9 mm auseinander. Deshalb zeigt die Oberseite zum Deckel, die Seite mit BAT+ und BAT− zum
+  Akku. Im Deckel sitzen zwei federnde Zungen, je eine über einer Taste, leicht versenkt
+  gegen versehentliches Drücken. Ist das zu fummelig: zwei Löcher für eine Büroklammer.
+- Beide werden gebraucht: RESET für die erste Einrichtung beim Beschenkten, weil der Akku dann
+  schon steckt und das Einschalten vorbei ist. RESET und danach BOOT zum Wechseln des WLANs.
 - Wärme vom Board und vom Laden steigt auf: Der BME280 sitzt unterhalb oder seitlich davon,
   nie darüber.
 - Akku liegt lose mit etwa 1 mm Luft in der Dicke, ohne Schrauben, Grate oder Lötspitzen
