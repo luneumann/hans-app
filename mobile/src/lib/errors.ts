@@ -30,7 +30,7 @@ export function errorText(e: unknown): string {
 }
 
 /** Fehler beim Anmelden. */
-export function authErrorText(e: unknown, step: "send" | "verify"): string {
+export function authErrorText(e: unknown, step: "send" | "verify" | "password"): string {
   const { code, message, status } = (e ?? {}) as Raw;
   const text = message ?? "";
   if (status === 429 || /rate_limit/.test(code ?? "")) return "Gerade waren es zu viele Versuche. Probier es etwas später noch einmal.";
@@ -38,6 +38,7 @@ export function authErrorText(e: unknown, step: "send" | "verify"): string {
     return SIGNUP_OFF_TEXT;
   }
   if (toApiError(e).kind === "offline" || status === 0) return OFFLINE_TEXT;
+  if (step === "password") return code === "invalid_credentials" ? "Das Passwort stimmt nicht." : "Das hat nicht geklappt. Versuch es gleich noch einmal.";
   if (step === "verify") return "Der Code stimmt nicht oder ist abgelaufen.";
   if (code === "validation_failed" || code === "email_address_invalid" || code === "email_address_not_authorized") return "Diese E-Mail-Adresse stimmt nicht.";
   return "Der Code ließ sich nicht verschicken. Versuch es später noch einmal.";

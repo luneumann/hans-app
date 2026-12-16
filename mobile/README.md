@@ -60,6 +60,16 @@ Store-Builds laufen über EAS (`eas.json`), siehe [Checkliste](../docs/store/che
 
 `.env` wird nicht eingecheckt.
 
+### Wenn sich der Schlüsselbund nicht lesen lässt
+
+Das kommt vor, wenn die App vor dem ersten Entsperren des Handys startet. `supabase-js` meldet dann nichts, deshalb liest `onUser()` in `api.supabase.ts` selbst nach: dreimal kurz hintereinander, danach erscheint die Anmeldung. Bei jeder Rückkehr in die App folgt der nächste Versuch. Die gespeicherte Sitzung bleibt dabei liegen. Geprüft in `session.test.ts`.
+
+### Prüfer-Konto
+
+Apple und Google müssen ohne Code per E-Mail hineinkommen. Steht in `EXPO_PUBLIC_REVIEW_EMAIL` eine Adresse, fragt die Anmeldung genau bei ihr nach einem Passwort und verschickt keinen Code (`src/lib/review.ts`, entschieden in `sendCode()`). Ohne die Variable gibt es den Weg nicht, in Probe und Demo auch nicht. Die Adresse steckt lesbar in der App, das Passwort steht nur im Supabase-Dashboard und in den Store-Formularen.
+
+Den Haushalt „Testwohnung“ legt `supabase/testwohnung.sql` an, mit Werten für 90 Tage im Voraus. So sehen sie ohne Zeitplan immer frisch aus. Nur für dieses Konto endet deshalb jede Abfrage von Messwerten bei jetzt (`reviewer` in `api.supabase.ts`). Die Schritte stehen in der [Checkliste](../docs/store/checkliste.md), Abschnitt 4.
+
 ## Aufs eigene iPhone
 
 Läuft danach ohne Mac weiter. Braucht rund 4 GB freien Platz, ein iPhone mit eingeschaltetem

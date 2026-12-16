@@ -18,8 +18,10 @@ export type Redeemed = { status: RedeemStatus; household_id?: string; minutes?: 
 export interface Api {
   // Anmeldung
   onUser(listener: (user: User | null) => void): () => void;
-  sendCode(email: string): Promise<void>;
+  /** password: Es ging kein Code raus, diese Adresse meldet sich mit signIn an (nur das Prüfer-Konto). */
+  sendCode(email: string): Promise<"code" | "password">;
   verifyCode(email: string, code: string): Promise<void>;
+  signIn(email: string, password: string): Promise<void>;
   signOut(): Promise<void>;
   // Lesen
   households(userId: string): Promise<Household[]>;

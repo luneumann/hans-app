@@ -79,6 +79,7 @@ Die Profile stehen in `mobile/eas.json`: `preview` baut eine APK zum direkten In
 | `EXPO_PUBLIC_SUPABASE_URL` | Adresse des Supabase-Projekts |
 | `EXPO_PUBLIC_SUPABASE_KEY` | der **öffentliche** Schlüssel, nie `service_role` oder `sb_secret_…` |
 | `EXPO_PUBLIC_SITE_URL` | Adresse des Hans-Servers, `https://…` ohne Pfad |
+| `EXPO_PUBLIC_REVIEW_EMAIL` | Adresse des Prüfer-Kontos (Abschnitt 4) |
 
 - [ ] Für den Upload zu Apple einen App-Store-Connect-API-Key bei EAS hinterlegen.
 
@@ -92,10 +93,27 @@ Im kostenlosen Expo-Tarif sind iOS-Cloud-Builds begrenzt. Lokal braucht es fastl
 
 ## 4. Prüfer-Konto
 
-- [ ] Ein eigenes Postfach nur für die Prüfer anlegen. Der Anbieter darf beim Anmelden keine zweite Bestätigung verlangen.
-- [ ] In Supabase neue Konten erlauben, siehe `mobile/README.md`.
-- [ ] Mit dem Postfach einmal bei Hans anmelden und einen Haushalt anlegen.
-- [ ] Zugangsdaten nur in App Store Connect und in der Play Console eintragen.
+Die Prüfer melden sich mit Adresse und Passwort an, ohne Code per E-Mail. Das geht nur mit dieser einen Adresse.
+
+- [ ] **Adresse aussuchen:** eine, die Luki selbst gehört, aber nicht die seines eigenen Hans-Kontos. Sie steckt lesbar in der App. Ein Postfach für die Prüfer braucht es nicht.
+- [ ] **Konto anlegen:** Supabase-Dashboard → Authentication → Users → Add user → Create new user. Adresse und ein langes, zufälliges Passwort eintragen, „Auto Confirm User“ an.
+- [ ] **Testwohnung anlegen:** Inhalt von `supabase/testwohnung.sql` in den SQL Editor kopieren, dort `PRUEFER-ADRESSE` ersetzen, ausführen. Das Ergebnis hat zwei Zeilen: Wohnzimmer und Balkon. Die Datei selbst nicht ändern. Das Skript braucht die Migrationen 1 bis 5.
+- [ ] **Variable setzen:** in `mobile/.env` die Zeile `EXPO_PUBLIC_REVIEW_EMAIL=` mit der Adresse ergänzen, dann zu EAS hochladen:
+
+```bash
+cd ~/Projects/hans-app/mobile && npx eas-cli@latest env:push production --path .env
+```
+
+- [ ] **Neu bauen.** Die Variable wirkt erst im nächsten Build:
+
+```bash
+cd ~/Projects/hans-app/mobile && npx eas-cli@latest build --platform ios --profile production --auto-submit
+```
+
+- [ ] In diesem Build einmal anmelden: Adresse eintippen, „Code senden“, dann erscheint das Passwortfeld.
+- [ ] Adresse und Passwort nur in App Store Connect und in der Play Console eintragen.
+
+**Konto weg oder Werte alt?** Prüfer probieren „Konto löschen“ aus, danach gibt es Konto und Testwohnung nicht mehr. Vor jeder weiteren Einreichung nachsehen und, falls nötig, das Konto mit derselben Adresse und demselben Passwort neu anlegen und das Skript noch einmal ausführen. Die Werte reichen 90 Tage, danach genügt das Skript allein. Einen neuen Build braucht beides nicht.
 
 ## 5. Apple
 
