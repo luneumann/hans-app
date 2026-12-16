@@ -23,7 +23,7 @@ export default function RoomScreen() {
       <History history={history} kind={room.kind} />
 
       {household?.role === "owner" && (
-        <RemoveDevice id={room.id} title="Sparrow entfernen" question={`Sparrow „${room.name}“ entfernen?`} action="Entfernen und löschen"
+        <RemoveDevice id={room.id} kind="sparrow" title="Sparrow entfernen" question={`Sparrow „${room.name}“ entfernen?`} action="Entfernen und löschen"
           text="Sein ganzer Verlauf wird gelöscht, für alle im Haushalt. Das lässt sich nicht rückgängig machen." />
       )}
     </Screen>

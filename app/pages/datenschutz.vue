@@ -2,7 +2,7 @@
   <LegalPage title="Datenschutzerklärung">
     <p>
       Hans zeigt Temperatur, Luftfeuchtigkeit und Luftdruck in deiner Wohnung. Die Werte messen kleine
-      Sensoren, die Sparrows. Hans ist ein privates Projekt für Freunde, ohne Werbung und ohne Tracking.
+      Sensoren, die Sparrows, und das E-Ink-Panel. Hans ist ein privates Projekt für Freunde, ohne Werbung und ohne Tracking.
       Diese Erklärung gilt für die App Hans für iPhone und Android, für die Sparrows, für das E-Ink-Panel und
       für diese Website.
     </p>
@@ -22,14 +22,15 @@
       draußen hängt. Dazu der Gerätezustand: wann er sich zuletzt gemeldet hat, Akkustand, WLAN-Signalstärke und
       Firmware-Version.</p>
     <p><strong>Dein E-Ink-Panel.</strong> Falls du eins hast: Geräte-ID, der Raum, in dem es steht, das gewählte
-      Layout und die Räume, die es zeigt. Dazu, wann es zuletzt ein Bild abgerufen hat, und sein Akkustand.
+      Layout und die Räume, die es zeigt. Dazu der Gerätezustand wie beim Sparrow und wann es zuletzt ein Bild abgerufen hat.
       Das Bild mit den Werten deines Haushalts erzeugt Hans' Server bei jedem Abruf neu.</p>
-    <p><strong>Messwerte.</strong> Temperatur, Luftfeuchtigkeit und Luftdruck mit Zeitpunkt, je Sparrow und
-      damit je Haushalt. Messwerte können verraten, wann jemand zu Hause ist. Deshalb sieht sie nur dein
+    <p><strong>Messwerte.</strong> Temperatur, Luftfeuchtigkeit und Luftdruck mit Zeitpunkt, je Sparrow
+      oder Panel und damit je Haushalt. Ein Panel misst keinen Luftdruck. Messwerte können verraten, wann jemand zu Hause ist. Deshalb sieht sie nur dein
       Haushalt.</p>
     <p><strong>Wetterort.</strong> Nur falls ihr für ein E-Ink-Panel einen Wetterort festlegt: der Ortsname und
-      die Koordinaten des Ortes. Du wählst ihn über eine Suche nach Ortsnamen. Den Standort deines Handys fragt
-      Hans dafür nicht ab. Was du in die Suche eintippst, schickt die App direkt an Open-Meteo. Dabei sieht
+      die Koordinaten des Ortes. Du wählst ihn über eine Suche nach Ortsnamen. Der Ort verrät
+      ungefähr, wo ihr wohnt, deshalb steht er im App Store und bei Google Play als „Ungefährer Standort“. Den
+      Standort deines Handys fragt Hans dafür nicht ab. Was du in die Suche eintippst, schickt die App direkt an Open-Meteo. Dabei sieht
       Open-Meteo auch die IP-Adresse deines Handys, aber weder dein Konto noch deinen Haushalt. Für die
       Wetteranzeige schickt später Hans' Server nur die Koordinaten des Ortes, ohne Bezug zu dir.</p>
 
@@ -76,8 +77,8 @@
 
     <h2>7. Wie lange</h2>
     <ul>
-      <li>Messwerte bleiben, solange der Sparrow zu einem Haushalt gehört. Entfernt man ihn aus dem Haushalt,
-        wird sein Verlauf gelöscht.</li>
+      <li>Messwerte bleiben, solange der Sparrow oder das Panel zu einem Haushalt gehört. Entfernt man das Gerät
+        aus dem Haushalt, wird sein Verlauf gelöscht.</li>
       <li>Layout und Räume eines Panels bleiben, bis man es aus dem Haushalt entfernt. Der Wetterort bleibt, bis
         ihr ihn ändert oder der Haushalt gelöscht wird.</li>
       <li>Löschst du dein Konto, werden deine E-Mail-Adresse und deine Mitgliedschaften gelöscht. Haushalte, in

@@ -86,7 +86,8 @@ Der Code (8 Zeichen) bleibt gleich, bis er eingelöst ist. Die App ordnet mit
 `claim_device(code, household, room)` zu, `room` ist der Ort des Panels. Danach setzt
 `set_display(device, layout, rooms)` Layout (1 oder 2) und bis zu drei Sparrows als Räume
 (`display_settings` lesen), `set_weather_place` den Wetterort, `remove_device` löst das
-Panel wieder. Hat der Haushalt einen Draußen-Sparrow und ist keiner gewählt, nimmt er in
+Panel wieder. Geräte ohne eigenen Schlüssel lehnt es ab (ab Migration 11, lesbar als
+`removable`). Hat der Haushalt einen Draußen-Sparrow und ist keiner gewählt, nimmt er in
 Layout 1 die letzte Spalte, ein dritter gewählter Innenraum entfällt dann.
 
 `image_at` ist der letzte Bildabruf, `last_seen_at` nur die letzte Meldung an `device`.

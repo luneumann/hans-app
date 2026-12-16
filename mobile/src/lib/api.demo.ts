@@ -3,6 +3,7 @@ import { ApiError, OFFLINE_TEXT } from "./errors";
 import type { Panel } from "./panel/panel";
 import { fakeSearch } from "./panel/places";
 import { mergeLatest, type Measurement, type Room } from "./readings";
+import { LOCKED_TEXT } from "./remove";
 
 /** Erfundene Wohnung zum Ausprobieren und Prüfen. Alle Werte sind gerechnet, nichts davon ist gemessen. */
 export const SCENARIOS = {
@@ -162,7 +163,12 @@ export const demoApi: Api = {
     names[id] = name;
     panels = panels.map((p) => (p.id === id ? { ...p, name } : p));
   }),
-  removeDevice: (id) => net(() => { gone.push(id); panels = panels.filter((p) => p.id !== id); }),
+  // Wie in einer echten Wohnung mit altem Bestand: Das Panel ist gesperrt, beim Balkon bleibt es unklar
+  canRemove: async (id) => { try { return await net(() => (id === "p1" ? false : id === "r3" ? null : true)); } catch { return null; } },
+  removeDevice: (id) => net(() => {
+    if (id === "p1") throw new ApiError("input", LOCKED_TEXT.display);
+    gone.push(id); panels = panels.filter((p) => p.id !== id);
+  }),
   createInvite: (household, name) => net(() => {
     const id = `i${++seq}x`;
     invites.push({ id, name, expiresAt: new Date(Date.now() + 48 * 3600_000).toISOString(), household });

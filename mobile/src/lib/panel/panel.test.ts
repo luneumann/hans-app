@@ -6,6 +6,7 @@ import type { Household } from "../api";
 import { ApiError } from "../errors";
 import { createProbe, PROBE_LOGIN, PROBE_PANEL, PROBE_TOKEN, type Fault } from "../probe";
 import { segments, series } from "../history";
+import { LOCKED_TEXT, removal, UNSURE_TEXT } from "../remove";
 import { groupRooms, indoorSummary, NEW_SPARROW, freshness, mergeLatest, PANEL_STALE_MS, silentText, SILENT_MS, STALE_MS, type Latest, type Room } from "../readings";
 import { JOIN_DEADLINE_MS } from "../setup/connect";
 import { parseInfo, parsePanelInfo, type LinkStatus, type Net, type PanelInfo, type PanelRadio } from "../setup/radio";
@@ -499,5 +500,28 @@ describe("Panels, die selbst messen", () => {
     expect((await get(demoApi.history("p1", new Date(Date.now() - 3600_000).toISOString()))).length).toBeGreaterThan(0);
     expect((await get(demoApi.rooms("h1"))).some((r) => r.id === "p1")).toBe(false);
     vi.useRealTimers();
+  });
+});
+
+describe("Entfernen sperren", () => {
+  it("gesperrt nur bei einem klaren Nein, bei Unklarheit mit Warnung", () => {
+    expect(removal(true, "sparrow")).toEqual({ locked: false, note: null });
+    expect(removal(null, "display")).toEqual({ locked: false, note: UNSURE_TEXT });
+    expect(removal(false, "sparrow")).toEqual({ locked: true, note: LOCKED_TEXT.sparrow });
+    expect(removal(false, "display").note).toMatch(/^Dieses Panel/);
+  });
+  it("Demo: das alte Panel bleibt, auch wenn jemand es am Knopf vorbei versucht", async () => {
+    vi.useFakeTimers();
+    const { demoApi } = await import("../api.demo");
+    const get = async <T,>(job: Promise<T>) => { job.catch(() => {}); await vi.advanceTimersByTimeAsync(400); return job; };
+    expect(await Promise.all(["p1", "r3", "r1"].map((id) => get(demoApi.canRemove(id))))).toEqual([false, null, true]);
+    await expect(get(demoApi.removeDevice("p1"))).rejects.toMatchObject({ kind: "input", message: LOCKED_TEXT.display });
+    expect((await get(demoApi.panels("h1"))).some((p) => p.id === "p1")).toBe(true);
+    vi.useRealTimers();
+  });
+  it("die App liest nie den Schlüssel, nur Ja oder Nein", () => {
+    const src = readFileSync(join(__dirname, "../api.supabase.ts"), "utf8");
+    expect(src).not.toMatch(/secret_hash/);
+    expect(src).toMatch(/\.select\("removable"\)/);
   });
 });

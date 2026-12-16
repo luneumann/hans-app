@@ -69,7 +69,7 @@ export default function PanelScreen() {
       {owner && panelRadio && <Button title="WLAN wechseln" kind="quiet" onPress={() => router.push({ pathname: "/panel-setup", params: { wifi: "1" } })} />}
 
       {owner && (
-        <RemoveDevice id={id} title="Panel entfernen" question={`Panel „${panel.name}“ entfernen?`} action={own ? "Entfernen und löschen" : "Entfernen"}
+        <RemoveDevice id={id} kind="display" title="Panel entfernen" question={`Panel „${panel.name}“ entfernen?`} action={own ? "Entfernen und löschen" : "Entfernen"}
           text={`${own ? "Was es selbst gemessen hat, wird gelöscht. Das lässt sich nicht rückgängig machen. " : ""}Es zeigt eure Werte noch bis zum nächsten Bild, danach einen neuen Code.`} />
       )}
     </Screen>

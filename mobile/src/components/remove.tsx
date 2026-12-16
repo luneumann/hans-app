@@ -1,19 +1,28 @@
 import { useRouter } from "expo-router";
-import { useState } from "react";
-import { Alert, View } from "react-native";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Alert, View } from "react-native";
 import { useBackend } from "@/lib/backend";
 import { errorText } from "@/lib/errors";
+import { removal, type Removable } from "@/lib/remove";
 import { useStore } from "@/lib/store";
-import { space } from "@/lib/theme";
-import { Button, ErrorText } from "./ui";
+import { color, space } from "@/lib/theme";
+import { Button, ErrorText, Text } from "./ui";
 
 /** Sparrow oder Panel aus dem Haushalt nehmen, mit Rückfrage. `text` sagt, was dabei verloren geht. */
-export function RemoveDevice({ id, title, question, text, action }: { id: string; title: string; question: string; text: string; action: string }) {
+export function RemoveDevice({ id, kind, title, question, text, action }: { id: string; kind: "sparrow" | "display"; title: string; question: string; text: string; action: string }) {
   const { api } = useBackend();
   const { refresh } = useStore();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [can, setCan] = useState<Removable | undefined>(undefined); // undefined: wird geprüft
+
+  useEffect(() => {
+    let alive = true;
+    setCan(undefined);
+    api.canRemove(id).then((x) => { if (alive) setCan(x); });
+    return () => { alive = false; };
+  }, [api, id]);
 
   async function remove() {
     setBusy(true);
@@ -27,10 +36,15 @@ export function RemoveDevice({ id, title, question, text, action }: { id: string
     }
     setBusy(false);
   }
-  const ask = () => Alert.alert(question, text, [{ text: "Abbrechen", style: "cancel" }, { text: action, style: "destructive", onPress: remove }]);
+  if (can === undefined) return <ActivityIndicator color={color.accent} accessibilityLabel="Lädt" />;
+  const { locked, note } = removal(can, kind);
+  const hint = note && <Text kind="small" tone="muted" style={{ paddingHorizontal: space.xs }}>{note}</Text>;
+  if (locked) return hint;
+  const ask = () => Alert.alert(question, note ? `${text}\n\n${note}` : text, [{ text: "Abbrechen", style: "cancel" }, { text: action, style: "destructive", onPress: remove }]);
 
   return (
     <View style={{ gap: space.m }}>
+      {hint}
       <ErrorText>{error}</ErrorText>
       <Button title={title} kind="quiet" onPress={ask} loading={busy} />
     </View>
