@@ -22,6 +22,8 @@ const problem = isSecretKey(key)
 // Sitzung im Schlüsselbund --------------------------------------------------------------------
 const SESSION = "hans.session";
 const INSTALLED = "hans.installed";
+/** Pausen vor dem zweiten und dritten Versuch, den Schlüsselbund zu lesen. */
+const RETRY_MS = [300, 1000];
 const opts = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
 const store = chunkedStore({
   get: (k) => SecureStore.getItemAsync(k, opts),
@@ -29,15 +31,29 @@ const store = chunkedStore({
   del: (k) => SecureStore.deleteItemAsync(k, opts),
 });
 // Der Schlüsselbund überlebt das Löschen der App. Nach einer Neuinstallation fängt Hans ohne Sitzung an.
-const ready = (async () => {
+// Scheitert das, beim nächsten Zugriff noch einmal: Sonst löschte erst der nächste Start, und dann eine neue Anmeldung.
+let cleaned: Promise<void> | null = null;
+const ready = () => (cleaned ??= (async () => {
   if (await AsyncStorage.getItem(INSTALLED)) return;
   await store.removeItem(SESSION);
   await AsyncStorage.setItem(INSTALLED, "1");
-})().catch(() => {});
+})().catch(() => { cleaned = null; }));
+
+// Vor dem ersten Entsperren des Handys lässt sich der Schlüsselbund nicht lesen. supabase-js meldet
+// dann gar nichts, auch kein INITIAL_SESSION. Wer auf die Anmeldung wartet, erfährt es deshalb hier.
+const unreadable = new Set<() => void>();
 const storage = {
-  getItem: async (k: string) => { await ready; return store.getItem(k); },
-  setItem: async (k: string, v: string) => { await ready; return store.setItem(k, v); },
-  removeItem: async (k: string) => { await ready; return store.removeItem(k); },
+  getItem: async (k: string) => {
+    await ready();
+    try {
+      return await store.getItem(k);
+    } catch (e) {
+      unreadable.forEach((l) => l());
+      throw e;
+    }
+  },
+  setItem: async (k: string, v: string) => { await ready(); return store.setItem(k, v); },
+  removeItem: async (k: string) => { await ready(); return store.removeItem(k); },
 };
 
 /** Ohne Grenze hinge eine Anfrage im schlechten Netz ewig. */
@@ -56,13 +72,15 @@ const supabase = createClient(problem ? "https://invalid.local" : url, problem ?
 
 // Sitzung nur im Vordergrund auffrischen
 AppState.addEventListener("change", (s) => {
-  if (s === "active") supabase.auth.startAutoRefresh();
-  else supabase.auth.stopAutoRefresh();
+  const done = s === "active" ? supabase.auth.startAutoRefresh() : supabase.auth.stopAutoRefresh();
+  done.catch(() => {}); // Schlüsselbund gesperrt, beim nächsten Mal wieder
 });
 
+/** Wirft, wenn sich der Schlüsselbund nicht lesen lässt. Das heißt nicht, dass niemand angemeldet ist. */
 async function storedUser(): Promise<User | null> {
+  const text = await storage.getItem(SESSION);
   try {
-    const u = JSON.parse((await storage.getItem(SESSION)) ?? "null")?.user;
+    const u = JSON.parse(text ?? "null")?.user;
     return u?.id ? { id: u.id, email: u.email ?? "" } : null;
   } catch {
     return null;
@@ -110,17 +128,48 @@ async function latest(deviceId: string): Promise<Latest | null> {
 
 export const supabaseApi: Api = {
   onUser(tell) {
-    const listener = (u: User | null) => { reviewer = isReviewer(u?.email); tell(u); };
+    let state: "unknown" | "reading" | "known" = "unknown";
+    let busy = false, shown = false, alive = true;
+    const listener = (u: User | null) => { state = "known"; reviewer = isReviewer(u?.email); tell(u); };
     listeners.add(listener);
+
+    // Liest die Sitzung selbst nach. Klappt es nicht, erscheint die Anmeldung, damit die App nicht beim
+    // Startbild hängt. Die Sitzung bleibt liegen, und bei jeder Rückkehr in die App geht es von vorn los.
+    const read = async () => {
+      // Im Hintergrund sieht niemand zu, dort ist das Handy vielleicht noch gesperrt
+      if (busy || AppState.currentState === "background") return;
+      busy = true;
+      for (const pause of [0, ...RETRY_MS]) {
+        if (pause) await new Promise((r) => setTimeout(r, pause));
+        const u = await storedUser().catch(() => undefined);
+        if (!alive || state !== "reading") break; // inzwischen neu angemeldet
+        if (u !== undefined) listener(u);
+      }
+      busy = false;
+      if (alive && state === "reading" && !shown) {
+        shown = true;
+        tell(null);
+      }
+    };
+    const start = () => {
+      if (state !== "unknown") return;
+      state = "reading";
+      read();
+    };
+    unreadable.add(start);
+    const active = AppState.addEventListener("change", (s) => { if (s === "active" && state === "reading") read(); });
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (session) listener({ id: session.user.id, email: session.user.email ?? "" });
       // Ohne Netz lässt sich eine abgelaufene Sitzung nicht auffrischen. Sie gilt trotzdem weiter,
       // solange sie im Schlüsselbund liegt: abgemeldet wird nur ausdrücklich.
-      else if (event === "INITIAL_SESSION") storedUser().then(listener);
+      else if (event === "INITIAL_SESSION") start();
       else if (event === "SIGNED_OUT") listener(null);
     });
     return () => {
+      alive = false;
       listeners.delete(listener);
+      unreadable.delete(start);
+      active.remove();
       data.subscription.unsubscribe();
     };
   },

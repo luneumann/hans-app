@@ -10,12 +10,12 @@ const REVIEW = "pruefer@example.com";
 const auth = {
   signInWithOtp: vi.fn(async () => ({ error: null })),
   signInWithPassword: vi.fn(async (): Promise<{ error: unknown }> => ({ error: null })),
-  onAuthStateChange: vi.fn(), startAutoRefresh: vi.fn(), stopAutoRefresh: vi.fn(),
+  onAuthStateChange: vi.fn(), startAutoRefresh: vi.fn(async () => {}), stopAutoRefresh: vi.fn(async () => {}),
 };
 let filters: string[] = [];
 
 vi.mock("react-native-url-polyfill/auto", () => ({}));
-vi.mock("react-native", () => ({ AppState: { addEventListener: () => {} } }));
+vi.mock("react-native", () => ({ AppState: { currentState: "active", addEventListener: () => ({ remove() {} }) } }));
 vi.mock("@react-native-async-storage/async-storage", () => ({ default: { getItem: async () => "1", setItem: async () => {} } }));
 vi.mock("expo-secure-store", () => ({ WHEN_UNLOCKED_THIS_DEVICE_ONLY: 1, getItemAsync: async () => null, setItemAsync: async () => {}, deleteItemAsync: async () => {} }));
 vi.mock("@supabase/supabase-js", () => ({

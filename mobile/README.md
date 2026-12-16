@@ -60,6 +60,10 @@ Store-Builds laufen über EAS (`eas.json`), siehe [Checkliste](../docs/store/che
 
 `.env` wird nicht eingecheckt.
 
+### Wenn sich der Schlüsselbund nicht lesen lässt
+
+Das kommt vor, wenn die App vor dem ersten Entsperren des Handys startet. `supabase-js` meldet dann nichts, deshalb liest `onUser()` in `api.supabase.ts` selbst nach: dreimal kurz hintereinander, danach erscheint die Anmeldung. Bei jeder Rückkehr in die App folgt der nächste Versuch. Die gespeicherte Sitzung bleibt dabei liegen. Geprüft in `session.test.ts`.
+
 ### Prüfer-Konto
 
 Apple und Google müssen ohne Code per E-Mail hineinkommen. Steht in `EXPO_PUBLIC_REVIEW_EMAIL` eine Adresse, fragt die Anmeldung genau bei ihr nach einem Passwort und verschickt keinen Code (`src/lib/review.ts`, entschieden in `sendCode()`). Ohne die Variable gibt es den Weg nicht, in Probe und Demo auch nicht. Die Adresse steckt lesbar in der App, das Passwort steht nur im Supabase-Dashboard und in den Store-Formularen.
