@@ -46,7 +46,7 @@ Teile, Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md).
 5. **Einrichtung per Ladekabel statt RESET und BOOT** (Luki, 16. Dezember: „Ja, per Ladekabel“).
    Offen ist nur, ob dafür zwei Widerstände dazukommen, erst danach bauen. RESET und BOOT bleiben
    als Notweg. Empfehlung: Ladekabel einstecken öffnet sie, wenn noch kein WLAN gespeichert oder das
-   gespeicherte nicht erreichbar ist. Dazu Pin 5V → 10 kΩ → D2 (GPIO4) → 20 kΩ → GND: weckt sofort
+   gespeicherte nicht erreichbar ist. Dazu Pin 5V → 5,1 kΩ → D2 (GPIO4) → 10 kΩ → GND (Werte von Hardware): weckt sofort
    aus dem Tiefschlaf und meldet auch „lädt“ (Punkt 4). Nicht 220 kΩ: ESP-IDF schaltet beim Wecken
    auf HIGH einen internen Pulldown von rund 45 kΩ zu
    (`CONFIG_ESP_SLEEP_GPIO_ENABLE_INTERNAL_RESISTORS`, fest in der Arduino-Bibliothek), an D2 blieben
