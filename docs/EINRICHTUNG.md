@@ -32,7 +32,7 @@ Gebaut wird auf einem Mac mit Homebrew.
 ## Konten (alle bei Luki)
 
 GitHub (Code), Vercel (Server, Projekt `hans-app`), Supabase (Daten und Anmeldung), Resend
-(Mailversand, laut [Checkliste](store/checkliste.md) noch zu prüfen), Apple Developer, Google
+(Mailversand, in Supabase eingetragen), Apple Developer, Google
 Play. Ohne Schlüssel genutzt wird Open-Meteo (Wetter und Ortssuche).
 
 ## Was nicht im Repo liegt
