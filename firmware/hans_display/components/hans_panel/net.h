@@ -32,8 +32,8 @@ struct Buffer {  // im PSRAM
   size_t capacity_ = 0;
 };
 
-// HTTP-Status oder -1 ohne vollständige Antwort
-int fetchImage(const std::string& secret, int batteryPct, Buffer& out);
+// HTTP-Status oder -1 ohne vollständige Antwort. sleepS: Schlafzeit vom Server, siehe core::parseSleep
+int fetchImage(const std::string& secret, int batteryPct, Buffer& out, uint32_t& sleepS);
 int postReport(const std::string& secret, const std::string& body, std::string& reply);
 // Genau size Bytes oder false. Bricht ab, sobald millis() deadlineMs erreicht.
 bool download(const std::string& url, uint32_t size, uint32_t deadlineMs,

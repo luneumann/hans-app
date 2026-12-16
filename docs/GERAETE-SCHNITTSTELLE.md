@@ -75,6 +75,13 @@ unter [panel/](panel/), neu erzeugt mit `npm run panel:vorschau`.
 | 401 | Schlüssel fehlt oder hat das falsche Format |
 | 503 | zu viele neue Panels auf einmal, später erneut |
 
+Beim Bild eines Haushalts nennt die Kopfzeile `x-hans-sleep`, wie viele Sekunden das Panel danach
+schlafen soll: 900, von 0 bis 6 Uhr (Europe/Berlin) bis zur nächsten vollen Stunde, knapp davor bis
+zur übernächsten. Nachts dauern Änderungen aus der App ohne Tastendruck also bis zu gut einer
+Stunde. Die Zeiten stehen in `server/utils/epaper/sleep.ts` und lassen sich ohne neue Firmware
+ändern. Das Panel nimmt nur ganze Zahlen von 900 bis 7200 an, sonst und ohne Kopfzeile gelten 900.
+Beim Code-Bildschirm fehlt sie. Nach Fehlern entscheidet das Panel selbst.
+
 Der Code (8 Zeichen) bleibt gleich, bis er eingelöst ist. Die App ordnet mit
 `claim_device(code, household, room)` zu, `room` ist der Ort des Panels. Danach setzt
 `set_display(device, layout, rooms)` Layout (1 oder 2) und bis zu drei Sparrows als Räume

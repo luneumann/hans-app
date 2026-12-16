@@ -168,7 +168,21 @@ void Session::pressed(uint32_t now) {
 }
 
 bool showNoConnection(uint16_t failures) { return failures >= FAILURES_UNTIL_NOTICE; }
-uint32_t sleepSeconds(uint16_t failures) { return showNoConnection(failures) ? 3600 : 900; }
+
+uint32_t parseSleep(const char* value) {
+  uint32_t s = 0;
+  size_t n = 0;
+  for (; value && value[n]; n++) {
+    if (n >= 4 || value[n] < '0' || value[n] > '9') return SLEEP_MIN_S;
+    s = s * 10 + (value[n] - '0');
+  }
+  return s >= SLEEP_MIN_S && s <= SLEEP_MAX_S ? s : SLEEP_MIN_S;
+}
+
+uint32_t sleepSeconds(uint16_t failures, uint32_t serverS, uint32_t sinceS) {
+  if (failures) return showNoConnection(failures) ? 3600 : SLEEP_MIN_S;
+  return serverS > sinceS + SLEEP_MIN_S ? serverS - sinceS : SLEEP_MIN_S;
+}
 
 const char* phaseName(Phase p) {
   static const char* const names[] = {"waiting",  "connecting", "wrong_password", "network_not_found", "wifi_failed",

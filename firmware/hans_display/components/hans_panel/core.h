@@ -147,7 +147,13 @@ class Session {
 // ── Ohne Server ────────────────────────────────────────────────────────────
 constexpr uint16_t FAILURES_UNTIL_NOTICE = 4;
 bool showNoConnection(uint16_t failures);
-uint32_t sleepSeconds(uint16_t failures);
+// Wunsch des Servers aus der Kopfzeile x-hans-sleep. Nur ganze Zahlen von 15 Minuten bis
+// 2 Stunden gelten, sonst (auch ohne Kopfzeile) 15 Minuten.
+constexpr uint32_t SLEEP_MIN_S = 900, SLEEP_MAX_S = 7200;
+uint32_t parseSleep(const char* value);
+// Nach Fehlern zählt der Server nicht. sinceS: Zeit seit dem Bild, nachts soll der Schlaf zu der
+// vom Server gemeinten Uhrzeit enden und nicht um Zeichnen und Nachfragen später.
+uint32_t sleepSeconds(uint16_t failures, uint32_t serverS, uint32_t sinceS);
 
 // ── Einrichtung ────────────────────────────────────────────────────────────
 // Zustände für hans-status, Namen wie im Protokoll (docs/PANEL-EINRICHTUNG.md)

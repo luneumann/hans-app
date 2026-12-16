@@ -175,7 +175,18 @@ void test_session_removed() {  // aus dem Haushalt entfernt, während es wach is
 }
 void test_no_connection() {
   NO(showNoConnection(3)); YES(showNoConnection(4));
-  EQ_(900, sleepSeconds(0)); EQ_(900, sleepSeconds(3)); EQ_(3600, sleepSeconds(4));
+  // Nach Fehlern zählt der Wunsch des Servers nicht
+  EQ_(900, sleepSeconds(1, 3600, 0)); EQ_(900, sleepSeconds(3, 7200, 0)); EQ_(3600, sleepSeconds(4, 900, 0));
+}
+void test_sleep_from_server() {
+  EQ_(900, parseSleep("900")); EQ_(3300, parseSleep("3300")); EQ_(7200, parseSleep("7200"));
+  for (const char* v : {(const char*)nullptr, "", "0", "899", "7201", "-900", "+900", " 900", "900 ", "3600.5", "1e3", "0x384", "abc", "99999", "4294968196"})
+    EQ_(900, parseSleep(v));
+  // Nachts zieht das Panel die Zeit seit dem Bild ab: um 5:00:00 geholt, 40 s gezeichnet, um 6:00 wach
+  EQ_(3560, sleepSeconds(0, 3600, 40));
+  EQ_(900, sleepSeconds(0, 900, 40));     // am Tag wie bisher
+  EQ_(900, sleepSeconds(0, 920, 40));
+  EQ_(900, sleepSeconds(0, 3600, 5000));  // lange wach geblieben
 }
 
 // ── Einrichtung, wie beim Sparrow
@@ -254,6 +265,7 @@ int main() {
   RUN(test_session_unattended);
   RUN(test_session_removed);
   RUN(test_no_connection);
+  RUN(test_sleep_from_server);
   RUN(test_phase_names);
   RUN(test_setup_success);
   RUN(test_setup_rejected_then_again);

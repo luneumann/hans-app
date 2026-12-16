@@ -59,6 +59,7 @@ class HansPanel : public Component {
   int report(const std::string& secret);
   bool refresh(const std::string& secret, bool attended);
   void maybeUpdate();
+  uint32_t nextSleep() const;
   // Auftrag an die Hauptschleife. Wartet, bis er fertig ist, wenn wait gesetzt ist.
   void paint(Screen what, const hans::Buffer* png = nullptr, uint32_t print = 0, bool wait = true);
   bool waitForPaint(uint32_t ms);
@@ -107,6 +108,7 @@ class HansPanel : public Component {
   core::OtaMemory ota_;
   core::ServerReply reply_;
   uint32_t replyAt_{0}, reportAt_{0};
+  uint32_t serverSleepS_{core::SLEEP_MIN_S}, imageAt_{0};
 };
 
 }  // namespace esphome::hans_panel

@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cstring>
+#include <strings.h>
 #include <memory>
 #include <new>
 
@@ -42,6 +43,8 @@ using Sink = std::function<bool(const uint8_t*, size_t)>;
 
 struct Client {
   esp_http_client_handle_t h;
+  uint32_t sleepS = core::SLEEP_MIN_S;  // aus der Kopfzeile x-hans-sleep
+
   Client(const std::string& url, esp_http_client_method_t method) {
     esp_http_client_config_t c = {};
     c.url = url.c_str();
@@ -52,6 +55,12 @@ struct Client {
     c.max_authorization_retries = -1;             // 401 ist eine Antwort, kein Anlass für einen zweiten Versuch
     c.buffer_size = 2048;
     c.buffer_size_tx = 2560;  // die Download-Adresse steht in einer Zeile, core::safeUrl erlaubt 2000 Zeichen
+    c.user_data = this;
+    c.event_handler = [](esp_http_client_event_t* e) -> esp_err_t {
+      if (e->event_id == HTTP_EVENT_ON_HEADER && !strcasecmp(e->header_key, "x-hans-sleep"))
+        ((Client*)e->user_data)->sleepS = core::parseSleep(e->header_value);
+      return ESP_OK;
+    };
     h = esp_http_client_init(&c);
   }
   ~Client() { if (h) esp_http_client_cleanup(h); }
@@ -173,12 +182,14 @@ void Buffer::clear() {
   size = capacity_ = 0;
 }
 
-int fetchImage(const std::string& secret, int batteryPct, Buffer& out) {
+int fetchImage(const std::string& secret, int batteryPct, Buffer& out, uint32_t& sleepS) {
   out.clear();
   Client c(core::imageUrl(imageServer, secret, batteryPct), HTTP_METHOD_GET);
-  return c.run("", esphome::millis() + 40000, [&](const uint8_t* d, size_t n) {
+  int code = c.run("", esphome::millis() + 40000, [&](const uint8_t* d, size_t n) {
     return out.size + n <= MAX_IMAGE && out.append(d, n);
   });
+  sleepS = c.sleepS;
+  return code;
 }
 
 int postReport(const std::string& secret, const std::string& body, std::string& reply) {
