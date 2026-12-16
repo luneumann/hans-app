@@ -234,21 +234,46 @@ stehen nur die alten Sparrows und, solange es nicht umgestellt ist, das bisherig
 Die Sperre gilt nur für „Entfernen“. Tritt der Letzte aus dem Haushalt aus oder löscht sein Konto,
 verlieren auch diese Geräte Haushalt und Verlauf.
 
-## 14. Alten Sparrow nach dem Umstieg löschen
+## 14. Alten Sparrow umstellen, Verlauf mitnehmen
 
-Mit neuer Firmware kommt ein alter Sparrow als neues Gerät in die App. Sein alter Eintrag bleibt als
-stiller Raum stehen und lässt sich dort nicht entfernen. Der Verlauf zieht nicht um (Luki,
-16. Dezember). Erst wenn der neue Sparrow Werte liefert, hier löschen. Raumname anpassen:
+Der neue Sparrow ist ein eigenes Board und kommt als neues Gerät in die App. Der alte Eintrag bleibt
+daneben stehen und lässt sich dort nicht entfernen. Hier wandert sein Verlauf zum neuen Sparrow,
+danach verschwindet er (Luki, 16. Dezember).
+
+**Einmal vorbereiten.** Braucht Schritt 11, Schritt 7 darf offen bleiben.
+`20261216001200_alten_sparrow_uebernehmen.sql` einspielen. Das ändert noch keine Daten. Ein zweites
+Mal ausgeführt, bricht die Datei mit „Migration 12 ist schon eingespielt“ ab. Dann prüfen:
 
 ```sql
-delete from hans.household_devices
- where kind = 'sparrow' and secret_hash is null and room_name = 'Balkon'
-returning room_name;
+select to_regprocedure('hans.takeover_legacy_sparrow(text)') is not null as da,
+       has_function_privilege('anon', 'hans.takeover_legacy_sparrow(text)', 'execute')
+         or has_function_privilege('authenticated', 'hans.takeover_legacy_sparrow(text)', 'execute') as offen,
+       (select string_agg(d.room_name, ', ' order by d.room_name)
+          from hans.legacy_sparrows l join hans.household_devices d on d.id = l.device_id
+         where d.kind = 'sparrow') as alte_sparrows;
 ```
 
-Richtig ist genau eine Zeile mit dem Raum. **Nicht umkehrbar**, der alte Verlauf in der App ist
-damit weg. Neue Sparrows und das Panel trifft der Befehl nie, auch nicht bei gleichem Namen. Einen
-alten Sparrow, der noch mit alter Firmware läuft, nicht löschen: Seine Werte kämen nicht mehr an.
+Richtig ist `da` = true und `offen` = false. Unter `alte_sparrows` stehen die noch nicht umgestellten.
+
+**Je Sparrow:**
+
+1. Neuen Sparrow in der App einrichten, im selben Haushalt und mit **demselben Raumnamen** wie der
+   alte. Gibt es einen Raumnamen doppelt, vorher in der App ändern.
+2. Alten Sparrow ausstecken und 30 Minuten warten. Der neue muss in der Zeit Werte liefern.
+3. Im SQL Editor ausführen, Raumname anpassen:
+
+```sql
+select hans.takeover_legacy_sparrow('Balkon');
+```
+
+Richtig ist z. B. `ok: Balkon hat den alten Verlauf, 8640 Messungen und 0 Stundenwerte`. Kommt eine
+Fehlermeldung, hat sich nichts geändert, sie nennt den Grund.
+
+- **Nicht umkehrbar.** Den alten Sparrow danach nicht wieder einstecken: Seine Werte kämen nicht mehr
+  in der App an.
+- Liefen beide nebeneinander, gilt für diese Zeit der neue. Alte Werte füllen nur seine Lücken.
+- Zeigt ein Panel den alten Raum, zeigt es danach den neuen in derselben Spalte.
+- Ob der Raum draußen ist, bestimmt die Angabe beim neuen Sparrow.
 
 ## Rückweg
 
