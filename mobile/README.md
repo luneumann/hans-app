@@ -131,7 +131,7 @@ Protokoll: `docs/PANEL-EINRICHTUNG.md`, dasselbe wie beim Sparrow bis auf `hans-
 - **`paired: true`** in `hans-info`: Nach dem WLAN ist Schluss. Der Wert kann veraltet sein, deshalb führt „Es zeigt einen Code“ trotzdem zur Eingabe.
 - **Abbruch:** Nach dem Code heißt der Raum erst „Neues Panel“. Daran erkennt die App unter Haushalt, dass noch etwas fehlt, und macht dort weiter (`/panel-setup?resume=<id>`).
 - **WLAN wechseln:** auf der Seite des Panels (`/panel-setup?wifi=1`). Grüne Taste 5 Sekunden halten, dann derselbe Weg ohne Code.
-- **Nach dem Speichern** holt das Panel das neue Bild bei einem Tastendruck, sonst nach bis zu 15 Minuten (Text: `NEXT_IMAGE`).
+- **Nach dem Speichern** holt das Panel das neue Bild bei einem Tastendruck, sonst nach bis zu 15 Minuten, von 0 bis 6 Uhr bis zu einer Stunde (Text: `NEXT_IMAGE`).
 - Die Ortssuche fragt Open-Meteo direkt, ohne Schlüssel. Gespeichert wird nur der Ortsname ohne Region, weil er so auf dem Panel steht.
 
 ### Wo was liegt
@@ -160,11 +160,17 @@ Die Vorschaubilder erzeugt `npm run panel:vorschau` im Hauptordner.
 - Der Server rechnet das Wetter in deutscher Zeit, Wetterorte in anderen Zeitzonen werden ungenau.
 - Der Text der Bluetooth-Abfrage auf dem iPhone nennt das Panel erst nach dem nächsten nativen Build (`app.json`).
 
+### Eigene Messwerte
+
+Ein Panel misst selbst Temperatur und Feuchte, aber keinen Luftdruck. Aktuelle Werte und Verlauf stehen auf seiner Seite, mit denselben Bausteinen wie beim Raum (`src/components/measured.tsx`). In der Übersicht erscheint es mit dem Zusatz „Panel“ und zählt bei Hans' Satz „Drinnen ist es …“ mit. Hat es nie gemessen, fehlt beides.
+
+`api.rooms()` liefert weiter nur Sparrows. Die messenden Panels hält `store.tsx` getrennt in `panels`, damit sie nie in die Raumwahl für Layout 1 geraten: Dort nimmt der Server nur Sparrows.
+
 Entfernen: einen Sparrow unten auf seiner Raumseite, ein Panel unten auf seiner Seite. Beides löscht den Verlauf.
 
 ## Wie die App sich verhält
 
-- Werte ab 20 Minuten gelten als veraltet, Räume ohne Werte seit 24 Stunden werden eingeklappt.
+- Werte ab 20 Minuten gelten als veraltet, beim Panel erst ab 75 (`PANEL_STALE_MS`): Es misst nur beim Aufwachen, nachts etwa stündlich. Dieselbe Grenze gilt für Lücken in seinem 24-Stunden-Verlauf. Räume ohne Werte seit 24 Stunden werden eingeklappt.
 - Sie lädt beim Öffnen, jede Minute und beim Herunterziehen neu. Ohne Netz bleibt der letzte Stand sichtbar.
 - Die Sitzung liegt im Schlüsselbund des iPhones, auf Android verschlüsselt im Keystore. Beim Abmelden verschwindet auch der gespeicherte Stand.
 - Einladungen gehen als Link. Macht ein Messenger ihn nicht antippbar, fügt man die ganze Nachricht in der App ein.

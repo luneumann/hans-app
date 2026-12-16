@@ -3,12 +3,13 @@ import { AppState } from "react-native";
 import type { Household, User } from "./api";
 import { useBackend } from "./backend";
 import { toApiError, type ApiError } from "./errors";
+import { measuringPanels } from "./panel/panel";
 import type { Room } from "./readings";
 
 const CACHE = "hans.cache";
 const EVERY = 60_000;
 
-type Saved = { userId: string; selected: string | null; households: Household[] | null; rooms: Record<string, Room[]> };
+type Saved = { userId: string; selected: string | null; households: Household[] | null; rooms: Record<string, Room[]>; panels?: Record<string, Room[]> };
 const empty = (userId: string): Saved => ({ userId, selected: null, households: null, rooms: {} });
 
 type Store = {
@@ -16,7 +17,10 @@ type Store = {
   user: User | null | undefined;
   households: Household[] | null;
   household: Household | null;
+  /** Nur Sparrows */
   rooms: Room[] | null;
+  /** Panels, die selbst messen. Getrennt, damit sie nie in die Raumwahl geraten. */
+  panels: Room[];
   error: ApiError | null;
   /** Uhr für „vor 5 Min.“, tickt mit */
   now: number;
@@ -55,12 +59,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (!ok()) return;
       const selected = households.some((h) => h.id === savedRef.current!.selected) ? savedRef.current!.selected : households[0]?.id ?? null;
       // Werte von Haushalten, zu denen man nicht mehr gehört, sofort vergessen
-      const rooms = Object.fromEntries(Object.entries(savedRef.current!.rooms).filter(([id]) => households.some((h) => h.id === id)));
-      put({ ...savedRef.current!, households, selected, rooms });
+      const mine = <T,>(all: Record<string, T>) => Object.fromEntries(Object.entries(all).filter(([id]) => households.some((h) => h.id === id)));
+      put({ ...savedRef.current!, households, selected, rooms: mine(savedRef.current!.rooms), panels: mine(savedRef.current!.panels ?? {}) });
       if (selected) {
-        const list = await api.rooms(selected);
+        // Scheitern nur die Panels, bleiben die Räume trotzdem aktuell. Den Fehler zeigt die Seite „Haushalt“
+        const [list, panels] = await Promise.all([api.rooms(selected), api.panels(selected).catch(() => null)]);
         if (!ok()) return;
-        put({ ...savedRef.current!, rooms: { ...savedRef.current!.rooms, [selected]: list } });
+        const s = savedRef.current!;
+        put({ ...s, rooms: { ...s.rooms, [selected]: list }, panels: panels ? { ...s.panels, [selected]: measuringPanels(panels) } : s.panels });
       }
       setError(null);
     } catch (e) {
@@ -112,7 +118,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Store>(() => {
     const households = saved?.households ?? null;
     const household = households?.find((h) => h.id === saved?.selected) ?? null;
-    return { user, households, household, rooms: household ? saved?.rooms[household.id] ?? null : null, error, now, refresh, select };
+    return { user, households, household, rooms: household ? saved?.rooms[household.id] ?? null : null, panels: (household && saved?.panels?.[household.id]) ?? [], error, now, refresh, select };
   }, [user, saved, error, now, refresh, select]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

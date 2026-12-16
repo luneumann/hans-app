@@ -16,7 +16,7 @@ export const LAYOUTS: Record<Layout, { name: string; text: string; image: number
   2: { name: "Ganze Wohnung", text: "Durchschnitt drinnen mit Verlauf. Von 21 bis 10 Uhr mit Wetter.", image: require("../../assets/panel/layout-2.png") },
 };
 
-export const NEXT_IMAGE = "Drück kurz eine Taste am Panel, dann holt es das neue Bild. Sonst dauert es bis zu 15 Minuten.";
+export const NEXT_IMAGE = "Drück kurz eine Taste am Panel, dann holt es das neue Bild. Sonst dauert es bis zu 15 Minuten, nachts bis zu einer Stunde.";
 
 type Loaded = { home: string; panels: Panel[]; place: string | null };
 /** Panels und Wetterort des Haushalts, neu geladen bei jedem Öffnen der Seite. */

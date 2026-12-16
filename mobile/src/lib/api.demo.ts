@@ -55,7 +55,7 @@ export function setScenario(s: Scenario) {
   places = { h1: "Musterstadt" };
   panels = s === "neu" || s === "login" || s === "leer" ? [] : [{
     household: "h1", id: "p1", name: "Flur", pairedAt: "2026-01-01T00:00:00Z", imageAt: new Date(Date.now() - 6 * MIN).toISOString(),
-    battery: 87, layout: 1, rooms: ["r1", "r2"], measured: false,
+    battery: 87, layout: 1, rooms: ["r1", "r2"], latest: null,
   }];
   emit();
 }
@@ -84,6 +84,10 @@ function allSpecs(household: string): Spec[] {
     { id: "r4", name: "Flur", outdoor: false, t: 20, swing: 1, h: 50, ageMin: 110 * 24 * 60 },
   ];
 }
+
+/** Das Panel im Flur misst selbst, ohne Luftdruck. */
+const panelSpec = (): Spec => ({ id: "p1", name: "Flur", outdoor: false, t: 20.6, swing: 0.8, h: 49, ageMin: scenario === "veraltet" ? 95 : scenario === "still" ? 3 * 24 * 60 : 6 });
+const panelValue = (t: number): Measurement => ({ ...measure(panelSpec(), t), pressure: null });
 
 function measure(s: Spec, t: number): Measurement {
   const day = Math.sin(((t / 3600_000 - 9) / 24) * 2 * Math.PI);
@@ -117,18 +121,18 @@ export const demoApi: Api = {
     return { id: s.id, kind: "sparrow", name: names[s.id] ?? s.name, outdoor: s.outdoor, pairedAt: "2026-01-01T00:00:00Z", latest: mergeLatest([last]) };
   })),
   history: (id, since) => net(() => {
-    const s = [...specs("h1"), ...specs("h2")].find((x) => x.id === id);
+    const s = [...specs("h1"), ...specs("h2"), panelSpec()].find((x) => x.id === id);
     if (!s) return [];
     const out: Measurement[] = [];
     const end = Date.now() - s.ageMin * MIN;
     for (let t = Date.parse(since); t <= end; t += 5 * MIN) {
       const ago = (Date.now() - t) / 3600_000;
       if (ago > 9 && ago < 11) continue; // Lücke im Verlauf
-      out.push(measure(s, t));
+      out.push(id === "p1" ? panelValue(t) : measure(s, t));
     }
     return out;
   }),
-  panels: (h) => net(() => panels.filter((p) => p.household === h).map((p) => ({ ...p }))),
+  panels: (h) => net(() => panels.filter((p) => p.household === h).map((p) => ({ ...p, latest: p.id === "p1" ? mergeLatest([panelValue(Date.now() - panelSpec().ageMin * MIN)]) : null }))),
   weatherPlace: (h) => net(() => places[h] ?? null),
   searchPlaces: (text) => net(() => fakeSearch(text)),
   members: (h) => net(() => members[h] ?? []),
@@ -149,7 +153,7 @@ export const demoApi: Api = {
   claimPanel: (household, code, name) => net(() => {
     if (!code.startsWith("K7MX")) return { status: "unknown" as const };
     const id = `p${++seq}x`;
-    panels.push({ household, id, name, pairedAt: new Date().toISOString(), imageAt: new Date().toISOString(), battery: 87, layout: 1, rooms: [], measured: false });
+    panels.push({ household, id, name, pairedAt: new Date().toISOString(), imageAt: new Date().toISOString(), battery: 87, layout: 1, rooms: [], latest: null });
     return { status: "ok" as const, id };
   }),
   setPanel: (id, layout, rooms) => net(() => { panels = panels.map((p) => (p.id === id ? { ...p, layout, rooms } : p)); }),

@@ -20,8 +20,10 @@ const MIN = 60_000;
 const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;
 
-/** Ab hier gilt ein Wert als veraltet (vier ausgefallene Messungen). */
+/** Ab hier gilt der Wert eines Sparrows als veraltet (vier ausgefallene Messungen). */
 export const STALE_MS = 20 * MIN;
+/** Ein Panel misst nur beim Aufwachen: alle 15 Minuten, von 0 bis 6 Uhr etwa stündlich. */
+export const PANEL_STALE_MS = 75 * MIN;
 /** Ab hier gilt ein Raum als still und rutscht in den eingeklappten Bereich. */
 export const SILENT_MS = DAY;
 
@@ -50,7 +52,7 @@ export function freshness(room: Room, now: number): Freshness {
     return room.pairedAt && now - Date.parse(room.pairedAt) < SILENT_MS ? "waiting" : "silent";
   }
   const age = now - Date.parse(room.latest.at);
-  return age < STALE_MS ? "fresh" : age < SILENT_MS ? "stale" : "silent";
+  return age < (room.kind === "display" ? PANEL_STALE_MS : STALE_MS) ? "fresh" : age < SILENT_MS ? "stale" : "silent";
 }
 
 /** Trennt fertige Räume von angefangenen. */
@@ -70,6 +72,13 @@ export function groupRooms(rooms: Room[], now: number): Grouped {
     outdoor: shown.filter((r) => r.outdoor),
     silent: active.length ? sorted.filter((r) => freshness(r, now) === "silent") : [],
   };
+}
+
+/** Zeile über den eingeklappten. Ein Panel ist kein Raum und heißt auch nicht so. */
+export function silentText(silent: Room[]): string {
+  const panels = silent.filter((r) => r.kind === "display").length, rooms = silent.length - panels;
+  const parts = [rooms && (rooms === 1 ? "1 Raum" : `${rooms} Räume`), panels && (panels === 1 ? "1 Panel" : `${panels} Panels`)];
+  return `${parts.filter(Boolean).join(" und ")} still`;
 }
 
 /** Hans' Gesicht und Satz: nur aus aktuellen Werten drinnen. */

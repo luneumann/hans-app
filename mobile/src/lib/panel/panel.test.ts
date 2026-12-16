@@ -5,12 +5,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Household } from "../api";
 import { ApiError } from "../errors";
 import { createProbe, PROBE_LOGIN, PROBE_PANEL, PROBE_TOKEN, type Fault } from "../probe";
-import { NEW_SPARROW, type Room } from "../readings";
+import { segments, series } from "../history";
+import { groupRooms, indoorSummary, NEW_SPARROW, freshness, mergeLatest, PANEL_STALE_MS, silentText, SILENT_MS, STALE_MS, type Latest, type Room } from "../readings";
 import { JOIN_DEADLINE_MS } from "../setup/connect";
 import { parseInfo, parsePanelInfo, type LinkStatus, type Net, type PanelInfo, type PanelRadio } from "../setup/radio";
 import { PanelFlow, type PanelStep } from "./flow";
 import { searchPlaces } from "./openMeteo";
-import { claimText, cleanCode, codeReady, formatCode, mayEdit, misread, NEW_PANEL, roomOptions, roomsMissing, shownRooms, toggleRoom } from "./panel";
+import { asRoom, claimText, cleanCode, codeReady, formatCode, mayEdit, measuringPanels, misread, NEW_PANEL, roomOptions, roomsMissing, shownRooms, toggleRoom, type Panel } from "./panel";
 import { FAKE_PLACES, parsePlaces, PlaceSearch, TYPING_MS, type Place } from "./places";
 
 const repo = (path: string) => readFileSync(join(__dirname, "../../../..", path), "utf8");
@@ -435,5 +436,68 @@ describe("Rechte und Entfernen", () => {
     await api.removeDevice("Bad");
     expect(await api.rooms(household.id)).toEqual([]);
     expect(readFileSync(join(__dirname, "../api.supabase.ts"), "utf8")).toMatch(/room_name, is_outdoor, paired_at"\)[^\n]*\.eq\("kind", "sparrow"\)/);
+  });
+});
+
+describe("Panels, die selbst messen", () => {
+  const now = Date.parse("2026-12-16T12:00:00Z");
+  const value = (age = 0): Latest => ({ at: new Date(now - age).toISOString(), temperature: 21, humidity: 48, pressure: null });
+  const panel = (id: string, latest: Latest | null, name = id): Panel => ({ id, name, pairedAt: null, imageAt: null, battery: null, layout: 1, rooms: [], latest });
+
+  it("in die Übersicht kommt nur, was gemessen hat und einen Raum hat", () => {
+    const list = measuringPanels([panel("Flur", value()), panel("Bad", null), panel("neu", value(), NEW_PANEL)]);
+    expect(list).toEqual([{ id: "Flur", kind: "display", name: "Flur", outdoor: false, pairedAt: null, latest: value() }]);
+  });
+  it("veraltet und still gilt wie bei einem Raum, heißt aber Panel", () => {
+    const old = asRoom(panel("Flur", value(PANEL_STALE_MS + 1))), silent = asRoom(panel("Küche", value(SILENT_MS + 1)));
+    const bath: Room = { ...room("Bad"), latest: value(SILENT_MS + 1) };
+    const g = groupRooms([old, silent, bath], now);
+    expect(g.indoor).toEqual([old]);
+    expect(silentText(g.silent)).toBe("1 Raum und 1 Panel still");
+    expect(silentText([silent])).toBe("1 Panel still");
+    expect(silentText([bath, bath])).toBe("2 Räume still");
+    expect(indoorSummary([asRoom(panel("Flur", value()))], now).text).toMatch(/^Drinnen ist es/);
+  });
+  it("veraltet erst nach 75 Minuten, ein Sparrow weiter nach 20", () => {
+    const min = 60_000;
+    const state = (kind: Room["kind"], age: number) => freshness({ ...asRoom(panel("Flur", value(age * min))), kind }, now);
+    expect([20, 74, 75].map((m) => state("display", m))).toEqual(["fresh", "fresh", "stale"]);
+    expect([19, 20].map((m) => state("sparrow", m))).toEqual(["fresh", "stale"]);
+    // Zusammengefasst wird weiter nur über 20 Minuten
+    const row = (age: number, temperature: number | null, humidity: number | null) => ({ measured_at: new Date(now - age * min).toISOString(), temperature, humidity, pressure: null });
+    expect(mergeLatest([row(0, 21, null), row(20, null, 48)])?.humidity).toBe(48);
+    expect(mergeLatest([row(0, 21, null), row(21, null, 48)])?.humidity).toBeNull();
+  });
+  it("stündliche Werte in der Nacht reißen den Verlauf nicht auseinander", () => {
+    const rows = [0, 1, 2].map((h) => ({ measured_at: new Date(now + h * 3600_000).toISOString(), temperature: 20, humidity: 50, pressure: null }));
+    const lines = (kind: Room["kind"]) => { const s = series(rows, "temperature", "24h", kind); return segments(s.points, s.maxGap).length; };
+    expect(lines("display")).toBe(1);
+    expect(lines("sparrow")).toBe(3);
+  });
+  it("Probe: Werte und Verlauf vom Panel, ohne Luftdruck, aber nie als Raum", async () => {
+    const { api, household, flow } = await home();
+    await flow.claim(PROBE_PANEL);
+    await flow.saveRoom("Flur");
+    const layout = step(flow, "layout");
+    expect(layout.rooms).toEqual([]);
+    const [p] = await api.panels(household.id);
+    expect(p.latest).toMatchObject({ temperature: expect.any(Number), humidity: expect.any(Number), pressure: null });
+    const rows = await api.history(p.id, new Date(Date.now() - 3600_000).toISOString());
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((r) => r.pressure === null)).toBe(true);
+    expect(await api.rooms(household.id)).toEqual([]);
+    await api.removeDevice(p.id);
+    expect(await api.history(p.id, new Date(0).toISOString())).toEqual([]);
+  });
+  it("Demo: das Panel misst, ein frisch zugeordnetes noch nicht", async () => {
+    vi.useFakeTimers();
+    const { demoApi } = await import("../api.demo");
+    const get = async <T,>(job: Promise<T>) => { await vi.advanceTimersByTimeAsync(400); return job; };
+    await get(demoApi.claimPanel("h1", PROBE_PANEL, "Küche"));
+    const panels = await get(demoApi.panels("h1"));
+    expect(measuringPanels(panels).map((p) => p.name)).toEqual(["Flur"]);
+    expect((await get(demoApi.history("p1", new Date(Date.now() - 3600_000).toISOString()))).length).toBeGreaterThan(0);
+    expect((await get(demoApi.rooms("h1"))).some((r) => r.id === "p1")).toBe(false);
+    vi.useRealTimers();
   });
 });
