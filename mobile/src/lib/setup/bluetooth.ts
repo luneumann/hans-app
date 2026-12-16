@@ -1,12 +1,10 @@
 import { ESPBluetoothState, ESPDevice, ESPProvisionManager, ESPSecurity, ESPTransport, ESPWifiAuthMode, type ESPWifiList } from "@orbital-systems/react-native-esp-idf-provisioning";
 import { PermissionsAndroid, Platform, type Permission } from "react-native";
 import { askBluetooth } from "./permissions";
-import { parseInfo, parseStatus, RadioError, type Net, type SparrowLink, type SparrowRadio } from "./radio";
+import { parseInfo, parsePanelInfo, parseStatus, RadioError, type Link, type Net, type PanelRadio, type Radio, type SparrowRadio } from "./radio";
 import { accepted, applyConfig, setConfig } from "./wifiConfig";
 
-const PREFIX = "Sparrow ";
-
-/** Zeitgrenze für eine einzelne Anfrage an den Sparrow. */
+/** Zeitgrenze für eine einzelne Anfrage an das Gerät. */
 const REPLY_MS = 10_000;
 /**
  * Zeitgrenze für die WLAN-Übergabe (set und apply an prov-config). Erst danach fragt die App hans-status.
@@ -27,7 +25,7 @@ function toNet(w: ESPWifiList): Net {
   return { ssid: w.ssid, signal: Math.max(0, Math.min(100, 2 * (w.rssi + 100))), sec: a === ESPWifiAuthMode.open ? "open" : wpa ? "wpa" : "unsupported" };
 }
 
-function linkTo(device: ESPDevice): SparrowLink {
+function linkTo<I>(device: ESPDevice, parse: (text: string) => I): Link<I> {
   let last: Promise<unknown> = Promise.resolve();
   /** Immer nur eine Anfrage auf einmal, siehe wifiConfig.ts. */
   function ask<T>(ms: number, job: () => Promise<T>): Promise<T> {
@@ -42,7 +40,7 @@ function linkTo(device: ESPDevice): SparrowLink {
   const text = (path: string, data: string) => ask(REPLY_MS, () => device.sendData(path, data));
   const raw = (data: Uint8Array) => ask(REPLY_MS, () => device.sendRawData("prov-config", data));
   return {
-    info: async () => parseInfo(await text("hans-info", "{}")),
+    info: async () => parse(await text("hans-info", "{}")),
     status: async () => parseStatus(await text("hans-status", "{}")),
     scan: async () => (await ask(30_000, () => device.scanWifiList())).map(toNet),
     // Statt provision(): dieselben zwei Nachrichten, aber ohne das Nachfragen danach. Die Übergabe ist zu Ende,
@@ -54,7 +52,8 @@ function linkTo(device: ESPDevice): SparrowLink {
   };
 }
 
-export const bluetooth: SparrowRadio = {
+/** prefix: so fangen die Bluetooth-Namen an · what: für die Rückfrage auf Android */
+const radioFor = <I>(prefix: string, what: string, parse: (text: string) => I): Radio<I> => ({
   async state() {
     // Android meldet fehlende Rechte nie als Zustand, also vorher fragen. iOS fragt die Bibliothek selbst.
     if (Platform.OS === "android") {
@@ -62,7 +61,7 @@ export const bluetooth: SparrowRadio = {
         check: (p: string) => PermissionsAndroid.check(p as Permission),
         request: (p: string, r: Parameters<typeof PermissionsAndroid.request>[1]) => PermissionsAndroid.request(p as Permission, r),
       };
-      if ((await askBluetooth(os, Platform.Version as number)) === "denied") return "denied";
+      if ((await askBluetooth(os, Platform.Version as number, what)) === "denied") return "denied";
     }
     // Solange iOS nach der Erlaubnis fragt, ist der Zustand unbekannt
     for (let i = 0; i < 60; i++) {
@@ -76,7 +75,7 @@ export const bluetooth: SparrowRadio = {
   },
   async search() {
     // Findet die Suche nichts, meldet die Bibliothek das als Fehler
-    const found = await within(15_000, ESPProvisionManager.searchESPDevices(PREFIX, ESPTransport.ble, ESPSecurity.secure)).catch(() => []);
+    const found = await within(15_000, ESPProvisionManager.searchESPDevices(prefix, ESPTransport.ble, ESPSecurity.secure)).catch(() => []);
     const names = [...new Set(found.map((d) => d.name))].sort();
     if (!names.length) throw new RadioError("not_found");
     return names;
@@ -90,6 +89,9 @@ export const bluetooth: SparrowRadio = {
       device.disconnect();
       throw new RadioError("lost");
     }
-    return linkTo(device);
+    return linkTo(device, parse);
   },
-};
+});
+
+export const bluetooth: SparrowRadio = radioFor("Sparrow ", "deinen Sparrow", parseInfo);
+export const panelBluetooth: PanelRadio = radioFor("Panel ", "dein Panel", parsePanelInfo);

@@ -3,7 +3,7 @@ import { createContext, useContext } from "react";
 import type { Api } from "./api";
 import * as pending from "./pending";
 import type { Probe } from "./probe";
-import type { SparrowRadio } from "./setup/radio";
+import type { PanelRadio, SparrowRadio } from "./setup/radio";
 
 /** Demo-Daten gibt es nur in der Entwicklung, in fertigen Builds sind sie immer aus. */
 export const isDemo: boolean = __DEV__ && process.env.EXPO_PUBLIC_DEMO === "1";
@@ -22,6 +22,8 @@ export type Backend = {
   pending: { savePending(token: string): Promise<void>; clearPending(): Promise<void>; pendingInvite(): Promise<string | null> };
   /** Verbindung zum Sparrow. null (Demo): kein Einrichten, dann zeigt die App dafür keinen Knopf. */
   radio: SparrowRadio | null;
+  /** Verbindung zum Panel. null (Demo): Das Einrichten beginnt beim Code. */
+  panelRadio: PanelRadio | null;
   probe: Probe | null;
 };
 
@@ -33,6 +35,7 @@ export const realBackend: Backend = {
   cache: AsyncStorage,
   pending,
   radio: isDemo ? null : (require("./setup/bluetooth") as typeof import("./setup/bluetooth")).bluetooth,
+  panelRadio: isDemo ? null : (require("./setup/bluetooth") as typeof import("./setup/bluetooth")).panelBluetooth,
   probe: null,
 };
 
@@ -43,6 +46,7 @@ export function probeBackend(probe: Probe): Backend {
   return {
     api: probe.api,
     radio: probe.radio,
+    panelRadio: probe.panelRadio,
     probe,
     cache: {
       getItem: async (k) => memory.get(k) ?? null,
