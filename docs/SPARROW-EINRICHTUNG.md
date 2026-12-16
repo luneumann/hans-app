@@ -189,7 +189,8 @@ eine Kopie im WLAN-Treiber ab, die der Sparrow nicht benutzt.
 **`hans-end`**: Anfrage ist der Text `done` oder `again`, Antwort `{ "ok": true }`.
 
 - `done`: Einrichtung beenden, Neustart in den Messbetrieb. `ok: false`, solange kein WLAN
-  gespeichert ist. Nach `wifi_failed` beim WLAN-Wechsel startet er mit dem alten WLAN.
+  gespeichert ist. Auch bei `no_internet` und `server_unreachable` erlaubt und `ok: true`, weil das
+  WLAN dann schon gespeichert ist. Die App nutzt das für „Später weitermachen“. Nach `wifi_failed` beim WLAN-Wechsel startet er mit dem alten WLAN.
 - `again`: Neustart zurück in die Einrichtung, danach neu verbinden. Nötig nach `wifi_failed`
   und wenn das WLAN schon stand, aber ein anderes gewählt werden soll.
 
