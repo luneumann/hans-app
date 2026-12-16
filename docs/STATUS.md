@@ -192,10 +192,9 @@ Panel-Seite (16. Dezember, auf `main`, 135 App-Tests grün, nicht auf einem Ger�
 
 Laufende Subtasks: keine.
 
-Als Nächstes bei Luki: Migration 11 einspielen
-([DATENBANK-EINSPIELEN.md](DATENBANK-EINSPIELEN.md), Schritt 13), neuer iOS-Build, Panel
-umstellen. Das Panel kann jetzt umgestellt werden, Firmware 2.0.0 ist vollständig.
+Als Nächstes bei Luki: neuer iOS-Build, Panel umstellen. Migration 11 ist
+eingespielt (16. Dezember, Prüfabfrage stimmt, vier alte Geräte gesperrt). Das Panel kann jetzt umgestellt werden, Firmware 2.0.0 ist vollständig.
 
-Bekannte Lücke: Die alten Sparrows haben keine Übernahme wie das Panel
-(`takeover_legacy_display`). Mit neuer Firmware kämen sie als neue Geräte an, der alte Verlauf
-bliebe als stiller, gesperrter Raum stehen. Vor dem ersten Umstieg eines alten Sparrows bauen.
+Alte Sparrows auf neuer Firmware kommen als neue Geräte an, ihr Verlauf zieht nicht um (Luki,
+16. Dezember). Den alten Eintrag löscht danach ein SQL-Befehl
+([DATENBANK-EINSPIELEN.md](DATENBANK-EINSPIELEN.md), Schritt 14).

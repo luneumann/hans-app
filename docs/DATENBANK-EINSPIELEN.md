@@ -234,6 +234,22 @@ stehen nur die alten Sparrows und, solange es nicht umgestellt ist, das bisherig
 Die Sperre gilt nur für „Entfernen“. Tritt der Letzte aus dem Haushalt aus oder löscht sein Konto,
 verlieren auch diese Geräte Haushalt und Verlauf.
 
+## 14. Alten Sparrow nach dem Umstieg löschen
+
+Mit neuer Firmware kommt ein alter Sparrow als neues Gerät in die App. Sein alter Eintrag bleibt als
+stiller Raum stehen und lässt sich dort nicht entfernen. Der Verlauf zieht nicht um (Luki,
+16. Dezember). Erst wenn der neue Sparrow Werte liefert, hier löschen. Raumname anpassen:
+
+```sql
+delete from hans.household_devices
+ where kind = 'sparrow' and secret_hash is null and room_name = 'Balkon'
+returning room_name;
+```
+
+Richtig ist genau eine Zeile mit dem Raum. **Nicht umkehrbar**, der alte Verlauf in der App ist
+damit weg. Neue Sparrows und das Panel trifft der Befehl nie, auch nicht bei gleichem Namen. Einen
+alten Sparrow, der noch mit alter Firmware läuft, nicht löschen: Seine Werte kämen nicht mehr an.
+
 ## Rückweg
 
 Dateien gleichen Namens aus `supabase/rollback/`, in **umgekehrter** Reihenfolge, nur für
