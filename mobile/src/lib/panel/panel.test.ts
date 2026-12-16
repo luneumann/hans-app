@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Household } from "../api";
 import { ApiError } from "../errors";
 import { createProbe, PROBE_LOGIN, PROBE_PANEL, PROBE_TOKEN, type Fault } from "../probe";
-import { groupRooms, indoorSummary, NEW_SPARROW, silentText, SILENT_MS, STALE_MS, type Latest, type Room } from "../readings";
+import { segments, series } from "../history";
+import { groupRooms, indoorSummary, NEW_SPARROW, freshness, mergeLatest, PANEL_STALE_MS, silentText, SILENT_MS, STALE_MS, type Latest, type Room } from "../readings";
 import { JOIN_DEADLINE_MS } from "../setup/connect";
 import { parseInfo, parsePanelInfo, type LinkStatus, type Net, type PanelInfo, type PanelRadio } from "../setup/radio";
 import { PanelFlow, type PanelStep } from "./flow";
@@ -448,7 +449,7 @@ describe("Panels, die selbst messen", () => {
     expect(list).toEqual([{ id: "Flur", kind: "display", name: "Flur", outdoor: false, pairedAt: null, latest: value() }]);
   });
   it("veraltet und still gilt wie bei einem Raum, heißt aber Panel", () => {
-    const old = asRoom(panel("Flur", value(STALE_MS + 1))), silent = asRoom(panel("Küche", value(SILENT_MS + 1)));
+    const old = asRoom(panel("Flur", value(PANEL_STALE_MS + 1))), silent = asRoom(panel("Küche", value(SILENT_MS + 1)));
     const bath: Room = { ...room("Bad"), latest: value(SILENT_MS + 1) };
     const g = groupRooms([old, silent, bath], now);
     expect(g.indoor).toEqual([old]);
@@ -456,6 +457,22 @@ describe("Panels, die selbst messen", () => {
     expect(silentText([silent])).toBe("1 Panel still");
     expect(silentText([bath, bath])).toBe("2 Räume still");
     expect(indoorSummary([asRoom(panel("Flur", value()))], now).text).toMatch(/^Drinnen ist es/);
+  });
+  it("veraltet erst nach 75 Minuten, ein Sparrow weiter nach 20", () => {
+    const min = 60_000;
+    const state = (kind: Room["kind"], age: number) => freshness({ ...asRoom(panel("Flur", value(age * min))), kind }, now);
+    expect([20, 74, 75].map((m) => state("display", m))).toEqual(["fresh", "fresh", "stale"]);
+    expect([19, 20].map((m) => state("sparrow", m))).toEqual(["fresh", "stale"]);
+    // Zusammengefasst wird weiter nur über 20 Minuten
+    const row = (age: number, temperature: number | null, humidity: number | null) => ({ measured_at: new Date(now - age * min).toISOString(), temperature, humidity, pressure: null });
+    expect(mergeLatest([row(0, 21, null), row(20, null, 48)])?.humidity).toBe(48);
+    expect(mergeLatest([row(0, 21, null), row(21, null, 48)])?.humidity).toBeNull();
+  });
+  it("stündliche Werte in der Nacht reißen den Verlauf nicht auseinander", () => {
+    const rows = [0, 1, 2].map((h) => ({ measured_at: new Date(now + h * 3600_000).toISOString(), temperature: 20, humidity: 50, pressure: null }));
+    const lines = (kind: Room["kind"]) => { const s = series(rows, "temperature", "24h", kind); return segments(s.points, s.maxGap).length; };
+    expect(lines("display")).toBe(1);
+    expect(lines("sparrow")).toBe(3);
   });
   it("Probe: Werte und Verlauf vom Panel, ohne Luftdruck, aber nie als Raum", async () => {
     const { api, household, flow } = await home();

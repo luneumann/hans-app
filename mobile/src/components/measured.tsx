@@ -89,10 +89,10 @@ export function NowValues({ room, metrics = ALL }: { room: Room; metrics?: Metri
   );
 }
 
-export function History({ history, metrics = ALL }: { history: ReturnType<typeof useHistory>; metrics?: Metric[] }) {
+export function History({ history, kind, metrics = ALL }: { history: ReturnType<typeof useHistory>; kind: Room["kind"]; metrics?: Metric[] }) {
   const { range, setRange, data, error, busy, load } = history;
   const [metric, setMetric] = useState<Metric>("temperature");
-  const line = data && series(data.rows, metric, range);
+  const line = data && series(data.rows, metric, range, kind);
   return (
     <View style={{ gap: space.m }}>
       <Segments value={range} onChange={setRange} options={[{ key: "24h", text: "24 Stunden" }, { key: "7d", text: "7 Tage" }]} />

@@ -86,7 +86,7 @@ function allSpecs(household: string): Spec[] {
 }
 
 /** Das Panel im Flur misst selbst, ohne Luftdruck. */
-const panelSpec = (): Spec => ({ id: "p1", name: "Flur", outdoor: false, t: 20.6, swing: 0.8, h: 49, ageMin: scenario === "veraltet" ? 62 : scenario === "still" ? 3 * 24 * 60 : 6 });
+const panelSpec = (): Spec => ({ id: "p1", name: "Flur", outdoor: false, t: 20.6, swing: 0.8, h: 49, ageMin: scenario === "veraltet" ? 95 : scenario === "still" ? 3 * 24 * 60 : 6 });
 const panelValue = (t: number): Measurement => ({ ...measure(panelSpec(), t), pressure: null });
 
 function measure(s: Spec, t: number): Measurement {

@@ -20,7 +20,7 @@ export default function RoomScreen() {
       <RefreshControl refreshing={pulling} tintColor={color.accent} onRefresh={async () => { setPulling(true); await Promise.all([refresh(), history.load()]); setPulling(false); }} />
     }>
       <NowValues room={room} />
-      <History history={history} />
+      <History history={history} kind={room.kind} />
 
       {household?.role === "owner" && (
         <RemoveDevice id={room.id} title="Sparrow entfernen" question={`Sparrow „${room.name}“ entfernen?`} action="Entfernen und löschen"

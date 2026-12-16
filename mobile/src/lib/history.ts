@@ -1,4 +1,4 @@
-import type { Measurement, Metric } from "./readings";
+import { PANEL_STALE_MS, type Measurement, type Metric, type Room } from "./readings";
 
 export type Range = "24h" | "7d";
 export const RANGE_MS: Record<Range, number> = { "24h": 24 * 3600_000, "7d": 7 * 24 * 3600_000 };
@@ -58,9 +58,10 @@ export function segments(points: Point[], maxGap: number): Point[][] {
   return out;
 }
 
-export function series(rows: Measurement[], metric: Metric, range: Range): { points: Point[]; maxGap: number } {
+/** Ein Panel misst nachts nur stündlich, das ist noch keine Lücke. */
+export function series(rows: Measurement[], metric: Metric, range: Range, kind: Room["kind"] = "sparrow"): { points: Point[]; maxGap: number } {
   const raw = pointsOf(rows, metric);
-  return range === "24h" ? { points: raw, maxGap: 30 * 60_000 } : { points: hourly(raw), maxGap: 2.5 * 3600_000 };
+  return range === "24h" ? { points: raw, maxGap: kind === "display" ? PANEL_STALE_MS : 30 * 60_000 } : { points: hourly(raw), maxGap: 2.5 * 3600_000 };
 }
 
 const MIN_SPAN: Record<Metric, number> = { temperature: 4, humidity: 12, pressure: 8 };
