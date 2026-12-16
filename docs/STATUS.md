@@ -179,11 +179,12 @@ Supabase und auf Android ist nichts davon gelaufen.
   Verlauf wäre weg, und ohne eigenen Schlüssel lassen sie sich nicht neu koppeln.
 
 Entschieden (Luki, 16. Dezember): Das Panel wacht nachts seltener auf. Vorschlag in Arbeit:
-0 bis 6 Uhr stündlich, sonst alle 15 Minuten. Migration 10 hat Luki ausgeführt, die
-Prüfabfrage steht noch aus.
+0 bis 6 Uhr stündlich, sonst alle 15 Minuten. Migration 10 ist eingespielt,
+`device` und `release` sind ausgerollt (Lukis Meldung).
 
-Offene Entscheidungen: Entfernen alter Geräte in der App sperren. Zusätzlicher Code vom
-Bildschirm beim Einrichten. Wetterort in den Stores als „Ungefährer Standort“ angeben.
+Ebenfalls entschieden: Die App sperrt das Entfernen alter Geräte ohne eigenen Schlüssel (in
+Arbeit, „Panel in der App einrichten“). Kein zusätzlicher Code vom Bildschirm beim
+Einrichten. Wetterort in den Stores als „Ungefährer Standort“ angeben.
 
 Eigene Messwerte des Panels stehen in der App wieder in der Übersicht und auf der
 Panel-Seite (16. Dezember, auf `main`, 135 App-Tests grün, nicht auf einem Gerät geprüft).

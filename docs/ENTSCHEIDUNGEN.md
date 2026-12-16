@@ -44,6 +44,9 @@ Gründe der Sparrow-Firmware in [ENTWICKLUNG.md](../firmware/sparrow/ENTWICKLUNG
 | Das Panel prüft Signaturen selbst, mit eigener ESPHome-Erweiterung | Gleicher Schutz wie beim Sparrow |
 | Zwei Layouts, alles auf Deutsch. Vorhersage in Layout 2 nur von 21 bis 10 Uhr | Von Luki so gewählt |
 | Nachts wacht das Panel seltener auf (16. Dez.), die Zeiten gibt der Server vor | Spart Akku. Zeiten lassen sich ohne neue Firmware ändern |
+| Panel einrichten ohne zusätzlichen Code vom Bildschirm (16. Dez.) | Gleich wie beim Sparrow |
+| Alte Geräte ohne eigenen Schlüssel lassen sich in der App nicht entfernen (16. Dez.) | Sie ließen sich nicht neu koppeln, der Verlauf wäre weg |
+| Wetterort in den Stores als „Ungefährer Standort“ angeben (16. Dez.) | Vorsichtshalber, obwohl die App den Standort nicht abfragt |
 | Wetterort per Ortssuche, nie per Koordinaten oder Standort des Handys | Einfacher, und die App braucht kein Standortrecht |
 
 ## Signaturen
