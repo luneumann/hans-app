@@ -16,7 +16,7 @@ Stand: Kompiliert, Logik und Server getestet. **Auf einem echten Panel noch nie 
 |---|---|
 | Ohne WLAN | zeigt Anleitung und Namen (`Panel A3F2`), 10 Minuten per Bluetooth sichtbar, schläft dann bis zum Tastendruck |
 | Nach der Einrichtung | Code vom Server, fragt 15 Minuten lang alle 15 s nach, ob er eingelöst wurde |
-| Im Betrieb | wacht alle 15 Minuten auf, misst, holt das Bild, meldet, zeichnet nur ein geändertes Bild neu |
+| Im Betrieb | wacht alle 15 Minuten auf, von 0 bis 6 Uhr etwa stündlich, misst, holt das Bild, meldet, zeichnet nur ein geändertes Bild neu |
 | Taste kurz | lädt sofort neu |
 | Grüne Taste 5 s | öffnet die Einrichtung für ein neues WLAN, das alte gilt bis zum Erfolg |
 | Server 4-mal nicht erreicht | Hinweis „Keine Verbindung“, danach ein Versuch je Stunde |
@@ -205,9 +205,12 @@ Läuft die neue Firmware ein paar Wochen gut, können der alte Ordner (`git work
   als experimentell führt.
 - **Grund für „falsches Passwort“:** ESP-IDF 5.5 liefert im Ereignis den Grund des vorigen
   Versuchs. `setup_ble.cpp` fragt deshalb den Manager.
+- **Die Schlafzeit nennt der Server** (Kopfzeile `x-hans-sleep`, `server/utils/epaper/sleep.ts`).
+  Nachts seltener aufwachen spart Akku (Luki, 16. Dezember). Andere Zeiten brauchen so keine neue
+  Firmware, und das Panel braucht keine Uhrzeit. Es nimmt nur 15 Minuten bis 2 Stunden an.
 
-Offen, entscheidet Luki: nachts seltener aufwachen (spart Akku, bisher nicht gebaut), und ob das
-Einrichten einen zusätzlichen Code vom Bildschirm verlangen soll (bisher wie beim Sparrow ohne).
+Offen, entscheidet Luki: ob das Einrichten einen zusätzlichen Code vom Bildschirm verlangen soll
+(bisher wie beim Sparrow ohne).
 
 ## Erster Test am Gerät
 
@@ -231,16 +234,18 @@ Ausgabe mitlesen (siehe Flashen). Die Reihenfolge spart Wege.
    Messungen von zwischendurch sind da.
 9. Akku: ein Tag im Betrieb, Prozent vorher und nachher. Nach einem Tag Schlaf noch warm? Dann
    bleibt etwas eingeschaltet.
-10. Akku leer: Hinweis erscheint einmal, mit USB-C und Taste geht es weiter.
+10. Nachts: In der App liegen zwischen 0 und 6 Uhr die Messungen etwa eine Stunde auseinander, ab
+    6 Uhr wieder 15 Minuten. Eine Taste weckt trotzdem sofort.
+11. Akku leer: Hinweis erscheint einmal, mit USB-C und Taste geht es weiter.
 
 Updates, vorher einmal 2.0.0 per USB:
 
-11. `version` auf 2.0.1, committen, `release.sh`. Innerhalb von 15 Minuten (oder Taste): laden,
+12. `version` auf 2.0.1, committen, `release.sh`. Innerhalb von 15 Minuten (oder Taste): laden,
     Neustart, „bestätigt“. Der Server zeigt 2.0.1 und `ok`. WLAN, Haushalt und Bild sind geblieben.
-12. Rückfall: nächste Version, bei „starte neu“ den Router ausschalten. Nach 5 Minuten läuft wieder
+13. Rückfall: nächste Version, bei „starte neu“ den Router ausschalten. Nach 5 Minuten läuft wieder
     die alte und meldet später `rolled_back`.
-13. Dasselbe, aber während „auf Bewährung“ den Schalter aus- und einschalten.
-14. Falsche Signatur: in `keys.h` in beiden Schlüsseln ein Zeichen ändern, per USB flashen. Das
+14. Dasselbe, aber während „auf Bewährung“ den Schalter aus- und einschalten.
+15. Falsche Signatur: in `keys.h` in beiden Schlüsseln ein Zeichen ändern, per USB flashen. Das
     Angebot endet mit `bad_signature`, geladen wird nichts. Danach richtig flashen.
 
 Nach einem Fehlschlag wartet das Panel einen Tag. Sofort noch einmal, löscht auch das WLAN, nicht

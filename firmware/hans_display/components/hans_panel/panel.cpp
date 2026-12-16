@@ -459,8 +459,9 @@ bool HansPanel::refresh(const std::string& secret, bool attended) {
     if (attempt) pause(3000);
     hans::WifiCreds wifi;
     if (!hans::loadWifi(wifi) || !hans::connectWifi(wifi, 20000)) continue;
-    code = hans::fetchImage(secret, status_.hasBattery ? status_.batteryPct : -1, png);
-    ESP_LOGI(TAG, "Bild: HTTP %d, %u Bytes", code, (unsigned)png.size);
+    code = hans::fetchImage(secret, status_.hasBattery ? status_.batteryPct : -1, png, serverSleepS_);
+    imageAt_ = millis();
+    ESP_LOGI(TAG, "Bild: HTTP %d, %u Bytes, Schlafzeit %u s", code, (unsigned)png.size, (unsigned)serverSleepS_);
   }
   if (hans::wifiConnected() && (!reportAt_ || millis() - reportAt_ >= REPORT_EVERY_MS)) report(secret);
 
@@ -532,6 +533,10 @@ void HansPanel::prove(const std::string& secret) {
   }
 }
 
+uint32_t HansPanel::nextSleep() const {
+  return core::sleepSeconds(kept.failures, serverSleepS_, (millis() - imageAt_) / 1000);
+}
+
 void HansPanel::run(const std::string& secret) {
   core::Session session(millis(), attended_, hans::loadPaired());
   for (;;) {
@@ -546,14 +551,14 @@ void HansPanel::run(const std::string& secret) {
         bool ok = refresh(secret, attended_);
         session.fetched(millis());
         if (replyAt_ != before && reply_.paired >= 0) session.paired(reply_.paired, millis());
-        if (!ok && !session.waitingForHousehold()) endWork(core::sleepSeconds(kept.failures));
+        if (!ok && !session.waitingForHousehold()) endWork(nextSleep());
         break;
       }
       case core::Session::Step::Wait: pause(100); break;
       case core::Session::Step::Sleep:
         maybeUpdate();
         esp_wifi_stop();
-        endWork(core::sleepSeconds(kept.failures));
+        endWork(nextSleep());
     }
   }
 }

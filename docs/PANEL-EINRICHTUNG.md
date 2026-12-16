@@ -57,8 +57,9 @@ sagen und das Code-Feld schon zeigen. Nach 2 Minuten ohne Code: grüne Taste ein
 
 Nach der Code-Eingabe fragt das Panel 15 Minuten lang alle 15 s nach und zeigt dann von selbst
 das Bild des Haushalts. Danach lädt es nach 2 und nach 5 Minuten noch einmal, damit Layout, Räume
-und Wetterort aus der App ankommen. Später dauert eine Änderung bis zu 15 Minuten. Sofort geht es
-mit einem kurzen Druck auf eine Taste. Das gehört als Hinweis hinter „Layout gespeichert“.
+und Wetterort aus der App ankommen. Später dauert eine Änderung bis zu 15 Minuten,
+nachts zwischen 0 und 6 Uhr bis zu gut einer Stunde. Sofort geht es mit einem kurzen Druck auf eine
+Taste. Das gehört als Hinweis hinter „Layout gespeichert“.
 
 ## Endpunkte
 
@@ -143,7 +144,7 @@ Ist der Akku leer, öffnet sich die Einrichtung erst mit USB-C.
 | `hans-status` | 75 s (App) |
 | `done` bis Code sichtbar | rund 1 min |
 | Nachfragen, solange kein Haushalt da ist | alle 15 s, 15 min lang; danach alle 15 min oder nach Tastendruck |
-| Bild im Betrieb | alle 15 min |
+| Bild im Betrieb | alle 15 min, von 0 bis 6 Uhr etwa stündlich |
 
 ## Grenze der Verschlüsselung
 
