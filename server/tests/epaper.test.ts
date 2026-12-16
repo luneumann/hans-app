@@ -10,6 +10,7 @@ import { skyOf } from '../utils/epaper/icons'
 import { svgToPng } from '../utils/epaper/render'
 import { SPECTRA6 } from '../utils/epaper/palette'
 import { comfortDe, dayDe, num } from '../utils/epaper/common'
+import { sleepSeconds } from '../utils/epaper/sleep'
 import { fetchForecastDays } from '../utils/epaper/weather'
 import { data, DAYS, DEVICES, FONTS, FORECAST, NOW, PLACE, ROWS } from './beispiel'
 
@@ -188,5 +189,45 @@ describe('Kleinteile', () => {
     expect(days.map(d => d.date)).toEqual(['t1', 't2', 't3'])
     expect(days[0]).toMatchObject({ high: 2, rainChance: null })
     fetched.mockRestore()
+  })
+})
+
+describe('Schlafzeit', () => {
+  // Uhrzeiten mit Abstand zu UTC, also Berliner Ortszeit
+  const min = (iso: string) => sleepSeconds(new Date(iso)) / 60
+
+  test('von 6 Uhr bis Mitternacht alle 15 Minuten', () => {
+    for (const t of ['06:00', '06:01', '12:40', '20:50', '21:00', '23:00', '23:59']) {
+      expect(min(`2026-01-15T${t}:00+01:00`), t).toBe(15)
+      expect(min(`2026-07-15T${t}:00+02:00`), t).toBe(15)
+    }
+  })
+
+  test('nachts zur nächsten vollen Stunde, knapp davor zur übernächsten', () => {
+    for (const day of ['2026-01-15T', '2026-07-15T']) {
+      const at = (t: string) => min(`${day}${t}:00${day.includes('-01-') ? '+01:00' : '+02:00'}`)
+      expect([at('00:00'), at('00:10'), at('00:45'), at('00:46'), at('00:59')]).toEqual([60, 50, 15, 74, 61])
+      expect([at('04:50'), at('05:00'), at('05:40')]).toEqual([70, 60, 20])
+      expect(at('05:50')).toBe(15) // kein Nachtschlaf mehr, weiter im Tagestakt
+    }
+  })
+
+  // Rechnet jede Minute einer Nacht durch, auch mit 23 und 25 Stunden
+  test.each([
+    ['Winter', '2026-01-14T23:00:00Z', 6], ['Sommer', '2026-07-14T22:00:00Z', 6],
+    ['Umstellung auf Sommerzeit', '2026-03-28T23:00:00Z', 5], ['Umstellung auf Winterzeit', '2026-10-24T22:00:00Z', 7],
+  ])('%s: immer im erlaubten Bereich, kein Nachtschlaf über 6 Uhr hinaus', (_, midnight, hours) => {
+    const start = Date.parse(midnight), end = start + hours * 3600_000
+    for (let t = start - 7200_000; t < end + 7200_000; t += 60_000) {
+      const s = sleepSeconds(new Date(t))
+      expect(s).toBeGreaterThanOrEqual(900)
+      expect(s).toBeLessThanOrEqual(7200)
+      if (t < start || t >= end) expect(s).toBe(900)
+      else if (s > 900) expect(t + s * 1000).toBeLessThanOrEqual(end)
+    }
+    // Im Verlauf: je Stunde einmal wach
+    let wakes = 0
+    for (let t = start; t < end; t += sleepSeconds(new Date(t)) * 1000) wakes++
+    expect(wakes).toBe(hours)
   })
 })

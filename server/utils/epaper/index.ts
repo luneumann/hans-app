@@ -9,6 +9,7 @@ import { fetchForecast, fetchForecastDays } from './weather'
 import { isPaletteName, type PaletteName } from './palette'
 
 export { svgToPng } from './render'
+export { SLEEP_HEADER, sleepSeconds } from './sleep'
 
 /** From this hour the three days of layout 1 start tomorrow. */
 const TOMORROW_FROM_HOUR = 18
@@ -23,7 +24,7 @@ async function orNull<T>(what: string, p: Promise<T>): Promise<T | null> {
   }
 }
 
-export async function epaperPayload(event: H3Event): Promise<{ svg: string; palette: PaletteName }> {
+export async function epaperPayload(event: H3Event): Promise<{ svg: string; palette: PaletteName; paired: boolean }> {
   const query = getQuery(event)
   const requested = String(query.palette ?? 'spectra6')
   const palette: PaletteName = isPaletteName(requested) ? requested : 'spectra6'
@@ -51,7 +52,7 @@ export async function epaperPayload(event: H3Event): Promise<{ svg: string; pale
     throw createError({ statusCode: 503, statusMessage: 'too many new displays, try again later' })
   }
   if (display.kind === 'unpaired') {
-    return { svg: buildCodeSvg(display.code, palette, battery), palette }
+    return { svg: buildCodeSvg(display.code, palette, battery), palette, paired: false }
   }
 
   const { config } = display
@@ -63,7 +64,7 @@ export async function epaperPayload(event: H3Event): Promise<{ svg: string; pale
   if (config.layout === 1) {
     const [data, place, days] = await Promise.all([dataP, placeP, placeP.then(p =>
       p && orNull('forecast', fetchForecastDays(p, hour >= TOMORROW_FROM_HOUR ? 1 : 0)))])
-    return { svg: buildLayout1Svg(data, config.rooms, palette, battery, days, place, now), palette }
+    return { svg: buildLayout1Svg(data, config.rooms, palette, battery, days, place, now), palette, paired: true }
   }
 
   // Evening and night look at tomorrow. `?forecastDay` and `?hour` override it
@@ -74,5 +75,5 @@ export async function epaperPayload(event: H3Event): Promise<{ svg: string; pale
   const [data, place, forecast] = await Promise.all([dataP, placeP, placeP.then(p =>
     p && orNull('forecast', fetchForecast(p, dayOffset)))])
   const shownHour = query.hour !== undefined ? Number(query.hour) : hour
-  return { svg: buildLayout2Svg(data, palette, battery, forecast, place, shownHour), palette }
+  return { svg: buildLayout2Svg(data, palette, battery, forecast, place, shownHour), palette, paired: true }
 }
