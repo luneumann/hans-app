@@ -195,6 +195,7 @@ Laufende Subtasks: keine.
 Als Nächstes bei Luki: neuer iOS-Build, Panel umstellen. Migration 11 ist
 eingespielt (16. Dezember, Prüfabfrage stimmt, vier alte Geräte gesperrt). Das Panel kann jetzt umgestellt werden, Firmware 2.0.0 ist vollständig.
 
-Alte Sparrows auf neuer Firmware kommen als neue Geräte an, ihr Verlauf zieht nicht um (Luki,
-16. Dezember). Den alten Eintrag löscht danach ein SQL-Befehl
-([DATENBANK-EINSPIELEN.md](DATENBANK-EINSPIELEN.md), Schritt 14).
+Alte Sparrows auf neuer Firmware kommen als neue Geräte an. Ihr Verlauf soll mitkommen (Luki,
+16. Dezember). Die Übernahme baut „Panel-Firmware“ als Migration 12. Bis sie eingespielt ist,
+keinen alten Sparrow umstellen und Schritt 14 in
+[DATENBANK-EINSPIELEN.md](DATENBANK-EINSPIELEN.md) nicht ausführen, er löscht den Verlauf.
