@@ -60,6 +60,23 @@ Store-Builds laufen über EAS (`eas.json`), siehe [Checkliste](../docs/store/che
 
 `.env` wird nicht eingecheckt.
 
+## Aufs eigene iPhone
+
+Läuft danach ohne Mac weiter. Braucht rund 4 GB freien Platz, ein iPhone mit eingeschaltetem
+Entwicklermodus am Kabel und das Apple-Konto in Xcode. `.env` muss vorher stimmen (Abschnitt oben),
+die Werte werden fest eingebaut. Alles in `mobile/`:
+
+```bash
+npm ci
+```
+
+```bash
+LANG=en_US.UTF-8 npx expo run:ios --device --configuration Release --no-bundler
+```
+
+`ios/` entsteht dabei von selbst, das Entwicklerteam trägt Expo aus dem Zertifikat im Schlüsselbund
+ein. Hat sich `app.json` oder ein natives Paket geändert, vorher `npx expo prebuild -p ios --clean`.
+
 ## Supabase einrichten
 
 Alles im Supabase-Dashboard. Die Namen der Menüs können leicht abweichen.
