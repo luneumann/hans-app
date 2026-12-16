@@ -85,7 +85,7 @@ aufeinander auf, innerhalb eines Schritts geht vieles nebeneinander.
 
 | | Was | Wer | Braucht |
 |---|---|---|---|
-| 3.1 | Registrierung in Supabase einschalten, „Confirm email“ an, Mailversand prüfen | Luki | – |
+| 3.1 | Registrierung in Supabase einschalten, „Confirm email“ an. Mailversand über Resend läuft | Luki | – |
 | 3.2 | Mit neuer Adresse und echtem Code anmelden, einladen, Konto löschen | Luki, App | 3.1, 1.3 |
 | 3.3 | **Echtes Android-Handy.** Ohne Gerät bleibt Bluetooth auf Android ungetestet, dann wird nicht ausgeliefert. Möglich ist auch ein Freund mit Android-Handy als Tester | Luki | – |
 | 3.4 | Auf iPhone und Android: Einrichten, WLAN wechseln, Mitteilung, Panel | Luki, App | 1.6, 2.1 bis 2.6, 3.3 |

@@ -43,7 +43,7 @@ npx eas-cli@latest build --platform ios --profile production --auto-submit
 
 - [ ] `/datenschutz` und `/konto-loeschen` in einem privaten Fenster öffnen. Beide müssen ohne Anmeldung gehen und dürfen keinen gelben Hinweis zeigen.
 - [ ] Bei Supabase, Vercel und Resend prüfen, ob ein Vertrag zur Auftragsverarbeitung besteht und in welcher Region die Daten liegen. Aus dem Code geht beides nicht hervor. Danach Abschnitt 5 der Datenschutzerklärung ergänzen, auch um die Grundlage für die Übermittlung in die USA.
-- [ ] Prüfen, ob Resend wirklich als Mailversand in Supabase eingetragen ist.
+- [x] Resend ist als Mailversand in Supabase eingetragen und getestet (Luki, 16. Dezember).
 - [ ] Text einmal selbst lesen. Er ist ein Entwurf und keine Rechtsberatung.
 
 ## 2. Vor der Einreichung in der App zu klären
