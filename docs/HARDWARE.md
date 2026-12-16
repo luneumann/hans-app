@@ -26,9 +26,14 @@ offen ist, steht in [STATUS.md](STATUS.md). Verkabelung und Prüfliste der Firmw
 an keinem GPIO.
 - Nur über D−/D+: kein Bauteil nötig, aber diese Pins wecken nicht aus dem Tiefschlaf
   (nur D0 bis D3), und Ladekabel ohne Datenleitungen sind nicht erkennbar.
-- Empfohlen: Pin 5V → 220 kΩ → **D2** (GPIO4) → 2 × 220 kΩ in Reihe → GND. Ergibt rund 3,3 V
-  bei eingestecktem Kabel, weckt sofort und braucht im Akkubetrieb praktisch keinen Strom.
-  Noch nicht entschieden und nicht erprobt.
+- Empfohlen: Pin 5V → 5,1 kΩ → **D2** (GPIO4) → 10 kΩ → GND. Ergibt 3,3 V bei
+  eingestecktem Kabel und weckt sofort. Die 0,3 mA fließen nur am Ladekabel.
+- Nicht hochohmig wie der Akkuteiler: ESP-IDF schaltet im Tiefschlaf einen Pulldown von
+  typisch 45 kΩ zu. 220 kΩ / 440 kΩ kämen damit auf 0,8 V und würden nie wecken, HIGH
+  beginnt bei rund 2,5 V. Mit 5,1 / 10 kΩ bleiben 3,1 V, bei schwachen 4,5 V noch 2,8 V.
+- Am ersten Board messen, nur mit Akku: Pin 5V und D2 müssen nahe 0 V liegen (Leckstrom der
+  Diode, wird bei Wärme größer). Mit Kabel: D2 höchstens 3,6 V.
+- Noch nicht entschieden und nicht erprobt.
 
 ## 1. Das erste Board
 
