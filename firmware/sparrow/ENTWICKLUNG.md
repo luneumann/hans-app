@@ -64,6 +64,9 @@ Schlüsseltest hier liest `supabase/functions/release/keys.ts`.
 - **3,30 V aus, 3,45 V an.** Der Abstand verhindert ständiges An und Aus, weil sich der Akku ohne
   Last erholt. Mit Hardware abgestimmt.
 - **Updates erst ab 3,80 V**, damit der Akku beim Laden und Umschalten nicht einbricht.
+- **`flash.sh` ohne `-t nobuild`.** Damit schreibt PlatformIO nur das Programm. Ein fabrikneuer
+  XIAO behält dann seine eigenen Partitionen ohne `ident` und einen Bootloader, von dem der
+  Rückfall nicht bekannt ist. So passiert beim ersten Board, `Sparrow F67C`.
 - **Eigenes `esp_app_desc`.** Sonst steht dort die Version der Arduino-Bibliothek, und Server und
   Sparrow lehnen das Image ab.
 - **Ausdrücklicher Rückfall statt Tiefschlaf.** Nach dem Tiefschlaf startet der Bootloader dasselbe

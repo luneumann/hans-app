@@ -45,19 +45,24 @@ def wait_for_port():
     return ports[0]
 
 
-def says_hello(port, name, seconds=25):
-    """Wartet, bis die neue Firmware ihren Namen meldet."""
-    end = time.time() + seconds
+def started(port, name, seconds=45):
+    """Liest mit, bis der Sparrow bereit ist. Ergebnis: Fehlertext oder None, wenn alles läuft."""
+    end, seen = time.time() + seconds, False
     while time.time() < end:
         try:
             with serial.Serial(port, 115200, timeout=1) as s:
                 while time.time() < end:
-                    if f"HANS {name}" in s.readline().decode("utf-8", "replace"):
-                        return True
+                    line = s.readline().decode("utf-8", "replace").strip()
+                    seen = seen or f"HANS {name}" in line
+                    # Einrichtung offen, oder schon eingerichtet und misst
+                    if seen and ("einrichtungsbereit" in line or "Bluetooth offen" in line or "[BME280]" in line):
+                        return None
+                    if "nicht lesbar" in line or "startet nicht" in line:
+                        return f"Geflasht, aber der Sparrow meldet einen Fehler:\n  {line}"
         except (OSError, serial.SerialException):
             time.sleep(0.3)  # der Port verschwindet beim Neustart kurz
-    return False
-
+    return ("Geflasht, aber der Sparrow wurde nicht bereit." if seen else
+            "Geflasht, aber der Sparrow hat sich nicht gemeldet.") + " Einmal neu einstecken und noch einmal starten."
 
 def main():
     build()
@@ -65,19 +70,23 @@ def main():
 
     port = wait_for_port()
     print(f"Flashe {port} ...", flush=True)
-    up = subprocess.run(["pio", "run", "-t", "nobuild", "-t", "upload", "--upload-port", port],
-                        capture_output=True, text=True)
+    # Nicht mit "-t nobuild": Dann schreibt PlatformIO nur das Programm. Ein fabrikneues Board behält
+    # seine Partitionen und hat keinen Platz für die Geräte-ID.
+    up = subprocess.run(["pio", "run", "-t", "upload", "--upload-port", port], capture_output=True, text=True)
     if up.returncode:
         fail(up.stdout + up.stderr + "\nFlashen fehlgeschlagen.")
+    missing = [a for a in ("0x00000000", "0x00008000", "0x0000e000", "0x00010000") if f"at {a} in" not in up.stdout]
+    if missing:
+        fail(up.stdout + f"\nUnvollständig geflasht, es fehlt: {', '.join(missing)}")
 
     mac = mac_from(up.stdout)
     if not mac:
         fail(up.stdout + "\nGeflasht, aber die Kennung war nicht zu lesen. Bitte noch einmal starten.")
     name = short_name(mac)
-    ok = says_hello(port, name)
+    problem = started(port, name)
     print(f"\n  ┌{'─' * (len(name) + 4)}┐\n  │  {name}  │\n  └{'─' * (len(name) + 4)}┘\n")
-    if not ok:
-        fail("Geflasht, aber der Sparrow hat sich nicht gemeldet. Einmal RESET drücken und noch einmal starten.")
+    if problem:
+        fail(problem)
     print("Fertig. Quick-Start-Karte für die Box erzeugen, der Befehl gilt ab der Repo-Wurzel:\n")
     print(f'tools/karte/karte.sh "{name}"')
 

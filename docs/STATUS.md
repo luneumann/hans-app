@@ -84,7 +84,9 @@ Geräte-ID und Schlüssel selbst, WLAN kommt per Bluetooth aus der App. Build un
   Ohne Akkuteiler lädt ein Sparrow keine Updates. Nur am Board prüfbar: Signaturprüfung,
   Laden, Umschalten, Rückfall.
 
-Laufende Subtasks: keine. Test am Board, bisher nur mit Antenne und USB-C: Flashen geht.
+Laufende Subtasks: keine. Test am Board, bisher nur mit Antenne und USB-C: Die
+Firmware startet, die Einrichtung öffnete sich nicht. Ursache war `flash.sh`, es ließ Partitionen
+und Bootloader weg. Behoben am 16. Dezember, `F67C` muss noch einmal geflasht werden.
 Als Nächstes die Einrichtung aus der App, sie wartet auf den TestFlight-Build. Danach Sensor,
 zuletzt Teiler und Akku (Hans - Hardware), erst dann Updates und Rückfall.
 

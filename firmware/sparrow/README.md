@@ -108,8 +108,9 @@ Die Signaturtests nutzen `openssl` und einen Wegwerfschlüssel. Den mbedtls-Aufr
 Was noch kein Ergebnis trägt, ist offen:
 
 1. `flash.sh` findet das Board und zeigt den Namen. Zweites Mal flashen: gleiche Geräte-ID.
-   *16. Dezember, 1.1.0, `Sparrow F67C`: Flashen und Name gehen, Firmware startet. Offen:
-   zweites Mal flashen.*
+   *16. Dezember, 1.1.0, `Sparrow F67C`: Name erschien, die Einrichtung öffnete sich aber nicht.
+   `flash.sh` hatte nur das Programm geschrieben, nicht Partitionen und Bootloader. Behoben, mit
+   dem neuen `flash.sh` noch zu wiederholen.*
 2. Bluetooth, WLAN und TLS gleichzeitig: Reicht der Arbeitsspeicher? (Zeile „freier Speicher“.
    Meldet die Einrichtung bei funktionierendem Internet `server_unreachable`, reicht er nicht.)
 3. Einrichtung: richtiges Passwort, falsches Passwort, unbekanntes Netz, Router ohne Internet,
