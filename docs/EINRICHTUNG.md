@@ -117,6 +117,7 @@ Eine automatische Prüfung bei GitHub gibt es nicht.
 | Datenbank | [DATENBANK-EINSPIELEN.md](DATENBANK-EINSPIELEN.md), vor dem Server, der sie braucht | nur Luki |
 | Edge Functions | `npx supabase functions deploy …`, ebenda Schritt 10 | nur Luki |
 | Sparrow-Firmware | `firmware/sparrow/release.sh --trocken`, dann ohne `--trocken`, nach dem Test `release.sh stable <Version>` | Luki, Touch ID |
+| App | `eas build`, siehe [Checkliste](store/checkliste.md), Abschnitt 0. **Nur aus `mobile/`**, `eas` nie im Hauptordner aufrufen: Dort liegt die `.env` des Servers, `env:push` lüde sie hoch | Luki |
 | Panel-Firmware | `firmware/hans_display/release.sh`, gleicher Ablauf wie beim Sparrow | Luki, Touch ID |
 | Ein neuer Sparrow | `firmware/sparrow/flash.sh` am USB-Kabel | nur Luki |
 | App | [store/checkliste.md](store/checkliste.md), beide Stores gleichzeitig | Luki |

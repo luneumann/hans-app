@@ -123,7 +123,9 @@ Panel-Karte keine Voraussetzung. Das entscheidet Luki.
   nur dort, mit dem Werkzeug aus dem Projekt Vogelhaus. `release.py` muss auch mit dem
   Ersatzschlüssel signieren können, sonst gibt es nach einem Verlust des Macs keine Updates.
 - **Alte Meldewege abschalten**, sobald Lukis Sparrows und das Panel die neue
-  Firmware haben und die Vogelzahlen aus Piepmatz kommen.
+  Firmware haben und die Vogelzahlen aus Piepmatz kommen. Danach in Supabase die alten
+  Schlüssel (`anon`, `service_role`) abschalten. Server und Edge Functions vorher auf die
+  neuen umstellen, `EPAPER_TOKEN` in Vercel löschen.
 
 Zurückgestellt: **Schnittstelle zu Piepmatz.** Die Nestbude läuft dort
 seit Dezember 2026.

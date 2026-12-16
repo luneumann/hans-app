@@ -60,6 +60,12 @@
           "imageWidth": 140
         }
       ]
-    ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "2c6af974-67c4-443a-91ff-8e6cb3300c5c"
+      }
+    }
   }
 }

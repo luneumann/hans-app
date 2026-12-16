@@ -11,22 +11,24 @@ Was nur Luki tun kann. Apple-Mitgliedschaft und Google-Play-Konto gibt es schon.
 | **Apple, nicht gelistet** | jeder mit dem Link, dauerhaft | volle Prüfung, dazu ein Antrag | Für verschenkte Geräte auf Dauer der richtige Weg |
 | **Google, interner Test** | eingetragene Google-Adressen | keine volle Prüfung vorab | Jede Adresse vorher eintragen |
 
-Erster iOS-Build, in `mobile/` (`.env` wie in der [README](../../mobile/README.md)):
+Erster iOS-Build. **Jeden Befehl mit dem `cd` davor:** Im Hauptordner legt `eas` ein falsches Projekt an und lädt die `.env` des Servers hoch, samt geheimer Schlüssel.
+
+Vorher (`.env` wie in der [README](../../mobile/README.md)):
 
 ```bash
-npm ci
+cd ~/Projects/hans-app/mobile && npm ci
 ```
 
 ```bash
-npx eas-cli@latest init
+cd ~/Projects/hans-app/mobile && npx eas-cli@latest init
 ```
 
 ```bash
-npx eas-cli@latest env:push production --path .env
+cd ~/Projects/hans-app/mobile && npx eas-cli@latest env:push production --path .env
 ```
 
 ```bash
-npx eas-cli@latest build --platform ios --profile production --auto-submit
+cd ~/Projects/hans-app/mobile && npx eas-cli@latest build --platform ios --profile production --auto-submit
 ```
 
 Einzelne Testperson ohne Prüfung: in App Store Connect unter „Benutzer und Zugriff“ mit der Rolle Marketing und Zugriff nur auf Hans anlegen, sie nimmt die Einladung von Apple an. Dann TestFlight → interne Gruppe → Tester hinzufügen.
