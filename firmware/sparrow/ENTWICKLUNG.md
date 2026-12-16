@@ -22,6 +22,7 @@ Alle Befehle in `firmware/sparrow/`:
 pio test -e native     # Logik am Rechner, ohne Board
 pio run                # bauen
 ./flash.sh             # bauen und angesteckten Sparrow flashen
+./flash.sh --neu-einrichten  # nur das WLAN löschen, Geräte-ID bleibt
 pio device monitor     # Ausgabe mitlesen
 ./release.sh --trocken # Release prüfen, ohne Signieren und Hochladen
 ```

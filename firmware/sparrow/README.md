@@ -10,6 +10,7 @@ Sparrow per USB anstecken, dann:
 
 ```bash
 ./flash.sh
+./flash.sh --neu-einrichten   # nur das WLAN löschen, die Einrichtung öffnet sich ohne Tasten
 ```
 
 Am Ende steht der Name, z. B. `Sparrow A3F2`, und der fertige Befehl für die Quick-Start-Karte.
