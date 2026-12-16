@@ -1,7 +1,8 @@
 # Entscheidungen
 
 Was gilt und warum, alle aus dem Dezember 2026. Eine geänderte Entscheidung wird hier ersetzt,
-mit Datum. Bauteile und ihre Gründe stehen in [HARDWARE.md](HARDWARE.md).
+mit Datum. Bauteile und ihre Gründe stehen in [HARDWARE.md](HARDWARE.md), technische
+Gründe der Sparrow-Firmware in [ENTWICKLUNG.md](../firmware/sparrow/ENTWICKLUNG.md).
 
 ## Produkt
 
@@ -27,10 +28,10 @@ mit Datum. Bauteile und ihre Gründe stehen in [HARDWARE.md](HARDWARE.md).
 
 | Entscheidung | Grund |
 |---|---|
-| WLAN per Bluetooth mit Espressifs verschlüsselter Bereitstellung, kein QR-Code | Das Passwort geht verschlüsselt über die Luft. Zum Erkennen reicht der Name auf der Karte |
+| WLAN per Bluetooth mit Espressifs verschlüsselter Bereitstellung, kein QR-Code | Das Passwort geht verschlüsselt über die Luft. Zum Erkennen reicht der Name auf der Karte. Preis für „kein Code“: [Grenze der Verschlüsselung](SPARROW-EINRICHTUNG.md) |
 | WLAN wechseln: RESET loslassen, dann BOOT 2 s halten | Beim XIAO startet BOOT während RESET das Programmieren statt der Firmware |
 | Updates über das Internet vor dem ersten verschenkten Sparrow | Sonst käme jedes Gerät bei einem Fehler zurück auf den Tisch |
-| Updates sind signiert, Rückfall auf die alte Version nach 5 Minuten ohne Meldung | Auch ein übernommener Server kann keine fremde Firmware aufspielen. Ein Fehler legt kein Gerät lahm |
+| Updates sind signiert, Rückfall auf die alte Version nach 5 Minuten ohne angenommene Meldung | Auch ein übernommener Server kann keine fremde Firmware aufspielen. Startet oder meldet die neue Version nicht, läuft wieder die alte. Spätere Fehler fängt der Test auf Lukis Geräten ab, deshalb erst `luki`, dann `stable` |
 | Meldung alle 5 Minuten | Per Update änderbar, hält also nichts auf |
 
 ## Panel
@@ -49,4 +50,4 @@ mit Datum. Bauteile und ihre Gründe stehen in [HARDWARE.md](HARDWARE.md).
 | Entscheidung | Grund |
 |---|---|
 | Ein zentraler Schlüssel für alle Projekte von Luki | Nur einer muss geschützt und gesichert werden. Der Projektname in der signierten Nachricht verhindert Verwechslungen |
-| Hauptschlüssel in der Secure Enclave, Ersatzschlüssel verschlüsselt in Lukis Google Drive | Der Hauptschlüssel verlässt den Mac nie, der Ersatz hilft, wenn der Mac weg ist |
+| Hauptschlüssel in der Secure Enclave, Ersatzschlüssel verschlüsselt in Lukis Google Drive | Der Hauptschlüssel verlässt den Mac nie, der Ersatz ist für den Verlust des Macs da. Server und Sparrow erkennen ihn an, `release.py` kann damit noch nicht signieren |

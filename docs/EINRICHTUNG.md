@@ -24,7 +24,7 @@ Gebaut wird auf einem Mac mit Homebrew.
 | Server, Datenbanktests | Node 20 oder neuer |
 | iPhone-App | Xcode. Das echte iPhone braucht Lukis Apple-Konto |
 | Android-App | JDK 17 und Android SDK, Befehle in [mobile/README.md](../mobile/README.md), rund 8 GB frei |
-| Sparrow-Firmware | `brew install platformio` |
+| Sparrow-Firmware | `brew install platformio`, für die Tests Python 3 und `openssl`. Mehr in [ENTWICKLUNG.md](../firmware/sparrow/ENTWICKLUNG.md) |
 | Panel-Firmware | `brew install uv`, ESPHome läuft dann über `uvx` |
 | Karte | uv und Google Chrome |
 | Supabase, Store-Builds | `npx supabase`, `npx eas-cli`, keine Installation nötig |
@@ -49,7 +49,8 @@ Play. Ohne Schlüssel genutzt wird Open-Meteo (Wetter und Ortssuche).
 | Sicherung der Messwerte | `~/Projects/Hans-Sicherung-2026-12-10` |
 
 Geht der Mac verloren, sind zuerst nötig: der Ersatzschlüssel, die Werte aus Vercel und
-Supabase und ein neuer Release-Token ([UPDATES.md](UPDATES.md)).
+Supabase und ein neuer Release-Token ([UPDATES.md](UPDATES.md)). Updates lassen sich dann erst
+wieder signieren, wenn `release.py` den Ersatzschlüssel nutzen kann. Das steht im BACKLOG.
 
 ## Variablen
 
