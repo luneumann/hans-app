@@ -43,8 +43,9 @@ Teile, Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md).
    Danach nicht mehr mit Lukis WLAN einrichten.
 4. **Beim Laden „lädt“ statt Prozent melden**, falls erkennbar (Hinweis von Hardware:
    die Ladespannung täuscht zu viel Akku vor).
-5. **Einrichtung ohne RESET und BOOT (Lukis Wunsch, 16. Dezember), Lösung noch nicht entschieden.**
-   Empfehlung: Ladekabel einstecken öffnet sie, wenn noch kein WLAN gespeichert oder das
+5. **Einrichtung per Ladekabel statt RESET und BOOT** (Luki, 16. Dezember: „Ja, per Ladekabel“).
+   Offen ist nur, ob dafür zwei Widerstände dazukommen, erst danach bauen. RESET und BOOT bleiben
+   als Notweg. Empfehlung: Ladekabel einstecken öffnet sie, wenn noch kein WLAN gespeichert oder das
    gespeicherte nicht erreichbar ist. Dazu Pin 5V → 10 kΩ → D2 (GPIO4) → 20 kΩ → GND: weckt sofort
    aus dem Tiefschlaf und meldet auch „lädt“ (Punkt 4). Nicht 220 kΩ: ESP-IDF schaltet beim Wecken
    auf HIGH einen internen Pulldown von rund 45 kΩ zu
