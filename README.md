@@ -1,7 +1,7 @@
 # Hans
 
-A home climate monitor I built for my own flat: a handful of ESP8266 sensors report
-temperature, humidity, pressure and light into Supabase, a phone app shows the rooms, and a
+A home climate monitor I built for my own flat: a handful of small sensors report
+temperature, humidity and pressure into Supabase, a phone app shows the rooms, and a
 battery-powered e-paper panel on the wall shows the current state without anyone having to
 open a phone.
 
@@ -32,7 +32,7 @@ redeploying the server rather than reflashing hardware.
 
 ```
 Sparrow sensors                Supabase
-ESP8266 + BME280/BH1750  ──▶   Postgres + RLS   ──▶   phone app (Expo)
+ESP32-C3 + BME280        ──▶   Postgres + RLS   ──▶   phone app (Expo)
 HTTPS POST every 5 min                          ──▶   Nuxt server: /api/epaper.png ──▶ e-paper panel
                                                                                        ESPHome, deep sleep
 ```
@@ -45,7 +45,7 @@ HTTPS POST every 5 min                          ──▶   Nuxt server: /api/ep
 | Server and public pages | Nuxt 4 (Nitro routes, static-text pages without client JavaScript) |
 | Data and accounts | Supabase (Postgres, Auth, RLS) |
 | E-paper rendering | Server-side SVG → PNG via `@resvg/resvg-js` + `pngjs`, dithered to the panel palette |
-| Sensor firmware | C++ / Arduino on ESP8266, BME280 (temp/humidity/pressure) + BH1750 (lux) |
+| Sensor firmware | C++ / Arduino on a battery-powered XIAO ESP32-C3 with a BME280. Wi-Fi setup over Bluetooth, signed updates. The first generation (ESP8266 + BME280 + BH1750) is still running |
 | Display firmware | ESPHome on a Seeed reTerminal E1002 |
 | Hosting | Vercel |
 
@@ -84,11 +84,18 @@ You need Node 20+, a Supabase project, and (optionally) the hardware.
 
    `/api/epaper.png` draws one image per display and household ([previews](docs/panel/)).
 
-5. **Hardware (optional)** — flashing instructions for the panel are in
-   [firmware/hans_display/README.md](firmware/hans_display/README.md). For a sensor, copy
-   `firmware/sparrow_sensor/secrets.example.h` to `secrets.h` in the same folder, fill in
-   your Wi-Fi credentials, your Supabase URL and anon key, and a `SPARROW_ID` that exists
-   in the `devices` table. Both `secrets.h` and the panel's `secrets.yaml` are git-ignored.
+5. **Hardware (optional)** — parts and assembly of a sensor are in
+   [docs/HARDWARE.md](docs/HARDWARE.md), its firmware in
+   [firmware/sparrow/README.md](firmware/sparrow/README.md), the panel in
+   [firmware/hans_display/README.md](firmware/hans_display/README.md) (all in German). The
+   first-generation sensors use `firmware/sparrow_sensor/`: copy `secrets.example.h` to
+   `secrets.h` and fill it in. `secrets.h` and the panel's `secrets.yaml` are git-ignored.
+
+## Working on it
+
+Everything needed to continue is in this repo, in German: [working rules](docs/ARBEITSWEISE.md),
+[setup, commands and releases](docs/EINRICHTUNG.md), [decisions and why](docs/ENTSCHEIDUNGEN.md),
+[current state](docs/STATUS.md) and [what comes next](docs/BACKLOG.md).
 
 ## Current state
 
@@ -97,6 +104,8 @@ it stands:
 
 - **Working:** sensor ingestion and the full e-paper pipeline including battery reporting
   and deep sleep.
+- **Built, not yet run on hardware:** the new sensor generation with Bluetooth setup and
+  over-the-air updates. The sensors in use today are the first generation.
 - **Tests, but no CI:** `npm test` (panel images), `npm run typecheck`,
   `supabase/tests` (database) and `mobile`.
 - **Not hardened for public deployment.** Each panel identifies itself with its own key, of

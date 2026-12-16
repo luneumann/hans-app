@@ -1,0 +1,52 @@
+# Entscheidungen
+
+Was gilt und warum, alle aus dem Dezember 2026. Eine geänderte Entscheidung wird hier ersetzt,
+mit Datum. Bauteile und ihre Gründe stehen in [HARDWARE.md](HARDWARE.md).
+
+## Produkt
+
+| Entscheidung | Grund |
+|---|---|
+| Freunde bekommen fertige Sparrows und richten sie allein mit dem Handy ein | Was Luki vorab erledigen kann, muss kein Freund tun |
+| Android schon in Version 1, beide Stores gleichzeitig (14. und 15. Dez.) | Keine Plattform hängt hinterher. Folge: Ohne Test auf einem echten Android-Handy wird nicht ausgeliefert |
+| Verteilung nur per Link: Apple „nicht gelistet“, Google interner oder geschlossener Test | Hans ist für Freunde, nicht für die Öffentlichkeit |
+| Web-Dashboard entfernt (15. Dez.) | Luki nutzt nur noch App und Panel. Letzter Stand: `c3ca705` |
+| Messwerte gelten als privat | Sie verraten, wann jemand zu Hause ist |
+
+## Datenbank und Konten
+
+| Entscheidung | Grund |
+|---|---|
+| Ein Supabase-Projekt für alle Haushalte, getrennt durch Zeilenrechte im Schema `hans` | Kein Server je Freund. Die Trennung wird mit Tests geprüft |
+| Anmelden mit Code per E-Mail | Kein Passwort, das man vergisst oder verliert |
+| Jedes Gerät hat einen eigenen, selbst erzeugten Schlüssel, die Datenbank kennt nur den Hash | Ein Gerät kann nur eigene Werte schreiben. Ein Image passt für alle |
+| Migration 6 (Verdichtung nach 30 Tagen) bleibt vorerst aus | Sie löscht Einzelwerte. Erst entscheiden, dann muss auch die Datenschutzerklärung passen |
+| Die alten Tabellen und Meldewege bleiben, bis Lukis Geräte umgestellt sind | Seine Sensoren und das Panel sollen durchgehend laufen |
+
+## Sparrow
+
+| Entscheidung | Grund |
+|---|---|
+| WLAN per Bluetooth mit Espressifs verschlüsselter Bereitstellung, kein QR-Code | Das Passwort geht verschlüsselt über die Luft. Zum Erkennen reicht der Name auf der Karte |
+| WLAN wechseln: RESET loslassen, dann BOOT 2 s halten | Beim XIAO startet BOOT während RESET das Programmieren statt der Firmware |
+| Updates über das Internet vor dem ersten verschenkten Sparrow | Sonst käme jedes Gerät bei einem Fehler zurück auf den Tisch |
+| Updates sind signiert, Rückfall auf die alte Version nach 5 Minuten ohne Meldung | Auch ein übernommener Server kann keine fremde Firmware aufspielen. Ein Fehler legt kein Gerät lahm |
+| Meldung alle 5 Minuten | Per Update änderbar, hält also nichts auf |
+
+## Panel
+
+| Entscheidung | Grund |
+|---|---|
+| Der Server zeichnet ein fertiges Bild, das Panel zeigt es nur an | Änderungen am Aussehen brauchen keine neue Firmware |
+| Zuordnung über einen achtstelligen Code auf dem Bildschirm | Nur wer davorsteht, kann das Panel übernehmen |
+| Gleiches Bluetooth-Verfahren wie beim Sparrow, nicht Improv | Improv überträgt das WLAN-Passwort unverschlüsselt. Die App braucht keine zweite Bibliothek |
+| Das Panel prüft Signaturen selbst, mit eigener ESPHome-Erweiterung | Gleicher Schutz wie beim Sparrow |
+| Zwei Layouts, alles auf Deutsch. Vorhersage in Layout 2 nur von 21 bis 10 Uhr | Von Luki so gewählt |
+| Wetterort per Ortssuche, nie per Koordinaten oder Standort des Handys | Einfacher, und die App braucht kein Standortrecht |
+
+## Signaturen
+
+| Entscheidung | Grund |
+|---|---|
+| Ein zentraler Schlüssel für alle Projekte von Luki | Nur einer muss geschützt und gesichert werden. Der Projektname in der signierten Nachricht verhindert Verwechslungen |
+| Hauptschlüssel in der Secure Enclave, Ersatzschlüssel verschlüsselt in Lukis Google Drive | Der Hauptschlüssel verlässt den Mac nie, der Ersatz hilft, wenn der Mac weg ist |

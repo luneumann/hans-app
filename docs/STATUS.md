@@ -156,6 +156,11 @@ Das Web-Dashboard ist weg (15. Dezember, `ff14333`), weil Luki es nicht mehr nut
 Unter `/` steht eine schlichte Startseite, Suchmaschinen sind ausgesperrt. Letzter
 Stand mit Dashboard: `c3ca705`.
 
+Weiterarbeiten ohne Chatverläufe (Vorgabe von Luki, 16. Dezember): Regeln in
+[ARBEITSWEISE.md](ARBEITSWEISE.md), Gründe in [ENTSCHEIDUNGEN.md](ENTSCHEIDUNGEN.md),
+Rechner und Befehle in [EINRICHTUNG.md](EINRICHTUNG.md). Offen: `AGENTS.md` und der
+Verweis in `CLAUDE.md`, beides braucht Lukis Wort.
+
 Laufende Subtasks (seit 15. Dezember, von Luki gestartet): „Panel-Firmware:
 Bluetooth, Schlüssel, Updates“ und „Panel in der App einrichten“. Das Panel
 bekommt das WLAN verschlüsselt per Bluetooth, mit demselben Verfahren wie der Sparrow.
