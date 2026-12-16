@@ -11,9 +11,9 @@ Aus Code und Datenbank abgeleitet, Stand Dezember 2026. Ändert sich, was Hans s
 | E-Mail-Adresse | Anmeldung mit Code (`signInWithOtp`) |
 | Name | Beim Einladen gibt man einen Namen ein (`invites.name`, `household_members.name`) |
 | Benutzer-ID | Konto bei Supabase |
-| Ungefährer Standort | Wetterort fürs Panel (`household_settings`), freiwillig, per Ortsname gewählt. Vorsichtig angegeben, siehe [unten](#wetterort-und-ungefährer-standort) |
+| Ungefährer Standort | Wetterort fürs Panel (`household_settings`), freiwillig, per Ortsname gewählt, siehe [unten](#wetterort-und-ungefährer-standort) |
 | Andere Benutzerinhalte | Namen von Haushalt und Räumen |
-| Andere Daten | Messwerte, Zustand der Sparrows (Akku, WLAN-Signal, Firmware) und der Panels (Akku, letzter Bildabruf, Layout, Räume) |
+| Andere Daten | Messwerte, Zustand von Sparrows und Panels (Akku, WLAN-Signal, Firmware), beim Panel dazu letzter Bildabruf, Layout und Räume |
 
 Nicht ankreuzen: Genauer Standort, Suchverlauf (Hans speichert die Ortssuche nicht, ob Open-Meteo sie protokolliert, vor dem Ausfüllen dort nachlesen), Kontakte, Fotos, Nutzungsdaten, Diagnose, Geräte-ID, Käufe. Die App enthält keine Analyse-, Werbe- oder Absturz-Werkzeuge (`mobile/package.json`).
 
@@ -33,7 +33,7 @@ Nicht ankreuzen: Genauer Standort, Suchverlauf (Hans speichert die Ortssuche nic
 | Andere nutzergenerierte Inhalte (Haushalt, Räume) | ja | nein | ja | App-Funktionalität |
 | Ungefährer Standort (Wetterort) | ja | nein | nein | App-Funktionalität |
 
-Messwerte haben bei Google keine eigene Kategorie. Sie kommen vom Sparrow und nicht vom Handy. Supabase, Vercel und Resend sind Dienstleister und zählen bei Google nicht als Weitergabe. An Open-Meteo geht der Suchtext nur, weil der Nutzer selbst sucht und die App dort darauf hinweist. Auch das zählt nicht als Weitergabe.
+Messwerte haben bei Google keine eigene Kategorie. Sie kommen vom Sparrow oder Panel und nicht vom Handy. Supabase, Vercel und Resend sind Dienstleister und zählen bei Google nicht als Weitergabe. An Open-Meteo geht der Suchtext nur, weil der Nutzer selbst sucht und die App dort darauf hinweist. Auch das zählt nicht als Weitergabe. Für das Wetter schickt später Hans' Server die Koordinaten des Ortes dorthin, ohne Konto, Haushalt oder IP-Adresse des Handys. Deshalb steht beim Wetterort „Weitergegeben: nein“.
 
 ## Berechtigungen auf Android
 
@@ -49,7 +49,18 @@ Die App fragt den Standort des Handys nie ab, es gibt dafür keine Berechtigung.
 - **Google** meint mit „Standort“ den Standort von Nutzer oder Gerät in einem Gebiet ab 3 km², ohne zu sagen, woher er kommt.
 - **Apple** beschreibt „Coarse Location“ als Standort von Nutzer oder Gerät mit geringerer Genauigkeit als drei Nachkommastellen. Die gespeicherten Koordinaten haben mehr Stellen, bezeichnen aber die Ortsmitte und nicht die Person.
 
-Der Wetterort verrät, wo jemand ungefähr wohnt. Deshalb ist er hier bei beiden angegeben, als freiwillig und nur für die Funktion. Wer ihn weglässt, muss das gegenüber den Stores begründen können. **Entscheiden muss Luki beim Ausfüllen.** Auf das Recht `ACCESS_FINE_LOCATION` hat das keinen Einfluss, es bleibt allein für Bluetooth bis Android 11.
+**Entschieden (Luki, 16. Dezember 2026): bei beiden als „Ungefährer Standort“ angeben**, vorsichtshalber, denn der Wetterort verrät, wo jemand ungefähr wohnt. So ausfüllen:
+
+| | Apple | Google |
+|---|---|---|
+| Datentyp | Ungefährer Standort | Ungefährer Standort |
+| Zweck | App-Funktionalität | App-Funktionalität |
+| Mit der Identität verknüpft | ja | (fragt Google nicht) |
+| Tracking / Weitergabe | nein | nein |
+| Freiwillig | (fragt Apple nicht) | ja |
+| Genauer Standort | nein | nein |
+
+Die Datenschutzseite sagt dasselbe (Abschnitt 2, „Wetterort“). Die App fragt weiter kein Standortrecht dafür ab. Auf das Recht `ACCESS_FINE_LOCATION` hat das keinen Einfluss, es bleibt allein für Bluetooth bis Android 11.
 
 ## Häufige Fehler
 

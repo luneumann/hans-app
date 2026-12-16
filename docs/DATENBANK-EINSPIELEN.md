@@ -212,6 +212,28 @@ npx supabase functions deploy release --use-api --project-ref PROJEKT-KENNUNG
 3. Weiter mit dem Panel selbst:
    [README der Panel-Firmware](../firmware/hans_display/README.md#lukis-bisheriges-panel-umstellen).
 
+## 13. Entfernen alter Geräte sperren
+
+Braucht nur Migration 2, alles andere ist egal. App und Geräte laufen auch ohne diesen Schritt: Die
+App warnt dann vor dem Entfernen, statt es zu sperren.
+
+`20261216001100_entfernen_sperren.sql` einspielen. Ein zweites Mal ausgeführt, bricht die Datei mit
+„Migration 11 ist schon eingespielt“ ab und ändert nichts. Dann prüfen:
+
+```sql
+select has_column_privilege('authenticated', 'hans.household_devices', 'removable', 'select') as app,
+       has_column_privilege('authenticated', 'hans.household_devices', 'secret_hash', 'select') as schluessel_lesbar,
+       pg_get_functiondef('hans.remove_device(uuid)'::regprocedure) like '%alte Firmware%' as server_sperrt,
+       (select string_agg(coalesce(room_name, label), ', ' order by room_name)
+          from hans.household_devices where not removable) as gesperrt;
+```
+
+Richtig ist `app` = true, `schluessel_lesbar` = false und `server_sperrt` = true. Unter `gesperrt`
+stehen nur die alten Sparrows und, solange es nicht umgestellt ist, das bisherige Panel.
+
+Die Sperre gilt nur für „Entfernen“. Tritt der Letzte aus dem Haushalt aus oder löscht sein Konto,
+verlieren auch diese Geräte Haushalt und Verlauf.
+
 ## Rückweg
 
 Dateien gleichen Namens aus `supabase/rollback/`, in **umgekehrter** Reihenfolge, nur für

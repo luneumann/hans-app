@@ -156,9 +156,21 @@ Die Vorschaubilder erzeugt `npm run panel:vorschau` im Hauptordner.
 
 ### Offen
 
-- Ein Panel ohne eigenen Schlüssel (vor Migration 8 angelegt) lässt sich nach dem Entfernen nicht per App neu zuordnen. Dasselbe gilt für solche Sparrows.
+- Austreten als Letzter und „Konto löschen“ gehen an der Sperre für alte Geräte vorbei (siehe „Entfernen“).
 - Der Server rechnet das Wetter in deutscher Zeit, Wetterorte in anderen Zeitzonen werden ungenau.
 - Der Text der Bluetooth-Abfrage auf dem iPhone nennt das Panel erst nach dem nächsten nativen Build (`app.json`).
+
+### Entfernen
+
+Geräte ohne eigenen Schlüssel (die alten Sparrows und das bisherige Panel vor dem Umstieg) ließen sich nicht neu koppeln. Statt des Knopfs steht dort ein Satz, warum (`src/lib/remove.ts`). Die App fragt dafür `api.canRemove()`: Die Datenbank sagt nur Ja oder Nein (`removable`), den Schlüssel liest die App nie.
+
+| Antwort | App |
+|---|---|
+| Ja | Entfernen wie immer |
+| Nein | gesperrt, auch der Server lehnt ab |
+| unklar (Migration 11 fehlt, kein Netz) | Entfernen mit Warnung |
+
+In der Demo sind alle drei zu sehen: Wohnzimmer, Panel Flur, Balkon.
 
 ### Eigene Messwerte
 

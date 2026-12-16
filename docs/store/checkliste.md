@@ -59,7 +59,7 @@ Im kostenlosen Expo-Tarif sind iOS-Cloud-Builds begrenzt. Lokal braucht es fastl
 
 - [ ] App in App Store Connect anlegen: Bundle-ID `com.hanssparrow.app`, Sprache Deutsch.
 - [ ] Händlerstatus angeben (EU-Gesetz über digitale Dienste). Als Händler zeigt Apple Anschrift, Telefonnummer und E-Mail öffentlich an. Ob ein privates, kostenloses Projekt darunter fällt, entscheidet Luki.
-- [ ] Texte, Datenschutz-Angaben und Adresse der Datenschutzerklärung eintragen.
+- [ ] Texte, [Datenschutz-Angaben](datenschutz-angaben.md) und Adresse der Datenschutzerklärung eintragen. Den Wetterort als „Ungefährer Standort“ angeben.
 - [ ] Screenshots vom iPhone, 6,9 Zoll, am besten aus der Probe.
 - [ ] In den Prüfhinweisen schreiben, dass die App nicht gelistet erscheinen soll, und die App einreichen.
 - [ ] „Unlisted App Distribution“ über Apples Formular beantragen. Nach der Zusage ist die App nur noch per Link zu finden.
@@ -67,7 +67,7 @@ Im kostenlosen Expo-Tarif sind iOS-Cloud-Builds begrenzt. Lokal braucht es fastl
 ## 6. Google Play
 
 - [ ] App anlegen: Paket `com.hanssparrow.app`. Der Paketname lässt sich später nicht ändern.
-- [ ] Texte, Datensicherheit, Inhaltsbewertung, App-Zugriff und beide Adressen (Datenschutz, Löschung) eintragen.
+- [ ] Texte, [Datensicherheit](datenschutz-angaben.md), Inhaltsbewertung, App-Zugriff und beide Adressen (Datenschutz, Löschung) eintragen. Den Wetterort als „Ungefährer Standort“ angeben.
 - [ ] Symbol 512 × 512, Feature-Grafik 1024 × 500 und mindestens zwei Screenshots zwischen 16:9 und 9:16.
 - [ ] Internen Test anlegen (bis 100 Personen) und die Google-Adressen der Freunde eintragen. Die Produktion mit 12 Testern über 14 Tage braucht Hans nicht.
 - [ ] Beitrittslink selbst verschicken. **Google verschickt keine Einladungen.** Jeder muss den Link mit dem Google-Konto öffnen, das auf dem Handy im Play Store angemeldet ist. Ein anderes Konto ist der häufigste Grund für „nicht gefunden“.

@@ -213,6 +213,7 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
       devices = devices.map((d) => (d.id === id ? { ...d, name, outdoor } : d));
       panels = panels.map((p) => (p.id === id ? { ...p, name } : p));
     }),
+    canRemove: async () => true, // in der Probe ist alles neu
     removeDevice: (id) => net(() => {
       owned(homeOf(id));
       devices = devices.filter((d) => d.id !== id);

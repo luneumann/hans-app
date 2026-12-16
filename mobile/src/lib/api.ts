@@ -2,6 +2,7 @@ import type { RedeemStatus } from "./inviteText";
 import type { Claimed, Layout, Panel } from "./panel/panel";
 import type { Place } from "./panel/places";
 import type { Measurement, Room } from "./readings";
+import type { Removable } from "./remove";
 import type { SparrowInfo } from "./setup/radio";
 
 export type User = { id: string; email: string };
@@ -45,6 +46,8 @@ export interface Api {
   setWeatherPlace(householdId: string, place: Place): Promise<void>;
   /** Sparrow oder Panel: Raum ändern. */
   updateDevice(id: string, room: string, outdoor: boolean): Promise<void>;
+  /** Nein bei Geräten ohne eigenen Schlüssel. Wirft nie: Lässt es sich nicht klären, null. */
+  canRemove(id: string): Promise<Removable>;
   /** Sparrow oder Panel. Löscht auch den Verlauf. */
   removeDevice(id: string): Promise<void>;
   createInvite(householdId: string, name: string): Promise<{ id: string; token: string }>;

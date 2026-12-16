@@ -220,6 +220,14 @@ export const supabaseApi: Api = {
   async setPanel(device, layout, rooms) { await must(supabase.rpc("set_display", { device, layout, rooms })); },
   async setWeatherPlace(household, { name, lat, lon }) { await must(supabase.rpc("set_weather_place", { household, place: name, lat, lon })); },
   async updateDevice(device, room, outdoor) { await must(supabase.rpc("update_device", { device, room, outdoor })); },
+  async canRemove(device) {
+    try {
+      const rows = await must<{ removable: boolean }[]>(supabase.from("household_devices").select("removable").eq("id", device));
+      return rows[0]?.removable ?? null;
+    } catch {
+      return null; // ohne Migration 11 fehlt die Spalte
+    }
+  },
   async removeDevice(device) { await must(supabase.rpc("remove_device", { device })); },
   createInvite: (household, invitee) => must(supabase.rpc("create_invite", { household, invitee })),
   revokeInvite: (invite) => must(supabase.rpc("revoke_invite", { invite })),
