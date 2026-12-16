@@ -48,7 +48,7 @@
         "@orbital-systems/react-native-esp-idf-provisioning",
         {
           "transport": "ble",
-          "bluetoothAlwaysPermission": "Damit findet Hans deinen Sparrow und verbindet ihn mit dem WLAN.",
+          "bluetoothAlwaysPermission": "Damit findet Hans deinen Sparrow oder dein Panel und verbindet das Gerät mit dem WLAN.",
           "neverForLocation": true
         }
       ],

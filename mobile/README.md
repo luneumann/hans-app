@@ -89,7 +89,7 @@ Danach einmal mit einer neuen Adresse testen: Neue Konten bekommen die Mail „C
 |---|---|
 | Anmelden | Code `123456` |
 | Sparrow | einen aus der Liste antippen, Bluetooth braucht es nicht |
-| Panel | Code `K7MX P2QD` |
+| Panel | eins aus der Liste antippen, danach der Code `K7MX P2QD` |
 | Wetterort | `Musterstadt` oder `Beispielhausen`, gesucht wird nirgends |
 | Einladung | Knopf „Probe-Einladung einfügen“ |
 
@@ -111,17 +111,54 @@ Das gilt ab Firmware 1.0.1. Der Text steht an einer Stelle: `BOOT_HOLD` in `src/
 
 Bei leerem Akku öffnet RESET die Einrichtung erst, wenn der Sparrow an USB-C hängt. Findet die App nichts, sagt sie das (Text: `NOT_FOUND` in `src/components/setup/steps.tsx`).
 
-Alle Anfragen an den Sparrow laufen strikt nacheinander. Das Passwort geht nicht über `provision()` der Bibliothek, sondern über `src/lib/setup/wifiConfig.ts`; `hans-status` fragt die App erst, wenn diese Übergabe zu Ende ist, mit der Zeitgrenze `HANDOVER_MS` (20 s) in `bluetooth.ts`. Danach fragt sie `hans-status` im Sekundentakt, höchstens `JOIN_DEADLINE_MS` (75 s nach der Uhr) in `flow.ts`; ohne Endzustand hört sie auf und bietet „Nochmal oder anderes WLAN“ an. Der Grund steht in `wifiConfig.ts`.
+Alle Anfragen an den Sparrow laufen strikt nacheinander. Das Passwort geht nicht über `provision()` der Bibliothek, sondern über `src/lib/setup/wifiConfig.ts`; `hans-status` fragt die App erst, wenn diese Übergabe zu Ende ist, mit der Zeitgrenze `HANDOVER_MS` (20 s) in `bluetooth.ts`. Danach fragt sie `hans-status` im Sekundentakt, höchstens `JOIN_DEADLINE_MS` (75 s nach der Uhr) in `connect.ts`; ohne Endzustand hört sie auf und bietet „Nochmal oder anderes WLAN“ an. Der Grund steht in `wifiConfig.ts`.
 
 ## Panel einrichten
 
-„Panel einrichten“ steht unter Haushalt, auf der leeren Übersicht und auf der ersten Seite ohne Haushalt. Ablauf: Code vom Panel, Raum, Layout mit Räumen, Wetterort. Nur Besitzer dürfen das, Gäste sehen das Panel und einen Hinweis.
+Protokoll: `docs/PANEL-EINRICHTUNG.md`, dasselbe wie beim Sparrow bis auf `hans-info` und die Anmeldung. „Panel einrichten“ steht unter Haushalt, auf der leeren Übersicht und auf der ersten Seite ohne Haushalt. Nur Besitzer dürfen das, Gäste sehen das Panel und einen Hinweis.
 
-- Zugeordnet wird gleich nach dem Code, mit dem Platzhalter „Neues Panel“ als Raum. Bricht jemand ab, geht es unter Haushalt weiter.
-- `src/lib/panel/flow.ts` ist der Ablauf, `panel.ts` Code und Raumwahl, `places.ts` die Ortssuche. Die Raumwahl muss zu `pickRooms` im Server passen, ein Test vergleicht beide.
-- Das WLAN per Bluetooth fehlt noch. Es kommt vor den Code und endet mit `toCode()`. Bis dahin braucht ein Panel sein WLAN schon.
+### Ablauf
+
+| Schritt | Was passiert |
+|---|---|
+| Wecken | Grüne Taste am Panel kurz drücken. „Es zeigt schon einen Code“ überspringt Bluetooth |
+| Suchen, wählen | Bluetooth-Namen mit `Panel ` am Anfang, der Name steht auf dem Bildschirm |
+| WLAN, Passwort | wie beim Sparrow, derselbe Code |
+| Code | Erscheint rund eine Minute nach `done`, das Feld ist schon da. `claim_device` ordnet das Panel zu |
+| Raum, Layout, Räume, Wetterort | `updateDevice`, `set_display`, `set_weather_place` |
+
+- **Reihenfolge:** Erst das WLAN, dann der Code. Beim Sparrow ist es umgekehrt, er wird vor dem WLAN angemeldet.
+- **`paired: true`** in `hans-info`: Nach dem WLAN ist Schluss. Der Wert kann veraltet sein, deshalb führt „Es zeigt einen Code“ trotzdem zur Eingabe.
+- **Abbruch:** Nach dem Code heißt der Raum erst „Neues Panel“. Daran erkennt die App unter Haushalt, dass noch etwas fehlt, und macht dort weiter (`/panel-setup?resume=<id>`).
+- **WLAN wechseln:** auf der Seite des Panels (`/panel-setup?wifi=1`). Grüne Taste 5 Sekunden halten, dann derselbe Weg ohne Code.
+- **Nach dem Speichern** holt das Panel das neue Bild bei einem Tastendruck, sonst nach bis zu 15 Minuten (Text: `NEXT_IMAGE`).
 - Die Ortssuche fragt Open-Meteo direkt, ohne Schlüssel. Gespeichert wird nur der Ortsname ohne Region, weil er so auf dem Panel steht.
-- Die Vorschaubilder erzeugt `npm run panel:vorschau` im Hauptordner.
+
+### Wo was liegt
+
+| Datei | Inhalt |
+|---|---|
+| `src/lib/setup/connect.ts` | `ConnectFlow`: suchen, verbinden, WLAN, Fristen. Sparrow (`setup/flow.ts`) und Panel (`panel/flow.ts`) bauen darauf auf |
+| `src/lib/setup/radio.ts`, `bluetooth.ts` | Schnittstelle und echtes Bluetooth. `parsePanelInfo` prüft `hans-info` des Panels |
+| `src/lib/panel/panel.ts` | Code und Raumwahl. Sie muss zu `pickRooms` im Server passen, ein Test vergleicht beide |
+| `src/lib/panel/places.ts`, `openMeteo.ts` | Ortssuche |
+| `src/app/panel-setup.tsx`, `panel-edit.tsx`, `panel/[id].tsx` | Einrichten, eine Einstellung ändern, Seite des Panels |
+| `src/components/setup/steps.tsx`, `panelWords.ts` | Gemeinsame Seiten. Die Texte des Sparrows stehen in `steps.tsx` (`SPARROW`), die des Panels in `panelWords.ts` |
+| `src/lib/probe.ts` | erfundene Panels und alle Störungen |
+
+Die Vorschaubilder erzeugt `npm run panel:vorschau` im Hauptordner.
+
+### Prüfen
+
+1. `npm test` und `npm run typecheck`. `panel.test.ts` deckt Erfolg, falsches Passwort, kein Internet, abgelaufenes Fenster und Abbruch ab, `setup.test.ts` den Sparrow.
+2. Die Probe einmal durchspielen, dazu die Störungen über den gelben Balken. „Panel hatte schon einen Haushalt“ zeigt den Weg mit `paired: true`.
+3. Mit echtem Handy und Panel, denn im Simulator gibt es kein Bluetooth: neu einrichten, WLAN wechseln, Panel entfernen und wieder zuordnen. **Stand 16.12.2026 noch nicht gemacht.** Auch die Aufrufe an die echte Datenbank sind von der App aus ungeprüft.
+
+### Offen
+
+- Ein Panel ohne eigenen Schlüssel (vor Migration 8 angelegt) lässt sich nach dem Entfernen nicht per App neu zuordnen. Dasselbe gilt für solche Sparrows.
+- Der Server rechnet das Wetter in deutscher Zeit, Wetterorte in anderen Zeitzonen werden ungenau.
+- Der Text der Bluetooth-Abfrage auf dem iPhone nennt das Panel erst nach dem nächsten nativen Build (`app.json`).
 
 Entfernen: einen Sparrow unten auf seiner Raumseite, ein Panel unten auf seiner Seite. Beides löscht den Verlauf.
 
@@ -139,8 +176,8 @@ Entfernen: einen Sparrow unten auf seiner Raumseite, ein Panel unten auf seiner 
 | `src/app` | Bildschirme, jede Datei eine Seite |
 | `src/components` | Hans, Diagramm, Bausteine |
 | `src/lib` | Rechenregeln und Daten. `api.supabase.ts` spricht mit der Datenbank, `api.demo.ts` erfindet Werte, `probe.ts` spielt die Probe |
-| `src/lib/panel` | Einrichten eines Panels, Räume und Ortssuche |
-| `src/lib/setup` | Einrichten eines Sparrows: `flow.ts` ist der Ablauf, `radio.ts` die Schnittstelle zum Sparrow, `bluetooth.ts` das echte Bluetooth |
+| `src/lib/panel` | Ablauf fürs Panel (`flow.ts`), Code und Raumwahl, Ortssuche |
+| `src/lib/setup` | Bluetooth und WLAN: `connect.ts` ist der gemeinsame Teil für Sparrow und Panel, `flow.ts` der Ablauf des Sparrows, `radio.ts` die Schnittstelle zum Gerät, `bluetooth.ts` das echte Bluetooth |
 
 Gelesen wird nur das Schema `hans`, geändert nur über dessen Funktionen. Die alten Tabellen `sensor_readings` und `devices` kommen nicht vor.
 
@@ -149,4 +186,15 @@ Gelesen wird nur das Schema `hans`, geändert nur über dessen Funktionen. Die a
 ```bash
 npm run typecheck
 npm test
+```
+
+### Neuer Code ohne nativen Build
+
+Für die Probe im Simulator reicht ein früher gebautes `Hans.app` (Release), solange sich nativ nichts geändert hat. Nur das Bündel wird getauscht, `APP` zeigt auf eine Kopie der App:
+
+```bash
+npx expo export:embed --platform ios --dev false --minify false --entry-file node_modules/expo-router/entry.js --bundle-output /tmp/main.js --assets-dest "$APP"
+node_modules/react-native/sdks/hermesc/osx-bin/hermesc -emit-binary -O -out "$APP/main.jsbundle" /tmp/main.js
+codesign -f -s - "$APP"
+xcrun simctl install booted "$APP"
 ```

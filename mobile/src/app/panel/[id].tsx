@@ -3,6 +3,7 @@ import { ActivityIndicator, View } from "react-native";
 import { LAYOUTS, NEXT_IMAGE, Preview, usePanels } from "@/components/panel";
 import { RemoveDevice } from "@/components/remove";
 import { Button, Card, ErrorText, Icon, Row, Screen, Text } from "@/components/ui";
+import { useBackend } from "@/lib/backend";
 import { mayEdit, roomOptions, shownRooms } from "@/lib/panel/panel";
 import { agoText } from "@/lib/readings";
 import { useStore } from "@/lib/store";
@@ -13,6 +14,7 @@ export default function PanelScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { household, rooms, now } = useStore();
+  const { panelRadio } = useBackend();
   const { data, error, load } = usePanels(household?.id);
   const panel = data?.panels.find((p) => p.id === id);
 
@@ -53,6 +55,8 @@ export default function PanelScreen() {
         </Card>
         <Text kind="small" tone="muted" style={{ paddingHorizontal: space.xs }}>{owner ? `Das Bild ist ein Beispiel. ${NEXT_IMAGE}` : "Das Bild ist ein Beispiel. Ändern kann das nur, wem der Haushalt gehört."}</Text>
       </View>
+
+      {owner && panelRadio && <Button title="WLAN wechseln" kind="quiet" onPress={() => router.push({ pathname: "/panel-setup", params: { wifi: "1" } })} />}
 
       {owner && (
         <RemoveDevice id={id} title="Panel entfernen" question={`Panel „${panel.name}“ entfernen?`} action={panel.measured ? "Entfernen und löschen" : "Entfernen"}

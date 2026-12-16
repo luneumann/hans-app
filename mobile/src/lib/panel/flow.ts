@@ -1,61 +1,78 @@
 import type { Api, Household } from "../api";
 import { toApiError } from "../errors";
+import { ConnectFlow, type LinkStep } from "../setup/connect";
+import type { PanelInfo, PanelRadio } from "../setup/radio";
 import { claimText, NEW_PANEL, roomOptions, shownRooms, type Layout, type Options } from "./panel";
 import type { Place } from "./places";
 
+/**
+ * code: fresh heißt, das Panel startet gerade neu und der Code kommt erst noch
+ * online: im WLAN und laut Panel schon in einem Haushalt
+ */
 export type PanelStep =
+  | LinkStep
   | { at: "home"; busy?: boolean; error?: string }
-  | { at: "code"; busy?: boolean; error?: string }
+  | { at: "online" }
+  | { at: "code"; fresh: boolean; busy?: boolean; error?: string }
   | { at: "room"; name: string; outdoor: boolean; busy?: boolean; error?: string }
   | { at: "layout"; options: Options; layout: Layout; rooms: string[]; busy?: boolean; error?: string }
   | { at: "place"; busy?: boolean; error?: string }
   | { at: "done"; place: boolean };
 
-type Deps = { api: Pick<Api, "createHousehold" | "rooms" | "panels" | "claimPanel" | "updateDevice" | "setPanel" | "weatherPlace" | "setWeatherPlace"> };
+type Deps = {
+  api: Pick<Api, "createHousehold" | "rooms" | "panels" | "claimPanel" | "updateDevice" | "setPanel" | "weatherPlace" | "setWeatherPlace">;
+  /** null: kein Bluetooth, dann beginnt es beim Code */
+  radio?: PanelRadio | null;
+  sleep?: (ms: number) => Promise<void>;
+};
 
 /**
- * Panel einrichten: (Wohnung) → Code → Raum → Layout → Wetterort.
+ * Panel einrichten, nach docs/PANEL-EINRICHTUNG.md: (Wohnung) → suchen → WLAN → Code → Raum → Layout → Wetterort.
  *
- * Zugeordnet wird gleich nach dem Code, mit dem Platzhalter „Neues Panel“ als Raum. So fällt ein falscher Code
- * sofort auf. Bricht jemand danach ab, zeigt das Panel schon ein Bild, und im Haushalt geht es weiter.
+ * Der Code steht erst auf dem Panel, wenn es im WLAN ist. Zugeordnet wird gleich danach, mit dem Platzhalter
+ * „Neues Panel“ als Raum. So fällt ein falscher Code sofort auf. Bricht jemand danach ab, zeigt das Panel schon
+ * ein Bild, und im Haushalt geht es weiter.
  *
- * Das WLAN per Bluetooth kommt später davor: Panel suchen, WLAN, Passwort, verbunden, dann `toCode()`.
- * Alles dahinter braucht kein Bluetooth und ändert sich nicht.
+ * WLAN wechseln ist derselbe Weg und endet nach dem WLAN.
  */
-export class PanelFlow {
-  step: PanelStep;
+export class PanelFlow extends ConnectFlow<PanelInfo, PanelStep> {
+  protected readonly it = "das Panel";
   household: Household | null;
   /** Gehört ab hier zum Haushalt. */
   id: string | null = null;
+  private paired = false;
   private before: Set<string> | null = null;
   private lost = false;
-  private run = 0;
-  private listeners = new Set<() => void>();
 
   constructor(private deps: Deps, start: { household: Household | null; resume?: string }) {
+    super(deps.radio ?? null, deps.sleep);
     this.household = start.household;
     this.id = start.resume ?? null;
-    this.step = !start.household ? { at: "home" } : start.resume ? { at: "room", name: "", outdoor: false } : { at: "code" };
+    this.step = !start.household ? { at: "home" } : start.resume ? { at: "room", name: "", outdoor: false } : this.first();
   }
 
-  subscribe = (l: () => void) => {
-    this.listeners.add(l);
-    return () => { this.listeners.delete(l); };
-  };
-  current = () => this.step;
-  private go(step: PanelStep) {
-    this.step = step;
-    this.listeners.forEach((l) => l());
-  }
-  private begin(): () => boolean {
-    const me = ++this.run;
-    return () => me === this.run;
-  }
-  stop() { this.run++; }
+  get bluetooth() { return !!this.deps.radio; }
+  private first(): PanelStep { return this.bluetooth ? { at: "guide" } : { at: "code", fresh: false }; }
 
-  toCode() {
+  /** „Nochmal versuchen“ */
+  async again() { if (this.step.at === "problem") await this.search(); }
+
+  protected async admit(info: PanelInfo, ok: () => boolean) {
+    this.paired = info.paired;
+    await this.carryOn(ok);
+  }
+  protected same = (info: PanelInfo) => info.name === this.name;
+  protected joined() {
+    // paired kann veraltet sein: Wurde es inzwischen entfernt, zeigt es doch einen Code. Deshalb führt auch „online“ dorthin.
+    if (this.paired) this.go({ at: "online" });
+    else this.toCode(true);
+  }
+
+  /** Auch ohne Bluetooth erreichbar, wenn das Panel seinen Code schon zeigt. */
+  toCode(fresh = false) {
     this.begin();
-    this.go({ at: "code" });
+    this.hangUp();
+    this.go({ at: "code", fresh });
   }
 
   async nameHome(name: string) {
@@ -65,7 +82,7 @@ export class PanelFlow {
     try {
       const id = await this.deps.api.createHousehold(name);
       this.household = { id, name, role: "owner" };
-      if (ok()) this.toCode();
+      if (ok()) this.go(this.first());
     } catch (e) {
       if (ok()) this.go({ at: "home", error: toApiError(e).message });
     }
@@ -73,10 +90,11 @@ export class PanelFlow {
 
   async claim(code: string) {
     if (this.step.at !== "code" || this.step.busy) return;
+    const { fresh } = this.step;
     const ok = this.begin();
     const { api } = this.deps;
     const home = this.household!.id;
-    this.go({ at: "code", busy: true });
+    this.go({ at: "code", fresh, busy: true });
     try {
       const now = (await api.panels(home)).map((p) => p.id);
       // Ging beim letzten Versuch nur die Antwort verloren, ist das Panel schon da und sein Code verbraucht
@@ -90,13 +108,13 @@ export class PanelFlow {
         this.lost = false;
         if (r.status === "ok") this.id = r.id;
         else {
-          if (ok()) this.go({ at: "code", error: claimText(r) });
+          if (ok()) this.go({ at: "code", fresh, error: claimText(r) });
           return;
         }
       }
       if (ok()) this.go({ at: "room", name: "", outdoor: false });
     } catch (e) {
-      if (ok()) this.go({ at: "code", error: toApiError(e).message });
+      if (ok()) this.go({ at: "code", fresh, error: toApiError(e).message });
     }
   }
 

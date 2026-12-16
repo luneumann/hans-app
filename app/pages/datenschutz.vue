@@ -35,12 +35,12 @@
 
     <h2>3. Was nur auf deinem Handy bleibt</h2>
     <ul>
-      <li><strong>Bluetooth</strong> nutzt Hans nur beim Einrichten eines Sparrows, um ihn zu finden und mit dem
-        WLAN zu verbinden. Auf Android ab Version 12 fragt Hans dafür nach „Geräte in der Nähe“, ohne Standort.
+      <li><strong>Bluetooth</strong> nutzt Hans nur beim Einrichten eines Sparrows oder E-Ink-Panels, um das
+        Gerät zu finden und mit dem WLAN zu verbinden. Auf Android ab Version 12 fragt Hans dafür nach „Geräte in der Nähe“, ohne Standort.
         Auf älteren Android-Versionen verlangt das System dafür die Standort-Berechtigung. Hans ermittelt und
         speichert dabei keinen Standort.</li>
-      <li><strong>Dein WLAN-Passwort</strong> geht verschlüsselt per Bluetooth direkt an den Sparrow und bleibt
-        nur dort. Es wird weder an Hans' Server geschickt noch in der App gespeichert.</li>
+      <li><strong>Dein WLAN-Passwort</strong> geht verschlüsselt per Bluetooth direkt an den Sparrow
+        oder das Panel und bleibt nur dort. Es wird weder an Hans' Server geschickt noch in der App gespeichert.</li>
       <li><strong>Die Anmeldung</strong> liegt im geschützten Speicher deines Handys (Schlüsselbund bzw.
         Keystore), der zuletzt geladene Stand im Speicher der App. Beim Abmelden wird beides gelöscht.</li>
     </ul>

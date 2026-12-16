@@ -39,7 +39,7 @@ Messwerte haben bei Google keine eigene Kategorie. Sie kommen vom Sparrow und ni
 
 | Recht | Wofür |
 |---|---|
-| `BLUETOOTH_SCAN` (`neverForLocation`), `BLUETOOTH_CONNECT` | Sparrow finden und einrichten, ab Android 12 |
+| `BLUETOOTH_SCAN` (`neverForLocation`), `BLUETOOTH_CONNECT` | Sparrow oder Panel finden und einrichten, ab Android 12 |
 | `ACCESS_FINE_LOCATION`, nur bis Android 11 | Ohne dieses Recht erlaubt Android dort keine Bluetooth-Suche |
 
 ## Wetterort und ungefährer Standort
@@ -53,6 +53,6 @@ Der Wetterort verrät, wo jemand ungefähr wohnt. Deshalb ist er hier bei beiden
 
 ## Häufige Fehler
 
-- **WLAN-Passwort:** nicht angeben. Es geht per Bluetooth an den Sparrow und nie an den Server.
+- **WLAN-Passwort:** nicht angeben. Es geht per Bluetooth an den Sparrow oder das Panel und nie an den Server.
 - **Push-Tokens:** nicht angeben. Das PRD sieht sie vor, im Code und in der Datenbank gibt es sie noch nicht.
 - **Tracking bei Apple:** überall Nein. Dienstleister sind kein Tracking.

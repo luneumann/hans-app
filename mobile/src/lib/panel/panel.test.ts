@@ -4,8 +4,10 @@ import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Household } from "../api";
 import { ApiError } from "../errors";
-import { createProbe, PROBE_LOGIN, PROBE_PANEL, PROBE_TOKEN } from "../probe";
+import { createProbe, PROBE_LOGIN, PROBE_PANEL, PROBE_TOKEN, type Fault } from "../probe";
 import { NEW_SPARROW, type Room } from "../readings";
+import { JOIN_DEADLINE_MS } from "../setup/connect";
+import { parseInfo, parsePanelInfo, type LinkStatus, type Net, type PanelInfo, type PanelRadio } from "../setup/radio";
 import { PanelFlow, type PanelStep } from "./flow";
 import { searchPlaces } from "./openMeteo";
 import { claimText, cleanCode, codeReady, formatCode, mayEdit, misread, NEW_PANEL, roomOptions, roomsMissing, shownRooms, toggleRoom } from "./panel";
@@ -226,6 +228,181 @@ describe("Panel einrichten", () => {
     flow.stop();
     await late;
     expect(step(flow, "code").busy).toBe(true);
+  });
+});
+
+describe("Panel per Bluetooth", () => {
+  const NET: Net = { ssid: "Heimnetz", signal: 82, sec: "wpa" };
+  const NAME = "Panel A3F2";
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+  const sleep = async (ms: number) => { await vi.advanceTimersByTimeAsync(ms); };
+  const open = async (fault?: Fault) => {
+    const probe = createProbe(sleep);
+    const id = await probe.api.createHousehold("Zuhause");
+    const household: Household = { id, name: "Zuhause", role: "owner" };
+    const start = () => new PanelFlow({ api: probe.api, radio: probe.panelRadio, sleep }, { household });
+    if (fault) probe.setFault(fault);
+    return { probe, household, start, flow: start() };
+  };
+  const toNets = async (f: PanelFlow) => { await f.search(); await f.choose(NAME); };
+  const online = async (f: PanelFlow) => { await toNets(f); await f.join(NET, "geheim123"); };
+  /** Panel, das diese Zustände meldet, den letzten immer wieder. */
+  function scripted(states: LinkStatus[], info: PanelInfo = { name: NAME, paired: false }) {
+    const link = {
+      info: async () => info, scan: async () => [NET], join: vi.fn(async () => true),
+      status: async () => (states.length > 1 ? states.shift()! : states[0]),
+      end: vi.fn(async (_how: "done" | "again") => {}), close: vi.fn(),
+    };
+    const radio: PanelRadio = { state: async () => "on", search: async () => [NAME], connect: vi.fn(async () => link) };
+    const flow = new PanelFlow({ api: createProbe(sleep).api, radio, sleep }, { household: { id: "h", name: "x", role: "owner" } });
+    return { link, radio, flow };
+  }
+
+  it("liest hans-info vom Panel, ein Sparrow ist keins und umgekehrt", () => {
+    const info = { v: 1, kind: "panel", name: NAME, firmware: "2.0.0", hw: "E1002", paired: false };
+    const read = (more: object) => parsePanelInfo(JSON.stringify({ ...info, ...more }));
+    expect(read({})).toEqual({ name: NAME, paired: false });
+    expect(read({ paired: true }).paired).toBe(true);
+    expect(() => read({ v: 2 })).toThrow("update");
+    for (const bad of [{ kind: undefined }, { kind: "sparrow" }, { paired: undefined }, { name: 1 }]) expect(() => read(bad)).toThrow("lost");
+    expect(() => parseInfo(JSON.stringify(info))).toThrow("lost");
+  });
+
+  it("Erfolg: suchen, WLAN, dann Code, Raum und Layout", async () => {
+    const { probe, household, flow } = await open();
+    step(flow, "guide");
+    await flow.search();
+    const { names } = step(flow, "choose");
+    expect(names).toContain(NAME);
+    expect(names.every((n) => n.startsWith("Panel "))).toBe(true);
+    await flow.choose(NAME);
+    expect(step(flow, "nets").nets!.map((n) => n.ssid)).toContain("Heimnetz");
+    flow.pick(NET);
+    step(flow, "password");
+    await flow.join(NET, "geheim123");
+    // vorher gehört es niemandem, der Hinweis aufs Warten bleibt auch nach einem falschen Code
+    expect(step(flow, "code").fresh).toBe(true);
+    expect(await probe.api.panels(household.id)).toEqual([]);
+    await flow.claim("AAAA AAAA");
+    expect(step(flow, "code")).toMatchObject({ fresh: true, error: expect.stringMatching(/kennt Hans nicht/) });
+    await flow.claim(PROBE_PANEL);
+    await flow.saveRoom("Flur");
+    await flow.saveLayout(2, []);
+    step(flow, "place");
+    expect(await probe.api.panels(household.id)).toMatchObject([{ name: "Flur", layout: 2 }]);
+    expect(await probe.api.rooms(household.id)).toEqual([]);
+  });
+
+  it("beendet mit done, erst wenn es online ist, und legt dann auf", async () => {
+    const { flow, link } = scripted(["waiting", "connecting", "checking", "online"]);
+    await toNets(flow);
+    expect(link.end).not.toHaveBeenCalled();
+    await flow.join(NET, "geheim123");
+    expect(link.end.mock.calls).toEqual([["done"]]);
+    expect(link.close).toHaveBeenCalled();
+  });
+
+  it("falsches Passwort: noch einmal eingeben, ohne Neustart", async () => {
+    const { flow } = await open("password");
+    await online(flow);
+    expect(step(flow, "password").error).toMatch(/Prüf das Passwort/);
+    await flow.join(NET, "geheim123");
+    step(flow, "code");
+  });
+
+  it("kein Internet: fragt weiter und macht von selbst weiter", async () => {
+    const { flow } = scripted(["waiting", "no_internet", "no_internet", "checking", "online"]);
+    const seen: string[] = [];
+    flow.subscribe(() => { const s = flow.step; if (s.at === "joining" && s.stuck) seen.push(s.stuck); });
+    await online(flow);
+    expect(seen).toContain("no_internet");
+    step(flow, "code");
+  });
+
+  it("bleibt es ohne Internet, hört die App nach der Frist auf und startet es mit again neu", async () => {
+    const { flow, link, radio } = scripted(["waiting", "no_internet"]);
+    const from = Date.now();
+    await online(flow);
+    expect(step(flow, "joining")).toMatchObject({ stuck: "no_internet", gaveUp: true });
+    expect(Date.now() - from).toBeGreaterThanOrEqual(JOIN_DEADLINE_MS);
+    link.status = async () => "waiting";
+    await flow.otherWifi();
+    expect(link.end.mock.calls).toEqual([["again"]]);
+    expect(radio.connect).toHaveBeenCalledTimes(2);
+    step(flow, "nets");
+  });
+
+  it("Fenster abgelaufen: Verbindung weg, nicht mehr zu finden, nach dem Tastendruck geht es", async () => {
+    const { flow } = await open("expired");
+    await online(flow);
+    expect(step(flow, "problem").kind).toBe("lost");
+    await flow.again();
+    expect(step(flow, "problem").kind).toBe("not_found");
+    await flow.again();
+    await flow.choose(NAME);
+    await flow.join(NET, "geheim123");
+    step(flow, "code");
+  });
+
+  it("Abbruch mitten im Verbinden: legt auf, und nichts Spätes ändert mehr etwas", async () => {
+    const { flow, link } = scripted(["waiting", "connecting", "online"]);
+    await toNets(flow);
+    const late = flow.join(NET, "geheim123");
+    flow.stop();
+    await late;
+    expect(link.close).toHaveBeenCalled();
+    expect(link.end).not.toHaveBeenCalled();
+    step(flow, "joining");
+  });
+
+  it("WLAN wechseln: gehört es schon dazu, endet es ohne Code, Raum und Layout bleiben", async () => {
+    const { probe, household, flow, start } = await open();
+    await online(flow);
+    await flow.claim(PROBE_PANEL);
+    await flow.saveRoom("Flur");
+    const before = await probe.api.panels(household.id);
+    const again = start();
+    await online(again);
+    step(again, "online");
+    expect(await probe.api.panels(household.id)).toMatchObject([{ id: before[0].id, name: "Flur" }]);
+  });
+
+  it("wurde es inzwischen entfernt, führt ein Weg zum Code", async () => {
+    const { probe, household, flow, start } = await open();
+    await online(flow);
+    await flow.claim(PROBE_PANEL);
+    await probe.api.removeDevice(flow.id!);
+    const again = start();
+    await online(again);
+    step(again, "online");
+    again.toCode();
+    expect(step(again, "code").fresh).toBe(false);
+    await again.claim(PROBE_PANEL);
+    step(again, "room");
+    expect(await probe.api.panels(household.id)).toHaveLength(1);
+  });
+
+  it("zeigt es schon einen Code, geht es ohne Bluetooth", async () => {
+    const { flow } = await open();
+    flow.toCode();
+    await flow.claim(PROBE_PANEL);
+    step(flow, "room");
+  });
+
+  it.each(["bt_off", "bt_denied", "not_found"] as const)("%s: sagt es und macht danach weiter", async (fault) => {
+    const { flow } = await open(fault);
+    await flow.search();
+    expect(step(flow, "problem").kind).toBe(fault);
+    await flow.again();
+    step(flow, "choose");
+  });
+
+  it("jede Meldung, die vorkommen kann, spricht vom Panel und nie vom Sparrow", () => {
+    const words = readFileSync(join(__dirname, "../../components/setup/panelWords.ts"), "utf8");
+    expect(words).not.toMatch(/Sparrow|RESET|BOOT/);
+    for (const k of ["bt_off", "bt_denied", "not_found", "lost", "update", "server"]) expect(words).toContain(`${k}:`);
+    expect(words).toMatch(/wifi_failed:[^\n]*Prüf das Passwort/);
   });
 });
 

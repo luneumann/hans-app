@@ -21,7 +21,7 @@ Entwurf. Längen: Apple Name und Untertitel je 30 Zeichen, Stichwörter 100. Goo
 >
 > • Alle Räume mit aktuellen Werten, drinnen und draußen
 > • Verlauf je Raum
-> • Sparrow per Bluetooth einrichten
+> • Sparrow und E-Ink-Panel per Bluetooth einrichten
 > • Andere in deinen Haushalt einladen
 > • Anmelden mit einem Code per E-Mail, ohne Passwort
 >
@@ -61,6 +61,6 @@ Text für „App Review Information“ und „App-Zugriff“:
 > Overview > gear icon > "Konto löschen". Without a household: "Konto löschen" at the bottom of the start screen.
 >
 > PERMISSIONS
-> Bluetooth is used only to find a Sparrow and hand over the Wi-Fi credentials. On Android 11 and older the system requires the location permission for Bluetooth scanning. The app does not determine or store a location. The app does not use the camera. A third-party Bluetooth setup library contains QR scanning code that the app never calls.
+> Bluetooth is used only to find a Sparrow or an e-ink panel and hand over the Wi-Fi credentials. On Android 11 and older the system requires the location permission for Bluetooth scanning. The app does not determine or store a location. The app does not use the camera. A third-party Bluetooth setup library contains QR scanning code that the app never calls.
 
 Vor dem Einreichen einmal genau so durchspielen.

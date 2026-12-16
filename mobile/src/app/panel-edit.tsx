@@ -1,9 +1,9 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator } from "react-native";
-import { LayoutForm, PlaceForm, usePanels } from "@/components/panel";
-import { RoomStep } from "@/components/setup/shared";
-import { ErrorText, Screen, Text } from "@/components/ui";
+import { ActivityIndicator, View } from "react-native";
+import { LayoutForm, NEXT_IMAGE, PlaceForm, usePanels } from "@/components/panel";
+import { Page, RoomStep } from "@/components/setup/shared";
+import { Button, ErrorText, Screen, Text } from "@/components/ui";
 import { useBackend } from "@/lib/backend";
 import { errorText } from "@/lib/errors";
 import { mayEdit, roomOptions, shownRooms } from "@/lib/panel/panel";
@@ -21,6 +21,7 @@ export default function PanelEdit() {
   const { data, error: failed } = usePanels(household?.id);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
   const panel = data?.panels.find((p) => p.id === id);
 
   async function save(job: () => Promise<void>) {
@@ -28,7 +29,8 @@ export default function PanelEdit() {
     setError("");
     try {
       await job();
-      router.back();
+      if (what === "room") router.back(); // steht nur in der App
+      else setSaved(true);
     } catch (e) {
       setError(errorText(e));
     }
@@ -36,6 +38,15 @@ export default function PanelEdit() {
   }
 
   if (!household || !mayEdit(household)) return <Screen title={TITLE[what]} modal><Text>Das darf nur, wem der Haushalt gehört.</Text></Screen>;
+  if (saved) {
+    return (
+      <Screen title={TITLE[what]} modal>
+        <View accessibilityLiveRegion="polite">
+          <Page title="Gespeichert" text={NEXT_IMAGE}><Button title="Fertig" onPress={() => router.back()} /></Page>
+        </View>
+      </Screen>
+    );
+  }
   if (!panel || !rooms) {
     return (
       <Screen title={TITLE[what]} modal>

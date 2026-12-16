@@ -16,7 +16,7 @@ export const LAYOUTS: Record<Layout, { name: string; text: string; image: number
   2: { name: "Ganze Wohnung", text: "Durchschnitt drinnen mit Verlauf. Von 21 bis 10 Uhr mit Wetter.", image: require("../../assets/panel/layout-2.png") },
 };
 
-export const NEXT_IMAGE = "Änderungen erscheinen mit dem nächsten Bild. Im Akkubetrieb dauert das bis zu 15 Minuten.";
+export const NEXT_IMAGE = "Drück kurz eine Taste am Panel, dann holt es das neue Bild. Sonst dauert es bis zu 15 Minuten.";
 
 type Loaded = { home: string; panels: Panel[]; place: string | null };
 /** Panels und Wetterort des Haushalts, neu geladen bei jedem Öffnen der Seite. */
@@ -44,8 +44,8 @@ export function usePanels(home: string | undefined) {
   return { data: data?.home === home ? data : null, error, load };
 }
 
-/** Code vom Panel. Groß, mit Lücke, egal wie getippt. */
-export function CodeForm({ busy, error, onClaim }: { busy?: boolean; error?: string; onClaim: (code: string) => void }) {
+/** Code vom Panel. Groß, mit Lücke, egal wie getippt. wait: Der Code kommt erst noch, also keine Tastatur über dem Hinweis. */
+export function CodeForm({ busy, error, wait, onClaim }: { wait?: boolean; busy?: boolean; error?: string; onClaim: (code: string) => void }) {
   const { probe } = useBackend();
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(""); // die Meldung gilt nur für den Code, der geprüft wurde
@@ -54,7 +54,7 @@ export function CodeForm({ busy, error, onClaim }: { busy?: boolean; error?: str
   return (
     <View style={{ gap: space.m }}>
       {probe && <Text kind="small" tone="muted">In der Probe gibt es kein Panel. Der Code ist {PROBE_PANEL}.</Text>}
-      <Field label="Code" value={code} onChangeText={(t) => setCode(formatCode(t))} placeholder="XXXX XXXX" autoFocus autoCapitalize="characters" autoCorrect={false} spellCheck={false}
+      <Field label="Code" value={code} onChangeText={(t) => setCode(formatCode(t))} placeholder="XXXX XXXX" autoFocus={!wait} autoCapitalize="characters" autoCorrect={false} spellCheck={false}
         autoComplete="off" textContentType="none" keyboardType={Platform.OS === "android" ? "visible-password" : "ascii-capable"} returnKeyType="go" onSubmitEditing={go}
         style={{ fontFamily: font.mono, fontSize: 28, letterSpacing: 4, textAlign: "center", minHeight: 68 }} />
       {misread(code) && <Text kind="small" tone="muted">I, O, 0 und 1 kommen im Code nicht vor. Schau noch einmal hin.</Text>}
