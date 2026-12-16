@@ -54,6 +54,7 @@ Reihenfolge einhalten: erst das Board allein, dann der Sensor, zuletzt Teiler un
 - [ ] Akku anstecken, nichts wird warm
 - [ ] Erstes Laden unter Aufsicht auf nicht brennbarer Unterlage
 - [ ] Prüfliste der Firmware, Punkte 7, 8 und 10, danach die Updates ab Punkt 11
+      (brauchen den Teiler und mindestens 3,80 V)
 
 **Chip-ID prüfen**
 
@@ -175,5 +176,6 @@ Vor der Übergabe, in dieser Reihenfolge:
 - [ ] Gravur „V2.0“
 - [ ] Voll geladen
 - [ ] In der App entfernen, vollständig löschen und neu flashen
-      ([BACKLOG](BACKLOG.md), Sparrow). Erst danach die Karte, der Name ist dann neu.
+      ([BACKLOG](BACKLOG.md), Sparrow). Der Name bleibt gleich, er kommt aus der MAC des
+      Boards. Neu sind nur Geräte-ID und Schlüssel.
 - [ ] Karte in der Box: richtiger Name, nur für drinnen, nicht unter 0 °C laden
