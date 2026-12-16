@@ -24,6 +24,12 @@ Teile, Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md).
 
 ## Sparrow
 
+0. **Sparrow 1.1.1: Einrichtung zuverlässig abschließen.** Vor dem ersten verschenkten Sparrow.
+   - Neben Bluetooth scheitert TLS, vermutlich am Arbeitsspeicher, und die App zeigt einen falschen
+     Fehler. Erst am Board messen, dann Speicher sparen oder anders prüfen.
+   - Ein Sparrow mit WLAN, aber ohne Haushalt kommt nur über BOOT zurück. In der App verworfen oder
+     entfernt, bekommt er 200 mit `"paired": false`, nie angemeldet 401. In beiden Fällen soll er nach
+     Einstecken oder RESET die Einrichtung öffnen. Bis dahin: `flash.sh --neu-einrichten`.
 1. **Erster Test am Board**, gemeinsam mit Hardware-Schritt 1: Prüfliste in
    `firmware/sparrow/README.md`.
 2. **Sparrow 1.1, Updates über den Server**, vor dem ersten verschenkten Sparrow.

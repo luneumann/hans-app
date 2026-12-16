@@ -4,8 +4,9 @@
 
 *Stand: 16. Dezember 2026*
 
-**Die XIAO-Boards sind da, der erste Aufbau beginnt** (Luki, 16. Dezember). „Sparrow Code“
-leitet das Flashen an. Teile, Gründe, Aufbau, Messung und Gehäuse stehen in
+**Das erste Board (`Sparrow F67C`) läuft nur mit Antenne und USB-C:** geflasht, eingerichtet,
+meldet sich beim Server (laut „Sparrow Code“, 16. Dezember). Nächster Schritt: BME280 anlöten,
+danach Teiler und Akku. Teile, Gründe, Aufbau, Messung und Gehäuse stehen in
 [HARDWARE.md](HARDWARE.md).
 
 Boards (fünf bestellt), Sensoren und Akkus sind da. Ob die 220-kΩ-Widerstände schon da
@@ -45,7 +46,8 @@ Mit Luki direkt geklärt (12. Dezember):
   muss aufgesteckt sein.
 
 Offen, braucht Luki:
-- Liegt den Boards die Antenne bei? Beim Auspacken prüfen.
+- Öffnet das Ladekabel künftig die Einrichtung? Dann kommen 5,1 kΩ und 10 kΩ an D2 dazu
+  ([HARDWARE.md](HARDWARE.md)). Vorher Teiler und Akku nicht anlöten.
 - Chip-ID des BME280, die Firmware prüft sie selbst mit. Nur wenn nicht `0x60`: `DEBO SEN BME280` (Reichelt).
 - Gibt es Multimeter, Lötkolben, Labornetzteil und 3D-Drucker?
 
@@ -85,9 +87,12 @@ Geräte-ID und Schlüssel selbst, WLAN kommt per Bluetooth aus der App. Build un
   Laden, Umschalten, Rückfall.
 
 Laufende Subtasks: keine. Test am Board, bisher nur mit Antenne und USB-C: Die
-Firmware startet, die Einrichtung öffnete sich nicht. Ursache war `flash.sh`, es ließ Partitionen
-und Bootloader weg. Behoben am 16. Dezember, `F67C` muss noch einmal geflasht werden.
-Als Nächstes die Einrichtung aus der App, sie wartet auf den TestFlight-Build. Danach Sensor,
+Einrichtung öffnete sich zuerst nicht, weil `flash.sh` Partitionen und Bootloader wegließ (behoben,
+`F67C` neu geflasht). Danach gingen Bluetooth, Anmeldung und WLAN, und der Sparrow meldet sich
+(HTTP 200). **Offener Fehler:** Während der Einrichtung zeigt die App „Das WLAN lässt Hans nicht
+durch“ (`server_unreachable`), obwohl alles stimmt. Die TLS-Prüfung scheitert nur, solange
+Bluetooth läuft, vermutlich reicht der Arbeitsspeicher nicht. Kommt als 1.1.1.
+Als Nächstes der Sensor,
 zuletzt Teiler und Akku (Hans - Hardware), erst dann Updates und Rückfall.
 
 ## App

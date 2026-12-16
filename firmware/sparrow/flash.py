@@ -1,4 +1,5 @@
 """Baut und flasht den angesteckten Sparrow. Aufruf über flash.sh."""
+import os
 import re
 import subprocess
 import sys
@@ -13,6 +14,8 @@ from image import build, checked_image, fail
 # esptool bricht dann ab, weil es kein ESP32-C3 ist.
 USB_IDS = {(0x303A, 0x1001), (0x2886, 0x0046)}
 WAIT_S = 120
+ESPTOOL = os.path.expanduser("~/.platformio/packages/tool-esptoolpy/esptool.py")
+NVS = ("0x9000", "0x5000")  # WLAN und Update-Stand, siehe partitions.csv. Die Geräte-ID liegt in "ident".
 
 
 def short_name(mac):
@@ -32,8 +35,8 @@ def find_ports():
 def wait_for_port():
     ports = find_ports()
     if not ports:
-        print("Warte auf den Sparrow: per USB anstecken und einmal kurz RESET drücken.")
-        print("Hilft das nicht: BOOT halten, RESET drücken, BOOT loslassen.")
+        print("Warte auf den Sparrow: Kabel abziehen, 5 Sekunden warten, wieder einstecken.")
+        print("Hilft das nicht: BOOT halten, RESET drücken, BOOT loslassen.", flush=True)
         end = time.time() + WAIT_S
         while not ports and time.time() < end:
             time.sleep(0.2)
@@ -45,8 +48,11 @@ def wait_for_port():
     return ports[0]
 
 
-def started(port, name, seconds=45):
+def started(port, name, seconds=45, setup_only=False):
     """Liest mit, bis der Sparrow bereit ist. Ergebnis: Fehlertext oder None, wenn alles läuft."""
+    ready = ["einrichtungsbereit", "Bluetooth offen"]
+    if not setup_only:
+        ready.append("[BME280]")  # schon eingerichtet und misst
     end, seen = time.time() + seconds, False
     while time.time() < end:
         try:
@@ -54,15 +60,31 @@ def started(port, name, seconds=45):
                 while time.time() < end:
                     line = s.readline().decode("utf-8", "replace").strip()
                     seen = seen or f"HANS {name}" in line
-                    # Einrichtung offen, oder schon eingerichtet und misst
-                    if seen and ("einrichtungsbereit" in line or "Bluetooth offen" in line or "[BME280]" in line):
+                    if seen and any(r in line for r in ready):
                         return None
                     if "nicht lesbar" in line or "startet nicht" in line:
-                        return f"Geflasht, aber der Sparrow meldet einen Fehler:\n  {line}"
+                        return f"Der Sparrow meldet einen Fehler:\n  {line}"
         except (OSError, serial.SerialException):
             time.sleep(0.3)  # der Port verschwindet beim Neustart kurz
-    return ("Geflasht, aber der Sparrow wurde nicht bereit." if seen else
-            "Geflasht, aber der Sparrow hat sich nicht gemeldet.") + " Einmal neu einstecken und noch einmal starten."
+    return ("Der Sparrow wurde nicht bereit." if seen else
+            "Der Sparrow hat sich nicht gemeldet.") + " Einmal neu einstecken und noch einmal starten."
+
+
+def forget_wifi():
+    """Löscht nur das WLAN. Programm und Geräte-ID bleiben, die Einrichtung öffnet sich ohne Tasten."""
+    port = wait_for_port()
+    print(f"Lösche das WLAN auf {port} ...", flush=True)
+    r = subprocess.run([sys.executable, ESPTOOL, "--chip", "esp32c3", "--port", port, "--before", "default_reset",
+                        "--after", "hard_reset", "erase_region", *NVS], capture_output=True, text=True)
+    mac = mac_from(r.stdout)
+    if r.returncode or not mac:
+        fail(r.stdout + r.stderr + "\nLöschen fehlgeschlagen. Neu einstecken und noch einmal starten.")
+    name = short_name(mac)
+    problem = started(port, name, setup_only=True)
+    if problem:
+        fail(problem)
+    print(f"\nFertig. {name} ist 10 Minuten lang in Hans unter „Sparrow hinzufügen“ zu finden.")
+
 
 def main():
     build()
@@ -92,7 +114,9 @@ def main():
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] not in ([], ["--neu-einrichten"]):
+        fail("Aufruf: ./flash.sh oder ./flash.sh --neu-einrichten")
     try:
-        main()
+        forget_wifi() if sys.argv[1:] else main()
     except KeyboardInterrupt:
         sys.exit(130)

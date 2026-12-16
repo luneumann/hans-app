@@ -10,6 +10,7 @@ Sparrow per USB anstecken, dann:
 
 ```bash
 ./flash.sh
+./flash.sh --neu-einrichten   # nur das WLAN löschen, die Einrichtung öffnet sich ohne Tasten
 ```
 
 Am Ende steht der Name, z. B. `Sparrow A3F2`, und der fertige Befehl für die Quick-Start-Karte.
@@ -109,16 +110,19 @@ Was noch kein Ergebnis trägt, ist offen:
 
 1. `flash.sh` findet das Board und zeigt den Namen. Zweites Mal flashen: gleiche Geräte-ID.
    *16. Dezember, 1.1.0, `Sparrow F67C`: Name erschien, die Einrichtung öffnete sich aber nicht.
-   `flash.sh` hatte nur das Programm geschrieben, nicht Partitionen und Bootloader. Behoben, mit
-   dem neuen `flash.sh` noch zu wiederholen.*
+   `flash.sh` hatte nur das Programm geschrieben, nicht Partitionen und Bootloader. Mit dem neuen
+   `flash.sh` öffnet sie sich.*
 2. Bluetooth, WLAN und TLS gleichzeitig: Reicht der Arbeitsspeicher? (Zeile „freier Speicher“.
    Meldet die Einrichtung bei funktionierendem Internet `server_unreachable`, reicht er nicht.)
+   *16. Dezember, 1.1.0, `F67C`: reicht vermutlich nicht. `server_unreachable` in der Einrichtung,
+   direkt danach ohne Bluetooth im selben WLAN HTTP 200. Behebung mit 1.1.1.*
 3. Einrichtung: richtiges Passwort, falsches Passwort, unbekanntes Netz, Router ohne Internet,
    Router, der nicht antwortet (nach 45 s `wifi_failed`, danach bleibt es dabei).
 4. Die App liest `hans-info`, `hans-status` und beendet mit `hans-end`.
 5. RESET loslassen, dann BOOT 2 s halten öffnet die Einrichtung, auch gleich nach dem Loslassen.
    Bricht man ab, gilt das alte WLAN.
 6. Meldung kommt mit 200 an, also auch: TLS-Zertifikat wird akzeptiert.
+   *16. Dezember, 1.1.0, `F67C`: ja, noch ohne Sensor.*
 7. Akkuspannung gegen ein Multimeter, mit und ohne Teiler. Startet das Board zuverlässig?
    Ist ein Kondensator am Messpunkt nötig?
 8. Tiefschlafstrom und Wachzeit, daraus die Laufzeit.
