@@ -209,8 +209,8 @@ Läuft die neue Firmware ein paar Wochen gut, können der alte Ordner (`git work
   Nachts seltener aufwachen spart Akku (Luki, 16. Dezember). Andere Zeiten brauchen so keine neue
   Firmware, und das Panel braucht keine Uhrzeit. Es nimmt nur 15 Minuten bis 2 Stunden an.
 
-Offen, entscheidet Luki: ob das Einrichten einen zusätzlichen Code vom Bildschirm verlangen soll
-(bisher wie beim Sparrow ohne).
+Das Einrichten verlangt keinen zusätzlichen Code vom Bildschirm, wie beim Sparrow (Luki,
+16. Dezember).
 
 ## Erster Test am Gerät
 

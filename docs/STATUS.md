@@ -162,7 +162,7 @@ Rechner und Befehle in [EINRICHTUNG.md](EINRICHTUNG.md). Einstieg für andere
 Werkzeuge: [AGENTS.md](../AGENTS.md).
 
 **Panel aus der App einrichten: gebaut und auf `main` (16. Dezember, vom Orchestrator
-geprüft).** Grün: 135 App-Tests, 114 Datenbank- und Function-Tests, Panel-Tests am Mac,
+geprüft).** Grün: 138 App-Tests, 121 Datenbank- und Function-Tests, 33 Servertests, Panel-Tests am Mac,
 Typecheck, Bau des Servers und der Firmware. Auf einem echten Panel, gegen das echte
 Supabase und auf Android ist nichts davon gelaufen.
 
@@ -178,16 +178,24 @@ Supabase und auf Android ist nichts davon gelaufen.
 - **Bis dahin in der App weder das Panel „Flur“ noch die alten Sparrows entfernen:** Der
   Verlauf wäre weg, und ohne eigenen Schlüssel lassen sie sich nicht neu koppeln.
 
-Entschieden (Luki, 16. Dezember): Das Panel wacht nachts seltener auf. Vorschlag in Arbeit:
-0 bis 6 Uhr stündlich, sonst alle 15 Minuten. Migration 10 ist eingespielt,
+Entschieden (Luki, 16. Dezember): Das Panel wacht nachts seltener auf, gebaut:
+0 bis 6 Uhr etwa stündlich, sonst alle 15 Minuten. Die Zeiten stehen in
+`server/utils/epaper/sleep.ts`. Migration 10 ist eingespielt,
 `device` und `release` sind ausgerollt (Lukis Meldung).
 
-Ebenfalls entschieden: Die App sperrt das Entfernen alter Geräte ohne eigenen Schlüssel (in
-Arbeit, „Panel in der App einrichten“). Kein zusätzlicher Code vom Bildschirm beim
+Ebenfalls entschieden: Die App sperrt das Entfernen alter Geräte ohne eigenen Schlüssel,
+gebaut. Es wirkt erst mit Migration 11 und dem nächsten App-Build. Kein zusätzlicher Code vom Bildschirm beim
 Einrichten. Wetterort in den Stores als „Ungefährer Standort“ angeben.
 
 Eigene Messwerte des Panels stehen in der App wieder in der Übersicht und auf der
 Panel-Seite (16. Dezember, auf `main`, 135 App-Tests grün, nicht auf einem Gerät geprüft).
 
-Laufende Subtasks: „Panel-Firmware“ baut die Nachtzeiten ein. Bis das auf `main` ist, Lukis
-Panel nicht umstellen.
+Laufende Subtasks: keine.
+
+Als Nächstes bei Luki: Migration 11 einspielen
+([DATENBANK-EINSPIELEN.md](DATENBANK-EINSPIELEN.md), Schritt 13), neuer iOS-Build, Panel
+umstellen. Das Panel kann jetzt umgestellt werden, Firmware 2.0.0 ist vollständig.
+
+Bekannte Lücke: Die alten Sparrows haben keine Übernahme wie das Panel
+(`takeover_legacy_display`). Mit neuer Firmware kämen sie als neue Geräte an, der alte Verlauf
+bliebe als stiller, gesperrter Raum stehen. Vor dem ersten Umstieg eines alten Sparrows bauen.
