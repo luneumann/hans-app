@@ -23,7 +23,7 @@ offen ist, steht in [STATUS.md](STATUS.md). Verkabelung und Prüfliste der Firmw
 
 ## 1. Das erste Board
 
-Reihenfolge einhalten: Der Akku kommt zuletzt.
+Reihenfolge einhalten: erst das Board allein, dann der Sensor, zuletzt Teiler und Akku.
 
 **Beim Auspacken**
 - [ ] Aufschrift ESP32-C3, Antenne liegt bei
@@ -31,8 +31,13 @@ Reihenfolge einhalten: Der Akku kommt zuletzt.
 
 **Nur USB-C, ohne Akku**
 - [ ] Antenne aufstecken
-- [ ] BME280 nach der Tabelle in der README verkabeln, nur an 3V3
-- [ ] Chip-ID des BME280 ist `0x60` (Sketch unten)
+- [ ] Flashen und mit der App einrichten, noch ohne Sensor
+- [ ] USB-C abziehen, BME280 nach der Tabelle in der README anlöten, nur an 3V3. Hat das
+      Modul sechs Pins, bleiben CSB und SDO zuerst frei.
+- [ ] USB-C anstecken: Die Ausgabe zeigt `[BME280]` mit Werten. Das beweist auch die
+      Chip-ID `0x60`, einen BMP280 lehnt die Bibliothek ab.
+- [ ] Bei `[BME280] nicht gefunden`: Kabel prüfen, CSB an 3V3 und SDO an GND legen, dann der
+      Sketch unten
 - [ ] Prüfliste der Firmware, Punkte 1 bis 6 und 9
 
 **Mit Akku**

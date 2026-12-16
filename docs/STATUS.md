@@ -4,11 +4,12 @@
 
 *Stand: 16. Dezember 2026*
 
-**Pause:** Luki macht nichts an der Hardware, bis die Boards da sind. Teile, Gründe, Aufbau,
-Messung und Gehäuse stehen in [HARDWARE.md](HARDWARE.md).
+**Die XIAO-Boards sind da, der erste Aufbau beginnt** (Luki, 16. Dezember). „Sparrow Code“
+leitet das Flashen an. Teile, Gründe, Aufbau, Messung und Gehäuse stehen in
+[HARDWARE.md](HARDWARE.md).
 
-Sensoren und Akkus sind da, fünf XIAO ESP32-C3 und die 220-kΩ-Widerstände sind
-unterwegs (Luki, 15. Dezember). Akku: LP603449, 1100 mAh, laut Aufdruck höchstens
+Boards (fünf bestellt), Sensoren und Akkus sind da. Ob die 220-kΩ-Widerstände schon da
+sind, ist offen. Akku: LP603449, 1100 mAh, laut Aufdruck höchstens
 7 × 35 × 50 mm, mit Schutzschaltung. Sein Stecker passt nicht ans Board, er wird
 angelötet, am besten über eine passende Buchse mit Kabel. Vorher Polung messen.
 Firmware und Einrichtung stehen unter „Sparrow“.
@@ -45,7 +46,7 @@ Mit Luki direkt geklärt (12. Dezember):
 
 Offen, braucht Luki:
 - Liegt den Boards die Antenne bei? Beim Auspacken prüfen.
-- Chip-ID des BME280. Nur wenn nicht `0x60`: `DEBO SEN BME280` (Reichelt).
+- Chip-ID des BME280, die Firmware prüft sie selbst mit. Nur wenn nicht `0x60`: `DEBO SEN BME280` (Reichelt).
 - Gibt es Multimeter, Lötkolben, Labornetzteil und 3D-Drucker?
 
 Laufende Subtasks: keine.
