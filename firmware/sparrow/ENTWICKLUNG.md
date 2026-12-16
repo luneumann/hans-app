@@ -94,5 +94,5 @@ DER. Fällt der Mac aus, gilt der Ersatzschlüssel, siehe
 
 - Größere Änderungen auf einem eigenen Branch, zusammenführen nach `main` nach Lukis Ja.
 - Datenbank-Migrationen spielt nur Luki ein, Functions rollt Luki aus oder gibt es frei.
-- Die Firmware lief bis zum 16. Dezember 2026 auf keinem Board. Was dort zu prüfen ist, steht in
-  der Prüfliste der README. Ergebnisse gehören dorthin und in STATUS.
+- Was am Board geprüft ist und was nicht, steht in der Prüfliste der README. Neue Ergebnisse
+  gehören dorthin und in STATUS.

@@ -53,10 +53,10 @@ Laufende Subtasks: keine.
 
 ## Sparrow
 
-*Stand: 15. Dezember 2026*
+*Stand: 16. Dezember 2026*
 
-**Firmware 1.1.0 liegt in `firmware/sparrow/` auf `main`, gepusht, auf einem Board ist sie
-noch nie gelaufen.** Ein Image für alle Sparrows: flashen mit `flash.sh`, jeder erzeugt
+**Firmware 1.1.0 liegt in `firmware/sparrow/` auf `main`, gepusht, und startet auf dem
+ersten Board (`Sparrow F67C`, 16. Dezember).** Ein Image für alle Sparrows: flashen mit `flash.sh`, jeder erzeugt
 Geräte-ID und Schlüssel selbst, WLAN kommt per Bluetooth aus der App. Build und
 45 Tests laufen. Protokoll für die App: [SPARROW-EINRICHTUNG.md](SPARROW-EINRICHTUNG.md).
 
@@ -84,7 +84,9 @@ Geräte-ID und Schlüssel selbst, WLAN kommt per Bluetooth aus der App. Build un
   Ohne Akkuteiler lädt ein Sparrow keine Updates. Nur am Board prüfbar: Signaturprüfung,
   Laden, Umschalten, Rückfall.
 
-Laufende Subtasks: keine. Als Nächstes der erste Test am Board.
+Laufende Subtasks: keine. Test am Board, bisher nur mit Antenne und USB-C: Flashen geht.
+Als Nächstes die Einrichtung aus der App, sie wartet auf den TestFlight-Build. Danach Sensor,
+zuletzt Teiler und Akku (Hans - Hardware), erst dann Updates und Rückfall.
 
 ## App
 
