@@ -9,6 +9,9 @@ steht im Repo. Was nur in einem Chat steht, gilt nicht.
 2. Was als Nächstes kommt: [BACKLOG.md](BACKLOG.md). Was gebaut wird und warum:
    [PRD.md](PRD.md) und [ENTSCHEIDUNGEN.md](ENTSCHEIDUNGEN.md).
 3. Frischer Rechner, Befehle, Schlüssel: [EINRICHTUNG.md](EINRICHTUNG.md).
+4. Je nach Teil: [App](../mobile/README.md),
+   [Sparrow-Firmware](../firmware/sparrow/ENTWICKLUNG.md),
+   [Panel-Firmware](../firmware/hans_display/README.md), [Hardware](HARDWARE.md).
 
 ## Rollen
 

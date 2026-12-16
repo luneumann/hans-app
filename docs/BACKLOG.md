@@ -118,6 +118,9 @@ Panel-Karte keine Voraussetzung. Das entscheidet Luki.
 
 ### Unabhängig davon
 
+- **Signieren ohne Lukis Mac**, vor vielen verschenkten Geräten (Sparrow Code): Heute geht es
+  nur dort, mit dem Werkzeug aus dem Projekt Vogelhaus. `release.py` muss auch mit dem
+  Ersatzschlüssel signieren können, sonst gibt es nach einem Verlust des Macs keine Updates.
 - **Alte Meldewege abschalten**, sobald Lukis Sparrows und das Panel die neue
   Firmware haben und die Vogelzahlen aus Piepmatz kommen.
 

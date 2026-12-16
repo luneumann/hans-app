@@ -44,7 +44,7 @@ Play. Ohne Schlüssel genutzt wird Open-Meteo (Wetter und Ortssuche).
 | Werte für das Panel | `firmware/hans_display/secrets.yaml` (Vorlage daneben) |
 | Werte für alte Sensoren | `firmware/sparrow_sensor/secrets.h` (Vorlage daneben) |
 | Öffentliche und geschützte Signaturschlüssel | `~/.config/luki-signing/`, Ersatz verschlüsselt in Lukis Google Drive |
-| Signierwerkzeug | Projekt Vogelhaus, dort `tools/signer/bauen.sh` |
+| Signierwerkzeug | Projekt Vogelhaus, dort `tools/signer/bauen.sh`. Läuft nur auf Lukis Mac, mit dem Ersatzschlüssel kann `release.py` noch nicht signieren |
 | Release-Token | macOS-Schlüsselbund, Eintrag `hans-release-token` |
 | Sicherung der Messwerte | `~/Projects/Hans-Sicherung-2026-12-10` |
 
