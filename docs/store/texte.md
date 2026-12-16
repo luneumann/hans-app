@@ -6,12 +6,12 @@ Entwurf. Längen: Apple Name und Untertitel je 30 Zeichen, Stichwörter 100. Goo
 
 | Feld | Store | Text |
 |---|---|---|
-| Name | beide | Hans Raumklima |
+| Name | beide | Hans Hauswart |
 | Untertitel | Apple | Das Klima in deiner Wohnung |
 | Kurzbeschreibung | Google | Temperatur, Luftfeuchtigkeit und Luftdruck in jedem Raum deiner Wohnung. |
 | Stichwörter | Apple | raumklima,temperatur,luftfeuchtigkeit,luftdruck,sensor,thermometer,hygrometer,wohnung,sparrow |
 
-„Hans“ allein ist kurz und vielleicht schon vergeben. Auf dem Handy heißt die App trotzdem nur „Hans“.
+Den Namen hat Luki am 16. Dezember gewählt. Ob Apple ihn annimmt, ist noch offen. „Hans“ allein ist kurz und vielleicht schon vergeben. Auf dem Handy heißt die App trotzdem nur „Hans“.
 
 ## Beschreibung (beide Stores)
 

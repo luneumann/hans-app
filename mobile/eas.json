@@ -14,7 +14,7 @@
   },
   "submit": {
     "production": {
-      "ios": { "appName": "Hans Raumklima", "language": "de-DE" }
+      "ios": { "appName": "Hans Hauswart", "language": "de-DE" }
     }
   }
 }
