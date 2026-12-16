@@ -72,9 +72,9 @@ aufeinander auf, innerhalb eines Schritts geht vieles nebeneinander.
 
 | | Was | Wer | Braucht |
 |---|---|---|---|
-| 2.1 | Panel in der App: Code, Layout, Räume, Ortssuche (in Arbeit) | App | – |
-| 2.2 | Sparrow entfernen (in Arbeit, mit 2.1) | App | – |
-| 2.3 | Panel-Firmware mit Bluetooth, eigenem Schlüssel und Updates (in Arbeit) | App | – |
+| 2.1 | **Gebaut:** Panel in der App: Code, Layout, Räume, Ortssuche. Fehlt: eigene Messwerte des Panels anzeigen | App | – |
+| 2.2 | **Gebaut:** Sparrow entfernen. Fehlt: alte Geräte ohne eigenen Schlüssel davor schützen | App | – |
+| 2.3 | **Gebaut:** Panel-Firmware 2.0.0 mit Bluetooth, eigenem Schlüssel und Updates. Vorher Migration 10 | App | – |
 | 2.4 | Lukis Panel einmal per USB umstellen, Ablauf mit der App testen | Luki | 2.1, 2.3 |
 | 2.5 | Mitteilungen bei schwachem Akku und Ausfall. Braucht eine Migration und Schlüssel bei Apple und Google. Schwelle deutlich über 30 Minuten: Ohne WLAN sucht der Sparrow nur alle 30 Minuten, bei leerem Akku schweigt er mindestens 6 Stunden | App, Luki | – |
 | 2.6 | Geräteübersicht für Luki: online, Akku, WLAN-Signal, Version, Update-Ergebnis | App | 1.5 |

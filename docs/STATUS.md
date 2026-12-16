@@ -161,7 +161,25 @@ Weiterarbeiten ohne Chatverläufe (Vorgabe von Luki, 16. Dezember): Regeln in
 Rechner und Befehle in [EINRICHTUNG.md](EINRICHTUNG.md). Offen: `AGENTS.md` und der
 Verweis in `CLAUDE.md`, beides braucht Lukis Wort.
 
-Laufende Subtasks (seit 15. Dezember, von Luki gestartet): „Panel-Firmware:
-Bluetooth, Schlüssel, Updates“ und „Panel in der App einrichten“. Das Panel
-bekommt das WLAN verschlüsselt per Bluetooth, mit demselben Verfahren wie der Sparrow.
-Am echten Panel ist das noch nicht gelaufen.
+**Panel aus der App einrichten: gebaut und auf `main` (16. Dezember, vom Orchestrator
+geprüft).** Grün: 129 App-Tests, 114 Datenbank- und Function-Tests, Panel-Tests am Mac,
+Typecheck, Bau des Servers und der Firmware. Auf einem echten Panel, gegen das echte
+Supabase und auf Android ist nichts davon gelaufen.
+
+- App: WLAN per Bluetooth, Code, Raum, Layout, Räume, Ortssuche, Panel verwalten, WLAN
+  wechseln, Sparrow entfernen. Alles auch in der Probe. Braucht einen neuen nativen Build.
+- Panel-Firmware 2.0.0: verschlüsselte Bluetooth-Einrichtung, eigener Schlüssel, signierte
+  Updates mit Rückfall ([PANEL-EINRICHTUNG.md](PANEL-EINRICHTUNG.md)).
+- Luki, in dieser Reihenfolge: Migration 10 einspielen, dann `device` und `release` ausrollen
+  ([DATENBANK-EINSPIELEN.md](DATENBANK-EINSPIELEN.md), Schritt 12, ersetzt das Ausrollen aus
+  Schritt 10), Release-Token anlegen. Danach sein Panel umstellen
+  ([README](../firmware/hans_display/README.md#lukis-bisheriges-panel-umstellen)). Bis dahin
+  läuft es unverändert weiter.
+- **Bis dahin in der App weder das Panel „Flur“ noch die alten Sparrows entfernen:** Der
+  Verlauf wäre weg, und ohne eigenen Schlüssel lassen sie sich nicht neu koppeln.
+
+Offene Entscheidungen: Panel nachts seltener wecken, um Akku zu sparen. Zusätzlicher Code vom
+Bildschirm beim Einrichten. Wetterort in den Stores als „Ungefährer Standort“ angeben.
+
+Laufende Subtasks: „Panel in der App einrichten“ bessert nach, dass die eigenen Messwerte des
+Panels in der App zu sehen sind.

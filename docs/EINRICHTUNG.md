@@ -25,7 +25,7 @@ Gebaut wird auf einem Mac mit Homebrew.
 | iPhone-App | Xcode. Das echte iPhone braucht Lukis Apple-Konto |
 | Android-App | JDK 17 und Android SDK, Befehle in [mobile/README.md](../mobile/README.md), rund 8 GB frei |
 | Sparrow-Firmware | `brew install platformio`, für die Tests Python 3 und `openssl`. Mehr in [ENTWICKLUNG.md](../firmware/sparrow/ENTWICKLUNG.md) |
-| Panel-Firmware | `brew install uv`, ESPHome läuft dann über `uvx` |
+| Panel-Firmware | ESPHome 2026.8.0 in eigener Umgebung, rund 2 GB frei, siehe [README](../firmware/hans_display/README.md) |
 | Karte | uv und Google Chrome |
 | Supabase, Store-Builds | `npx supabase`, `npx eas-cli`, keine Installation nötig |
 
@@ -92,10 +92,10 @@ Sparrow-Firmware:
 cd firmware/sparrow && pio test -e native && pio run
 ```
 
-Panel-Firmware, siehe [README](../firmware/hans_display/README.md):
+Panel-Firmware, braucht einmal den Bau nach der [README](../firmware/hans_display/README.md):
 
 ```bash
-uvx esphome compile firmware/hans_display/hans-display.yaml
+firmware/hans_display/test/test.sh && ~/.esphome-venv/bin/esphome compile firmware/hans_display/hans-display.yaml
 ```
 
 Eine automatische Prüfung bei GitHub gibt es nicht.
@@ -117,5 +117,6 @@ Eine automatische Prüfung bei GitHub gibt es nicht.
 | Datenbank | [DATENBANK-EINSPIELEN.md](DATENBANK-EINSPIELEN.md), vor dem Server, der sie braucht | nur Luki |
 | Edge Functions | `npx supabase functions deploy …`, ebenda Schritt 10 | nur Luki |
 | Sparrow-Firmware | `firmware/sparrow/release.sh --trocken`, dann ohne `--trocken`, nach dem Test `release.sh stable <Version>` | Luki, Touch ID |
+| Panel-Firmware | `firmware/hans_display/release.sh`, gleicher Ablauf wie beim Sparrow | Luki, Touch ID |
 | Ein neuer Sparrow | `firmware/sparrow/flash.sh` am USB-Kabel | nur Luki |
 | App | [store/checkliste.md](store/checkliste.md), beide Stores gleichzeitig | Luki |
