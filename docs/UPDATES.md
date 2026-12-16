@@ -2,7 +2,7 @@
 
 Abgestimmt am 14. Dezember 2026 zwischen „Hans - App“ (Serverseite) und „Sparrow
 Code“ (Geräteseite). Gilt ab Sparrow 1.1. Das Panel folgt demselben Prinzip,
-Einzelheiten mit der neuen Panel-Firmware. Migration 9 ist eingespielt, Sparrow 1.1.0
+Unterschiede unter „Panel“. Migration 9 ist eingespielt, Sparrow 1.1.0
 liegt auf `main`. `device` und `release` sind noch nicht ausgerollt. Auf einem Board lief
 noch kein Update.
 
@@ -167,9 +167,23 @@ für alle Projekte, kein eigener für Hans.
 
 ## Panel
 
-Entschieden (14. Dezember, Luki über den Projektleiter): Das Panel prüft die
-Signatur seiner Updates genauso wie der Sparrow, mit denselben zentralen
-Schlüsseln und der ersten Zeile `hans-panel-fw`. Dafür bekommt die
-ESPHome-Firmware eine kleine eigene Erweiterung. Gebaut wird das mit Schritt 4
-(Panel aus der App einrichten). Geht es in ESPHome nicht sauber, wird vorher über
-den Projektleiter neu entschieden.
+Entschieden (14. Dezember, Luki über den Projektleiter): Das Panel prüft seine Updates genauso
+wie der Sparrow, mit denselben Schlüsseln. Gebaut am 15. Dezember als eigene Komponente in ESPHome
+(`firmware/hans_display/components/hans_panel/`), ohne Abstriche am Verfahren. Alles oben gilt
+unverändert, bis auf:
+
+| | Sparrow | Panel |
+|---|---|---|
+| Erste Zeile der Signatur | `hans-sparrow-fw` | `hans-panel-fw` |
+| `hw` | `V2.0` | `E1002` |
+| Höchste Größe | 0x1E0000 | 0x400000 |
+| Pfad im Bucket | `sparrow/<hw>/<version>.bin` | `panel/<hw>/<version>.bin` |
+| `kind` in der Datenbank | `sparrow` | `display` |
+| Wach beim Laden | 180 s | 240 s für das Laden |
+| Meldung an `device` | mit `x-device-id` | nur mit `x-device-secret` |
+
+- `release` nimmt das Feld `kind` (`sparrow` oder `display`), beim Hochladen im Formular und bei
+  `/stable` im JSON. Fehlt es, ist der Sparrow gemeint.
+- Geladen wird erst, wenn das Bild fertig gezeichnet ist und niemand mehr auf die Zuordnung wartet.
+- Braucht Migration 10 ([DATENBANK-EINSPIELEN.md](DATENBANK-EINSPIELEN.md), Schritt 12).
+- Ablauf eines Release: [README der Panel-Firmware](../firmware/hans_display/README.md#release).

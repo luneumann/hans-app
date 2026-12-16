@@ -1,6 +1,7 @@
 // Ohne Deno-Abhängigkeiten, damit die Tests dieselbe Datei unter Node prüfen.
 
-export type Report = (device: string, secret: string, body: unknown) => Promise<{ http: number; body: unknown }>;
+/** device ist null bei einem Display: Es kennt seine ID nicht und weist sich nur mit dem Schlüssel aus */
+export type Report = (device: string | null, secret: string, body: unknown) => Promise<{ http: number; body: unknown }>;
 /** Signierte Download-URL für einen Pfad im privaten Bucket, oder null */
 export type Sign = (path: string) => Promise<string | null>;
 
@@ -17,9 +18,9 @@ function json(body: unknown, status: number) {
 
 export async function handle(req: Request, report: Report, sign?: Sign): Promise<Response> {
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
-  const device = req.headers.get("x-device-id") ?? "";
+  const device = req.headers.get("x-device-id");
   const secret = req.headers.get("x-device-secret") ?? "";
-  if (!UUID.test(device) || !SECRET.test(secret)) return json({ error: "unauthorized" }, 401);
+  if ((device !== null && !UUID.test(device)) || !SECRET.test(secret)) return json({ error: "unauthorized" }, 401);
   if (Number(req.headers.get("content-length") ?? 0) > MAX_BYTES) return json({ error: "too_large" }, 413);
 
   let body: unknown;

@@ -4,10 +4,11 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto'
 import {
-  handle, importPublicKey, verifySignature, derToRaw, signedText, appVersion, MAX_SIZE, FIRST_LINE,
+  handle, importPublicKey, verifySignature, derToRaw, signedText, appVersion, KINDS,
 } from '../functions/release/handler.ts'
 import { PUBLIC_KEYS } from '../functions/release/keys.ts'
 
+const FIRST_LINE = KINDS.sparrow.firstLine, MAX_SIZE = KINDS.sparrow.maxSize
 const sha = b => createHash('sha256').update(b).digest('hex')
 const pair = () => generateKeyPairSync('ec', { namedCurve: 'P-256' })
 const haupt = pair(), ersatz = pair(), fremd = pair()
@@ -34,12 +35,12 @@ function fields({ version = '1.1.0', hw = 'V2.0', img = image(version), key = ha
 function memStore() {
   const s = { rows: [], files: new Map(), failInsert: false }
   return Object.assign(s, {
-    exists: async (hw, v) => s.rows.some(r => r.hw === hw && r.version === v),
+    exists: async (kind, hw, v) => s.rows.some(r => r.kind === kind && r.hw === hw && r.version === v),
     upload: async (p, b) => { s.files.set(p, b) },
     remove: async p => { s.files.delete(p) },
     insert: async r => { if (s.failInsert) throw new Error('db'); s.rows.push({ ...r, stable: false }) },
-    promote: async (hw, v) => {
-      const r = s.rows.find(r => r.hw === hw && r.version === v)
+    promote: async (kind, hw, v) => {
+      const r = s.rows.find(r => r.kind === kind && r.hw === hw && r.version === v)
       if (!r) return 'missing'
       if (r.stable) return 'already'
       r.stable = true
@@ -70,7 +71,7 @@ test('die echten öffentlichen Schlüssel lassen sich laden', async () => {
 test('Schlüssel in allen Schreibweisen, Unsinn nicht', async () => {
   const der = haupt.publicKey.export({ type: 'spki', format: 'der' })
   const raw = der.subarray(der.length - 65)
-  const text = signedText({ version: '1.0.0', hw: 'V2.0', size: 1, sha256: 'a'.repeat(64) })
+  const text = signedText({ version: '1.0.0', hw: 'V2.0', size: 1, sha256: 'a'.repeat(64) }, FIRST_LINE)
   const sig = sigOf(haupt, text)
   for (const k of [pem(haupt), der.toString('base64'), raw.toString('base64')]) {
     assert.equal(await verifySignature([await importPublicKey(k)], text, sig), true)
@@ -79,12 +80,12 @@ test('Schlüssel in allen Schreibweisen, Unsinn nicht', async () => {
 })
 
 test('signierter Text genau wie im Dokument', () => {
-  assert.equal(signedText({ version: '1.1.0', hw: 'V2.0', size: 1634567, sha256: 'ab' }),
+  assert.equal(signedText({ version: '1.1.0', hw: 'V2.0', size: 1634567, sha256: 'ab' }, FIRST_LINE),
     'hans-sparrow-fw\n1.1.0\nV2.0\n1634567\nab')
 })
 
 test('Signaturprüfung: Haupt- und Ersatzschlüssel ja, fremder Schlüssel und andere Zeilen nein', async () => {
-  const text = signedText({ version: '1.1.0', hw: 'V2.0', size: 10, sha256: 'b'.repeat(64) })
+  const text = signedText({ version: '1.1.0', hw: 'V2.0', size: 10, sha256: 'b'.repeat(64) }, FIRST_LINE)
   // viele Signaturen, damit auch r und s mit führender Null oder gesetztem oberem Bit vorkommen
   for (let i = 0; i < 40; i++) {
     assert.equal(await verifySignature(keys, text, sigOf(i % 2 ? haupt : ersatz, text)), true)
@@ -128,7 +129,7 @@ test('gültiges Release wird angelegt, nur für luki, danach für stable freigeg
   assert.deepEqual(r.body, { ok: true, version: '1.1.0', hw: 'V2.0', channel: 'luki' })
   assert.equal(r.store.rows.length, 1)
   const row = r.store.rows[0]
-  assert.deepEqual(row, { version: '1.1.0', hw: 'V2.0', size: up.img.length, sha256: sha(up.img), sig: up.f.sig,
+  assert.deepEqual(row, { kind: 'sparrow', version: '1.1.0', hw: 'V2.0', size: up.img.length, sha256: sha(up.img), sig: up.f.sig,
     path: 'sparrow/V2.0/1.1.0.bin', stable: false })
   assert.deepEqual(Buffer.from(r.store.files.get(row.path)), up.img)
 
@@ -179,4 +180,28 @@ test('schlägt das Anlegen fehl, wird das Image wieder gelöscht', async () => {
 test('ohne öffentliche Schlüssel kein Release', async () => {
   const r = await run(upload(fields()), memStore(), { ...cfg, keys: [] })
   assert.deepEqual([r.status, r.body.error], [503, 'not_configured'])
+})
+
+test('Panel: eigene erste Zeile, eigener Ordner, größerer Slot', async () => {
+  const first = KINDS.display.firstLine
+  assert.equal(first, 'hans-panel-fw')
+  const panel = over => fields({ version: '2.1.0', hw: 'E1002', kind: 'display', first, ...over })
+  const gross = panel({ img: image('2.1.0', MAX_SIZE + 4096) })
+  const r = await run(upload(gross))
+  assert.equal(r.status, 201, JSON.stringify(r.body))
+  assert.equal(r.store.rows[0].kind, 'display')
+  assert.equal(r.store.rows[0].path, 'panel/E1002/2.1.0.bin')
+  // Gleiche Revision und Version beim Sparrow ist ein anderes Release
+  assert.equal((await run(stable({ version: '2.1.0', hw: 'E1002' }), r.store)).status, 404)
+  assert.equal((await run(stable({ version: '2.1.0', hw: 'E1002', kind: 'display' }), r.store)).status, 200)
+  assert.equal((await run(upload(gross), r.store)).status, 409)
+
+  // Eine Signatur gilt nur für ihren Gerätetyp, in beide Richtungen
+  assert.equal((await run(upload(panel({ first: FIRST_LINE })))).body.error, 'bad_signature')
+  assert.equal((await run(upload(fields({ first })))).body.error, 'bad_signature')
+  assert.equal((await run(upload(panel({ img: image('2.1.0', 128), size: KINDS.display.maxSize + 1 })))).status, 413)
+  for (const kind of ['', 'panel', 'toString', '__proto__']) {
+    assert.equal((await run(upload(panel({ kind })))).status, 400, kind)
+    assert.equal((await run(stable({ version: '2.1.0', hw: 'E1002', kind }))).status, 400, kind)
+  }
 })
