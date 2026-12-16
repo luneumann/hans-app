@@ -123,7 +123,9 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
       await wait(600);
       if (take("offline")) throw new Error(OFFLINE_TEXT);
       if (take("signup")) throw new Error(SIGNUP_OFF_TEXT);
+      return "code";
     },
+    async signIn() { throw new Error("Die Probe kennt kein Passwort."); },
     async verifyCode(_email, code) {
       await wait(600);
       if (take("offline")) throw new Error(OFFLINE_TEXT);

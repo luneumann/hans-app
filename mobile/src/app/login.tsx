@@ -16,7 +16,8 @@ export default function Login() {
   const [welcome, setWelcome] = useState(true);
   const [email, setEmail] = useState(probe ? PROBE_EMAIL : "");
   const [code, setCode] = useState("");
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState<false | "code" | "password">(false);
+  const [password, setPassword] = useState(""); // nur beim Prüfer-Konto, siehe lib/review.ts
   const [busy, setBusy] = useState<"send" | "verify" | null>(null);
   const [error, setError] = useState("");
   const [wait, setWait] = useState(0);
@@ -50,13 +51,15 @@ export default function Login() {
     setBusy(null);
   }
   const send = () => act("send", async () => {
-    await api.sendCode(address);
-    setSent(true);
+    const next = await api.sendCode(address);
+    setSent(next);
     setCode("");
-    setWait(WAIT);
+    setPassword("");
+    if (next === "code") setWait(WAIT);
   });
   // Bei Erfolg wechselt das Layout von selbst zur Übersicht
   const verify = () => act("verify", () => api.verifyCode(address, digits));
+  const signIn = () => act("verify", () => api.signIn(address, password));
 
   const valid = /^\S+@\S+\.\S+$/.test(address);
 
@@ -82,6 +85,14 @@ export default function Login() {
                 autoComplete="email" keyboardType="email-address" textContentType="emailAddress" returnKeyType="send" onSubmitEditing={() => valid && send()} />
               <ErrorText>{error}</ErrorText>
               <Button title="Code senden" onPress={send} loading={busy === "send"} disabled={!valid} />
+            </View>
+          ) : sent === "password" ? (
+            <View style={{ gap: space.m }}>
+              <Field label="Passwort" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false}
+                autoComplete="current-password" textContentType="password" autoFocus returnKeyType="go" onSubmitEditing={() => password && signIn()} />
+              <ErrorText>{error}</ErrorText>
+              <Button title="Anmelden" onPress={signIn} loading={busy === "verify"} disabled={!password} />
+              <Button title="Andere Adresse" kind="quiet" onPress={() => { setSent(false); setPassword(""); setError(""); }} />
             </View>
           ) : (
             <View style={{ gap: space.m }}>

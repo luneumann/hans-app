@@ -9,6 +9,7 @@ import { authErrorText, isSecretKey, toApiError } from "./errors";
 import { loadAll } from "./history";
 import { searchPlaces } from "./panel/openMeteo";
 import { NEW_PANEL, type Layout } from "./panel/panel";
+import { isReviewer } from "./review";
 import { mergeLatest, type Latest, type Measurement, type Room } from "./readings";
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
@@ -68,6 +69,11 @@ async function storedUser(): Promise<User | null> {
   }
 }
 
+// Die Werte der Testwohnung liegen schon Wochen im Voraus bereit (supabase/testwohnung.sql). Nur für
+// das Prüfer-Konto endet deshalb jede Abfrage bei jetzt.
+let reviewer = false;
+const now = () => new Date().toISOString();
+
 const listeners = new Set<(u: User | null) => void>();
 
 // Daten ---------------------------------------------------------------------------------------
@@ -86,11 +92,12 @@ async function must<T>(q: PromiseLike<Result<T>>): Promise<T> {
 const COLS = "measured_at, temperature, humidity, pressure";
 
 async function latest(deviceId: string): Promise<Latest | null> {
+  const all = supabase.from("measurements").select(COLS).eq("device_id", deviceId);
   const rows = await must<Measurement[]>(
-    supabase.from("measurements").select(COLS).eq("device_id", deviceId).order("measured_at", { ascending: false }).limit(12),
+    (reviewer ? all.lte("measured_at", now()) : all).order("measured_at", { ascending: false }).limit(12),
   );
-  const now = mergeLatest(rows);
-  if (now) return now;
+  const current = mergeLatest(rows);
+  if (current) return current;
   // Schon verdichtet: dann steht der letzte Wert bei den Stundenwerten
   const old = await must<{ hour: string; temperature_avg: number | null; humidity_avg: number | null; pressure_avg: number | null }[]>(
     supabase.from("measurements_hourly").select("hour, temperature_avg, humidity_avg, pressure_avg")
@@ -102,7 +109,8 @@ async function latest(deviceId: string): Promise<Latest | null> {
 }
 
 export const supabaseApi: Api = {
-  onUser(listener) {
+  onUser(tell) {
+    const listener = (u: User | null) => { reviewer = isReviewer(u?.email); tell(u); };
     listeners.add(listener);
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (session) listener({ id: session.user.id, email: session.user.email ?? "" });
@@ -118,9 +126,15 @@ export const supabaseApi: Api = {
   },
   async sendCode(email) {
     if (problem) throw new Error(problem);
+    if (isReviewer(email)) return "password";
     // Neue und bestehende Konten gehen denselben Weg
     const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
     if (error) throw new Error(authErrorText(error, "send"));
+    return "code";
+  },
+  async signIn(email, password) {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw new Error(authErrorText(error, "password"));
   },
   async verifyCode(email, code) {
     // „email“ prüft beide Sorten: den Code für neue Konten (Confirm signup) und den für bestehende (Magic Link)
@@ -153,7 +167,8 @@ export const supabaseApi: Api = {
   },
   history(deviceId, since) {
     return loadAll<Measurement>((after, inclusive) => {
-      const q = supabase.from("measurements").select(COLS).eq("device_id", deviceId);
+      const all = supabase.from("measurements").select(COLS).eq("device_id", deviceId);
+      const q = reviewer ? all.lte("measured_at", now()) : all;
       return must<Measurement[]>((inclusive ? q.gte("measured_at", after) : q.gt("measured_at", after)).order("measured_at").limit(1000));
     }, since);
   },

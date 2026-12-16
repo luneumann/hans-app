@@ -107,7 +107,8 @@ export const demoApi: Api = {
     setTimeout(() => l(user), 50);
     return () => { listeners.delete(l); };
   },
-  sendCode: async () => { await new Promise((r) => setTimeout(r, 600)); },
+  sendCode: async () => { await new Promise((r) => setTimeout(r, 600)); return "code"; },
+  signIn: async () => { throw new Error("Die Demo kennt kein Passwort."); },
   async verifyCode(_email, code) {
     await new Promise((r) => setTimeout(r, 600));
     if (code === "000000") throw new Error("Der Code stimmt nicht oder ist abgelaufen.");
