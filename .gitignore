@@ -55,3 +55,6 @@ supabase/.temp
 # Arbeitsordner der Claude-Sitzungen. Steht hier und nicht nur in .git/info/exclude,
 # weil eas build nur .gitignore liest und sie sonst zu Expo hochlädt.
 .claude/worktrees/
+
+# Python
+__pycache__/
