@@ -43,6 +43,14 @@ Teile, Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md).
    Danach nicht mehr mit Lukis WLAN einrichten.
 4. **Beim Laden „lädt“ statt Prozent melden**, falls erkennbar (Hinweis von Hardware:
    die Ladespannung täuscht zu viel Akku vor).
+5. **Einrichtung ohne RESET und BOOT (Lukis Wunsch, 16. Dezember), Lösung noch nicht entschieden.**
+   Empfehlung: Ladekabel einstecken öffnet sie, wenn noch kein WLAN gespeichert oder das
+   gespeicherte nicht erreichbar ist. Dazu Pin 5V → 10 kΩ → D2 (GPIO4) → 20 kΩ → GND: weckt sofort
+   aus dem Tiefschlaf und meldet auch „lädt“ (Punkt 4). Nicht 220 kΩ: ESP-IDF schaltet beim Wecken
+   auf HIGH einen internen Pulldown von rund 45 kΩ zu
+   (`CONFIG_ESP_SLEEP_GPIO_ENABLE_INTERNAL_RESISTORS`, fest in der Arduino-Bibliothek), an D2 blieben
+   dann nur 0,8 V. Solange das Kabel steckt, Wecken über D2 abschalten. Ohne Bauteile ginge es nur
+   über D−/D+, dann fallen manche Netzteile und reine Ladekabel aus. Danach Texte in App und Karte.
 
 ## App
 
