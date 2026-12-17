@@ -48,6 +48,12 @@ def wait_for_port():
     return ports[0]
 
 
+def stop_if_monitor_runs():
+    """Ein offener Monitor verbindet sich von selbst neu und liest die Antworten des Sparrows weg."""
+    if subprocess.run(["pgrep", "-f", "pio(run)? device monitor"], capture_output=True).returncode == 0:
+        fail("In einem anderen Terminal läuft noch „pio device monitor“.\nDort mit Ctrl+C beenden, dann noch einmal starten.")
+
+
 def started(port, name, seconds=45, setup_only=False):
     """Liest mit, bis der Sparrow bereit ist. Ergebnis: Fehlertext oder None, wenn alles läuft."""
     ready = ["einrichtungsbereit", "Bluetooth offen"]
@@ -116,6 +122,7 @@ def main():
 if __name__ == "__main__":
     if sys.argv[1:] not in ([], ["--neu-einrichten"]):
         fail("Aufruf: ./flash.sh oder ./flash.sh --neu-einrichten")
+    stop_if_monitor_runs()
     try:
         forget_wifi() if sys.argv[1:] else main()
     except KeyboardInterrupt:

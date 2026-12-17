@@ -19,6 +19,8 @@ Hardware-Revision.
 
 - **Findet das Skript keinen Sparrow:** einmal kurz RESET drücken. Ein schlafender Sparrow ist
   am USB nicht zu sehen. Hilft das nicht: BOOT halten, RESET drücken, BOOT loslassen.
+- **Vorher den Monitor beenden** (`pio device monitor`, Ctrl+C), auch in anderen Terminals. Er liest
+  dem Skript sonst die Ausgabe weg. Das Skript prüft das.
 - **Neu flashen** behält Geräte-ID, Schlüssel und WLAN. Nur ein vollständiges Löschen
   (`pio run -t erase`) entfernt sie. Dann ist es für die Datenbank ein neues Gerät.
 - **Supabase-URL:** wird aus `../sparrow_sensor/secrets.h` gelesen, sonst aus der
