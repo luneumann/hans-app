@@ -58,10 +58,10 @@ Laufende Subtasks: keine.
 
 *Stand: 17. Dezember 2026*
 
-**Firmware 1.1.0 liegt in `firmware/sparrow/` auf `main`, gepusht, und startet auf dem
-ersten Board (`Sparrow F67C`, 16. Dezember).** Ein Image für alle Sparrows: flashen mit `flash.sh`, jeder erzeugt
+**Firmware 1.1.1 liegt in `firmware/sparrow/` auf `main`, gepusht, und läuft auf dem
+ersten Board (`Sparrow F67C`, 17. Dezember).** Ein Image für alle Sparrows: flashen mit `flash.sh`, jeder erzeugt
 Geräte-ID und Schlüssel selbst, WLAN kommt per Bluetooth aus der App. Build und
-45 Tests laufen. Protokoll für die App: [SPARROW-EINRICHTUNG.md](SPARROW-EINRICHTUNG.md).
+46 Tests laufen. Protokoll für die App: [SPARROW-EINRICHTUNG.md](SPARROW-EINRICHTUNG.md).
 
 - Server: Edge Function `device` ist seit 11. Dezember live. Migration 7
   (`register_sparrow`) ist eingespielt, kein QR-Code.
@@ -93,8 +93,7 @@ Einrichtung öffnete sich zuerst nicht, weil `flash.sh` Partitionen und Bootload
 (HTTP 200). **Behoben mit 1.1.1 (17. Dezember, am Board geprüft):** Die App zeigte „Das WLAN lässt
 Hans nicht durch“ (`server_unreachable`), obwohl alles stimmte. 1.1.1 prüft ohne TLS: `F67C` ging in
 einem Zug bis `online`, danach Meldung mit HTTP 200. Warum TLS scheiterte, ist ungeklärt, am
-Arbeitsspeicher lag es wohl nicht (106 KB frei). Liegt auf Branch `sparrow-1.1.1-serverpruefung`, 46 Tests
-grün, wartet auf Lukis Ja für `main`. Ohne Sensor wartet die App am Ende endlos auf den ersten Wert.
+Arbeitsspeicher lag es wohl nicht (106 KB frei). Ohne Sensor wartet die App am Ende endlos auf den ersten Wert.
 Als Nächstes der Sensor,
 zuletzt Teiler und Akku (Hans - Hardware), erst dann Updates und Rückfall.
 
