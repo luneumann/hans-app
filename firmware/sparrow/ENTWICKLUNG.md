@@ -62,8 +62,9 @@ Schlüsseltest hier liest `supabase/functions/release/keys.ts`.
 - **`wifi_failed` ist endgültig.** Sonst meldet ein langsamer Router Erfolg, nachdem die App
   aufgegeben hat. Beendet wird mit `esp_wifi_stop()`, nach `esp_wifi_disconnect()` verbindet der
   Provisioning-Manager von selbst neu.
-- **Serverprüfung in der Einrichtung ohne TLS** (ab 1.1.1). Neben Bluetooth scheiterte TLS bei gutem
-  WLAN, vermutlich am Arbeitsspeicher. Die Puffergrößen stecken fest in der Arduino-Bibliothek.
+- **Serverprüfung in der Einrichtung ohne TLS** (ab 1.1.1). Mit 1.1.0 scheiterte die
+  TLS-Prüfung bei gutem WLAN. Warum, ist ungeklärt: Der Arbeitsspeicher war es wohl nicht, gemessen
+  sind neben Bluetooth 106 KB frei, größter Block 86 KB, TLS braucht zwei Blöcke zu rund 17 KB.
   Geprüft wird jetzt, ob der Server `http://` auf sich selbst mit `https://` umleitet. Eine
   Anmeldeseite leitet woandershin. Es gehen weder Geräte-ID noch Schlüssel mit. TLS bleibt als zweiter
   Versuch, falls Port 80 gesperrt ist. Das Zertifikat prüft weiter jede Meldung.

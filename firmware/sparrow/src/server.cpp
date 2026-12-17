@@ -143,8 +143,8 @@ bool download(const std::string& url, uint32_t size, uint32_t deadlineMs,
 
 Reach checkServer() {
   if (!tcpReachable()) return Reach::NoInternet;
-  // Erst ohne TLS: Das braucht zwei Puffer zu je 16 KB am Stück, neben Bluetooth ist dafür
-  // vermutlich kein Platz. Geprüft wird das Zertifikat bei jeder Meldung.
+  // Erst ohne TLS: Die TLS-Prüfung scheiterte hier mit 1.1.0 trotz gutem WLAN, Ursache ungeklärt
+  // (ENTWICKLUNG.md). Geprüft wird das Zertifikat bei jeder Meldung.
   std::string location;
   int code = askPlain(location);
   Serial.printf("[Prüfung] ohne TLS: HTTP %d, freier Speicher %u, größter Block %u\n", code,

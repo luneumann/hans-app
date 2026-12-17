@@ -31,8 +31,9 @@ Teile, Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md).
      Steckt er schon: abziehen, 5 Sekunden warten, einstecken. Danach misst er von selbst weiter.
    - Ohne Akku ist Einstecken ein Neustart, das genügt. **Mit Akku** merkt er das Kabel nur mit den
      zwei Widerständen aus Punkt 5. Ohne sie müsste er ständig funken, auch in der Geschenkbox.
-   - Neben Bluetooth scheitert TLS, vermutlich am Arbeitsspeicher, und die App zeigt den falschen
-     Fehler `server_unreachable`. Erst am Board messen, dann Speicher sparen oder anders prüfen.
+   - Falscher Fehler `server_unreachable` in der Einrichtung: behoben mit 1.1.1, am Board geprüft.
+   - Antwortet der Sensor nicht, wartet die App nach der Einrichtung endlos auf den ersten Wert. Der
+     Sparrow könnte „kein Sensor“ melden. Ändert das Meldeformat, also mit Hans - App abstimmen.
    - Bis dahin: `flash.sh --neu-einrichten`.
 1. **Erster Test am Board**, gemeinsam mit Hardware-Schritt 1: Prüfliste in
    `firmware/sparrow/README.md`.
