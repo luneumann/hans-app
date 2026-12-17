@@ -420,9 +420,15 @@ void test_offer_battery() {
     s.volts = v;
     TEST_ASSERT_TRUE(isRefused(planUpdate(anOffer(), {}, s, yes), OtaResult::LowBattery));
   }
+  // Ohne Messwert trotzdem laden, aber auch dann höchstens einmal am Tag
   Situation noDivider = aSparrow();
   noDivider.hasBattery = false;
-  TEST_ASSERT_TRUE(isRefused(planUpdate(anOffer(), {}, noDivider, yes), OtaResult::LowBattery));
+  noDivider.volts = 0;
+  TEST_ASSERT_TRUE(isLoad(planUpdate(anOffer(), {}, noDivider, yes)));
+  OtaMemory tried;
+  otaNote(tried, planUpdate(anOffer(), tried, noDivider, yes), anOffer());
+  otaFailed(tried);
+  TEST_ASSERT_TRUE(isNothing(planUpdate(anOffer(), tried, noDivider, yes)));
 
   // Nur einmal am Tag melden, aber sofort laden, sobald der Akku reicht
   OtaMemory m;
@@ -503,6 +509,21 @@ void test_rollback_is_reported() {
   ServerReply r = anOffer();
   r.time += 600;
   TEST_ASSERT_TRUE(isNothing(planUpdate(r, m, aSparrow(), yes)));
+}
+// Schon bestätigt, stürzt danach aber ständig ab
+void test_crashes_fall_back() {
+  OtaMemory m;
+  otaCrashed(m, "1.2.0", NOW);                        // 1.2.0 gibt auf
+  TEST_ASSERT_FALSE(otaAfterBoot(m, "1.1.0", false));  // die alte läuft und meldet es
+  eq("{\"version\":\"1.2.0\",\"result\":\"rolled_back\"}", otaJson(m, false));
+  TEST_ASSERT_TRUE(otaDelivered(m, false));
+  ServerReply r = anOffer();
+  r.time = NOW + DAY - 1;
+  TEST_ASSERT_TRUE(isNothing(planUpdate(r, m, aSparrow(), yes)));
+  r.time = NOW + DAY;
+  TEST_ASSERT_TRUE(isLoad(planUpdate(r, m, aSparrow(), yes)));
+  otaCrashed(m, std::string(60, '1'), 0);
+  TEST_ASSERT_EQUAL(39, strlen(m.version));
 }
 void test_memory_layout() {  // liest auch eine andere Firmware nach Update oder Rückfall
   TEST_ASSERT_EQUAL(52, sizeof(OtaMemory));
@@ -592,6 +613,49 @@ void test_real_signature() {
   TEST_ASSERT_TRUE(version && hw && size && sha);
 }
 
+void test_wifi_wait() {
+  TEST_ASSERT_EQUAL(WIFI_WAIT_MS, wifiWaitMs(0, false));
+  TEST_ASSERT_EQUAL(WIFI_WAIT_LONG_MS, wifiWaitMs(1, false));
+  TEST_ASSERT_EQUAL(WIFI_WAIT_LONG_MS, wifiWaitMs(2, false));
+  TEST_ASSERT_EQUAL(WIFI_WAIT_MS, wifiWaitMs(6, false));  // langer Ausfall: Akku schonen
+  TEST_ASSERT_EQUAL(WIFI_WAIT_LONG_MS, wifiWaitMs(0, true));
+}
+void test_pick_ap() {
+  Ap router = {{1, 1, 1, 1, 1, 1}, 1, -70}, repeater = {{2, 2, 2, 2, 2, 2}, 6, -45}, far = {{3, 3, 3, 3, 3, 3}, 11, -85};
+  TEST_ASSERT_EQUAL(-1, pickAp({}, nullptr));
+  TEST_ASSERT_EQUAL(-1, pickAp({}, router.bssid));
+  TEST_ASSERT_EQUAL(1, pickAp({router, repeater, far}, nullptr));
+  TEST_ASSERT_EQUAL(0, pickAp({router, repeater, far}, repeater.bssid));  // Repeater ohne Internet umgehen
+  TEST_ASSERT_EQUAL(1, pickAp({router, repeater, far}, far.bssid));
+  TEST_ASSERT_EQUAL(0, pickAp({repeater}, repeater.bssid));  // nur der ist da
+}
+void test_crash_guard() {
+  CrashGuard g;
+  memset(&g, 0xa5, sizeof g);  // nach Strom an steht dort Zufall
+  guardStart(g, versionId("1.1.2"), true);
+  TEST_ASSERT_EQUAL(0, g.failures);
+  TEST_ASSERT_EQUAL(0, g.serverTime);
+  g.serverTime = NOW;
+  for (int i = 1; i < MAX_FAILURES; i++) {
+    guardStart(g, versionId("1.1.2"), true);
+    guardStart(g, versionId("1.1.2"), false);  // Aufwachen dazwischen ändert nichts
+    TEST_ASSERT_EQUAL(i, g.failures);
+    TEST_ASSERT_FALSE(guardExhausted(g));
+  }
+  CrashGuard good = g, other = g, damaged = g;
+  guardFailed(g);  // die Notbremse zählt genauso
+  TEST_ASSERT_TRUE(guardExhausted(g));
+  TEST_ASSERT_EQUAL(NOW, g.serverTime);
+  guardGood(good);
+  guardStart(good, versionId("1.1.2"), true);
+  TEST_ASSERT_EQUAL(1, good.failures);
+  guardStart(other, versionId("1.1.3"), true);  // andere Firmware beginnt bei null
+  TEST_ASSERT_EQUAL(0, other.failures);
+  damaged.failures = 60000;
+  guardStart(damaged, versionId("1.1.2"), false);
+  TEST_ASSERT_FALSE(guardExhausted(damaged));
+}
+
 void test_redirect_to_server() {
   const std::string base = "https://abc.example.co";
   TEST_ASSERT_TRUE(redirectsToServer(301, "https://abc.example.co/", base));
@@ -610,6 +674,10 @@ void test_redirect_to_server() {
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_redirect_to_server);
+  RUN_TEST(test_wifi_wait);
+  RUN_TEST(test_pick_ap);
+  RUN_TEST(test_crash_guard);
+  RUN_TEST(test_crashes_fall_back);
   RUN_TEST(test_id_format);
   RUN_TEST(test_secret_format);
   RUN_TEST(test_short_name);

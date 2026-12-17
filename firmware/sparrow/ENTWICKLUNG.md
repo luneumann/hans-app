@@ -70,7 +70,14 @@ Schlüsseltest hier liest `supabase/functions/release/keys.ts`.
   Versuch, falls Port 80 gesperrt ist. Das Zertifikat prüft weiter jede Meldung.
 - **3,30 V aus, 3,45 V an.** Der Abstand verhindert ständiges An und Aus, weil sich der Akku ohne
   Last erholt. Mit Hardware abgestimmt.
-- **Updates erst ab 3,80 V**, damit der Akku beim Laden und Umschalten nicht einbricht.
+- **Updates erst ab 3,80 V**, damit der Akku beim Laden und Umschalten nicht einbricht. **Ohne
+  Messwert trotzdem** (Luki, 17. Dezember): Sonst sperrt eine schlechte Lötstelle am Teiler Updates für
+  immer. Bricht der Strom ab, startet die alte Firmware weiter.
+- **Rückfall auch nach der Bewährung** (1.1.2). Wer erst nach der ersten Meldung abstürzt, bekäme nie
+  wieder ein Update. Gezählt wird in `RTC_NOINIT`, weil ein Absturz `RTC_DATA` neu lädt. Zurück auf null
+  erst kurz vor dem Schlafen nach einer angenommenen Meldung. Unterspannung zählt nicht.
+- **Sensor in eigener Aufgabe** mit 5 s Grenze. Die Adafruit-Bibliothek wartet bei gestörtem Sensor ohne
+  Ende (`isReadingCalibration`), die Notbremse hätte dann jede Meldung verhindert.
 - **`flash.sh` ohne `-t nobuild`.** Damit schreibt PlatformIO nur das Programm. Ein fabrikneuer
   XIAO behält dann seine eigenen Partitionen ohne `ident` und einen Bootloader, von dem der
   Rückfall nicht bekannt ist. So passiert beim ersten Board, `Sparrow F67C`.

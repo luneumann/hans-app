@@ -65,13 +65,19 @@ std::string secretHash(const Identity& id) {
   return core::toHex(h, sizeof h);
 }
 
-bool loadWifi(WifiCreds& out) {
-  Preferences p;
-  if (!p.begin("hans", true)) return false;
-  size_t n = p.getBytes("wifi", &out, sizeof out);
-  p.end();
+// Ohne Preferences: Das sagt nicht, ob etwas fehlt oder nur gerade nicht zu lesen ist
+Load loadWifi(WifiCreds& out) {
+  nvs_handle_t h;
+  esp_err_t err = nvs_open("hans", NVS_READONLY, &h);
+  if (err == ESP_ERR_NVS_NOT_FOUND) return Load::Missing;
+  if (err != ESP_OK) return Load::Error;
+  size_t n = sizeof out;
+  err = nvs_get_blob(h, "wifi", &out, &n);
+  nvs_close(h);
+  if (err == ESP_ERR_NVS_NOT_FOUND) return Load::Missing;
+  if (err != ESP_OK) return Load::Error;
   out.ssid[32] = out.pass[64] = 0;
-  return n == sizeof out && out.ssid[0];
+  return n == sizeof out && out.ssid[0] ? Load::Ok : Load::Missing;
 }
 
 bool saveWifi(const WifiCreds& c) {

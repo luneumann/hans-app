@@ -37,7 +37,7 @@ Hardware-Revision.
 | Teiler: BAT+ → 220 kΩ → **D1** → 220 kΩ → GND | D1 (GPIO3) |
 
 Der Teiler darf fehlen, dann meldet der Sparrow keinen Akkustand, schützt den Akku nicht vor
-dem Leerlaufen und lädt keine Updates. D1 statt A0, weil A0 (GPIO2) beim Einschalten mitbestimmt, ob das
+dem Leerlaufen und lädt Updates, ohne die Spannung zu kennen. D1 statt A0, weil A0 (GPIO2) beim Einschalten mitbestimmt, ob das
 Board startet. Das Gehäuse muss RESET und BOOT erreichbar lassen.
 
 ## Einrichten
@@ -57,7 +57,13 @@ Protokoll für die App: [SPARROW-EINRICHTUNG.md](../../docs/SPARROW-EINRICHTUNG.
 
 - Misst und meldet alle 5 Minuten. Alle Einstellwerte stehen in `src/config.h`.
 - Ohne WLAN puffert er bis zu 500 Messungen (rund 41 Stunden). RESET oder Stromausfall leeren
-  den Puffer. Ab drei Fehlversuchen sucht er nur noch alle 30 Minuten nach dem WLAN.
+  den Puffer. Ab drei Fehlversuchen sucht er nur noch alle 30 Minuten nach dem WLAN. Das gilt auch,
+  wenn das WLAN steht, der Server aber nicht antwortet.
+- Kommt über einen Zugangspunkt nichts durch, nimmt er beim nächsten Mal einen anderen mit demselben
+  WLAN-Namen, sonst den stärksten. Langsame Router bekommen bis zu 40 Sekunden.
+- Hängt der Sensor, meldet er sich ohne Messwerte weiter und versucht es etwa jede Stunde neu.
+- Kann er WLAN oder Geräte-ID nur gerade nicht lesen, versucht er es alle 5 Minuten wieder.
+- Notbremsen: 100 Sekunden im Messbetrieb, 17 Minuten in der Einrichtung. Danach schläft er 5 Minuten.
 - Unter 3,30 V funkt er nicht mehr und prüft alle 6 Stunden. Ab 3,45 V läuft er wieder. Das
   gilt auch nach RESET: Unter 3,30 V öffnet sich die Einrichtung nicht. Mit USB-C misst er die
   Ladespannung, dann öffnet sie sich sofort.
@@ -68,11 +74,14 @@ Format und Regeln: [UPDATES.md](../../docs/UPDATES.md). Der Sparrow bekommt ein 
 Antwort auf seine Meldung. Er prüft Signatur, Revision und Version, lädt in den freien Slot,
 prüft das Image und startet neu.
 
-- **Nur ab 3,80 V**, gemessen vor dem Funken. Gepufferte Messungen gehen vorher raus, der
+- **Nur ab 3,80 V**, gemessen vor dem Funken. Ohne erkannten Teiler lädt er trotzdem. Gepufferte Messungen gehen vorher raus, der
   Neustart löscht den Puffer.
 - **Bewährung:** Die neue Firmware bleibt wach, bis der Server eine Meldung annimmt, höchstens
   5 Minuten. Sonst startet wieder die alte. Auch RESET, Absturz oder Stromausfall in dieser Zeit
   führen zurück. Die Einrichtung öffnet sich solange nicht.
+- **Rückfall auch später:** Nach 5 Abstürzen oder Notbremsen ohne guten Durchgang dazwischen startet
+  wieder die vorige Firmware, sofern sie noch im anderen Slot liegt. Nach dem Flashen per USB gibt es
+  dort keine.
 - **Nach einem Fehlschlag** frühestens nach einem Tag wieder. Zu wenig Akku zählt nicht als
   Versuch: Es wird höchstens einmal am Tag gemeldet, geladen wird, sobald die Spannung reicht.
 - **Gemeldet** wird das Ergebnis mit der nächsten angenommenen Meldung. Bis dahin liegt es im
@@ -154,3 +163,13 @@ pio pkg exec -p tool-esptoolpy -- esptool.py --chip esp32c3 erase_region 0x9000 
 16. Abbruch beim Laden: Router aus, beim zweiten Mal den Strom trennen. Die alte Firmware läuft
     weiter und meldet `download_failed`.
 17. Akku unter 3,80 V (Labornetzteil): `low_battery`, einmal am Tag. Über 3,80 V lädt er sofort.
+
+### Absicherungen aus 1.1.2
+
+18. Update ohne Teiler: lädt trotz „kein Teiler“.
+19. Später Rückfall: eine Testversion, die nach der Bestätigung bei jedem normalen Aufwachen abstürzt.
+    Nach dem fünften Absturz (rund 25 Minuten) läuft wieder die alte und meldet `rolled_back`.
+20. Sensor hängt: im Betrieb SDA oder SCL kurz an GND. Die Meldung kommt trotzdem, ohne Messwerte.
+21. Zwei Zugangspunkte mit gleichem Namen, der stärkere ohne Internet: Die zweite Meldung geht über
+    den anderen.
+22. Router ohne Internet: Ab drei Fehlversuchen nur noch alle 30 Minuten wach am WLAN.

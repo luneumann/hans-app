@@ -98,7 +98,7 @@ esp_err_t onStatus(uint32_t, const uint8_t*, ssize_t, uint8_t** out, ssize_t* ou
 esp_err_t onEnd(uint32_t, const uint8_t* in, ssize_t len, uint8_t** out, ssize_t* outlen, void*) {
   std::string req(in && len > 0 ? (const char*)in : "", in && len > 0 ? len : 0);
   WifiCreds c;
-  int action = req == "again" ? 2 : req == "done" && loadWifi(c) ? 1 : 0;
+  int action = req == "again" ? 2 : req == "done" && loadWifi(c) == Load::Ok ? 1 : 0;
   if (action) endAction = action;
   return reply(out, outlen, action ? "{\"ok\":true}" : "{\"ok\":false}");
 }
@@ -171,7 +171,7 @@ void runSetup() {
     if (needsReset.exchange(false)) wifi_prov_mgr_reset_sm_state_on_failure();  // neuer Versuch möglich
     Phase p = currentPhase();
     if (p == Phase::Connecting && !extended) {  // wer gerade tippt, wird nicht abgehängt
-      window += 5 * 60 * 1000;
+      window += SETUP_EXTRA_S * 1000;
       extended = true;
     }
     if (change([](uint32_t now) { return attempt.expired(now); })) {
@@ -200,6 +200,6 @@ void runSetup() {
   if (endAction) delay(1500);  // die Antwort an die App noch zustellen
   WifiCreds c;
   if (endAction == 2) restart(true);
-  if (loadWifi(c)) restart(false);
+  if (loadWifi(c) != Load::Missing) restart(false);
   sleepForever("Fenster abgelaufen.");
 }

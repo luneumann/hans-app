@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <vector>
 
 namespace core {
 
@@ -91,8 +92,42 @@ std::string buildReport(const Status& s, const ReadingBuffer<N>& buf, uint32_t n
 enum class After { DropSent, DiscardAll, Keep };
 After afterResponse(int code);
 
-// Bei längerem WLAN-Ausfall nur noch jedes sechste Aufwachen, sonst leert die Suche den Akku
+// ── WLAN ───────────────────────────────────────────────────────────────────
+// failures: Fehlversuche in Folge, ob ohne WLAN oder ohne Antwort vom Server.
+// Bei längerem Ausfall nur noch jedes sechste Aufwachen, sonst leert die Suche den Akku
 bool shouldTryWifi(uint16_t failures);
+// So lange auf die Verbindung warten. Die ersten Wiederholungen und Router, die zuletzt langsam
+// waren, bekommen fast so viel Zeit wie in der Einrichtung.
+uint32_t wifiWaitMs(uint16_t failures, bool slowRouter);
+constexpr uint32_t WIFI_WAIT_MS = 12 * 1000, WIFI_WAIT_LONG_MS = 40 * 1000;
+
+// Ein Zugangspunkt aus der Suche. Derselbe WLAN-Name kommt oft mehrfach vor (Repeater, Mesh).
+struct Ap {
+  uint8_t bssid[6];
+  int32_t channel;
+  int32_t rssi;
+};
+// Der stärkste, aber nicht avoid (6 Byte oder nullptr): Über den kam zuletzt nichts durch. Gibt es
+// nur den, dann doch. -1: keiner gefunden.
+int pickAp(const std::vector<Ap>& found, const uint8_t* avoid);
+
+// ── Rückfall nach Abstürzen ────────────────────────────────────────────────
+// Die Bewährung endet mit der ersten angenommenen Meldung. Stürzt die neue Firmware erst danach
+// immer wieder ab oder hängt, käme sonst nie wieder ein Update an. Liegt in Speicher, den weder
+// Absturz noch Tiefschlaf löscht, nach Strom an steht dort Zufall.
+struct CrashGuard {
+  uint32_t magic;
+  uint32_t firmware;    // versionId der Firmware, für die gezählt wird
+  uint32_t serverTime;  // Serverzeit der letzten angenommenen Meldung, 0 = unbekannt
+  uint16_t failures;    // Abstürze und Notbremsen seit dem letzten guten Durchgang
+  uint16_t inverse;     // ~failures, erkennt Zufall
+};
+constexpr uint16_t MAX_FAILURES = 5;
+uint32_t versionId(const std::string& version);
+void guardStart(CrashGuard& g, uint32_t firmware, bool crashed);  // einmal je Start
+void guardFailed(CrashGuard& g);
+void guardGood(CrashGuard& g);  // angenommene Meldung und danach bis zum Schlafen gekommen
+bool guardExhausted(const CrashGuard& g);
 
 // ── Akku ───────────────────────────────────────────────────────────────────
 int batteryPercent(float volts);

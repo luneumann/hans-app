@@ -259,6 +259,14 @@ std::string otaJson(const OtaMemory& m, bool trial) {
   return std::string("{\"version\":\"") + m.version + "\",\"result\":\"" + otaResultName(r) + "\"}";
 }
 
+void otaCrashed(OtaMemory& m, const std::string& running, uint32_t serverTime) {
+  m.stage = OtaStage::Report;
+  m.result = OtaResult::RolledBack;
+  m.lastAttempt = serverTime;
+  memset(m.version, 0, sizeof m.version);
+  memcpy(m.version, running.data(), running.size() < sizeof m.version ? running.size() : sizeof m.version - 1);
+}
+
 bool otaDelivered(OtaMemory& m, bool wasTrial) {
   if (wasTrial && m.stage == OtaStage::Switched) {
     m = OtaMemory{};
@@ -297,7 +305,9 @@ UpdatePlan planUpdate(const ServerReply& r, const OtaMemory& m, const Situation&
     return refuse(OtaResult::BadSignature, "Signatur ungültig");
   if (o.hw != s.hw) return nothing("andere Hardware-Revision");
   if (compareVersions(o.version, s.running) <= 0) return nothing("nicht neuer");
-  if (!s.hasBattery || !(s.volts >= UPDATE_MIN_VOLTS)) {
+  // Ohne Messwert trotzdem laden: Eine schlechte Lötstelle am Teiler darf Updates nicht für immer
+  // sperren. Geht dabei der Strom aus, startet weiter die alte Firmware, und die Tagesfrist läuft.
+  if (s.hasBattery && !(s.volts >= UPDATE_MIN_VOLTS)) {
     if (withinDay(m.lastLow, r.time)) return nothing("Akku zu leer, schon gemeldet");
     return refuse(OtaResult::LowBattery, "Akku zu leer");
   }
