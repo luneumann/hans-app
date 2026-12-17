@@ -56,7 +56,7 @@ Laufende Subtasks: keine.
 
 ## Sparrow
 
-*Stand: 16. Dezember 2026*
+*Stand: 17. Dezember 2026*
 
 **Firmware 1.1.0 liegt in `firmware/sparrow/` auf `main`, gepusht, und startet auf dem
 ersten Board (`Sparrow F67C`, 16. Dezember).** Ein Image für alle Sparrows: flashen mit `flash.sh`, jeder erzeugt
@@ -92,7 +92,8 @@ Einrichtung öffnete sich zuerst nicht, weil `flash.sh` Partitionen und Bootload
 `F67C` neu geflasht). Danach gingen Bluetooth, Anmeldung und WLAN, und der Sparrow meldet sich
 (HTTP 200). **Offener Fehler:** Während der Einrichtung zeigt die App „Das WLAN lässt Hans nicht
 durch“ (`server_unreachable`), obwohl alles stimmt. Die TLS-Prüfung scheitert nur, solange
-Bluetooth läuft, vermutlich reicht der Arbeitsspeicher nicht. Kommt als 1.1.1.
+Bluetooth läuft, vermutlich reicht der Arbeitsspeicher nicht. Behebung 1.1.1 (prüft ohne TLS) liegt auf
+Branch `sparrow-1.1.1-serverpruefung`, 46 Tests und Build grün, **am Board noch nicht geprüft**.
 Als Nächstes der Sensor,
 zuletzt Teiler und Akku (Hans - Hardware), erst dann Updates und Rückfall.
 

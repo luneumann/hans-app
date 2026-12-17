@@ -115,7 +115,8 @@ Was noch kein Ergebnis trägt, ist offen:
 2. Bluetooth, WLAN und TLS gleichzeitig: Reicht der Arbeitsspeicher? (Zeile „freier Speicher“.
    Meldet die Einrichtung bei funktionierendem Internet `server_unreachable`, reicht er nicht.)
    *16. Dezember, 1.1.0, `F67C`: reicht vermutlich nicht. `server_unreachable` in der Einrichtung,
-   direkt danach ohne Bluetooth im selben WLAN HTTP 200. Behebung mit 1.1.1.*
+   direkt danach ohne Bluetooth im selben WLAN HTTP 200. 1.1.1 prüft deshalb ohne TLS, am Board noch offen: Es muss `online` kommen. Die
+   Zeile `[Prüfung]` nennt freien Speicher und größten Block, TLS braucht rund 2 × 17 KB am Stück.*
 3. Einrichtung: richtiges Passwort, falsches Passwort, unbekanntes Netz, Router ohne Internet,
    Router, der nicht antwortet (nach 45 s `wifi_failed`, danach bleibt es dabei).
 4. Die App liest `hans-info`, `hans-status` und beendet mit `hans-end`.
