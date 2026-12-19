@@ -2,7 +2,7 @@
 
 ## Hardware
 
-*Stand: 16. Dezember 2026*
+*Stand: 19. Dezember 2026*
 
 **Das erste Board (`Sparrow F67C`) läuft nur mit Antenne und USB-C:** geflasht, eingerichtet,
 meldet sich beim Server (laut „Sparrow Code“, 16. Dezember). Nächster Schritt: BME280 anlöten,
@@ -10,7 +10,7 @@ danach Teiler und Akku. Teile, Gründe, Aufbau, Messung und Gehäuse stehen in
 [HARDWARE.md](HARDWARE.md).
 
 Boards (fünf bestellt), Sensoren, Akkus und 220-kΩ-Widerstände sind da (Luki, 19. Dezember).
-5,1 kΩ und 10 kΩ fehlen. Akku: LP603449, 1100 mAh, laut Aufdruck höchstens
+5,1 kΩ und 10 kΩ bestellt Luki. Akku: LP603449, 1100 mAh, laut Aufdruck höchstens
 7 × 35 × 50 mm, mit Schutzschaltung. Sein Stecker passt nicht ans Board, er wird
 angelötet, am besten über eine passende Buchse mit Kabel. Vorher Polung messen.
 Firmware und Einrichtung stehen unter „Sparrow“.
@@ -23,6 +23,9 @@ Beschlossen:
 - Neue BME280, die alten werden nicht weiterverwendet
 - BH1750 entfällt, gemessen werden Temperatur, Luftfeuchtigkeit und Luftdruck
 - Akkubetrieb, der Akkustand wird im Dashboard angezeigt
+- Kabelerkennung (Luki, 19. Dezember): 5,1 kΩ und 10 kΩ an D2, damit das Ladekabel auch mit
+  Akku die Einrichtung öffnet ([HARDWARE.md](HARDWARE.md)). Teiler und Akku müssen darauf nicht
+  warten, die zwei Widerstände werden nachgelötet. RESET und BOOT bleiben im Gehäuse verdeckt.
 - Beschriftung (Luki, 13. Dezember): Außen auf dem Gehäuse steht als Gravur nur
   die Hardware-Revision. Der Gerätename (`Sparrow XXXX`) kommt auf einen Zettel in
   der Box, nicht aufs Gehäuse.
@@ -46,9 +49,6 @@ Mit Luki direkt geklärt (12. Dezember):
   muss aufgesteckt sein.
 
 Offen, braucht Luki:
-- Ja zu 5,1 kΩ und 10 kΩ an D2, damit das Ladekabel auch mit Akku die Einrichtung öffnet
-  ([HARDWARE.md](HARDWARE.md), gefragt über den Projektleiter). Teiler und Akku müssen darauf
-  nicht warten, die zwei Widerstände lassen sich nachrüsten.
 - Chip-ID des BME280, die Firmware prüft sie selbst mit. Nur wenn nicht `0x60`: `DEBO SEN BME280` (Reichelt).
 - Gibt es Multimeter, Lötkolben, Labornetzteil und 3D-Drucker?
 

@@ -8,14 +8,15 @@ Teile, Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md).
    dann die Prüfliste in `firmware/sparrow/README.md`. Festgelegt: Akkuteiler
    2 × 220 kΩ an D1 (GPIO3), Abschaltung unter 3,30 V, wieder an ab 3,45 V
    (mit Sparrow Code abgestimmt am 12. Dezember). Prüfen: ob die Akkumessung
-   ohne 100-nF-Kondensator am Messpunkt stabil ist.
+   ohne 100-nF-Kondensator am Messpunkt stabil ist. Danach die Kabelerkennung an D2
+   nachlöten (5,1 kΩ und 10 kΩ, sobald sie da sind) und messen.
 2. **Akkustand im Dashboard**, mit Warnung bei niedrigem Stand. Lichtanzeige
    entfernen. Weggabelung: Messintervall 5 oder 10 Minuten.
 3. **Laufzeit messen**: Tiefschlafstrom und Verbrauch je Meldung messen und
    hochrechnen, der Dauerlauf bestätigt es nebenher.
-4. **Gehäuse** mit Gravur „V2.0“. USB-C, RESET und BOOT erreichbar, Luft an den BME280,
+4. **Gehäuse** mit Gravur „V2.0“. USB-C erreichbar, Luft an den BME280,
    Sensor weg von Board und Akku, Antenne frei, Akku ohne Druck und scharfe Kanten.
-   Entwurf ab den Teilemaßen, fertig erst nach Schritt 1. Danach Temperatur im Gehäuse
+   Entwurf ab den Teilemaßen, fertig erst nach Schritt 1 samt Kabelerkennung. Danach Temperatur im Gehäuse
    gegen ein Vergleichsthermometer prüfen, auch beim Laden.
 5. **Akku-Sicherheit**, vor dem ersten verschenkten Sparrow: nur Akkus mit
    Schutzschaltung, Polung vor dem Löten messen, erstes Laden unter Aufsicht. LiPo nicht
