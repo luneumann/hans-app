@@ -36,7 +36,7 @@ an keinem GPIO.
   beginnt bei rund 2,5 V. Mit 5,1 / 10 kΩ bleiben 3,1 V, bei schwachen 4,5 V noch 2,8 V.
 - Auch mehrere 220 kΩ parallel helfen nicht. Den Pulldown vorher per `gpio_hold_en` auszusperren
   könnte gehen, ist aber unerprobt. Ein Fehler dort hieße, dass das Kabel keinen Sparrow weckt.
-- Ersatzweg, falls 5,1 / 10 kΩ fehlen (Vorschlag Sparrow Code): 5V → 220 kΩ → D2 → 220 kΩ →
+- Ersatzweg, **nicht in Firmware 1.2 enthalten**, also nicht einfach löten (Vorschlag Sparrow Code): 5V → 220 kΩ → D2 → 220 kΩ →
   GND. Weckt nicht, aber der Sparrow misst D2 bei jedem Aufwachen: rund 2,5 V mit Kabel, nahe
   0 V ohne. Elektrisch unbedenklich, auch der Leckstrom der Diode: Auf dem XIAO liegen schon
   100 kΩ vom 5-V-Zweig nach GND. Nachteile: Reaktion erst nach 1 bis 5 Minuten, und ein nicht
