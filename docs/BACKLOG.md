@@ -35,6 +35,21 @@ Teile, Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md).
    - Antwortet der Sensor nicht, wartet die App nach der Einrichtung endlos auf den ersten Wert. Der
      Sparrow könnte „kein Sensor“ melden. Ändert das Meldeformat, also mit Hans - App abstimmen.
    - Bis dahin: `flash.sh --neu-einrichten`.
+
+   **Was am 16. Dezember mit `F67C` schiefging, soll niemandem mehr passieren** (Luki: „auch was hier
+   passiert ist soll abgefangen werden in Zukunft“). App-Anteile führt Hans - App.
+
+   | Fehler | Stand | Prüfung |
+   |---|---|---|
+   | `flash.sh` ließ Partitionen weg und meldete „Fertig“ | behoben (`7acf697`) | bei jedem Flashen: vier Bereiche geschrieben, Einrichtung offen |
+   | `server_unreachable` trotz gutem WLAN | behoben (1.1.1), Ursache von TLS ungeklärt | am Board geprüft, Prüfliste Punkt 2 |
+   | Abbruch hinterlässt Sparrow ohne Besitzer | geplant: 1.2 und App | am Board: in der App verwerfen, einstecken, wieder hinzufügen |
+   | Zurück nur über Tasten | geplant: 1.2, bis dahin `flash.sh --neu-einrichten` | am Board: einstecken öffnet die Einrichtung, auch mit WLAN und mit Akku |
+   | WLAN-Passwort jedes Mal neu | App, in Arbeit | Einrichtung abbrechen und fortsetzen |
+   | Ohne Sensor wartet die App endlos | offen, siehe oben | Einrichtung ohne Sensor |
+
+   Vor dem Verschenken läuft jeder Sparrow einmal ganz durch: flashen, mit der App einrichten,
+   abbrechen, einstecken, fortsetzen, erster Messwert. Danach Punkt 3.
 1. **Erster Test am Board**, gemeinsam mit Hardware-Schritt 1: Prüfliste in
    `firmware/sparrow/README.md`.
 2. **Sparrow 1.1, Updates über den Server**, vor dem ersten verschenkten Sparrow.
@@ -59,7 +74,9 @@ Teile, Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md).
    aus dem Tiefschlaf und meldet auch „lädt“ (Punkt 4). Nicht 220 kΩ: ESP-IDF schaltet beim Wecken
    auf HIGH einen internen Pulldown von rund 45 kΩ zu
    (`CONFIG_ESP_SLEEP_GPIO_ENABLE_INTERNAL_RESISTORS`, fest in der Arduino-Bibliothek), an D2 blieben
-   dann nur 0,8 V. Solange das Kabel steckt, Wecken über D2 abschalten. Ohne Bauteile ginge es nur
+   dann nur 0,8 V. Solange das Kabel steckt, Wecken über D2 abschalten. **Mit 220 kΩ / 220 kΩ** geht es nur langsamer: nicht wecken, sondern kurz aufwachen und D2 (ADC1,
+   Kanal 4) ohne Pulldown messen, rechnerisch 2,5 V am Kabel. Eingerichtete merken es beim Messen (bis 5 Minuten), die
+   anderen bei einem Aufwachen je Minute, geschätzt 0,1 bis 0,25 mA. Nicht gemessen. Ohne Bauteile ginge es nur
    über D−/D+, dann fallen manche Netzteile und reine Ladekabel aus. Danach Texte in App und Karte.
 
 ## App
