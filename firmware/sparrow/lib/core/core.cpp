@@ -134,6 +134,13 @@ const char* phaseName(Phase p) {
   return names[(int)p];
 }
 
+bool redirectsToServer(int code, const std::string& location, const std::string& base) {
+  if (code != 301 && code != 302 && code != 307 && code != 308) return false;
+  if (base.empty() || location.compare(0, base.size(), base) != 0) return false;
+  // Danach muss der Pfad kommen, sonst gilt auch https://server.example.org als https://server.example
+  return location.size() == base.size() || location[base.size()] == '/';
+}
+
 void SetupAttempt::credentials(uint32_t now) { set(Phase::Connecting, now); }
 
 bool SetupAttempt::connected(uint32_t now) {

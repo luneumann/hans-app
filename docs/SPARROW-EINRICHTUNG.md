@@ -92,10 +92,11 @@ Bluetooth ab.
 **Warum 75 s reichen:** Die 45 s des Sparrows (`SETUP_CONNECT_S`) laufen ab
 `WIFI_PROV_CRED_RECV`, und das fällt noch vor die Antwort auf `apply`. Spätestens 45 s nach der
 Antwort steht also `wifi_failed` da, oder das WLAN steht und die Internetprüfung läuft. Die
-Prüfung braucht im Normalfall wenige Sekunden: DNS, TCP mit 5 s Grenze, dann HTTPS mit 10 s
-Grenze. Im schlechtesten Fall, wenn das WLAN erst bei 45 s steht und DNS oder HTTPS ihre
-Zeitgrenzen ausschöpfen, sind das grob 15 bis 25 s, zusammen also höchstens rund 70 s. Am Board
-gemessen ist das noch nicht.
+Prüfung braucht im Normalfall wenige Sekunden: DNS, TCP mit 5 s Grenze, dann ab 1.1.1 HTTP ohne
+TLS mit 5 s Grenze. Nur wenn darauf keine Antwort kommt, folgt HTTPS mit 10 s Grenze. Im
+schlechtesten Fall, wenn das WLAN erst bei 45 s steht und alle Schritte ihre Zeitgrenzen
+ausschöpfen, sind das grob 20 bis 30 s, zusammen also bis rund 75 s. Dann kann die App knapp
+vorher aufgeben. Am Board gemessen ist das noch nicht.
 
 Ist die Frist um und der letzte Zustand `checking`, ist die Prüfung ungewöhnlich langsam. Mehr
 dazu in der Tabelle.
@@ -156,7 +157,7 @@ Server. Bei höherem `v` soll die App um ein Update bitten.
 | `checking` | | WLAN steht und ist gespeichert, prüft Internet | weiter fragen |
 | `online` | ja | Server erreichbar | `hans-end` mit `done` |
 | `no_internet` | nein, nach 75 s ja | WLAN ja, Internet nein; prüft alle 10 s neu | weiter fragen bis `online` oder 75 s, dann `done` oder anderes WLAN |
-| `server_unreachable` | nein, nach 75 s ja | Internet ja, Server antwortet nicht gültig, z. B. Hotel-Anmeldeseite | wie `no_internet` |
+| `server_unreachable` | nein, nach 75 s ja | Internet ja, Server antwortet nicht gültig, z. B. Hotel-Anmeldeseite. Bis 1.1.0 auch fälschlich bei gutem WLAN | wie `no_internet` |
 
 Nach 75 s ohne Endzustand gilt der letzte Zustand: `no_internet` und `server_unreachable`
 bleiben, was sie sind. `connecting` oder `checking` behandelt die App wie `wifi_failed`.
@@ -189,7 +190,8 @@ eine Kopie im WLAN-Treiber ab, die der Sparrow nicht benutzt.
 **`hans-end`**: Anfrage ist der Text `done` oder `again`, Antwort `{ "ok": true }`.
 
 - `done`: Einrichtung beenden, Neustart in den Messbetrieb. `ok: false`, solange kein WLAN
-  gespeichert ist. Nach `wifi_failed` beim WLAN-Wechsel startet er mit dem alten WLAN.
+  gespeichert ist. Auch bei `no_internet` und `server_unreachable` erlaubt und `ok: true`, weil das
+  WLAN dann schon gespeichert ist. Die App nutzt das für „Später weitermachen“. Nach `wifi_failed` beim WLAN-Wechsel startet er mit dem alten WLAN.
 - `again`: Neustart zurück in die Einrichtung, danach neu verbinden. Nötig nach `wifi_failed`
   und wenn das WLAN schon stand, aber ein anderes gewählt werden soll.
 

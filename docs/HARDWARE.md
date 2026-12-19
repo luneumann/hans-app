@@ -12,6 +12,7 @@ offen ist, steht in [STATUS.md](STATUS.md). Verkabelung und Prüfliste der Firmw
 | Sensor | BME280, Modul „GY-BME/P280“ vorhanden, Ersatz `DEBO SEN BME280` (Reichelt) | Misst alle drei Werte. Der fast gleiche BMP280 misst keine Feuchtigkeit |
 | Akku | LP603449, 3,7 V, 1100 mAh, mit Schutzschaltung. Ersatz: 1000 mAh mit Schutzschaltung (Amazon `B0HDBYZMRF`) | Der XIAO lädt mit rund 380 mA (Datenblatt), das passt zur Größe. Reichelt hat keinen kleinen Akku mit Schutzschaltung |
 | Teiler | 2 × 220 kΩ je Sparrow (Reichelt `METALL 220K`) | Halbiert die Akkuspannung für den Messeingang und braucht dauerhaft nur rund 10 µA |
+| Kabelerkennung, **wartet auf Lukis Ja** | 5,1 kΩ und 10 kΩ je Sparrow, Metallschicht | Einstecken von USB-C öffnet die Einrichtung, siehe unten |
 | Akkubuchse | passend zum Stecker, noch nicht bestellt | Kontaktabstand messen: 2,0 mm ist meist JST PH, 1,25 mm meist Molex PicoBlade oder JST 1.25 |
 
 - **Abschaltung unter 3,30 V, wieder an ab 3,45 V:** Darunter ist kaum noch Ladung da. Die
@@ -21,8 +22,9 @@ offen ist, steht in [STATUS.md](STATUS.md). Verkabelung und Prüfliste der Firmw
 - **Verworfen:** ESP8266 (D1 Mini, NodeMCU), weil ohne Bluetooth. Mikrofon und Lichtsensor,
   weil nicht gebraucht. CO₂ (SCD41) ginge später am selben I2C-Bus.
 
-**Offen: Ladekabel erkennen** (Vorschlag von Sparrow Code, damit Einstecken die Einrichtung
-öffnet). Laut Schaltplan des XIAO v1.3 hängen D− und D+ über 22 Ω an GPIO18 und GPIO19, VBUS
+**Ladekabel erkennen.** Luki will, dass niemand RESET oder BOOT drücken muss: Ab Sparrow 1.2
+öffnet das Einstecken von USB-C die Einrichtung. Die Widerstände dafür sind noch nicht
+bestätigt. Die Firmware läuft mit und ohne sie, mit Akku braucht es sie aber. Laut Schaltplan des XIAO v1.3 hängen D− und D+ über 22 Ω an GPIO18 und GPIO19, VBUS
 an keinem GPIO.
 - Nur über D−/D+: kein Bauteil nötig, aber diese Pins wecken nicht aus dem Tiefschlaf
   (nur D0 bis D3), und Ladekabel ohne Datenleitungen sind nicht erkennbar.
@@ -33,7 +35,8 @@ an keinem GPIO.
   beginnt bei rund 2,5 V. Mit 5,1 / 10 kΩ bleiben 3,1 V, bei schwachen 4,5 V noch 2,8 V.
 - Am ersten Board messen, nur mit Akku: Pin 5V und D2 müssen nahe 0 V liegen (Leckstrom der
   Diode, wird bei Wärme größer). Mit Kabel: D2 höchstens 3,6 V.
-- Noch nicht entschieden und nicht erprobt.
+- Nicht erprobt. Sagt Luki ja: in die Verkabelung aufnehmen, und die Zungen für RESET und
+  BOOT im Gehäuse (Abschnitt 3) entfallen.
 
 ## 1. Das erste Board
 

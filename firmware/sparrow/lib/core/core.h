@@ -128,6 +128,10 @@ class BootButton {
 enum class Phase { Waiting, Connecting, WrongPassword, NetworkNotFound, WifiFailed, Checking, Online, NoInternet, ServerUnreachable };
 const char* phaseName(Phase p);
 
+// Internetprüfung ohne TLS: Der Server leitet http:// auf dieselbe Adresse mit https:// um. Eine
+// Anmeldeseite (Hotel, Gast-WLAN) antwortet selbst oder leitet woandershin. base: "https://…" ohne Pfad
+bool redirectsToServer(int code, const std::string& location, const std::string& base);
+
 // Ein WLAN-Versuch während der Einrichtung. Entscheidet, welche Meldung von Espressifs
 // Provisioning-Manager noch zählt: Nach Ablauf der Frist ist wifi_failed endgültig, spätere
 // Erfolgs- oder Fehlermeldungen desselben Versuchs ändern nichts mehr. Erst neue WLAN-Daten

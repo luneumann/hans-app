@@ -24,12 +24,17 @@ Teile, Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md).
 
 ## Sparrow
 
-0. **Sparrow 1.1.1: Einrichtung zuverlässig abschließen.** Vor dem ersten verschenkten Sparrow.
-   - Neben Bluetooth scheitert TLS, vermutlich am Arbeitsspeicher, und die App zeigt einen falschen
-     Fehler. Erst am Board messen, dann Speicher sparen oder anders prüfen.
-   - Ein Sparrow mit WLAN, aber ohne Haushalt kommt nur über BOOT zurück. In der App verworfen oder
-     entfernt, bekommt er 200 mit `"paired": false`, nie angemeldet 401. In beiden Fällen soll er nach
-     Einstecken oder RESET die Einrichtung öffnen. Bis dahin: `flash.sh --neu-einrichten`.
+0. **Sparrow 1.2: Einrichtung nur durch Einstecken, ohne RESET und BOOT.** Vor dem ersten
+   verschenkten Sparrow (Luki, 16. Dezember: „Wir brauchen andere Methodiken, die das verhindern“).
+   - **Eine Regel für alles:** USB-C einstecken öffnet die Einrichtung 10 Minuten lang. Gilt für
+     Ersteinrichtung, Abbruch, WLAN-Wechsel und entfernte Sparrows, auch wenn das WLAN noch geht.
+     Steckt er schon: abziehen, 5 Sekunden warten, einstecken. Danach misst er von selbst weiter.
+   - Ohne Akku ist Einstecken ein Neustart, das genügt. **Mit Akku** merkt er das Kabel nur mit den
+     zwei Widerständen aus Punkt 5. Ohne sie müsste er ständig funken, auch in der Geschenkbox.
+   - Falscher Fehler `server_unreachable` in der Einrichtung: behoben mit 1.1.1, am Board geprüft.
+   - Antwortet der Sensor nicht, wartet die App nach der Einrichtung endlos auf den ersten Wert. Der
+     Sparrow könnte „kein Sensor“ melden. Ändert das Meldeformat, also mit Hans - App abstimmen.
+   - Bis dahin: `flash.sh --neu-einrichten`.
 1. **Erster Test am Board**, gemeinsam mit Hardware-Schritt 1: Prüfliste in
    `firmware/sparrow/README.md`.
 2. **Sparrow 1.1, Updates über den Server**, vor dem ersten verschenkten Sparrow.
@@ -49,10 +54,8 @@ Teile, Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md).
    Danach nicht mehr mit Lukis WLAN einrichten.
 4. **Beim Laden „lädt“ statt Prozent melden**, falls erkennbar (Hinweis von Hardware:
    die Ladespannung täuscht zu viel Akku vor).
-5. **Einrichtung per Ladekabel statt RESET und BOOT** (Luki, 16. Dezember: „Ja, per Ladekabel“).
-   Offen ist nur, ob dafür zwei Widerstände dazukommen, erst danach bauen. RESET und BOOT bleiben
-   als Notweg. Empfehlung: Ladekabel einstecken öffnet sie, wenn noch kein WLAN gespeichert oder das
-   gespeicherte nicht erreichbar ist. Dazu Pin 5V → 5,1 kΩ → D2 (GPIO4) → 10 kΩ → GND (Werte von Hardware): weckt sofort
+5. **Kabelerkennung für Punkt 0** (Luki, 16. Dezember: „Ja, per Ladekabel“). Offen ist Lukis Ja zu
+   zwei Widerständen je Sparrow. Dazu Pin 5V → 5,1 kΩ → D2 (GPIO4) → 10 kΩ → GND (Werte von Hardware): weckt sofort
    aus dem Tiefschlaf und meldet auch „lädt“ (Punkt 4). Nicht 220 kΩ: ESP-IDF schaltet beim Wecken
    auf HIGH einen internen Pulldown von rund 45 kΩ zu
    (`CONFIG_ESP_SLEEP_GPIO_ENABLE_INTERNAL_RESISTORS`, fest in der Arduino-Bibliothek), an D2 blieben

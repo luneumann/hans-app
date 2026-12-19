@@ -592,8 +592,24 @@ void test_real_signature() {
   TEST_ASSERT_TRUE(version && hw && size && sha);
 }
 
+void test_redirect_to_server() {
+  const std::string base = "https://abc.example.co";
+  TEST_ASSERT_TRUE(redirectsToServer(301, "https://abc.example.co/", base));
+  TEST_ASSERT_TRUE(redirectsToServer(308, "https://abc.example.co", base));
+  // Anmeldeseiten: eigene Antwort, andere Adresse, ähnlicher Name, unverschlüsselt, keine Adresse
+  TEST_ASSERT_FALSE(redirectsToServer(200, "", base));
+  TEST_ASSERT_FALSE(redirectsToServer(200, "https://abc.example.co/", base));
+  TEST_ASSERT_FALSE(redirectsToServer(302, "https://login.hotel.example/?to=https://abc.example.co/", base));
+  TEST_ASSERT_FALSE(redirectsToServer(302, "https://abc.example.co.hotel.example/", base));
+  TEST_ASSERT_FALSE(redirectsToServer(302, "http://abc.example.co/", base));
+  TEST_ASSERT_FALSE(redirectsToServer(302, "", base));
+  TEST_ASSERT_FALSE(redirectsToServer(-1, "https://abc.example.co/", base));
+  TEST_ASSERT_FALSE(redirectsToServer(301, "https://abc.example.co/", ""));
+}
+
 int main() {
   UNITY_BEGIN();
+  RUN_TEST(test_redirect_to_server);
   RUN_TEST(test_id_format);
   RUN_TEST(test_secret_format);
   RUN_TEST(test_short_name);

@@ -5,10 +5,12 @@
 #include <fcntl.h>
 #include <lwip/netdb.h>
 #include <lwip/sockets.h>
+#include <strings.h>
 
 #include <algorithm>
 #include <memory>
 
+#include "core.h"
 #include "supabase_url.h"  // legt supabase_url.py beim Bauen an
 
 // Nicht über <esp_crt_bundle.h>: Arduinos WiFiClientSecure hat eine andere Datei dieses Namens
@@ -75,6 +77,32 @@ bool tcpReachable() {
   freeaddrinfo(res);
   return ok;
 }
+
+esp_err_t keepLocation(esp_http_client_event_t* e) {
+  if (e->event_id == HTTP_EVENT_ON_HEADER && strcasecmp(e->header_key, "Location") == 0)
+    *(std::string*)e->user_data = e->header_value;
+  return ESP_OK;
+}
+
+// Fragt den Server unverschlüsselt, ohne Geräte-ID und Schlüssel. HTTP-Status oder -1 ohne Antwort.
+int askPlain(std::string& location) {
+  const std::string url = std::string("http://") + (SUPABASE_URL + 8) + "/";
+  esp_http_client_config_t c = {};
+  c.url = url.c_str();
+  c.timeout_ms = 5000;
+  c.event_handler = keepLocation;
+  c.user_data = &location;
+  esp_http_client_handle_t h = esp_http_client_init(&c);
+  if (!h) return -1;
+  // Nicht perform(): Das behandelt die Weiterleitung selbst. Hier ist sie schon die Antwort.
+  int code = -1;
+  if (esp_http_client_open(h, 0) == ESP_OK) {
+    esp_http_client_fetch_headers(h);  // die Länge ist egal, ohne Antwort bleibt der Status <= 0
+    code = esp_http_client_get_status_code(h);
+  }
+  esp_http_client_cleanup(h);
+  return code > 0 ? code : -1;
+}
 }  // namespace
 
 int postReport(const Identity& id, const std::string& body, std::string& reply) {
@@ -115,7 +143,17 @@ bool download(const std::string& url, uint32_t size, uint32_t deadlineMs,
 
 Reach checkServer() {
   if (!tcpReachable()) return Reach::NoInternet;
-  // Ein GET lehnt die Function ab, ohne etwas zu speichern. Jede geprüfte Antwort genügt.
+  // Erst ohne TLS: Die TLS-Prüfung scheiterte hier mit 1.1.0 trotz gutem WLAN, Ursache ungeklärt
+  // (ENTWICKLUNG.md). Geprüft wird das Zertifikat bei jeder Meldung.
+  std::string location;
+  int code = askPlain(location);
+  Serial.printf("[Prüfung] ohne TLS: HTTP %d, freier Speicher %u, größter Block %u\n", code,
+                (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getMaxAllocHeap());
+  if (code > 0) return core::redirectsToServer(code, location, SUPABASE_URL) ? Reach::Online : Reach::ServerUnreachable;
+  // Keine Antwort, etwa weil der Router Port 80 sperrt: doch mit TLS. Ein GET lehnt die Function ab,
+  // ohne etwas zu speichern. Jede geprüfte Antwort genügt.
   esp_http_client_handle_t h = open(URL, HTTP_METHOD_GET);
-  return h && run(h) > 0 ? Reach::Online : Reach::ServerUnreachable;
+  code = h ? run(h) : -1;
+  Serial.printf("[Prüfung] mit TLS: HTTP %d\n", code);
+  return code > 0 ? Reach::Online : Reach::ServerUnreachable;
 }
