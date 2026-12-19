@@ -8,7 +8,8 @@ import { Button, EDGES, Icon, IconButton, Label, s, Text, useBigText } from "@/c
 import { useBackend } from "@/lib/backend";
 import { comfortText } from "@/lib/comfort";
 import { spoken, value } from "@/lib/format";
-import { agoText, freshness, groupRooms, indoorSummary, silentText, splitRooms, type Room } from "@/lib/readings";
+import { agoText, emptyText, freshness, groupRooms, indoorSummary, silentText, splitRooms, type Room } from "@/lib/readings";
+import { ROOM } from "@/lib/setup/texts";
 import { useStore } from "@/lib/store";
 import { color, font, radius, space } from "@/lib/theme";
 
@@ -91,8 +92,8 @@ export default function Overview() {
               <Pressable key={r.id} onPress={() => router.push({ pathname: "/setup", params: { resume: r.id } })} accessibilityRole="button"
                 style={({ pressed }) => [styles.unfinished, pressed && { opacity: 0.7 }]}>
                 <View style={{ flex: 1 }}>
-                  <Text kind="strong">{r.latest ? "Raum benennen" : "Einrichten fortsetzen"}</Text>
-                  <Text kind="small" tone="muted">{r.latest ? "Dein neuer Sparrow misst schon." : "Dein neuer Sparrow ist noch nicht fertig."}</Text>
+                  <Text kind="strong">{r.latest || r.seenAt ? "Raum benennen" : "Einrichten fortsetzen"}</Text>
+                  <Text kind="small" tone="muted">{r.latest ? "Dein neuer Sparrow misst schon." : r.seenAt ? ROOM.unfinished : "Dein neuer Sparrow ist noch nicht fertig."}</Text>
                 </View>
                 <Icon name="right" size={18} tint={color.accent} />
               </Pressable>
@@ -152,8 +153,7 @@ function RoomCard({ room }: { room: Room }) {
   const panel = room.kind === "display";
   const old = state === "stale" || state === "silent";
   const note =
-    state === "waiting" ? "wartet auf die ersten Werte"
-    : !l ? "noch keine Werte"
+    !l ? emptyText(room, now)
     : old ? agoText(l.at, now)
     : room.outdoor ? "" : comfortText(l.temperature, l.humidity) ?? "";
   return (

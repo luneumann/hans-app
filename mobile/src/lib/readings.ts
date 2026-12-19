@@ -1,4 +1,5 @@
 import { comfortScore, comfortText, mean, moodFor, type Mood } from "./comfort";
+import { ROOM } from "./setup/texts";
 
 export type Metric = "temperature" | "humidity" | "pressure";
 export type Measurement = { measured_at: string; temperature: number | null; humidity: number | null; pressure: number | null };
@@ -10,6 +11,8 @@ export type Room = {
   outdoor: boolean;
   pairedAt: string | null;
   latest: Latest | null;
+  /** Letzte Meldung beim Server seit der Anmeldung, auch ohne Messwert. Nur bei Sparrows. */
+  seenAt?: string | null;
 };
 
 /** Raumname eines Sparrows, der gekoppelt, aber noch nicht fertig eingerichtet ist. */
@@ -55,6 +58,24 @@ export function freshness(room: Room, now: number): Freshness {
   return age < (room.kind === "display" ? PANEL_STALE_MS : STALE_MS) ? "fresh" : age < SILENT_MS ? "stale" : "silent";
 }
 
+/**
+ * Meldung seit dieser Anmeldung, sonst null. Der Server setzt last_seen_at weder beim Entfernen noch beim
+ * Anmelden zurück, eine ältere Meldung stammt also aus der Zeit davor. Beide Zeiten kommen von der Datenbank.
+ */
+export function seenSince(seen: string | null, paired: string | null): string | null {
+  return seen && paired && Date.parse(seen) >= Date.parse(paired) ? seen : null;
+}
+
+/** Meldet sich gerade, hat aber noch nie etwas gemessen. */
+export const isConnectedOnly = (room: Room, now: number) => !room.latest && !!room.seenAt && now - Date.parse(room.seenAt) < STALE_MS;
+
+/** Für Räume ohne jeden Wert. */
+export function emptyText(room: Room, now: number): string {
+  if (isConnectedOnly(room, now)) return ROOM.connected;
+  if (room.seenAt) return ROOM.seen(agoText(room.seenAt, now));
+  return freshness(room, now) === "waiting" ? "wartet auf die ersten Werte" : "noch keine Werte";
+}
+
 /** Trennt fertige Räume von angefangenen. */
 export function splitRooms(rooms: Room[]): { ready: Room[]; unfinished: Room[] } {
   return { ready: rooms.filter((r) => !isUnfinished(r)), unfinished: rooms.filter(isUnfinished) };
@@ -90,6 +111,7 @@ export function indoorSummary(rooms: Room[], now: number): { mood: Mood; text: s
   if (!verdict) {
     // Erst ein Sparrow auf dem Balkon: da kommt durchaus etwas an
     if (rooms.every((r) => r.outdoor) && rooms.some((r) => freshness(r, now) === "fresh")) return { mood: "good", text: "Drinnen fehlt noch ein Sparrow." };
+    if (rooms.every((r) => !r.latest) && rooms.some((r) => isConnectedOnly(r, now))) return { mood: "tired", text: ROOM.summary };
     const waiting = rooms.some((r) => freshness(r, now) === "waiting");
     return { mood: "tired", text: waiting ? "Gleich geht es los." : "Gerade kommt nichts an." };
   }

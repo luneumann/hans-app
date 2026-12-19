@@ -7,8 +7,8 @@ import { RadioError, type Link, type LinkStatus, type Net, type Radio } from "./
  * taken, full, limited: Antworten beim Anmelden · not_ready: Die Datenbank kann es noch nicht · server: Fehler mit Text
  */
 export type Problem = "bt_off" | "bt_denied" | "not_found" | "lost" | "update" | "foreign" | "taken" | "full" | "limited" | "not_ready" | "server";
-/** Er hängt beim Verbinden fest, prüft aber selbst weiter. */
-export type Stuck = "wifi_failed" | "no_internet" | "server_unreachable";
+/** Er hängt beim Verbinden fest, prüft aber selbst weiter. unknown: Frist um, und das WLAN ist nachweislich nicht schuld. */
+export type Stuck = "wifi_failed" | "no_internet" | "server_unreachable" | "unknown";
 
 /** Die Schritte, die jedes Gerät mit Bluetooth gleich durchläuft. */
 export type LinkStep =
@@ -27,6 +27,8 @@ export type LinkStep =
  * nach 45 s ohne WLAN meldet der Sparrow selbst wifi_failed, die Internetprüfung braucht danach bis zu etwa 15 s.
  */
 export const JOIN_DEADLINE_MS = 75_000;
+/** So lange darf das Beenden bei „Später weitermachen“ höchstens aufhalten. */
+export const LATER_MS = 3000;
 
 /**
  * Gerät suchen, verbinden und ins WLAN bringen. Sparrow und Panel sprechen dasselbe Protokoll; was davor und
@@ -79,6 +81,18 @@ export abstract class ConnectFlow<I, S extends { at: string }> {
   stop() {
     this.run++;
     this.hangUp();
+  }
+
+  /**
+   * „Später weitermachen“. Hat das Gerät das WLAN schon gespeichert, legt es mit „done“ gleich los, statt bis zum Ende
+   * seiner Einrichtung zu warten. Bei unklarem Zustand kein „done“. Danach ist die Verbindung in jedem Fall weg.
+   */
+  async later() {
+    const { step, link } = this;
+    this.begin(); // die laufende Abfrage darf nichts mehr anzeigen
+    const saved = step.at === "joining" && "stuck" in step && (step.stuck === "no_internet" || step.stuck === "server_unreachable");
+    if (link && saved) await Promise.race([link.end("done").catch(() => {}), this.sleep(LATER_MS)]);
+    this.stop();
   }
 
   protected problem(kind: Problem, more: { text?: string; minutes?: number } = {}) {
@@ -207,13 +221,16 @@ export abstract class ConnectFlow<I, S extends { at: string }> {
   protected async watch(net: Net | null, ok: () => boolean, password = "") {
     const ssid = net?.ssid ?? null;
     const deadline = Date.now() + JOIN_DEADLINE_MS;
-    const phase = (status: LinkStatus) => (status === "waiting" || status === "connecting" || status === "wifi_failed" ? "connecting" : "checking");
-    const show = (status: LinkStatus, stuck?: Stuck, gaveUp?: boolean) => this.go({ at: "joining", ssid, phase: phase(status), stuck, ...(gaveUp && { gaveUp }) });
+    let phase: "connecting" | "checking" = "connecting";
+    const show = (status: LinkStatus, stuck?: Stuck, gaveUp?: boolean) => {
+      if (status !== "unknown") phase = status === "waiting" || status === "connecting" || status === "wifi_failed" ? "connecting" : "checking";
+      this.go({ at: "joining", ssid, phase, stuck, ...(gaveUp && { gaveUp }) });
+    };
     let last: LinkStatus = "waiting";
     for (let first = true; ; first = false) {
       const left = deadline - Date.now();
-      // Frist um: nicht weiter fragen. Kam zuletzt kein Internet, bleibt es dabei, sonst antwortet das WLAN nicht
-      if (left <= 0) return show(last, last === "no_internet" || last === "server_unreachable" ? last : "wifi_failed", true);
+      // Frist um: nicht weiter fragen. Dem WLAN nur anlasten, was am WLAN liegt: Bei checking steht es schon
+      if (left <= 0) return show(last, last === "no_internet" || last === "server_unreachable" ? last : last === "unknown" || last === "checking" ? "unknown" : "wifi_failed", true);
       await this.sleep(Math.min(first ? 1500 : 1000, left)); // gleich nach der Übergabe könnte noch der alte Zustand dastehen
       if (!ok()) return;
       const status = await this.link!.status();

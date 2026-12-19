@@ -140,6 +140,17 @@ Bei leerem Akku öffnet RESET die Einrichtung erst, wenn der Sparrow an USB-C h�
 
 Alle Anfragen an den Sparrow laufen strikt nacheinander. Das Passwort geht nicht über `provision()` der Bibliothek, sondern über `src/lib/setup/wifiConfig.ts`; `hans-status` fragt die App erst, wenn diese Übergabe zu Ende ist, mit der Zeitgrenze `HANDOVER_MS` (20 s) in `bluetooth.ts`. Danach fragt sie `hans-status` im Sekundentakt, höchstens `JOIN_DEADLINE_MS` (75 s nach der Uhr) in `connect.ts`; ohne Endzustand hört sie auf und bietet „Nochmal oder anderes WLAN“ an. Der Grund steht in `wifiConfig.ts`.
 
+### Auswege
+
+Regel: Ist ein Sparrow angemeldet, führt von jeder Seite ein Knopf weiter und einer zurück in die Übersicht, wo er als „Einrichten fortsetzen“ steht. Entfernt wird er nur nach Rückfrage. `src/lib/setup/exits.test.ts` prüft das an den echten Seiten. Neue Schritte, Fehler oder Zustände müssen dort in die Listen, sonst scheitert der Typecheck.
+
+- **„Später weitermachen“** (`later()` in `connect.ts`): Bei `no_internet` und `server_unreachable` ist das WLAN gespeichert, deshalb schickt die App vorher `hans-end` mit `done`, höchstens `LATER_MS` lang. Sonst bliebe das Gerät bis zum Ende seiner Einrichtung still. Gilt auch beim Panel, dort geht es danach mit „Es zeigt schon einen Code“ weiter. Nie bei unklarem Zustand und nie beim Entfernen.
+- **Unbekannter Zustand** (`unknown`) wird nie dem WLAN angelastet. Nach der Frist kommt eine neutrale Seite, auch wenn zuletzt `checking` kam: Dann steht das WLAN schon.
+- **Fortsetzen:** Hat er sich seit der Anmeldung beim Server gemeldet, fehlt nur der Raum (`seenAt` in `readings.ts`). Verglichen wird `last_seen_at` mit `paired_at`, denn `last_seen_at` bleibt beim Entfernen und erneuten Anmelden stehen. Ohne Meldung geht es über Bluetooth weiter.
+- **Ohne Messwert** endet das Einrichten mit „Dein Sparrow ist verbunden“, Übersicht und Raumseite sagen dasselbe.
+- **Texte:** alle in `src/lib/setup/texts.ts`, vorläufig bis zur Freigabe durch Luki.
+- **In der Probe:** „Server nicht erreichbar, meldet sich später doch“, „Sparrow verbunden, misst noch nichts“ und „Unbekannter Zustand beim Verbinden“.
+
 ### Gemerktes WLAN-Passwort
 
 Meldet ein Gerät `online`, merkt sich die App das Passwort und schlägt es beim nächsten Sparrow oder Panel im selben Netz vor (`src/lib/wifiMemory.ts`).

@@ -1,7 +1,7 @@
 import type { Api, Household } from "../api";
 import { toApiError } from "../errors";
 import type { WifiMemory } from "../wifiMemory";
-import { isUnfinished, NEW_SPARROW, type Room } from "../readings";
+import { isConnectedOnly, isUnfinished, NEW_SPARROW, type Room } from "../readings";
 import { ConnectFlow, type LinkStep } from "./connect";
 import type { SparrowInfo, SparrowRadio } from "./radio";
 
@@ -11,10 +11,12 @@ export type Step =
   | LinkStep
   | { at: "check" }
   | { at: "home"; busy?: boolean; error?: string }
-  | { at: "resume" }
+  | { at: "resume"; busy?: boolean }
   | { at: "known"; room: Room }
   | { at: "room"; name: string; outdoor: boolean; busy?: boolean; error?: string }
   | { at: "waiting"; name: string; slow: boolean }
+  /** benannt und verbunden, aber noch ohne Messwert */
+  | { at: "connected"; name: string }
   | { at: "done"; name: string; room: Room | null; needsOutdoor: boolean };
 
 /** add: neuer Sparrow · wifi: nur das WLAN wechseln · resume: ein angefangener, bei dem nur der Raum oder alles fehlt */
@@ -45,6 +47,8 @@ export class SetupFlow extends ConnectFlow<SparrowInfo, Step> {
   household: Household | null;
   /** Der Sparrow gehört schon zur Wohnung, hat aber noch keinen Raum. */
   unfinished: string | null = null;
+  /** Die Antwort aufs Anmelden ging verloren: Er kann schon zur Wohnung gehören. */
+  private unsure = false;
   private device: string | null = null;
   /** Er hat schon gemessen: Freigeben würde den Verlauf löschen. */
   private measured = false;
@@ -55,7 +59,8 @@ export class SetupFlow extends ConnectFlow<SparrowInfo, Step> {
     if (start.mode === "resume") {
       this.device = this.unfinished = start.room.id;
       this.measured = !!start.room.latest;
-      this.step = start.room.latest ? { at: "room", name: "", outdoor: false } : { at: "resume" };
+      // Hat er sich schon gemeldet, ist er im WLAN, und Bluetooth fände ihn nicht mehr: Es fehlt nur der Raum
+      this.step = start.room.latest || start.room.seenAt ? { at: "room", name: "", outdoor: false } : { at: "resume" };
     } else this.step = start.mode === "add" ? { at: "check" } : { at: "guide" };
   }
 
@@ -63,6 +68,22 @@ export class SetupFlow extends ConnectFlow<SparrowInfo, Step> {
   get leaving(): "free" | "unfinished" | "joining" {
     if (this.step.at === "joining") return "joining";
     return this.unfinished ? "unfinished" : "free";
+  }
+
+  /** Gehört er (vielleicht) schon zur Wohnung, muss es von überall einen Weg zurück in die Übersicht geben. */
+  get resumable(): boolean { return !!this.unfinished || this.unsure; }
+
+  /** „Weiter einrichten“: Vielleicht hat er sich gemeldet, seit die Übersicht geladen wurde. */
+  async resume() {
+    if (this.step.at !== "resume" || this.step.busy) return;
+    const ok = this.begin();
+    this.go({ at: "resume", busy: true });
+    const rooms = await this.deps.api.rooms(this.household!.id).catch(() => null); // ohne Netz: der Weg über Bluetooth
+    if (!ok()) return;
+    const room = rooms?.find((r) => r.id === this.device);
+    if (!room?.latest && !room?.seenAt) return this.toGuide();
+    this.measured = !!room.latest;
+    this.go({ at: "room", name: "", outdoor: false });
   }
 
   /** „Nochmal versuchen“ */
@@ -114,12 +135,17 @@ export class SetupFlow extends ConnectFlow<SparrowInfo, Step> {
       if (this.start.mode !== "wifi") return this.go({ at: "known", room: mine });
     } else {
       if (!mine) {
-        const r = await api.registerSparrow(home, info, NEW_SPARROW, false);
+        const r = await api.registerSparrow(home, info, NEW_SPARROW, false).catch((e) => {
+          const { kind } = toApiError(e);
+          this.unsure = kind === "offline" || kind === "other"; // alles andere ist eine klare Absage
+          throw e;
+        });
         if (r.status !== "ok") {
           if (ok()) this.problem(r.status, { minutes: r.minutes });
           return;
         }
       }
+      this.unsure = false;
       this.device = this.unfinished = info.id;
       this.measured = !!mine?.latest;
     }
@@ -168,6 +194,7 @@ export class SetupFlow extends ConnectFlow<SparrowInfo, Step> {
       if (!ok()) return;
       const room = rooms?.find((r) => r.id === this.device);
       if (room?.latest) return this.go({ at: "done", name, room, needsOutdoor: !rooms!.some((r) => r.outdoor) });
+      if (room && isConnectedOnly(room, Date.now())) return this.go({ at: "connected", name });
       if (i === SLOW_AFTER) this.go({ at: "waiting", name, slow: true });
       await this.sleep(POLL_MS);
       if (!ok()) return;
@@ -176,6 +203,7 @@ export class SetupFlow extends ConnectFlow<SparrowInfo, Step> {
 
   another() {
     this.device = this.unfinished = null;
+    this.unsure = false;
     this.toGuide();
   }
 

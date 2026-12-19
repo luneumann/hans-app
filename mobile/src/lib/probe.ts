@@ -29,8 +29,10 @@ export const FAULTS = {
   wifi_gone: "WLAN verschwunden",
   wifi_failed: "WLAN antwortet nicht",
   no_internet: "WLAN ohne Internet",
-  server_unreachable: "WLAN mit Anmeldeseite",
+  server_unreachable: "Server nicht erreichbar, meldet sich später doch",
+  unknown: "Unbekannter Zustand beim Verbinden",
   slow: "Erster Wert lässt auf sich warten",
+  no_values: "Sparrow verbunden, misst noch nichts",
   panel_paired: "Panel hatte schon einen Haushalt",
   panel_code: "Panel-Code stimmt nicht",
   panel_limited: "Zu viele falsche Panel-Codes",
@@ -58,7 +60,8 @@ const SPARROWS = ["Sparrow A3F2", "Sparrow 7C1E", "Sparrow 04B9", "Sparrow E85D"
 const PANELS = ["Panel 5B0D", "Panel A3F2", "Panel C41E"];
 const FOREIGN = "Sparrow FFFF";
 
-type Device = { id: string; home: string; name: string; outdoor: boolean; pairedAt: number; since: number | null };
+/** seen: meldet sich ab hier beim Server · since: misst ab hier */
+type Device = { id: string; home: string; name: string; outdoor: boolean; pairedAt: number; seen: number | null; since: number | null };
 export type Probe = ReturnType<typeof createProbe>;
 
 export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms))) {
@@ -112,8 +115,10 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
     return { at: m.measured_at, temperature: m.temperature, humidity: m.humidity, pressure: m.pressure };
   };
 
+  const seen = (d: Device) => (d.seen === null || Date.now() < d.seen ? null : new Date(d.seen + Math.floor((Date.now() - d.seen) / 300_000) * 300_000).toISOString());
+
   /** Ein Panel misst selbst, ab der Zuordnung und ohne Luftdruck. */
-  const asDevice = (p: Panel & { home: string }): Device => ({ id: p.id, home: p.home, name: p.name, outdoor: false, pairedAt: Date.parse(p.pairedAt!), since: Date.parse(p.pairedAt!) });
+  const asDevice = (p: Panel & { home: string }): Device => ({ id: p.id, home: p.home, name: p.name, outdoor: false, pairedAt: Date.parse(p.pairedAt!), seen: Date.parse(p.pairedAt!), since: Date.parse(p.pairedAt!) });
 
   const api: Api = {
     onUser(l) {
@@ -139,7 +144,7 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
 
     households: () => net(() => households.map((h) => ({ ...h })), false),
     rooms: (home) => net(() => devices.filter((d) => d.home === home).map((d): Room => ({
-      id: d.id, kind: "sparrow", name: d.name, outdoor: d.outdoor, pairedAt: new Date(d.pairedAt).toISOString(), latest: last(d),
+      id: d.id, kind: "sparrow", name: d.name, outdoor: d.outdoor, pairedAt: new Date(d.pairedAt).toISOString(), seenAt: seen(d), latest: last(d),
     })), false),
     history: (id, since) => net(() => {
       const p = panels.find((x) => x.id === id);
@@ -184,7 +189,7 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
       const d = devices.find((x) => x.id === sparrow.id);
       if (d && d.home !== home) return { status: "taken" as const };
       if (d) Object.assign(d, { name, outdoor });
-      else devices.push({ id: sparrow.id, home, name, outdoor, pairedAt: Date.now(), since: null });
+      else devices.push({ id: sparrow.id, home, name, outdoor, pairedAt: Date.now(), seen: null, since: null });
       return { status: "ok" as const };
     }),
     claimPanel: (home, code, name) => net(() => {
@@ -235,8 +240,8 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
       households.push({ id: "alex", name: "Bei Alex", role: "member" });
       const from = Date.now() - 7 * 24 * 3600_000;
       devices.push(
-        { id: "a1", home: "alex", name: "Wohnzimmer", outdoor: false, pairedAt: from, since: from },
-        { id: "a2", home: "alex", name: "Balkon", outdoor: true, pairedAt: from, since: from },
+        { id: "a1", home: "alex", name: "Wohnzimmer", outdoor: false, pairedAt: from, seen: from, since: from },
+        { id: "a2", home: "alex", name: "Balkon", outdoor: true, pairedAt: from, seen: from, since: from },
       );
       panels.push({ id: "a3", home: "alex", name: "Flur", pairedAt: new Date(from).toISOString(), imageAt: null, battery: 64, layout: 1, rooms: ["a1", "a2"], latest: null });
       places.alex = "Beispielhausen";
@@ -268,8 +273,8 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
     if (take("not_found")) throw new RadioError("not_found");
     return names().sort();
   };
-  /** Ein Gerät in der Einrichtung. done: was nach dem Beenden passiert. */
-  async function dial<I>(info: () => I, done: () => void): Promise<Link<I>> {
+  /** Ein Gerät in der Einrichtung. done: was nach dem Beenden passiert. quiet: Es blieb bei server_unreachable. */
+  async function dial<I>(info: () => I, done: (quiet: boolean) => void): Promise<Link<I>> {
     await wait(1500);
     if (take("update")) throw new RadioError("update");
     let open = true;
@@ -294,13 +299,13 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
         if (status !== "waiting" && status !== "wrong_password" && status !== "network_not_found") return false;
         status = "connecting";
         const bad = network.sec === "wpa" && password.length < 8;
-        const hit = bad ? "password" : take("lost", "expired", "password", "wifi_gone", "wifi_failed", "no_internet", "server_unreachable");
+        const hit = bad ? "password" : take("lost", "expired", "password", "wifi_gone", "wifi_failed", "no_internet", "server_unreachable", "unknown");
         if (hit === "lost" || hit === "expired") open = false;
         if (hit === "expired") setFault("not_found"); // ohne geöffnete Einrichtung ist es auch nicht mehr zu sehen
         ahead = hit === "password" ? ["connecting", "wrong_password"]
           : hit === "wifi_gone" ? ["connecting", "network_not_found"]
           : hit === "wifi_failed" ? ["connecting", "wifi_failed"]
-          : hit === "no_internet" || hit === "server_unreachable" ? ["connecting", "checking", hit]
+          : hit === "no_internet" || hit === "server_unreachable" || hit === "unknown" ? ["connecting", "checking", hit]
           : ["connecting", "checking", "online"];
         return true;
       },
@@ -311,10 +316,14 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
       },
       async end(how) {
         await tick(100);
-        if (how === "done") done();
+        if (how === "done") done(status === "server_unreachable");
         open = false;
       },
-      close() { open = false; },
+      close() {
+        // Wie die Firmware vor 1.1.1: meldet server_unreachable und kommt nach der Einrichtung doch durch
+        if (open && status === "server_unreachable") done(true);
+        open = false;
+      },
     };
   }
 
@@ -322,14 +331,16 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
     state,
     search: () => seek(() => {
       // Alle eingerichteten und zwei neue, damit man wirklich nach dem Namen wählen muss
-      const set = SPARROWS.filter((n) => devices.some((d) => d.id === n && d.since !== null));
+      const set = SPARROWS.filter((n) => devices.some((d) => d.id === n && d.seen !== null));
       const fresh = SPARROWS.filter((n) => !set.includes(n)).slice(0, 2);
       return [...set, ...fresh, ...(fault === "foreign" ? [FOREIGN] : [])];
     }),
     async connect(name) {
-      const link = await dial(() => ({ id: name, name, secretHash: "0".repeat(64) }), () => {
+      const link = await dial(() => ({ id: name, name, secretHash: "0".repeat(64) }), (quiet) => {
         const d = devices.find((x) => x.id === name);
-        if (d) d.since ??= Date.now() + (take("slow") ? 90_000 : 15_000);
+        if (!d) return;
+        d.seen ??= Date.now() + (take("slow") ? 90_000 : 15_000);
+        d.since ??= take("no_values") || quiet ? d.seen + 300_000 : d.seen;
       });
       if (name === FOREIGN) take("foreign");
       return link;

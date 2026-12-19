@@ -7,6 +7,7 @@ import { useBackend } from "@/lib/backend";
 import { value } from "@/lib/format";
 import type { LinkStep, Problem, Step, Stuck } from "@/lib/setup/flow";
 import type { Net } from "@/lib/setup/radio";
+import { CONNECTED, DISCARD, LATER, takesLonger, unreachable } from "@/lib/setup/texts";
 import { color, font, space } from "@/lib/theme";
 import { passwordField } from "@/lib/wifiMemory";
 
@@ -22,20 +23,21 @@ export type Words = {
   password: string;
   joining: string;
   retrying: string;
-  stuck: Record<Stuck, Say>;
+  /** later: Es gibt den Knopf „Später weitermachen“. */
+  stuck: (later: boolean) => Record<Stuck, Say>;
 };
 
 const android = Platform.OS === "android";
 /** iOS-Wortlaut bleibt, Android bekommt seine eigenen Namen. */
 export const PHONE = android ? "Handy" : "iPhone";
 
-export function ResumeStep({ onGo, onDiscard }: { onGo: () => void; onDiscard: () => Promise<void> }) {
+export function ResumeStep({ step, onGo, onDiscard }: { step: At<"resume">; onGo: () => void; onDiscard: () => Promise<void> }) {
   const [busy, setBusy] = useState(false);
   return (
     <Page title="Dein neuer Sparrow ist noch nicht fertig" text="Halte ihn bereit.">
       <View style={{ gap: space.m }}>
-        <Button title="Weiter einrichten" onPress={onGo} />
-        <Button title="Doch nicht hinzufügen" kind="quiet" loading={busy} onPress={async () => { setBusy(true); await onDiscard(); setBusy(false); }} />
+        <Button title="Weiter einrichten" onPress={onGo} loading={step.busy} disabled={busy} />
+        <Button title={DISCARD} kind="quiet" loading={busy} disabled={step.busy} onPress={async () => { setBusy(true); await onDiscard(); setBusy(false); }} />
       </View>
     </Page>
   );
@@ -125,7 +127,7 @@ const PROBLEMS: Record<Problem, ProblemText> = {
   server: { title: "Das hat nicht geklappt", text: "Versuch es noch einmal." },
 };
 
-export function ProblemStep({ step, words = SPARROW, onAgain, onOther, onClose }: { words?: Words; step: At<"problem">; onAgain: () => void; onOther?: () => void; onClose: () => void }) {
+export function ProblemStep({ step, words = SPARROW, onAgain, onOther, onLater, onClose }: { words?: Words; step: At<"problem">; onAgain: () => void; onOther?: () => void; onLater?: () => Promise<void>; onClose: () => void }) {
   const p = words.problems[step.kind] ?? words.problems.server;
   const again = p.again ?? "Nochmal versuchen";
   return (
@@ -135,7 +137,8 @@ export function ProblemStep({ step, words = SPARROW, onAgain, onOther, onClose }
         {p.settings && <Button title="Einstellungen öffnen" onPress={() => Linking.openSettings()} />}
         {again && <Button title={again} kind={p.settings ? "quiet" : "primary"} onPress={onAgain} />}
         {p.other && onOther && <Button title="Anderen Sparrow suchen" onPress={onOther} />}
-        {!again && !p.other && <Button title="Schließen" onPress={onClose} />}
+        {onLater && <LaterButton onLater={onLater} kind={again || p.other ? "quiet" : undefined} />}
+        {!again && !p.other && !onLater && <Button title="Schließen" onPress={onClose} />}
       </View>
     </Page>
   );
@@ -199,23 +202,35 @@ const PHASES = [
   { key: "connecting", text: "Mit dem WLAN verbinden" },
   { key: "checking", text: "Internet prüfen" },
 ];
-const STUCK: Record<Stuck, { title: string; text: string }> = {
+const STUCK = (later: boolean): Record<Stuck, Say> => ({
   wifi_failed: { title: "Das WLAN antwortet nicht", text: "Stell den Sparrow näher an den Router oder nimm ein anderes WLAN." },
   no_internet: { title: "Das WLAN hat kein Internet", text: "Sobald es wieder da ist, geht es hier von selbst weiter." },
-  server_unreachable: { title: "Das WLAN lässt Hans nicht durch", text: "Verlangt es eine Anmeldeseite, wie im Hotel? Dann nimm ein anderes." },
-};
+  server_unreachable: unreachable("Dein Sparrow", later),
+  unknown: takesLonger("Dein Sparrow", later),
+});
 /** Wenn die App nicht mehr nachfragt (Frist um), kann es nicht „von selbst weitergehen“. */
 const GAVE_UP: Partial<Record<Stuck, string>> = {
   no_internet: "Prüf den Router. Dann versuch es noch einmal oder nimm ein anderes WLAN.",
 };
 
-export function JoiningStep({ step, words = SPARROW, onOther }: { words?: Words; step: At<"joining">; onOther: () => void }) {
+/** Gibt Rückmeldung, denn das Beenden kann ein paar Sekunden dauern. */
+function LaterButton({ onLater, kind }: { onLater: () => Promise<void>; kind?: "quiet" }) {
+  const [busy, setBusy] = useState(false);
+  return <Button title={LATER} kind={kind} loading={busy} onPress={async () => { setBusy(true); await onLater(); }} />;
+}
+
+export function JoiningStep({ step, words = SPARROW, onOther, onLater }: { words?: Words; step: At<"joining">; onOther: () => void; onLater?: () => Promise<void> }) {
   if (step.stuck) {
-    const p = words.stuck[step.stuck];
+    const p = words.stuck(!!onLater)[step.stuck];
     const over = step.stuck === "wifi_failed" || step.gaveUp;
+    const first = step.stuck !== "wifi_failed" && !!onLater;
     return (
       <Page title={p.title} text={(step.gaveUp && GAVE_UP[step.stuck]) || p.text}>
-        <Button title={over ? "Nochmal oder anderes WLAN" : "Anderes WLAN wählen"} onPress={onOther} />
+        <View style={{ gap: space.m }}>
+          {first && <LaterButton onLater={onLater} />}
+          <Button title={over ? "Nochmal oder anderes WLAN" : "Anderes WLAN wählen"} kind={first ? "quiet" : "primary"} onPress={onOther} />
+          {!first && onLater && <LaterButton onLater={onLater} kind="quiet" />}
+        </View>
         {!over && (
           <View style={{ flexDirection: "row", alignItems: "center", gap: space.m }}>
             <ActivityIndicator color={color.accent} />
@@ -259,6 +274,22 @@ export function WaitingStep({ step, onClose }: { step: At<"waiting">; onClose: (
     <Busy title="Gleich kommt der erste Wert" text={step.slow ? "Das dauert länger als sonst. Du musst nicht warten, der Wert erscheint von selbst in der Übersicht." : `Hans hört auf deinen Sparrow: ${step.name}.`}>
       <Button title="Zur Übersicht" kind={step.slow ? "primary" : "quiet"} onPress={onClose} style={{ alignSelf: "stretch" }} />
     </Busy>
+  );
+}
+
+export function ConnectedStep({ onAnother, onClose }: { onAnother: () => void; onClose: () => void }) {
+  return (
+    <View style={st.center}>
+      <Hans />
+      <View style={{ gap: space.s }}>
+        <Text kind="display" style={{ textAlign: "center" }}>{CONNECTED.title}</Text>
+        <Text tone="muted" style={{ textAlign: "center" }}>{CONNECTED.text}</Text>
+      </View>
+      <View style={{ gap: space.m, alignSelf: "stretch" }}>
+        <Button title="Zur Übersicht" onPress={onClose} />
+        <Button title="Noch einen Sparrow" kind="quiet" onPress={onAnother} />
+      </View>
+    </View>
   );
 }
 

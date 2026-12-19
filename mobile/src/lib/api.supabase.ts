@@ -11,7 +11,7 @@ import { searchPlaces } from "./panel/openMeteo";
 import { NEW_PANEL, type Layout } from "./panel/panel";
 import { isReviewer } from "./review";
 import { createWifiMemory, WIFI } from "./wifiMemory";
-import { mergeLatest, type Latest, type Measurement, type Room } from "./readings";
+import { mergeLatest, seenSince, type Latest, type Measurement, type Room } from "./readings";
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
 const key = process.env.EXPO_PUBLIC_SUPABASE_KEY ?? "";
@@ -217,11 +217,12 @@ export const supabaseApi: Api = {
       .flatMap((r) => (r.household ? [{ ...r.household, role: r.role }] : []));
   },
   async rooms(householdId) {
-    const rows = await must<{ id: string; kind: Room["kind"]; label: string; room_name: string | null; is_outdoor: boolean | null; paired_at: string | null }[]>(
-      supabase.from("household_devices").select("id, kind, label, room_name, is_outdoor, paired_at").eq("household_id", householdId).eq("kind", "sparrow"),
+    const rows = await must<{ id: string; kind: Room["kind"]; label: string; room_name: string | null; is_outdoor: boolean | null; paired_at: string | null; last_seen_at: string | null }[]>(
+      supabase.from("household_devices").select("id, kind, label, room_name, is_outdoor, paired_at, last_seen_at").eq("household_id", householdId).eq("kind", "sparrow"),
     );
     return Promise.all(rows.map(async (d): Promise<Room> => ({
-      id: d.id, kind: d.kind, name: d.room_name ?? d.label, outdoor: d.is_outdoor ?? false, pairedAt: d.paired_at, latest: await latest(d.id),
+      id: d.id, kind: d.kind, name: d.room_name ?? d.label, outdoor: d.is_outdoor ?? false, pairedAt: d.paired_at,
+      seenAt: seenSince(d.last_seen_at, d.paired_at), latest: await latest(d.id),
     })));
   },
   history(deviceId, since) {

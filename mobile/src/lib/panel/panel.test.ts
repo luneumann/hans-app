@@ -436,7 +436,7 @@ describe("Rechte und Entfernen", () => {
     expect(await api.panels(household.id)).toEqual([]);
     await api.removeDevice("Bad");
     expect(await api.rooms(household.id)).toEqual([]);
-    expect(readFileSync(join(__dirname, "../api.supabase.ts"), "utf8")).toMatch(/room_name, is_outdoor, paired_at"\)[^\n]*\.eq\("kind", "sparrow"\)/);
+    expect(readFileSync(join(__dirname, "../api.supabase.ts"), "utf8")).toMatch(/room_name, is_outdoor, paired_at, last_seen_at"\)[^\n]*\.eq\("kind", "sparrow"\)/);
   });
 });
 

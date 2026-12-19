@@ -58,9 +58,9 @@ describe("Sparrow-Protokoll", () => {
     expect(() => parseInfo(JSON.stringify({ ...info, v: 2 }))).toThrow("update");
     for (const bad of ["", "kaputt", "null", JSON.stringify({ v: 1 })]) expect(() => parseInfo(bad)).toThrow("lost");
   });
-  it("liest hans-status, Unbekanntes heißt warten", () => {
+  it("liest hans-status, Unbekanntes bleibt unbekannt", () => {
     expect(parseStatus('{"state":"no_internet"}')).toBe("no_internet");
-    expect(parseStatus('{"state":"neu"}')).toBe("waiting");
+    expect(parseStatus('{"state":"neu"}')).toBe("unknown");
   });
   it("kennt alle Zustände der Firmware", () => {
     const src = readFileSync(join(__dirname, "../../../../firmware/sparrow/lib/core/core.cpp"), "utf8");

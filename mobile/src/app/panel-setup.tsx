@@ -40,7 +40,7 @@ function Wizard({ resume, wifi }: { resume?: string; wifi: boolean }) {
   const { api, panelRadio, probe, wifi: wifiMemory } = useBackend();
   const { household, refresh, select } = useStore();
   const [flow] = useState(() => new PanelFlow({ api, radio: panelRadio, wifi: wifiMemory }, { household, resume }));
-  const step = useSyncExternalStore(flow.subscribe, flow.current);
+  const step = useSyncExternalStore(flow.subscribe, flow.current, flow.current);
   useEffect(() => () => flow.stop(), [flow]);
   useEffect(() => {
     if (step.at === "done") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
@@ -67,10 +67,14 @@ function Wizard({ resume, wifi }: { resume?: string; wifi: boolean }) {
     if (router.canGoBack()) router.back();
     else router.replace("/");
   }
+  async function goLater() {
+    await flow.later();
+    leave();
+  }
   function close() {
     if (step.at === "password") return flow.toNets();
     if (step.at === "joining") {
-      return Alert.alert("Abbrechen?", "Das Panel verbindet sich gerade.", [{ text: "Weiter warten", style: "cancel" }, { text: "Abbrechen", style: "destructive", onPress: leave }]);
+      return Alert.alert("Abbrechen?", "Das Panel verbindet sich gerade.", [{ text: "Weiter warten", style: "cancel" }, { text: "Abbrechen", style: "destructive", onPress: goLater }]);
     }
     if (step.at !== "room") return leave();
     Alert.alert("Später weitermachen?", "Dein Panel gehört schon zum Haushalt. Unter „Haushalt“ kannst du es fertig einrichten.", [
@@ -113,7 +117,7 @@ function Wizard({ resume, wifi }: { resume?: string; wifi: boolean }) {
           {step.at === "password" && (
             <PasswordStep step={step} words={PANEL} value={draft.ssid === step.net.ssid ? draft.text : ""} onChange={(text) => setDraft({ ssid: step.net.ssid, text })} onJoin={(p) => flow.join(step.net, p)} />
           )}
-          {step.at === "joining" && <JoiningStep step={step} words={PANEL} onOther={() => flow.otherWifi()} />}
+          {step.at === "joining" && <JoiningStep step={step} words={PANEL} onOther={() => flow.otherWifi()} onLater={step.stuck === "wifi_failed" ? undefined : goLater} />}
           {step.at === "online" && (
             <Page title="Dein Panel ist im WLAN" text="Es startet neu und zeigt in etwa einer Minute wieder sein Bild. Dass der Bildschirm dabei flackert, ist normal.">
               <View style={{ gap: space.m }}>

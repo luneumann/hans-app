@@ -7,7 +7,8 @@ export type RadioState = "on" | "off" | "denied";
 export type Net = { ssid: string; signal: number; sec: "open" | "wpa" | "unsupported" };
 
 const STATUS = ["waiting", "connecting", "wrong_password", "network_not_found", "wifi_failed", "checking", "online", "no_internet", "server_unreachable"] as const;
-export type LinkStatus = (typeof STATUS)[number];
+/** unknown: Das Gerät meldet etwas, das diese App noch nicht kennt. */
+export type LinkStatus = (typeof STATUS)[number] | "unknown";
 export type SparrowStatus = LinkStatus;
 /** Was der Sparrow über sich sagt. id ist zugleich seine Geräte-ID in der Datenbank. */
 export type SparrowInfo = { id: string; name: string; secretHash: string };
@@ -66,8 +67,8 @@ export function parsePanelInfo(text: string): PanelInfo {
   return { name: o.name, paired: o.paired };
 }
 
-/** Unbekanntes zählt als Warten. */
+/** Unbekanntes bleibt unbekannt, sonst hielte die App es für ein Problem mit dem WLAN. */
 export function parseStatus(text: string): LinkStatus {
   const { state } = json(text);
-  return STATUS.find((s) => s === state) ?? "waiting";
+  return STATUS.find((s) => s === state) ?? "unknown";
 }

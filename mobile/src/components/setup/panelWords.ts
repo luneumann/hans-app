@@ -1,4 +1,5 @@
 import { Platform } from "react-native";
+import { takesLonger, unreachable } from "@/lib/setup/texts";
 import { PHONE, type Words } from "./steps";
 
 /** Texte fürs Einrichten eines Panels, nach docs/PANEL-EINRICHTUNG.md. */
@@ -34,9 +35,10 @@ export const PANEL: Words = {
   password: `Es geht direkt an das Panel. Hans merkt es sich nur auf diesem ${PHONE}.`,
   joining: "Dein Panel verbindet sich",
   retrying: "Dein Panel versucht es weiter.",
-  stuck: {
+  stuck: (later) => ({
     wifi_failed: { title: "Das WLAN antwortet nicht", text: "Prüf das Passwort und stell das Panel näher an den Router. Oder nimm ein anderes WLAN." },
     no_internet: { title: "Das WLAN hat kein Internet", text: "Sobald es wieder da ist, geht es hier von selbst weiter." },
-    server_unreachable: { title: "Das WLAN lässt Hans nicht durch", text: "Verlangt es eine Anmeldeseite, wie im Hotel? Dann nimm ein anderes." },
-  },
+    server_unreachable: unreachable("Dein Panel", later),
+    unknown: takesLonger("Dein Panel", later),
+  }),
 };

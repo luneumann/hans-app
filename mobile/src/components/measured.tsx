@@ -5,7 +5,7 @@ import { comfortText, feelsLike } from "@/lib/comfort";
 import { errorText } from "@/lib/errors";
 import { METRIC_NAME, spoken, value } from "@/lib/format";
 import { RANGE_MS, series, type Range } from "@/lib/history";
-import { agoText, freshness, type Measurement, type Metric, type Room } from "@/lib/readings";
+import { agoText, emptyText, freshness, type Measurement, type Metric, type Room } from "@/lib/readings";
 import { useStore } from "@/lib/store";
 import { color, font, space } from "@/lib/theme";
 import { Chart } from "./chart";
@@ -55,6 +55,8 @@ export function useHistory(id: string | null) {
   return { range, setRange, data: loaded?.range === range ? loaded : null, error, busy, load };
 }
 
+const sentence = (s: string) => `${s[0].toUpperCase()}${s.slice(1)}.`;
+
 export function NowValues({ room, metrics = ALL }: { room: Room; metrics?: Metric[] }) {
   const { now } = useStore();
   const l = room.latest;
@@ -83,7 +85,7 @@ export function NowValues({ room, metrics = ALL }: { room: Room; metrics?: Metri
           </View>
         </>
       ) : (
-        <Text tone="muted">{state === "waiting" ? "Wartet auf die ersten Werte." : "Noch keine Werte."}</Text>
+        <Text tone="muted">{sentence(emptyText(room, now))}</Text>
       )}
     </View>
   );
