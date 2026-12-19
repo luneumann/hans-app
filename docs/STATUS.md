@@ -99,7 +99,7 @@ zuletzt Teiler und Akku (Hans - Hardware), erst dann Updates und Rückfall.
 
 ## App
 
-*Stand: 15. Dezember 2026, beschriebener Commit `e700bba`*
+*Stand: 19. Dezember 2026, beschriebener Commit `122d9ab`*
 
 **PRD steht ([PRD.md](PRD.md)), die Datenbank für mehrere Haushalte ist eingespielt (Migrationen 1 bis 5).** Freunde bekommen Sparrows und
 wahlweise ein E-Ink-Dashboard und richten beides per iPhone-App ein.
@@ -202,7 +202,23 @@ Einrichten. Wetterort in den Stores als „Ungefährer Standort“ angeben.
 Eigene Messwerte des Panels stehen in der App wieder in der Übersicht und auf der
 Panel-Seite (16. Dezember, auf `main`, 135 App-Tests grün, nicht auf einem Gerät geprüft).
 
-Laufende Subtasks: keine. Neu auf `main` (16. Dezember, 150 App- und 136 Datenbank-Tests grün, nicht auf
+**Nächster Build (Build 1), auf `main` seit 19. Dezember, vom Orchestrator geprüft:** 253 App-, 136 Datenbank- und
+33 Servertests sowie Typecheck grün, die App lässt sich für iOS und Android bündeln. Auf keinem Gerät und mit keinem
+echten Sparrow geprüft.
+
+- Die App merkt sich das WLAN-Passwort, nur im Schlüsselbund des Handys.
+- „Später weitermachen“ auf jeder Fehlerseite nach dem Anmelden, Entfernen nur nach Rückfrage. Unbekannte
+  Zustände werden nie dem WLAN angelastet. `mobile/src/lib/setup/exits.test.ts` prüft das für jeden Schritt.
+- Misst ein Sparrow nichts, sagt die App das, statt zu warten.
+- Die Texte dazu stehen in `mobile/src/lib/setup/texts.ts` und sind von Luki noch nicht freigegeben.
+
+**Build 2 wartet auf Sparrow 1.2:** Ladekabel statt RESET und BOOT in App und Karte, fertig als `ae75c9d` auf dem
+Branch `claude/panel-app-fc5991`. Erst zusammenführen, wenn Sparrow Code 1.2 am Board meldet.
+
+Bekannt, nicht behoben: Geht beim Anlegen der Wohnung die Antwort verloren, legt ein zweiter Versuch womöglich eine
+zweite Wohnung an.
+
+Laufende Subtasks: keine. Seit 16. Dezember auf `main` (150 App- und 136 Datenbank-Tests grün, nicht auf
 einem Gerät geprüft): Prüfer-Konto mit Passwort samt `supabase/testwohnung.sql` (von Luki noch nicht
 angelegt), und die App hängt nicht mehr, wenn der Schlüsselbund beim Start gesperrt ist. Beides erst im
 nächsten Build. Store-Name: **Hans Hauswart**.
