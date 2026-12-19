@@ -147,7 +147,7 @@ Regel: Ist ein Sparrow angemeldet, führt von jeder Seite ein Knopf weiter und e
 - **„Später weitermachen“** (`later()` in `connect.ts`): Bei `no_internet` und `server_unreachable` ist das WLAN gespeichert, deshalb schickt die App vorher `hans-end` mit `done`, höchstens `LATER_MS` lang. Sonst bliebe das Gerät bis zum Ende seiner Einrichtung still. Gilt auch beim Panel, dort geht es danach mit „Es zeigt schon einen Code“ weiter. Nie bei unklarem Zustand und nie beim Entfernen.
 - **Unbekannter Zustand** (`unknown`) wird nie dem WLAN angelastet. Nach der Frist kommt eine neutrale Seite, auch wenn zuletzt `checking` kam: Dann steht das WLAN schon.
 - **Fortsetzen:** Hat er sich seit der Anmeldung beim Server gemeldet, fehlt nur der Raum (`seenAt` in `readings.ts`). Verglichen wird `last_seen_at` mit `paired_at`, denn `last_seen_at` bleibt beim Entfernen und erneuten Anmelden stehen. Ohne Meldung geht es über Bluetooth weiter.
-- **Ohne Messwert** endet das Einrichten mit „Dein Sparrow ist verbunden“, Übersicht und Raumseite sagen dasselbe.
+- **Ohne Messwert** endet das Einrichten nach kurzer Geduld mit „Dein Sparrow ist verbunden“, Übersicht und Raumseite sagen dasselbe.
 - **Texte:** alle in `src/lib/setup/texts.ts`, vorläufig bis zur Freigabe durch Luki.
 - **In der Probe:** „Server nicht erreichbar, meldet sich später doch“, „Sparrow verbunden, misst noch nichts“ und „Unbekannter Zustand beim Verbinden“.
 

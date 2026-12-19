@@ -22,7 +22,7 @@ export const takesLonger = (it: Device, later: boolean) => ({
 export const DISCARD = "Doch nicht hinzufügen";
 export const DISCARD_ASK = {
   title: `${DISCARD}?`,
-  text: "Er verschwindet aus deiner Wohnung. Willst du ihn später doch, steck ihn ans Ladekabel und such ihn neu.",
+  text: "Er verschwindet aus deiner Wohnung.",
 };
 
 /** Benannt, meldet sich, hat aber noch nichts gemessen */

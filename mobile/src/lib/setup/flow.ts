@@ -1,7 +1,7 @@
 import type { Api, Household } from "../api";
 import { toApiError } from "../errors";
 import type { WifiMemory } from "../wifiMemory";
-import { isConnectedOnly, isUnfinished, NEW_SPARROW, type Room } from "../readings";
+import { isUnfinished, NEW_SPARROW, type Room } from "../readings";
 import { ConnectFlow, type LinkStep } from "./connect";
 import type { SparrowInfo, SparrowRadio } from "./radio";
 
@@ -34,6 +34,7 @@ type Deps = {
 };
 
 const POLL_MS = 3000;
+const SILENT_AFTER = 3; // so viele Abfragen Geduld, wenn er sich meldet, aber nichts misst
 const SLOW_AFTER = 20; // so viele Abfragen, dann „dauert länger“
 /**
  * Der Weg von der Suche bis zum ersten Messwert, nach docs/SPARROW-EINRICHTUNG.md.
@@ -194,7 +195,7 @@ export class SetupFlow extends ConnectFlow<SparrowInfo, Step> {
       if (!ok()) return;
       const room = rooms?.find((r) => r.id === this.device);
       if (room?.latest) return this.go({ at: "done", name, room, needsOutdoor: !rooms!.some((r) => r.outdoor) });
-      if (room && isConnectedOnly(room, Date.now())) return this.go({ at: "connected", name });
+      if (room?.seenAt && i >= SILENT_AFTER) return this.go({ at: "connected", name });
       if (i === SLOW_AFTER) this.go({ at: "waiting", name, slow: true });
       await this.sleep(POLL_MS);
       if (!ok()) return;

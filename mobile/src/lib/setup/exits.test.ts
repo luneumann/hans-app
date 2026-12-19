@@ -350,6 +350,31 @@ describe("Fortsetzen, wenn er sich schon gemeldet hat", () => {
     expect(again.step).toEqual({ at: "connected", name: "Küche" });
     await checkExits(again, w.removed);
   });
+  it("auch direkt nach dem Einrichten: kurze Geduld, dann „verbunden“, auch wenn die letzte Meldung schon her ist", async () => {
+    for (const age of [0, 3600_000]) {
+      const w = await home();
+      const flow = w.open({}, scripted(async () => "online").radio);
+      await join(flow);
+      const [room] = await w.rooms();
+      const asked = vi.spyOn(w.probe.api, "rooms").mockResolvedValue([{ ...room, latest: null, seenAt: new Date(Date.now() - age).toISOString() }]);
+      const begun = Date.now();
+      await flow.saveRoom("Küche", false);
+      expect(flow.step).toEqual({ at: "connected", name: "Küche" });
+      expect(asked).toHaveBeenCalledTimes(3);
+      expect(Date.now() - begun).toBeLessThan(15_000);
+    }
+  });
+  it("kommt der Wert kurz nach der ersten Meldung, zählt der Wert", async () => {
+    const w = await home();
+    const flow = w.open({}, scripted(async () => "online").radio);
+    await join(flow);
+    const [room] = await w.rooms();
+    const seen = { ...room, latest: null, seenAt: new Date().toISOString() };
+    const latest = { at: new Date().toISOString(), temperature: 21, humidity: 48, pressure: 1013 } as Room["latest"];
+    vi.spyOn(w.probe.api, "rooms").mockResolvedValueOnce([seen]).mockResolvedValue([{ ...seen, latest }]);
+    await flow.saveRoom("Küche", false);
+    expect(flow.step.at).toBe("done");
+  });
   it("meldet er sich erst, während die Übersicht offen ist, merkt es „Weiter einrichten“", async () => {
     const w = await home();
     w.probe.setFault("no_values");
