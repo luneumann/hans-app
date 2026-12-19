@@ -36,6 +36,12 @@ an keinem GPIO.
   beginnt bei rund 2,5 V. Mit 5,1 / 10 kΩ bleiben 3,1 V, bei schwachen 4,5 V noch 2,8 V.
 - Auch mehrere 220 kΩ parallel helfen nicht. Den Pulldown vorher per `gpio_hold_en` auszusperren
   könnte gehen, ist aber unerprobt. Ein Fehler dort hieße, dass das Kabel keinen Sparrow weckt.
+- Ersatzweg, falls 5,1 / 10 kΩ fehlen (Vorschlag Sparrow Code): 5V → 220 kΩ → D2 → 220 kΩ →
+  GND. Weckt nicht, aber der Sparrow misst D2 bei jedem Aufwachen: rund 2,5 V mit Kabel, nahe
+  0 V ohne. Elektrisch unbedenklich, auch der Leckstrom der Diode: Auf dem XIAO liegen schon
+  100 kΩ vom 5-V-Zweig nach GND. Nachteile: Reaktion erst nach 1 bis 5 Minuten, und ein nicht
+  eingerichteter Sparrow muss dafür regelmäßig aufwachen und entleert den Akku in der Box
+  in geschätzt 4 bis 9 Monaten.
 - Die zwei Widerstände lassen sich nachrüsten: Akku abstecken, an 5V, D2 und GND anlöten.
 - Am ersten Board messen, nur mit Akku: Pin 5V und D2 müssen nahe 0 V liegen (Leckstrom der
   Diode, wird bei Wärme größer). Mit Kabel: D2 höchstens 3,6 V.
