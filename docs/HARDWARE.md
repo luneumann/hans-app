@@ -33,6 +33,9 @@ an keinem GPIO.
 - Nicht hochohmig wie der Akkuteiler: ESP-IDF schaltet im Tiefschlaf einen Pulldown von
   typisch 45 kΩ zu. 220 kΩ / 440 kΩ kämen damit auf 0,8 V und würden nie wecken, HIGH
   beginnt bei rund 2,5 V. Mit 5,1 / 10 kΩ bleiben 3,1 V, bei schwachen 4,5 V noch 2,8 V.
+- Auch mehrere 220 kΩ parallel helfen nicht. Den Pulldown vorher per `gpio_hold_en` auszusperren
+  könnte gehen, ist aber unerprobt. Ein Fehler dort hieße, dass das Kabel keinen Sparrow weckt.
+- Die zwei Widerstände lassen sich nachrüsten: Akku abstecken, an 5V, D2 und GND anlöten.
 - Am ersten Board messen, nur mit Akku: Pin 5V und D2 müssen nahe 0 V liegen (Leckstrom der
   Diode, wird bei Wärme größer). Mit Kabel: D2 höchstens 3,6 V.
 - Nicht erprobt. Sagt Luki ja: in die Verkabelung aufnehmen, und die Zungen für RESET und
