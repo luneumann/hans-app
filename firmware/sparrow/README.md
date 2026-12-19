@@ -35,10 +35,11 @@ Hardware-Revision.
 | BME280 SCL | D5 (GPIO7) |
 | LiPo + und − | BAT+ und BAT− auf der Unterseite |
 | Teiler: BAT+ → 220 kΩ → **D1** → 220 kΩ → GND | D1 (GPIO3) |
+| Kabelerkennung, ab Firmware 1.2: Pin 5V → 5,1 kΩ → **D2** → 10 kΩ → GND | D2 (GPIO4) |
 
 Der Teiler darf fehlen, dann meldet der Sparrow keinen Akkustand, schützt den Akku nicht vor
 dem Leerlaufen und lädt keine Updates. D1 statt A0, weil A0 (GPIO2) beim Einschalten mitbestimmt, ob das
-Board startet. Das Gehäuse muss RESET und BOOT erreichbar lassen.
+Board startet. Bis 1.1 muss das Gehäuse RESET und BOOT erreichbar lassen, ab 1.2 nicht mehr.
 
 ## Einrichten
 

@@ -62,7 +62,7 @@ Teile, Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md).
    `~/.config/luki-signing/haupt.pem` und `ersatz.pem` (P-256, geprüft), `flash.sh`
    verweigert ein Image ohne sie und gibt am Ende den Befehl für die Quick-Start-Karte aus:
    `tools/karte/karte.sh "Sparrow XXXX"` (liegt auf `main`, Pfad ab Repo-Wurzel, weil
-   `flash.sh` in `firmware/sparrow/` läuft). Hardware-Revision: `V2.0`. Jeder Sparrow, der das Haus verlässt, bekommt mindestens 1.1.
+   `flash.sh` in `firmware/sparrow/` läuft). Hardware-Revision: `V2.0`. Jeder Sparrow, der das Haus verlässt, bekommt mindestens 1.2.
    Gebaut, auf `main`. Offen am Board: Punkte 11 bis 17 der Prüfliste.
    Dafür reicht ein signiertes Release 1.1.0, die ältere Version baut man lokal als 1.0.9.
 3. **Vor dem Verschenken, je Sparrow:** in der App entfernen, dann vollständig löschen
