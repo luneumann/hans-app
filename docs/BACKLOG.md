@@ -70,14 +70,13 @@ Teile, Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md).
    Danach nicht mehr mit Lukis WLAN einrichten.
 4. **Beim Laden „lädt“ statt Prozent melden**, falls erkennbar (Hinweis von Hardware:
    die Ladespannung täuscht zu viel Akku vor).
-5. **Kabelerkennung für Punkt 0** (Luki, 16. Dezember: „Ja, per Ladekabel“). Offen ist Lukis Ja zu
-   zwei Widerständen je Sparrow. Dazu Pin 5V → 5,1 kΩ → D2 (GPIO4) → 10 kΩ → GND (Werte von Hardware): weckt sofort
+5. **Kabelerkennung für Punkt 0** (Luki, 16. Dezember: „Ja, per Ladekabel“). Entschieden am
+   19. Dezember: 5,1 kΩ und 10 kΩ je Sparrow, Luki bestellt sie („Ja, bestelle ich“). Dazu Pin 5V → 5,1 kΩ → D2 (GPIO4) → 10 kΩ → GND (Werte von Hardware): weckt sofort
    aus dem Tiefschlaf und meldet auch „lädt“ (Punkt 4). Nicht 220 kΩ: ESP-IDF schaltet beim Wecken
    auf HIGH einen internen Pulldown von rund 45 kΩ zu
    (`CONFIG_ESP_SLEEP_GPIO_ENABLE_INTERNAL_RESISTORS`, fest in der Arduino-Bibliothek), an D2 blieben
-   dann nur 0,8 V. Solange das Kabel steckt, Wecken über D2 abschalten. **Mit 220 kΩ / 220 kΩ** geht es nur langsamer: nicht wecken, sondern kurz aufwachen und D2 (ADC1,
-   Kanal 4) ohne Pulldown messen, rechnerisch 2,5 V am Kabel. Eingerichtete merken es beim Messen (bis 5 Minuten), die
-   anderen bei einem Aufwachen je Minute, geschätzt 0,1 bis 0,25 mA. Nicht gemessen. Ohne Bauteile ginge es nur
+   dann nur 0,8 V. Solange das Kabel steckt, Wecken über D2 abschalten. 220 kΩ / 220 kΩ ginge nur
+   mit ständigem kurzem Aufwachen und bis zu 5 Minuten Verzögerung, deshalb verworfen. Ohne Bauteile ginge es nur
    über D−/D+, dann fallen manche Netzteile und reine Ladekabel aus. Danach Texte in App und Karte.
 
 ## App
