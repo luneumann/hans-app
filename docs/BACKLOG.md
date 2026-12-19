@@ -146,7 +146,7 @@ aufeinander auf, innerhalb eines Schritts geht vieles nebeneinander.
 | 5.4 | Endprüfung je Gerät: lädt, meldet Werte und Akkustand, Antenne fest | Luki, Hardware | 1.9, 1.10 |
 | 5.5 | Danach leeren, sonst verschenkt man das WLAN-Passwort mit: in der App entfernen, vollständig löschen, neu flashen, Karte drucken | Luki | 2.2, 5.3, 5.4 |
 | 5.6 | Version für `stable` freigeben. Geräte von Freunden hängen nie im Kanal `luki` | Luki | 1.8, 3.5 |
-| 5.7 | Einpacken: mindestens 1.1, Kanal `stable`, geladen, Karte in der Box | Luki | 5.5, 5.6 |
+| 5.7 | Einpacken: mindestens 1.2 (Einrichten per Ladekabel), Kanal `stable`, geladen, Karte in der Box | Luki | 5.5, 5.6 |
 | 5.8 | Google-Adresse des Freunds in den Test eintragen, Link schicken | Luki | 4.4 |
 
 Bekommt der erste Freund nur einen Sparrow und kein Panel, sind 2.3, 2.4 und die
