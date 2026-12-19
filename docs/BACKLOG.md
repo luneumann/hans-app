@@ -33,8 +33,8 @@ Teile, Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md).
    - Ohne Akku ist Einstecken ein Neustart, das genügt. **Mit Akku** merkt er das Kabel nur mit den
      zwei Widerständen aus Punkt 5. Ohne sie müsste er ständig funken, auch in der Geschenkbox.
    - Falscher Fehler `server_unreachable` in der Einrichtung: behoben mit 1.1.1, am Board geprüft.
-   - Antwortet der Sensor nicht, wartet die App nach der Einrichtung endlos auf den ersten Wert. Der
-     Sparrow könnte „kein Sensor“ melden. Ändert das Meldeformat, also mit Hans - App abstimmen.
+   - Antwortet der Sensor nicht, wartet die App nach der Einrichtung endlos auf den ersten Wert. Das
+     löst die App über `last_seen_at` nach `paired_at`, das Meldeformat bleibt (19. Dezember).
    - Bis dahin: `flash.sh --neu-einrichten`.
 
    **Was am 16. Dezember mit `F67C` schiefging, soll niemandem mehr passieren** (Luki: „auch was hier
@@ -47,7 +47,7 @@ Teile, Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md).
    | Abbruch hinterlässt Sparrow ohne Besitzer | geplant: 1.2 und App | am Board: in der App verwerfen, einstecken, wieder hinzufügen |
    | Zurück nur über Tasten | geplant: 1.2, bis dahin `flash.sh --neu-einrichten` | am Board: einstecken öffnet die Einrichtung, auch mit WLAN und mit Akku |
    | WLAN-Passwort jedes Mal neu | App, in Arbeit | Einrichtung abbrechen und fortsetzen |
-   | Ohne Sensor wartet die App endlos | offen, siehe oben | Einrichtung ohne Sensor |
+   | Ohne Sensor wartet die App endlos | App, in Arbeit, kein neues Meldefeld | Einrichtung ohne Sensor |
 
    Vor dem Verschenken läuft jeder Sparrow einmal ganz durch: flashen, mit der App einrichten,
    abbrechen, einstecken, fortsetzen, erster Messwert. Danach Punkt 3.
