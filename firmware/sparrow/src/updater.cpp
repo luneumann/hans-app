@@ -28,6 +28,8 @@ void rollBack(const char* why) {
   Serial.println("[Update] Kein altes Image zum Zurückfallen");
 }
 
+bool canRollBack() { return esp_ota_check_rollback_is_possible(); }
+
 uint32_t freeSlotSize() {
   const esp_partition_t* slot = esp_ota_get_next_update_partition(nullptr);
   return slot && slot != esp_ota_get_running_partition() ? slot->size : 0;
@@ -77,4 +79,9 @@ const esp_partition_t* fetchImage(const core::Offer& o, uint32_t deadlineMs) {
   return nullptr;
 }
 
-bool activate(const esp_partition_t* slot) { return esp_ota_set_boot_partition(slot) == ESP_OK; }
+bool activate(const esp_partition_t* slot) {
+  // Nach dem Flashen per USB trägt das laufende Image noch keinen Stand. Als Ziel für einen späteren
+  // Rückfall soll es ausdrücklich als gut gelten.
+  markGood();
+  return esp_ota_set_boot_partition(slot) == ESP_OK;
+}

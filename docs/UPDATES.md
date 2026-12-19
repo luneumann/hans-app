@@ -59,14 +59,16 @@ Release vor, kommt ein Feld dazu:
    Gerät und Server gleich.
    Ein übernommener Server kann so weder zurückstufen noch ein Image für eine
    andere Revision anbieten.
-3. Nur ab 3,80 V gemessen. An USB liegt die Spannung immer darüber. Ohne Akkuteiler gibt
-   es kein Update.
+3. Nur ab 3,80 V gemessen. An USB liegt die Spannung immer darüber. Ohne Messwert (kein
+   Akkuteiler erkannt) lädt der Sparrow ab 1.1.2 trotzdem. Vorher gab es dann kein Update.
 4. Laden in den freien Slot (app0/app1), höchstens 180 s wach. sha256 und Größe
    vergleichen, dazu die Version im `esp_app_desc_t` des neuen Images, erst dann
    umschalten. `ident` und `nvs` bleiben unberührt.
 5. Rückfall über `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE`. Gut markiert wird das
    neue Image erst nach der ersten Meldung an `device` mit HTTP 200. Dafür hat es
    5 Minuten, sonst startet wieder die alte Version.
+   Ab Sparrow 1.1.2 auch später: Nach 5 Abstürzen oder Notbremsen ohne guten Durchgang
+   dazwischen startet wieder die vorige Version und meldet `rolled_back`.
 6. Nach einem Fehlschlag höchstens ein neuer Versuch am Tag. `low_battery` zählt nicht
    als Versuch und wird höchstens einmal am Tag gemeldet.
 
