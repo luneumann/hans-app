@@ -8,14 +8,15 @@ Teile, Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md).
    dann die Prüfliste in `firmware/sparrow/README.md`. Festgelegt: Akkuteiler
    2 × 220 kΩ an D1 (GPIO3), Abschaltung unter 3,30 V, wieder an ab 3,45 V
    (mit Sparrow Code abgestimmt am 12. Dezember). Prüfen: ob die Akkumessung
-   ohne 100-nF-Kondensator am Messpunkt stabil ist.
+   ohne 100-nF-Kondensator am Messpunkt stabil ist. Danach die Kabelerkennung an D2
+   nachlöten (5,1 kΩ und 10 kΩ, sobald sie da sind) und messen.
 2. **Akkustand im Dashboard**, mit Warnung bei niedrigem Stand. Lichtanzeige
    entfernen. Weggabelung: Messintervall 5 oder 10 Minuten.
 3. **Laufzeit messen**: Tiefschlafstrom und Verbrauch je Meldung messen und
    hochrechnen, der Dauerlauf bestätigt es nebenher.
-4. **Gehäuse** mit Gravur „V2.0“. USB-C, RESET und BOOT erreichbar, Luft an den BME280,
+4. **Gehäuse** mit Gravur „V2.0“. USB-C erreichbar, Luft an den BME280,
    Sensor weg von Board und Akku, Antenne frei, Akku ohne Druck und scharfe Kanten.
-   Entwurf ab den Teilemaßen, fertig erst nach Schritt 1. Danach Temperatur im Gehäuse
+   Entwurf ab den Teilemaßen, fertig erst nach Schritt 1 samt Kabelerkennung. Danach Temperatur im Gehäuse
    gegen ein Vergleichsthermometer prüfen, auch beim Laden.
 5. **Akku-Sicherheit**, vor dem ersten verschenkten Sparrow: nur Akkus mit
    Schutzschaltung, Polung vor dem Löten messen, erstes Laden unter Aufsicht. LiPo nicht
@@ -35,6 +36,21 @@ Teile, Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md).
    - Antwortet der Sensor nicht, wartet die App nach der Einrichtung endlos auf den ersten Wert. Der
      Sparrow könnte „kein Sensor“ melden. Ändert das Meldeformat, also mit Hans - App abstimmen.
    - Bis dahin: `flash.sh --neu-einrichten`.
+
+   **Was am 16. Dezember mit `F67C` schiefging, soll niemandem mehr passieren** (Luki: „auch was hier
+   passiert ist soll abgefangen werden in Zukunft“). App-Anteile führt Hans - App.
+
+   | Fehler | Stand | Prüfung |
+   |---|---|---|
+   | `flash.sh` ließ Partitionen weg und meldete „Fertig“ | behoben (`7acf697`) | bei jedem Flashen: vier Bereiche geschrieben, Einrichtung offen |
+   | `server_unreachable` trotz gutem WLAN | behoben (1.1.1), Ursache von TLS ungeklärt | am Board geprüft, Prüfliste Punkt 2 |
+   | Abbruch hinterlässt Sparrow ohne Besitzer | geplant: 1.2 und App | am Board: in der App verwerfen, einstecken, wieder hinzufügen |
+   | Zurück nur über Tasten | geplant: 1.2, bis dahin `flash.sh --neu-einrichten` | am Board: einstecken öffnet die Einrichtung, auch mit WLAN und mit Akku |
+   | WLAN-Passwort jedes Mal neu | App, in Arbeit | Einrichtung abbrechen und fortsetzen |
+   | Ohne Sensor wartet die App endlos | offen, siehe oben | Einrichtung ohne Sensor |
+
+   Vor dem Verschenken läuft jeder Sparrow einmal ganz durch: flashen, mit der App einrichten,
+   abbrechen, einstecken, fortsetzen, erster Messwert. Danach Punkt 3.
 1. **Erster Test am Board**, gemeinsam mit Hardware-Schritt 1: Prüfliste in
    `firmware/sparrow/README.md`.
 2. **Sparrow 1.1, Updates über den Server**, vor dem ersten verschenkten Sparrow.
@@ -46,7 +62,7 @@ Teile, Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md).
    `~/.config/luki-signing/haupt.pem` und `ersatz.pem` (P-256, geprüft), `flash.sh`
    verweigert ein Image ohne sie und gibt am Ende den Befehl für die Quick-Start-Karte aus:
    `tools/karte/karte.sh "Sparrow XXXX"` (liegt auf `main`, Pfad ab Repo-Wurzel, weil
-   `flash.sh` in `firmware/sparrow/` läuft). Hardware-Revision: `V2.0`. Jeder Sparrow, der das Haus verlässt, bekommt mindestens 1.1.
+   `flash.sh` in `firmware/sparrow/` läuft). Hardware-Revision: `V2.0`. Jeder Sparrow, der das Haus verlässt, bekommt mindestens 1.2.
    Gebaut, auf `main`. Offen am Board: Punkte 11 bis 17 der Prüfliste.
    Dafür reicht ein signiertes Release 1.1.0, die ältere Version baut man lokal als 1.0.9.
    **Vor dem ersten verschenkten Sparrow muss ein echtes Update samt Rückfall gelaufen sein.** Geht
@@ -59,12 +75,13 @@ Teile, Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md).
    Danach nicht mehr mit Lukis WLAN einrichten.
 4. **Beim Laden „lädt“ statt Prozent melden**, falls erkennbar (Hinweis von Hardware:
    die Ladespannung täuscht zu viel Akku vor).
-5. **Kabelerkennung für Punkt 0** (Luki, 16. Dezember: „Ja, per Ladekabel“). Offen ist Lukis Ja zu
-   zwei Widerständen je Sparrow. Dazu Pin 5V → 5,1 kΩ → D2 (GPIO4) → 10 kΩ → GND (Werte von Hardware): weckt sofort
+5. **Kabelerkennung für Punkt 0** (Luki, 16. Dezember: „Ja, per Ladekabel“). Entschieden am
+   19. Dezember: 5,1 kΩ und 10 kΩ je Sparrow, Luki bestellt sie („Ja, bestelle ich“). Dazu Pin 5V → 5,1 kΩ → D2 (GPIO4) → 10 kΩ → GND (Werte von Hardware): weckt sofort
    aus dem Tiefschlaf und meldet auch „lädt“ (Punkt 4). Nicht 220 kΩ: ESP-IDF schaltet beim Wecken
    auf HIGH einen internen Pulldown von rund 45 kΩ zu
    (`CONFIG_ESP_SLEEP_GPIO_ENABLE_INTERNAL_RESISTORS`, fest in der Arduino-Bibliothek), an D2 blieben
-   dann nur 0,8 V. Solange das Kabel steckt, Wecken über D2 abschalten. Ohne Bauteile ginge es nur
+   dann nur 0,8 V. Solange das Kabel steckt, Wecken über D2 abschalten. 220 kΩ / 220 kΩ ginge nur
+   mit ständigem kurzem Aufwachen und bis zu 5 Minuten Verzögerung, deshalb verworfen. Ohne Bauteile ginge es nur
    über D−/D+, dann fallen manche Netzteile und reine Ladekabel aus. Danach Texte in App und Karte.
 
 ## App
@@ -133,7 +150,7 @@ aufeinander auf, innerhalb eines Schritts geht vieles nebeneinander.
 | 5.4 | Endprüfung je Gerät: lädt, meldet Werte und Akkustand, Antenne fest | Luki, Hardware | 1.9, 1.10 |
 | 5.5 | Danach leeren, sonst verschenkt man das WLAN-Passwort mit: in der App entfernen, vollständig löschen, neu flashen, Karte drucken | Luki | 2.2, 5.3, 5.4 |
 | 5.6 | Version für `stable` freigeben. Geräte von Freunden hängen nie im Kanal `luki` | Luki | 1.8, 3.5 |
-| 5.7 | Einpacken: mindestens 1.1, Kanal `stable`, geladen, Karte in der Box | Luki | 5.5, 5.6 |
+| 5.7 | Einpacken: mindestens 1.2 (Einrichten per Ladekabel), Kanal `stable`, geladen, Karte in der Box | Luki | 5.5, 5.6 |
 | 5.8 | Google-Adresse des Freunds in den Test eintragen, Link schicken | Luki | 4.4 |
 
 Bekommt der erste Freund nur einen Sparrow und kein Panel, sind 2.3, 2.4 und die

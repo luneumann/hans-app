@@ -12,7 +12,7 @@ offen ist, steht in [STATUS.md](STATUS.md). Verkabelung und Prüfliste der Firmw
 | Sensor | BME280, Modul „GY-BME/P280“ vorhanden, Ersatz `DEBO SEN BME280` (Reichelt) | Misst alle drei Werte. Der fast gleiche BMP280 misst keine Feuchtigkeit |
 | Akku | LP603449, 3,7 V, 1100 mAh, mit Schutzschaltung. Ersatz: 1000 mAh mit Schutzschaltung (Amazon `B0HDBYZMRF`) | Der XIAO lädt mit rund 380 mA (Datenblatt), das passt zur Größe. Reichelt hat keinen kleinen Akku mit Schutzschaltung |
 | Teiler | 2 × 220 kΩ je Sparrow (Reichelt `METALL 220K`) | Halbiert die Akkuspannung für den Messeingang und braucht dauerhaft nur rund 10 µA |
-| Kabelerkennung, **wartet auf Lukis Ja** | 5,1 kΩ und 10 kΩ je Sparrow, Metallschicht | Einstecken von USB-C öffnet die Einrichtung, siehe unten |
+| Kabelerkennung | 5,1 kΩ und 10 kΩ je Sparrow, Metallschicht, 1 % | Einstecken von USB-C öffnet die Einrichtung, siehe unten |
 | Akkubuchse | passend zum Stecker, noch nicht bestellt | Kontaktabstand messen: 2,0 mm ist meist JST PH, 1,25 mm meist Molex PicoBlade oder JST 1.25 |
 
 - **Abschaltung unter 3,30 V, wieder an ab 3,45 V:** Darunter ist kaum noch Ladung da. Die
@@ -23,20 +23,28 @@ offen ist, steht in [STATUS.md](STATUS.md). Verkabelung und Prüfliste der Firmw
   weil nicht gebraucht. CO₂ (SCD41) ginge später am selben I2C-Bus.
 
 **Ladekabel erkennen.** Luki will, dass niemand RESET oder BOOT drücken muss: Ab Sparrow 1.2
-öffnet das Einstecken von USB-C die Einrichtung. Die Widerstände dafür sind noch nicht
-bestätigt. Die Firmware läuft mit und ohne sie, mit Akku braucht es sie aber. Laut Schaltplan des XIAO v1.3 hängen D− und D+ über 22 Ω an GPIO18 und GPIO19, VBUS
+öffnet das Einstecken von USB-C die Einrichtung. Die zwei Widerstände dafür sind beschlossen
+(Luki, 19. Dezember), aber noch nicht erprobt. Die Firmware läuft mit und ohne sie, mit Akku
+braucht es sie aber. Laut Schaltplan des XIAO v1.3 hängen D− und D+ über 22 Ω an GPIO18 und GPIO19, VBUS
 an keinem GPIO.
 - Nur über D−/D+: kein Bauteil nötig, aber diese Pins wecken nicht aus dem Tiefschlaf
   (nur D0 bis D3), und Ladekabel ohne Datenleitungen sind nicht erkennbar.
-- Empfohlen: Pin 5V → 5,1 kΩ → **D2** (GPIO4) → 10 kΩ → GND. Ergibt 3,3 V bei
+- Gewählt: Pin 5V → 5,1 kΩ → **D2** (GPIO4) → 10 kΩ → GND. Ergibt 3,3 V bei
   eingestecktem Kabel und weckt sofort. Die 0,3 mA fließen nur am Ladekabel.
 - Nicht hochohmig wie der Akkuteiler: ESP-IDF schaltet im Tiefschlaf einen Pulldown von
   typisch 45 kΩ zu. 220 kΩ / 440 kΩ kämen damit auf 0,8 V und würden nie wecken, HIGH
   beginnt bei rund 2,5 V. Mit 5,1 / 10 kΩ bleiben 3,1 V, bei schwachen 4,5 V noch 2,8 V.
+- Auch mehrere 220 kΩ parallel helfen nicht. Den Pulldown vorher per `gpio_hold_en` auszusperren
+  könnte gehen, ist aber unerprobt. Ein Fehler dort hieße, dass das Kabel keinen Sparrow weckt.
+- Ersatzweg, falls 5,1 / 10 kΩ fehlen (Vorschlag Sparrow Code): 5V → 220 kΩ → D2 → 220 kΩ →
+  GND. Weckt nicht, aber der Sparrow misst D2 bei jedem Aufwachen: rund 2,5 V mit Kabel, nahe
+  0 V ohne. Elektrisch unbedenklich, auch der Leckstrom der Diode: Auf dem XIAO liegen schon
+  100 kΩ vom 5-V-Zweig nach GND. Nachteile: Reaktion erst nach 1 bis 5 Minuten, und ein nicht
+  eingerichteter Sparrow muss dafür regelmäßig aufwachen und entleert den Akku in der Box
+  in geschätzt 4 bis 9 Monaten.
+- Die zwei Widerstände lassen sich nachrüsten: Akku abstecken, an 5V, D2 und GND anlöten.
 - Am ersten Board messen, nur mit Akku: Pin 5V und D2 müssen nahe 0 V liegen (Leckstrom der
   Diode, wird bei Wärme größer). Mit Kabel: D2 höchstens 3,6 V.
-- Nicht erprobt. Sagt Luki ja: in die Verkabelung aufnehmen, und die Zungen für RESET und
-  BOOT im Gehäuse (Abschnitt 3) entfallen.
 
 ## 1. Das erste Board
 
@@ -70,6 +78,8 @@ Reihenfolge einhalten: erst das Board allein, dann der Sensor, zuletzt Teiler un
 - [ ] Keine Lötbrücke zwischen BAT+ und BAT−
 - [ ] Akku anstecken, nichts wird warm
 - [ ] Erstes Laden unter Aufsicht auf nicht brennbarer Unterlage
+- [ ] Sobald 5,1 kΩ und 10 kΩ da sind: Akku und USB-C ab, Kabelerkennung an D2 anlöten. Dann
+      messen, wie oben unter „Ladekabel erkennen“ beschrieben
 - [ ] Prüfliste der Firmware, Punkte 7, 8 und 10, danach die Updates ab Punkt 11
       (brauchen den Teiler und mindestens 3,80 V)
 
@@ -170,13 +180,11 @@ Aufbau: zwei Kammern, dazwischen eine Wand mit Kabeldurchlass.
 
 Anforderungen:
 - USB-C von außen erreichbar.
-- RESET und BOOT ohne Öffnen und ohne Werkzeug drückbar. Beide sitzen auf der Oberseite des
-  XIAO, an der Schmalseite gegenüber von USB-C, links und rechts vom Antennenstecker, rund
-  9 mm auseinander. Deshalb zeigt die Oberseite zum Deckel, die Seite mit BAT+ und BAT− zum
-  Akku. Im Deckel sitzen zwei federnde Zungen, je eine über einer Taste, leicht versenkt
-  gegen versehentliches Drücken. Ist das zu fummelig: zwei Löcher für eine Büroklammer.
-- Beide werden gebraucht: RESET für die erste Einrichtung beim Beschenkten, weil der Akku dann
-  schon steckt und das Einschalten vorbei ist. RESET und danach BOOT zum Wechseln des WLANs.
+- RESET und BOOT brauchen keine Öffnung, das Ladekabel ersetzt sie (Luki, 19. Dezember). Als
+  Notweg bleiben sie bei offenem Deckel erreichbar: Sie sitzen auf der Oberseite des XIAO,
+  gegenüber von USB-C neben dem Antennenstecker. Deshalb zeigt die Oberseite zum Deckel, die
+  Seite mit BAT+ und BAT− zum Akku. Gedruckt wird erst, wenn die Kabelerkennung am Board
+  läuft. Sonst kommen zwei federnde Zungen in den Deckel, je eine über einer Taste.
 - Wärme vom Board und vom Laden steigt auf: Der BME280 sitzt unterhalb oder seitlich davon,
   nie darüber.
 - Akku liegt lose mit etwa 1 mm Luft in der Dicke, ohne Schrauben, Grate oder Lötspitzen
@@ -195,7 +203,8 @@ Vor der Übergabe, in dieser Reihenfolge:
 - [ ] Antenne sitzt fest, Akku sitzt ohne Druck
 - [ ] Lädt an USB-C, nichts wird auffällig warm
 - [ ] Einen Tag auf Akku: keine Lücken, Temperatur, Feuchte, Druck und Akkustand plausibel
-- [ ] Firmware mindestens 1.1
+- [ ] Firmware mindestens 1.2
+- [ ] Nur auf Akku: Einstecken von USB-C öffnet die Einrichtung, auch aus dem Tiefschlaf
 - [ ] Gravur „V2.0“
 - [ ] Voll geladen
 - [ ] In der App entfernen, vollständig löschen und neu flashen
