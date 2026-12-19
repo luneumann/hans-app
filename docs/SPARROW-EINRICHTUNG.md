@@ -160,7 +160,10 @@ Server. Bei höherem `v` soll die App um ein Update bitten.
 | `server_unreachable` | nein, nach 75 s ja | Internet ja, Server antwortet nicht gültig, z. B. Hotel-Anmeldeseite. Bis 1.1.0 auch fälschlich bei gutem WLAN | wie `no_internet` |
 
 Nach 75 s ohne Endzustand gilt der letzte Zustand: `no_internet` und `server_unreachable`
-bleiben, was sie sind. `connecting` oder `checking` behandelt die App wie `wifi_failed`.
+bleiben, was sie sind. `waiting` und `connecting` behandelt die App wie `wifi_failed`. Bei
+`checking` steht das WLAN schon: Dort und bei einem unbekannten Zustand zeigt sie eine neutrale
+Seite mit „Später weitermachen“, ohne `hans-end`. Der Sparrow startet dann nach Ablauf des
+Fensters von selbst.
 
 Ein falsches Passwort lässt sich bei schwachem Empfang nicht sicher von einer abgebrochenen
 Anmeldung unterscheiden. Text deshalb eher „Passwort prüfen“.

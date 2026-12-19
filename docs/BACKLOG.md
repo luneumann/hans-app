@@ -44,10 +44,13 @@ Teile, Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md).
    |---|---|---|
    | `flash.sh` ließ Partitionen weg und meldete „Fertig“ | behoben (`7acf697`) | bei jedem Flashen: vier Bereiche geschrieben, Einrichtung offen |
    | `server_unreachable` trotz gutem WLAN | behoben (1.1.1), Ursache von TLS ungeklärt | am Board geprüft, Prüfliste Punkt 2 |
-   | Abbruch hinterlässt Sparrow ohne Besitzer | geplant: 1.2 und App | am Board: in der App verwerfen, einstecken, wieder hinzufügen |
+   | Abbruch hinterlässt Sparrow ohne Besitzer | App auf `main` (`5b5f445`), geplant: 1.2 | am Board: in der App verwerfen, einstecken, wieder hinzufügen |
    | Zurück nur über Tasten | geplant: 1.2, bis dahin `flash.sh --neu-einrichten` | am Board: einstecken öffnet die Einrichtung, auch mit WLAN und mit Akku |
-   | WLAN-Passwort jedes Mal neu | App, in Arbeit | Einrichtung abbrechen und fortsetzen |
-   | Ohne Sensor wartet die App endlos | App, in Arbeit, kein neues Meldefeld | Einrichtung ohne Sensor |
+   | WLAN-Passwort jedes Mal neu | App auf `main` (`aa43e3e`), am Board offen | Einrichtung abbrechen und fortsetzen |
+   | Ohne Sensor wartet die App endlos | App auf `main` (`122d9ab`), am Board offen | Einrichtung ohne Sensor |
+
+   Mit dem nächsten App-Build an `F67C` prüfen: einrichten, „Später weitermachen“, aus der Übersicht
+   fortsetzen, und einmal ganz ohne Sensor.
 
    Vor dem Verschenken läuft jeder Sparrow einmal ganz durch: flashen, mit der App einrichten,
    abbrechen, einstecken, fortsetzen, erster Messwert. Danach Punkt 3.
