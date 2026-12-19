@@ -160,17 +160,22 @@ void test_battery_low_hysteresis() {
 
 // ── Start
 void test_start() {
+  // Strom an oder RESET öffnet immer die Einrichtung, mit und ohne WLAN
   TEST_ASSERT_TRUE(decideStart(Reset::Button, false, false, false) == Start::Setup);
-  TEST_ASSERT_TRUE(decideStart(Reset::Button, true, true, false) == Start::Setup);
-  TEST_ASSERT_TRUE(decideStart(Reset::Button, true, false, false) == Start::Measure);
-  TEST_ASSERT_TRUE(decideStart(Reset::Sleep, true, true, true) == Start::Measure);
+  TEST_ASSERT_TRUE(decideStart(Reset::Button, true, false, false) == Start::Setup);
+  // Neu eingestecktes Kabel ebenso, auch nach Absturz oder ohne WLAN
+  for (Reset reset : {Reset::Sleep, Reset::Software, Reset::Crash}) {
+    TEST_ASSERT_TRUE(decideStart(reset, true, true, false) == Start::Setup);
+    TEST_ASSERT_TRUE(decideStart(reset, false, true, false) == Start::Setup);
+  }
+  TEST_ASSERT_TRUE(decideStart(Reset::Sleep, true, false, true) == Start::Measure);
   TEST_ASSERT_TRUE(decideStart(Reset::Sleep, false, false, false) == Start::SleepForever);
   TEST_ASSERT_TRUE(decideStart(Reset::Software, true, false, true) == Start::Setup);
   TEST_ASSERT_TRUE(decideStart(Reset::Software, true, false, false) == Start::Measure);
   TEST_ASSERT_TRUE(decideStart(Reset::Crash, true, false, false) == Start::SleepShort);
   TEST_ASSERT_TRUE(decideStart(Reset::Crash, false, false, false) == Start::SleepForever);
 }
-// Neue Firmware auf Bewährung: immer zuerst melden, nie in die Einrichtung
+
 void test_start_on_trial() {
   for (Reset reset : {Reset::Sleep, Reset::Button, Reset::Software, Reset::Crash}) {
     TEST_ASSERT_TRUE(decideStart(reset, true, true, true, true) == Start::Measure);
@@ -178,38 +183,67 @@ void test_start_on_trial() {
   }
 }
 
-// BOOT nach RESET: 10 s Fenster ab Start, 2 s halten
-void test_boot_counts_from_start() {
-  BootButton b(1000, 10000, 2000);
-  TEST_ASSERT_TRUE(b.update(1000, false) == BootButton::Result::Waiting);
-  TEST_ASSERT_TRUE(b.update(1300, true) == BootButton::Result::Waiting);  // gleich nach dem Start gedrückt
-  TEST_ASSERT_TRUE(b.update(3299, true) == BootButton::Result::Waiting);
-  TEST_ASSERT_TRUE(b.update(3300, true) == BootButton::Result::Held);
+// ── Ladekabel
+void test_cable_only_the_edge_counts() {
+  CableMemory m = {};
+  TEST_ASSERT_FALSE(cableBoot(m, false, false));
+  TEST_ASSERT_TRUE(cableSleep(m, false) == CableWake::High);
+  TEST_ASSERT_TRUE(cableBoot(m, true, true));                  // eingesteckt
+  TEST_ASSERT_TRUE(cableSleep(m, true) == CableWake::Low);     // steckt: nicht auf HIGH wecken
+  TEST_ASSERT_FALSE(cableBoot(m, true, false));                // Timer: öffnet nicht noch einmal
+  TEST_ASSERT_TRUE(cableSleep(m, true) == CableWake::Low);
+  TEST_ASSERT_FALSE(cableBoot(m, false, true));                // abgezogen
+  TEST_ASSERT_TRUE(cableSleep(m, false) == CableWake::High);
+  TEST_ASSERT_TRUE(cableBoot(m, true, true));                  // wieder eingesteckt
 }
-void test_boot_release_restarts_hold() {
-  BootButton b(0, 10000, 2000);
-  TEST_ASSERT_TRUE(b.update(500, true) == BootButton::Result::Waiting);
-  TEST_ASSERT_TRUE(b.update(2000, false) == BootButton::Result::Waiting);  // zu früh losgelassen
-  TEST_ASSERT_TRUE(b.update(2100, true) == BootButton::Result::Waiting);
-  TEST_ASSERT_TRUE(b.update(4000, true) == BootButton::Result::Waiting);
-  TEST_ASSERT_TRUE(b.update(4100, true) == BootButton::Result::Held);
+
+void test_cable_missed_removal_and_plug_while_awake() {
+  CableMemory m = {};
+  cableBoot(m, true, false);
+  // Abziehen erst beim Schlafengehen bemerkt: Das nächste Einstecken zählt
+  TEST_ASSERT_TRUE(cableSleep(m, false) == CableWake::High);
+  // Im Wachen eingesteckt: auf HIGH wecken, das geschieht sofort und öffnet genau einmal
+  TEST_ASSERT_TRUE(cableSleep(m, true) == CableWake::High);
+  TEST_ASSERT_TRUE(cableBoot(m, true, true));
+  TEST_ASSERT_TRUE(cableSleep(m, true) == CableWake::Low);
 }
-void test_boot_window() {
-  BootButton quiet(0, 10000, 2000);
-  TEST_ASSERT_TRUE(quiet.update(10000, false) == BootButton::Result::Waiting);
-  TEST_ASSERT_TRUE(quiet.update(10001, false) == BootButton::Result::TimedOut);
-  // im Fenster begonnen, danach zu Ende gehalten
-  BootButton late(0, 10000, 2000);
-  TEST_ASSERT_TRUE(late.update(9500, true) == BootButton::Result::Waiting);
-  TEST_ASSERT_TRUE(late.update(11000, true) == BootButton::Result::Waiting);
-  TEST_ASSERT_TRUE(late.update(11500, true) == BootButton::Result::Held);
-  // nach dem Fenster begonnen zählt nicht
-  BootButton tooLate(0, 10000, 2000);
-  TEST_ASSERT_TRUE(tooLate.update(10500, true) == BootButton::Result::TimedOut);
-  // millis() läuft nach 49 Tagen über, die Abstände stimmen trotzdem
-  BootButton wrap(UINT32_MAX - 1000, 10000, 2000);
-  TEST_ASSERT_TRUE(wrap.update(500, true) == BootButton::Result::Waiting);
-  TEST_ASSERT_TRUE(wrap.update(2500, true) == BootButton::Result::Held);
+
+void test_cable_memory_after_power_on() {
+  CableMemory m;
+  memset(&m, 0xA5, sizeof m);
+  TEST_ASSERT_TRUE(cableBoot(m, true, false));
+  TEST_ASSERT_FALSE(cableBoot(m, true, false));  // übersteht Neustart und Absturz
+}
+
+void test_cable_idle_wakes_stop() {
+  CableMemory m = {};
+  cableBoot(m, false, false);
+  for (int i = 1; i < MAX_IDLE_WAKES; i++) {
+    TEST_ASSERT_FALSE(cableBoot(m, false, true));
+    TEST_ASSERT_TRUE(cableSleep(m, false) == CableWake::High);
+  }
+  cableBoot(m, false, true);
+  TEST_ASSERT_TRUE(cableSleep(m, false) == CableWake::Off);
+  cableBoot(m, false, false);  // der Timer versucht es wieder
+  TEST_ASSERT_TRUE(cableSleep(m, false) == CableWake::High);
+}
+
+void test_cable_sleep_seconds() {
+  TEST_ASSERT_EQUAL_UINT32(0, sleepSeconds(0, false, CableWake::High, 300));  // ohne Kabel wie bisher
+  TEST_ASSERT_EQUAL_UINT32(300, sleepSeconds(0, true, CableWake::Low, 300));
+  TEST_ASSERT_EQUAL_UINT32(300, sleepSeconds(0, false, CableWake::Off, 300));
+  TEST_ASSERT_EQUAL_UINT32(60, sleepSeconds(60, true, CableWake::Low, 300));
+}
+
+void test_cable_debounce() {
+  Debounce d(0, false, 50);
+  TEST_ASSERT_FALSE(d.update(10, true));
+  TEST_ASSERT_FALSE(d.update(20, false));  // prellt
+  TEST_ASSERT_FALSE(d.update(30, true));
+  TEST_ASSERT_FALSE(d.update(79, true));
+  TEST_ASSERT_TRUE(d.update(80, true));
+  Debounce wrap(UINT32_MAX - 10, true, 50);
+  TEST_ASSERT_TRUE(wrap.update(40, true));
 }
 
 // ── Einrichtung
@@ -694,9 +728,12 @@ int main() {
   RUN_TEST(test_divider_detection);
   RUN_TEST(test_battery_low_hysteresis);
   RUN_TEST(test_start);
-  RUN_TEST(test_boot_counts_from_start);
-  RUN_TEST(test_boot_release_restarts_hold);
-  RUN_TEST(test_boot_window);
+  RUN_TEST(test_cable_only_the_edge_counts);
+  RUN_TEST(test_cable_missed_removal_and_plug_while_awake);
+  RUN_TEST(test_cable_memory_after_power_on);
+  RUN_TEST(test_cable_idle_wakes_stop);
+  RUN_TEST(test_cable_sleep_seconds);
+  RUN_TEST(test_cable_debounce);
   RUN_TEST(test_phase_names);
   RUN_TEST(test_setup_success);
   RUN_TEST(test_setup_rejected_then_again);

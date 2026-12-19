@@ -9,9 +9,10 @@ constexpr uint32_t INTERVAL_S = 5 * 60;             // Messintervall
 constexpr uint32_t LOW_BATTERY_SLEEP_S = 6 * 3600;  // Akku leer: so lange schlafen, ohne zu funken
 constexpr uint32_t SETUP_WINDOW_S = 10 * 60;        // so lange ist die Einrichtung offen
 constexpr uint32_t SETUP_CONNECT_S = 45;            // so lange darf der WLAN-Versuch dabei dauern
-constexpr uint32_t BOOT_WINDOW_MS = 10 * 1000;      // nach RESET: so lange auf BOOT warten, ab Start
-constexpr uint32_t HELLO_EVERY_MS = 500;            // nach RESET: Abstand der Zeilen für flash.sh
-constexpr uint32_t BOOT_HOLD_MS = 2 * 1000;         // so lange BOOT halten
+constexpr uint32_t HELLO_EVERY_MS = 500;            // nach Strom an oder RESET: Abstand der Zeilen für flash.sh
+constexpr uint32_t HELLO_LINES = 6;                 // so viele, vor der Einrichtung
+constexpr uint32_t CABLE_STABLE_MS = 50;            // Ladekabel: so lange unverändert, dann gilt der Pegel
+constexpr uint32_t CABLE_LIMIT_MS = 1000;           // länger wird nicht entprellt
 constexpr uint32_t SETUP_EXTRA_S = 5 * 60;          // einmalige Verlängerung, sobald WLAN-Daten ankommen
 constexpr uint32_t SETUP_BRAKE_S = SETUP_WINDOW_S + SETUP_EXTRA_S + 2 * 60;  // Notbremse der Einrichtung
 constexpr uint32_t SENSOR_LIMIT_MS = 5 * 1000;      // antwortet der Sensor so lange nicht: ohne ihn melden
@@ -28,4 +29,6 @@ constexpr gpio_num_t BATTERY_PIN = GPIO_NUM_3;
 constexpr adc1_channel_t BATTERY_CHANNEL = ADC1_CHANNEL_3;  // gehört zu BATTERY_PIN
 constexpr float BATTERY_DIVIDER = 2.0f;                     // 2 × 220 kΩ
 
-constexpr gpio_num_t BOOT_BUTTON = GPIO_NUM_9;
+// Kabelerkennung an D2 (GPIO4): 5V → 5,1 kΩ → D2 → 10 kΩ → GND. GPIO0 bis 5 können aus dem
+// Tiefschlaf wecken.
+constexpr gpio_num_t CABLE_PIN = GPIO_NUM_4;

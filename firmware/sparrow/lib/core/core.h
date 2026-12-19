@@ -139,24 +139,48 @@ bool batteryTooLow(float volts, bool wasLow);
 enum class Reset { Sleep, Button, Software, Crash };
 enum class Start { Measure, Setup, SleepShort, SleepForever };
 // ready: WLAN-Daten und Identität sind gespeichert
+// cablePlugged: das Ladekabel wurde neu eingesteckt, siehe cableBoot
 // trial: neue Firmware auf Bewährung. Sie meldet als Erstes, eine Einrichtung endete im Rückfall.
-Start decideStart(Reset reset, bool ready, bool bootHeld, bool setupRequested, bool trial = false);
+Start decideStart(Reset reset, bool ready, bool cablePlugged, bool setupRequested, bool trial = false);
 
-// BOOT nach RESET, gezählt ab dem Start der Firmware. Während des Resets selbst entscheidet
-// GPIO9 über den Flash-Modus, deshalb heißt es: RESET loslassen, dann BOOT halten.
-// Ein Druck, der im Fenster beginnt, darf noch zu Ende gehalten werden.
-class BootButton {
+// ── Ladekabel ──────────────────────────────────────────────────────────────
+// Kontakte prellen beim Stecken: Ein Pegel gilt erst, wenn er so lange unverändert war.
+class Debounce {
  public:
-  enum class Result { Waiting, Held, TimedOut };
-  BootButton(uint32_t startMs, uint32_t windowMs, uint32_t holdMs)
-      : start_(startMs), window_(windowMs), hold_(holdMs) {}
-  Result update(uint32_t nowMs, bool pressed);
+  Debounce(uint32_t startMs, bool level, uint32_t stableMs) : since_(startMs), stable_(stableMs), level_(level) {}
+  // true: seit stableMs unverändert
+  bool update(uint32_t nowMs, bool level) {
+    if (level != level_) {
+      level_ = level;
+      since_ = nowMs;
+    }
+    return nowMs - since_ >= stable_;
+  }
 
  private:
-  uint32_t start_, window_, hold_;
-  bool down_ = false;
-  uint32_t downSince_ = 0;
+  uint32_t since_, stable_;
+  bool level_;
 };
+
+// Nur das Einstecken zählt, nicht das steckende Kabel. Liegt in Speicher, den Neustart, Absturz und
+// Tiefschlaf nicht löschen, nach Strom an steht dort Zufall.
+struct CableMemory {
+  uint32_t magic;
+  uint8_t armed;      // 1: seit dem letzten Einstecken war das Kabel weg
+  uint8_t idleWakes;  // Wecken über D2 in Folge, ohne dass sich etwas geändert hat
+};
+constexpr uint8_t MAX_IDLE_WAKES = 3;
+// Einmal je Start mit dem entprellten Pegel. true: neu eingesteckt, gilt damit als erledigt.
+// pinWake: D2 hat aus dem Tiefschlaf geweckt
+bool cableBoot(CableMemory& m, bool present, bool pinWake);
+// Vor jedem Tiefschlaf: Worauf soll D2 wecken? Ohne Kabel auf HIGH (Einstecken), mit erledigtem
+// Kabel auf LOW (Abziehen, sonst wachte er sofort wieder auf). Wurde es im Wachen eingesteckt,
+// auf HIGH: Er wacht gleich auf und öffnet die Einrichtung. Off: D2 meldet Unsinn.
+enum class CableWake { Off, High, Low };
+CableWake cableSleep(CableMemory& m, bool present);
+// Schlafdauer in Sekunden, 0 = ohne Wecker. Mit Kabel oder ohne Wecken über D2 zur Sicherheit
+// trotzdem mit Wecker, sonst bliebe ein verpasstes Abziehen für immer unbemerkt.
+uint32_t sleepSeconds(uint32_t wanted, bool present, CableWake wake, uint32_t fallback);
 
 // ── Einrichtung ────────────────────────────────────────────────────────────
 // Zustände für hans-status, Namen wie im Protokoll (docs/SPARROW-EINRICHTUNG.md)

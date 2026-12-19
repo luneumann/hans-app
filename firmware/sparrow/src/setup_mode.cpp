@@ -8,6 +8,7 @@
 #include <wifi_provisioning/manager.h>
 #include <wifi_provisioning/scheme_ble.h>
 
+#include "cable.h"
 #include "config.h"
 #include "core.h"
 #include "server.h"
@@ -104,14 +105,14 @@ esp_err_t onEnd(uint32_t, const uint8_t* in, ssize_t len, uint8_t** out, ssize_t
 }
 
 [[noreturn]] void sleepForever(const char* why) {
-  Serial.printf("[Einrichtung] %s Schlafe, RESET öffnet die Einrichtung erneut.\n", why);
-  Serial.flush();
-  esp_deep_sleep_start();
-  for (;;) {}
+  Serial.printf("[Einrichtung] %s Schlafe, USB-C einstecken öffnet die Einrichtung erneut.\n", why);
+  cableSeen();
+  deepSleep(0);
 }
 
 [[noreturn]] void restart(bool setupAgain) {
   setupRequest = setupAgain ? MAGIC : 0;
+  cableSeen();
   Serial.flush();
   esp_restart();
   for (;;) {}

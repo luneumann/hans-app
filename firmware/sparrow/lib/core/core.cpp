@@ -151,26 +151,40 @@ bool dividerPresent(int plainMv, int pulledMv) {
 
 bool batteryTooLow(float v, bool wasLow) { return v < (wasLow ? 3.45f : 3.30f); }
 
-Start decideStart(Reset reset, bool ready, bool bootHeld, bool setupRequested, bool trial) {
+Start decideStart(Reset reset, bool ready, bool cablePlugged, bool setupRequested, bool trial) {
   if (trial) return ready ? Start::Measure : Start::SleepForever;
-  if (reset == Reset::Button && (bootHeld || !ready)) return Start::Setup;
+  if (reset == Reset::Button || cablePlugged) return Start::Setup;
   if (reset == Reset::Software && setupRequested) return Start::Setup;
-  if (!ready) return Start::SleepForever;  // ohne WLAN gibt es nichts zu tun, RESET öffnet die Einrichtung
+  if (!ready) return Start::SleepForever;  // ohne WLAN gibt es nichts zu tun, Einstecken öffnet die Einrichtung
   if (reset == Reset::Crash) return Start::SleepShort;  // eine Absturzschleife darf den Akku nicht leeren
   return Start::Measure;
 }
 
-BootButton::Result BootButton::update(uint32_t now, bool pressed) {
-  if (pressed) {
-    if (!down_) {
-      if (now - start_ > window_) return Result::TimedOut;  // zu spät angefangen
-      down_ = true;
-      downSince_ = now;
-    }
-    return now - downSince_ >= hold_ ? Result::Held : Result::Waiting;
-  }
-  down_ = false;
-  return now - start_ > window_ ? Result::TimedOut : Result::Waiting;
+static void cableCheck(CableMemory& m) {
+  constexpr uint32_t MAGIC = 0x4b41424c;
+  if (m.magic == MAGIC && m.armed <= 1 && m.idleWakes <= MAX_IDLE_WAKES) return;
+  m = {MAGIC, 1, 0};
+}
+
+bool cableBoot(CableMemory& m, bool present, bool pinWake) {
+  cableCheck(m);
+  const bool plugged = present && m.armed;
+  const bool removed = !present && !m.armed;
+  if (!pinWake || plugged || removed) m.idleWakes = 0;
+  else if (m.idleWakes < MAX_IDLE_WAKES) m.idleWakes++;
+  m.armed = !present;
+  return plugged;
+}
+
+CableWake cableSleep(CableMemory& m, bool present) {
+  cableCheck(m);
+  if (!present) m.armed = 1;
+  if (m.idleWakes >= MAX_IDLE_WAKES) return CableWake::Off;
+  return present && !m.armed ? CableWake::Low : CableWake::High;
+}
+
+uint32_t sleepSeconds(uint32_t wanted, bool present, CableWake wake, uint32_t fallback) {
+  return !wanted && (present || wake == CableWake::Off) ? fallback : wanted;
 }
 
 const char* phaseName(Phase p) {

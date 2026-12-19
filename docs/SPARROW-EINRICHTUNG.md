@@ -4,6 +4,18 @@ Für die App. Die Firmware liegt in `firmware/sparrow/`. Meldungen danach:
 [GERAETE-SCHNITTSTELLE.md](GERAETE-SCHNITTSTELLE.md). Updates über den Server kommen ab 1.1:
 [UPDATES.md](UPDATES.md).
 
+## Geändert in 1.2.0
+
+Für Hans - App. Bluetooth-Protokoll und Zustände sind unverändert.
+
+1. **USB-C einstecken öffnet die Einrichtung**, mit und ohne gespeichertes WLAN. RESET und BOOT
+   braucht niemand mehr, Texte dazu gehören aus App und Karte. Steckt das Kabel schon: abziehen,
+   5 Sekunden warten, einstecken.
+2. **WLAN wechseln** ist derselbe Weg. Das Halten von BOOT gibt es nicht mehr.
+3. **Leerer Akku:** Am Kabel öffnet die Einrichtung sofort.
+4. Sparrows mit Akku brauchen dafür die Kabelerkennung an D2
+   ([Verkabelung](../firmware/sparrow/README.md#verkabelung)).
+
 ## Geändert in 1.0.1
 
 Für Hans - App:
@@ -11,12 +23,8 @@ Für Hans - App:
 1. **Anfragen strikt nacheinander.** Die App schickt `set` und `apply` selbst an `prov-config`
    statt `provision()`, wartet höchstens 20 s auf die Antwort auf `apply` und fragt erst danach
    `hans-status` ab, höchstens 75 s lang. Siehe [WLAN übergeben](#wlan-übergeben).
-2. **BOOT zählt ab dem Start.** RESET loslassen, dann BOOT 2 Sekunden halten. Bisher zählte
-   BOOT erst nach rund 3 s. Das Fenster bleibt 10 s ab Start. Die App nennt
-   seit `30408be` ebenfalls 2 s.
-3. **Leerer Akku.** Unter 3,30 V öffnet RESET die Einrichtung nicht. Findet die App keinen
-   Sparrow, gehört der Hinweis „Akku laden, USB-C einstecken“ dazu (Wortlaut entscheidet Luki).
-   Siehe [Findet die App keinen Sparrow](#findet-die-app-keinen-sparrow).
+2. BOOT zählte ab dem Start (mit 1.2.0 entfallen).
+3. Leerer Akku: unter 3,30 V keine Einrichtung ohne Kabel.
 4. **Anderes WLAN nach `no_internet` oder `server_unreachable`** nur über `hans-end` mit
    `again`, dann neu verbinden und `set`/`apply` erneut. Bis dahin gilt das zuletzt
    gespeicherte WLAN.
@@ -36,7 +44,7 @@ unten). Läuft nicht in Expo Go und braucht ein echtes iPhone.
 |---|---|
 | Bluetooth-Name | `Sparrow XXXX` (letzte zwei Bytes der MAC), Suche mit Präfix `Sparrow ` |
 | Sicherheit | Security 1 (`ESPSecurity.secure`), ohne Proof of Possession: `connect('')` |
-| Fenster | 10 Minuten ab RESET, einmalig 5 Minuten länger, sobald WLAN-Daten ankommen |
+| Fenster | 10 Minuten ab Einstecken (oder Strom an), einmalig 5 Minuten länger, sobald WLAN-Daten ankommen |
 
 ## Ablauf
 
@@ -103,11 +111,9 @@ dazu in der Tabelle.
 
 ### Findet die App keinen Sparrow
 
-Bei leerem Akku öffnet RESET die Einrichtung nicht: Unter 3,30 V funkt der Sparrow gar nicht und
-schläft 6 Stunden. Im Messbetrieb läuft er erst ab 3,45 V wieder. Am USB-C misst der Teiler die
-Ladespannung, die Sperre fällt dann sofort weg. Findet die App keinen Sparrow, gehört deshalb
-neben „RESET drücken“ der Hinweis „Akku laden, USB-C einstecken“ dazu. Den Wortlaut entscheidet
-Luki.
+USB-C einstecken, falls es schon steckt: abziehen, 5 Sekunden warten, einstecken. Danach ist er 10
+Minuten sichtbar. Bei leerem Akku (unter 3,30 V) funkt er ohne Kabel nicht, am Kabel schon. Als
+Werkstatt-Notweg wirkt auch RESET.
 
 ## Anmelden
 
@@ -200,9 +206,9 @@ eine Kopie im WLAN-Treiber ab, die der Sparrow nicht benutzt.
 
 ## WLAN wechseln
 
-Person lässt RESET los und hält dann BOOT 2 Sekunden. Der Knopf zählt ab dem Start der Firmware,
-das Fenster ist 10 Sekunden lang. Gleicher Ablauf, Schritt 2 entfällt, wenn die `id` dem
-Haushalt schon gehört. Das alte WLAN wird erst ersetzt, wenn das neue steht.
+USB-C einstecken (wenn es steckt: erst abziehen, 5 Sekunden warten). Gleicher Ablauf, Schritt 2
+entfällt, wenn die `id` dem Haushalt schon gehört. Das alte WLAN wird erst ersetzt, wenn das neue
+steht. Wer abbricht, behält das alte, nach dem Fenster misst er damit weiter.
 
 ## Grenze der Verschlüsselung
 

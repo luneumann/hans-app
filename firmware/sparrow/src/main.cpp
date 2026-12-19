@@ -10,6 +10,7 @@
 
 #include <vector>
 
+#include "cable.h"
 #include "config.h"
 #include "core.h"
 #include "server.h"
@@ -29,6 +30,7 @@ RTC_DATA_ATTR uint8_t badBssid[6];  // Zugangspunkt, über den zuletzt nichts du
 RTC_DATA_ATTR bool hasBadBssid;
 RTC_DATA_ATTR bool slowRouter;       // die letzte Verbindung hat lange gedauert
 RTC_DATA_ATTR uint16_t sensorPause;  // so oft noch ohne den hängenden Sensor
+RTC_DATA_ATTR uint32_t nextWake;     // clockSeconds beim geplanten Aufwachen, 0 = keines
 
 RTC_NOINIT_ATTR core::CrashGuard guard;  // überlebt auch einen Absturz
 
@@ -57,18 +59,15 @@ void noSleepOnTrial() {
 [[noreturn]] void sleepFor(uint32_t seconds) {
   noSleepOnTrial();
   Serial.printf("[Schlaf] %lu s\n", (unsigned long)seconds);
-  Serial.flush();
-  esp_sleep_enable_timer_wakeup(seconds * 1000000ULL);
-  esp_deep_sleep_start();
-  for (;;) {}
+  nextWake = clockSeconds() + seconds;
+  deepSleep(seconds);
 }
 
 [[noreturn]] void sleepForever() {
   noSleepOnTrial();
-  Serial.println("[Schlaf] Nicht eingerichtet, RESET öffnet die Einrichtung.");
-  Serial.flush();
-  esp_deep_sleep_start();
-  for (;;) {}
+  Serial.println("[Schlaf] Nicht eingerichtet, USB-C einstecken öffnet die Einrichtung.");
+  nextWake = 0;
+  deepSleep(0);
 }
 
 [[noreturn]] void sleepUntilNext() {
@@ -85,8 +84,8 @@ void startWatchdog(uint32_t seconds) {
     // esp_restart(), weil das erst den Funk beenden will, an dem es vielleicht gerade hängt.
     if (brakeResets) abort();
     core::guardFailed(guard);
-    esp_sleep_enable_timer_wakeup(INTERVAL_S * 1000000ULL);
-    esp_deep_sleep_start();
+    nextWake = clockSeconds() + INTERVAL_S;
+    deepSleep(INTERVAL_S);
   };
   a.name = "notbremse";
   if (!brake && esp_timer_create(&a, &brake) != ESP_OK) return;
@@ -107,33 +106,12 @@ core::Reset resetKind() {
   }
 }
 
-// Nach RESET: die Zeile für flash.sh ausgeben und dabei schon auf BOOT achten. GPIO9 ist
-// Strapping-Pin, BOOT während des Resets gehalten startet den Flash-Modus. Gezählt wird deshalb
-// ab dem Start der Firmware: RESET loslassen, dann BOOT 2 s halten. Logik in core::BootButton.
-bool greetAndWatchBoot(bool watch) {
-  pinMode(BOOT_BUTTON, INPUT_PULLUP);
+// Nach Strom an oder RESET: die Zeile, auf die flash.sh wartet
+void greet() {
   const std::string name = deviceName();
-  if (watch) Serial.println("[Start] BOOT jetzt 2 s halten, um das WLAN zu wechseln.");
-  const uint32_t start = millis();
-  core::BootButton boot(start, BOOT_WINDOW_MS, BOOT_HOLD_MS);
-  // Ohne WLAN-Daten öffnet RESET die Einrichtung ohnehin, dann nur die sechs Zeilen für flash.sh
-  const uint32_t greetMs = 6 * HELLO_EVERY_MS;
-  for (uint32_t lastLine = 0, lines = 0;; delay(20)) {
-    uint32_t now = millis();
-    if (!lines || now - lastLine >= HELLO_EVERY_MS) {
-      Serial.printf("HANS %s %s\n", name.c_str(), FIRMWARE_VERSION);  // flash.sh wartet auf diese Zeile
-      lastLine = now;
-      lines++;
-    }
-    if (!watch) {
-      if (now - start >= greetMs) return false;
-      continue;
-    }
-    switch (boot.update(now, digitalRead(BOOT_BUTTON) == LOW)) {
-      case core::BootButton::Result::Held: return true;
-      case core::BootButton::Result::TimedOut: return false;
-      case core::BootButton::Result::Waiting: break;
-    }
+  for (uint32_t i = 0; i < HELLO_LINES; i++) {
+    Serial.printf("HANS %s %s\n", name.c_str(), FIRMWARE_VERSION);
+    delay(HELLO_EVERY_MS);
   }
 }
 
@@ -417,6 +395,8 @@ void setup() {
   // Ab hier, nicht erst vor dem Messen: Auch ein Hänger davor darf weder den Akku leeren noch eine
   // neue Firmware behalten. Auf Bewährung mit Platz für einen letzten langen Versuch.
   startWatchdog(trial ? TRIAL_S + MAX_AWAKE_S : MAX_AWAKE_S);
+  const bool pinWake = reset == core::Reset::Sleep && esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_GPIO;
+  const bool plugged = cableStart(pinWake);  // früh: Ab hier weiß auch jeder Schlaf davon
   ota = loadOta();
   if (core::otaAfterBoot(ota, FIRMWARE_VERSION, trial)) saveOta(ota);
   fallBackIfBroken();
@@ -428,9 +408,14 @@ void setup() {
   // Nur was sicher fehlt, gilt als nicht eingerichtet. Ein Lesefehler führte sonst in den Schlaf ohne Wecker.
   bool ready = network != Load::Missing && identity != Load::Missing;
 
-  bool held = false;
-  if (reset == core::Reset::Button && !trial) held = greetAndWatchBoot(ready);
-  core::Start start = core::decideStart(reset, ready, held, again, trial);
+  // D2 hat nur wegen Abziehen oder Unsinn geweckt: weiterschlafen bis zum geplanten Aufwachen
+  if (pinWake && !plugged && !trial) {
+    const uint32_t now = clockSeconds();
+    if (nextWake > now + 1) deepSleep(nextWake - now);
+  }
+  if (plugged) Serial.println("[Start] Ladekabel eingesteckt");
+  if (reset == core::Reset::Button && !trial) greet();
+  core::Start start = core::decideStart(reset, ready, plugged, again, trial);
   if (start == core::Start::SleepForever) sleepForever();
   if (start == core::Start::SleepShort) sleepFor(INTERVAL_S);
 
@@ -440,7 +425,8 @@ void setup() {
   float volts;
   if (readBattery(volts)) {
     batteryWasLow = core::batteryTooLow(volts, batteryWasLow);
-    if (batteryWasLow) {
+    // Am Kabel kommt der Strom von dort, die Einrichtung darf auch mit leerem Akku öffnen
+    if (batteryWasLow && !(start == core::Start::Setup && cablePresent())) {
       Serial.printf("[Akku] %.2f V, zu leer\n", volts);
       sleepFor(LOW_BATTERY_SLEEP_S);
     }

@@ -37,6 +37,7 @@ Nach Änderungen müssen Tests und Build grün sein. Das Image muss in einen Slo
 | `lib/core/` | alle Entscheidungen ohne Hardware, am Rechner testbar. Neue Logik gehört hierher |
 | `src/main.cpp` | Ablauf: aufwachen, messen, melden, Update, schlafen |
 | `src/setup_mode.cpp` | Einrichtung per Bluetooth |
+| `src/cable.cpp` | Ladekabel an D2 und der einzige Weg in den Tiefschlaf |
 | `src/server.cpp` | HTTPS: melden und laden |
 | `src/updater.cpp`, `src/app_desc.c` | Signatur, Umschalten, Rückfall, Version im Image |
 | `src/store.cpp` | Geräte-ID, Schlüssel, WLAN und Update-Stand im Flash |
@@ -57,8 +58,16 @@ Schlüsseltest hier liest `supabase/functions/release/keys.ts`.
   WiFi-Provisioning. Ein Wechsel der Plattform braucht neue Tests am Board.
 - **`ident` getrennt von `nvs`.** Der Arduino-Kern löscht `nvs` bei einem Schaden selbst. Die
   Partitionen nach dem ersten verschenkten Gerät nie mehr ändern, ein Update tauscht nur die App.
-- **BOOT erst nach RESET halten.** GPIO9 entscheidet beim Reset über den Flash-Modus. Gezählt
-  wird ab dem Start der Firmware, 2 s in einem Fenster von 10 s.
+- **Ladekabel statt Tasten** (1.2.0, Luki: niemand soll RESET oder BOOT drücken müssen). Strom an,
+  RESET und Einstecken öffnen die Einrichtung. Nur die Flanke zählt, der Stand liegt in `RTC_NOINIT`
+  (`core::CableMemory`), damit Neustart und Absturz ihn behalten. Jeder Tiefschlaf läuft über
+  `deepSleep`, sonst ginge das Wecken verloren.
+- **Bei steckendem Kabel weckt D2 auf LOW.** Auf HIGH wachte er sofort wieder auf, und ganz ohne
+  Wecken bliebe „abziehen, 5 Sekunden, einstecken“ bis zur nächsten Messung unbemerkt, ohne WLAN für
+  immer. Zur Sicherheit läuft mit Kabel auch der Wecker. Nach 3 Weckern über D2 ohne Änderung wird
+  D2 bis zum nächsten Wecker ignoriert, ein Wackelkontakt darf den Akku nicht leeren.
+- **5,1 kΩ / 10 kΩ an D2.** ESP-IDF schaltet beim Wecken selbst rund 45 kΩ zu (fest in der
+  Arduino-Bibliothek). Größere Widerstände ergäben keinen sicheren Pegel.
 - **`wifi_failed` ist endgültig.** Sonst meldet ein langsamer Router Erfolg, nachdem die App
   aufgegeben hat. Beendet wird mit `esp_wifi_stop()`, nach `esp_wifi_disconnect()` verbindet der
   Provisioning-Manager von selbst neu.
