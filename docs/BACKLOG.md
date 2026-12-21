@@ -160,18 +160,13 @@ Panel-Karte keine Voraussetzung. Das entscheidet Luki.
   Voraussetzung für den ersten Freund. Heute geht es
   nur dort, mit dem Werkzeug aus dem Projekt Vogelhaus. `release.py` muss auch mit dem
   Ersatzschlüssel signieren können, sonst gibt es nach einem Verlust des Macs keine Updates.
-- **Alte Meldewege abschalten**, sobald Lukis Sparrows und das Panel die neue
-  Firmware haben und die Vogelzahlen aus Piepmatz kommen. Danach in Supabase die alten
-  Schlüssel (`anon`, `service_role`) abschalten. Server und Edge Functions vorher auf die
-  neuen umstellen, `EPAPER_TOKEN` in Vercel löschen.
+- **Alte Meldewege abschalten**, sobald Lukis Sparrows (Migration 12) und das Panel die neue
+  Firmware haben. Vorher schaltet Luki auf dem Nistkasten-Pi die Meldung an Hans ab (Projekt
+  Vogelhaus, Thread in `birdcam-web` oder Dienst `birdcam-hans`), sonst scheitert sie danach nur.
+  Dann in Hans `public.birdhouse_visits` löschen (eigene Migration). Server und Edge Functions
+  auf die neuen Schlüssel umstellen, `EPAPER_TOKEN` in Vercel löschen, zuletzt in Supabase die
+  alten Schlüssel (`anon`, `service_role`) abschalten.
 
-Zurückgestellt: **Schnittstelle zu Piepmatz.** Die Nestbude läuft dort
-seit Dezember 2026.
-
-1. Piepmatz (Repo Vogelhaus) liefert je Gerät die Besuche pro Tag, sonst nichts.
-   Zugriff nur lesend mit eigenem Schlüssel, der einem Haushalt gehört.
-2. Das Panel liest von dort, für Nestbude und Krümelbude. Fällt Piepmatz aus,
-   fehlt nur die Vogelzahl. Weggabelung: Summe oder zwei Zahlen.
-3. Zahlen einige Tage vergleichen. Dann auf dem Nistkasten-Pi die Hans-Meldung
-   abschalten (Thread in `birdcam-web` oder Dienst `birdcam-hans`) und in Hans
-   `birdhouse_visits` löschen.
+Gestrichen (Luki, 21. Dezember): **Schnittstelle zu Piepmatz.** Vogelzahlen kommen nicht
+mehr aufs Panel, damit beide Layouts gleich sind. Aus dem Projekt Vogelhaus braucht Hans dann nur noch das
+Signierwerkzeug (siehe oben).

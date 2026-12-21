@@ -67,7 +67,6 @@ tun.
 
 ### P1: Danach
 - Lüften-Hinweise aus Innen- und Außenwerten
-- Vogelzahlen aus Piepmatz auf dem E-Ink-Dashboard
 
 ## Anti-Features
 
@@ -130,7 +129,8 @@ Drei Monate nach dem ersten verschenkten Sparrow (Vorschlag):
 
 ## Nicht in Version 1
 
-Lüften-Hinweise, Vogelzahlen aus Piepmatz, Verkauf, 5-GHz-WLAN.
+Lüften-Hinweise, Verkauf, 5-GHz-WLAN. Vogelzahlen kommen gar nicht aufs Panel
+(Luki, 21. Dezember): beide Layouts zeigen dasselbe.
 
 ## Offene Fragen
 

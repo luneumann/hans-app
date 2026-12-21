@@ -99,15 +99,18 @@ zuletzt Teiler und Akku (Hans - Hardware), erst dann Updates und Rückfall.
 
 ## App
 
-*Stand: 19. Dezember 2026, beschriebener Commit `122d9ab`*
+*Stand: 21. Dezember 2026, beschriebener Commit `122d9ab`*
 
 **PRD steht ([PRD.md](PRD.md)), die Datenbank für mehrere Haushalte ist eingespielt (Migrationen 1 bis 5).** Freunde bekommen Sparrows und
 wahlweise ein E-Ink-Dashboard und richten beides per iPhone-App ein.
 
 - Das Supabase-Projekt gehört wieder allein Hans. ORBIT ist gelöscht, seine Daten
   liegen lokal unter `~/Projects/Orbit-Sicherung-2026-12-10`.
-- Vogelzahlen aus Piepmatz sind zurückgestellt. Bis dahin meldet der
-  Nistkasten-Pi weiter direkt an Hans (`birdhouse_visits`).
+- **Keine Vogelzahlen mehr auf dem Panel (Luki, 21. Dezember):** Beide Layouts zeigen dasselbe,
+  die Schnittstelle zu Piepmatz entfällt. Der Server-Umbau ist als Auftrag vorgeschlagen, noch
+  nicht gebaut; bis dahin zeigt Layout 2 in Haushalt 1 die Zahl weiter. Keine neue Panel-Firmware
+  nötig. Der Nistkasten-Pi meldet weiter in `birdhouse_visits`, das liest danach niemand mehr.
+  Abschalten und Löschen gehören zu „Alte Meldewege abschalten“ ([BACKLOG](BACKLOG.md)).
 
 Migration 6 (tägliche Verdichtung) ist bewusst nicht eingespielt. Der Code liegt auf `main`.
 Sicherung der Messwerte: `~/Projects/Hans-Sicherung-2026-12-10`.
