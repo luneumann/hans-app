@@ -112,7 +112,7 @@ und öffnet 10 Minuten die Einrichtung, in der nicht gemessen wird.
 
 ## App
 
-*Stand: 21. Dezember 2026, beschriebener Commit `122d9ab`*
+*Stand: 22. Dezember 2026, beschriebener Commit `122d9ab`*
 
 **PRD steht ([PRD.md](PRD.md)), die Datenbank für mehrere Haushalte ist eingespielt (Migrationen 1 bis 5).** Freunde bekommen Sparrows und
 wahlweise ein E-Ink-Dashboard und richten beides per iPhone-App ein.
@@ -230,6 +230,12 @@ echten Sparrow geprüft.
 
 **Build 2 wartet auf Sparrow 1.2:** Ladekabel statt RESET und BOOT in App und Karte, fertig als `ae75c9d` auf dem
 Branch `claude/panel-app-fc5991`. Erst zusammenführen, wenn Sparrow Code 1.2 am Board meldet.
+
+**Akkustand der Sparrows fehlt in der App (Luki, 22. Dezember, an `F67C`):** Die Werte kommen an,
+in der Datenbank stehen 94 % und 4,09 V (Ladekabel steckte). Die App liest den Akku bisher nur für
+Panels. Auftrag „Akkustand pro Sparrow in der App anzeigen“ ist vorgeschlagen (Raumansicht, Prozent
+und Volt, ohne Akku keine Zeile), noch nicht gebaut. Soll in den nächsten Build. Offen beim
+Projektleiter: Warnung bei niedrigem Stand.
 
 Bekannt, nicht behoben: Geht beim Anlegen der Wohnung die Antwort verloren, legt ein zweiter Versuch womöglich eine
 zweite Wohnung an.
