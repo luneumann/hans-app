@@ -64,6 +64,9 @@ const FOREIGN = "Sparrow FFFF";
 type Device = { id: string; home: string; name: string; outdoor: boolean; pairedAt: number; seen: number | null; since: number | null; battery?: Battery };
 export type Probe = ReturnType<typeof createProbe>;
 
+/** Neue Sparrows der Reihe nach: normal, niedrig, fast leer, am Netzteil. So sind alle Fälle zu sehen. */
+const BATTERIES: (Battery | undefined)[] = [{ pct: 94, volt: 4.09 }, { pct: 15, volt: 3.68 }, { pct: 8, volt: 3.55 }, undefined];
+
 export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms))) {
   let user: User | null = null;
   let households: Household[] = [];
@@ -189,7 +192,7 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
       const d = devices.find((x) => x.id === sparrow.id);
       if (d && d.home !== home) return { status: "taken" as const };
       if (d) Object.assign(d, { name, outdoor });
-      else devices.push({ id: sparrow.id, home, name, outdoor, pairedAt: Date.now(), seen: null, since: null, battery: { pct: 94, volt: 4.09 } });
+      else devices.push({ id: sparrow.id, home, name, outdoor, pairedAt: Date.now(), seen: null, since: null, battery: BATTERIES[devices.filter((x) => x.home === home).length % BATTERIES.length] });
       return { status: "ok" as const };
     }),
     claimPanel: (home, code, name) => net(() => {

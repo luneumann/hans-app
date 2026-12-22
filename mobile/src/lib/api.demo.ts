@@ -80,8 +80,8 @@ function allSpecs(household: string): Spec[] {
   if (household === "h2") return [{ id: "r9", name: "Gewächshaus", outdoor: false, t: 17.5, swing: 5, h: 66, ageMin: 4 }];
   return [
     { id: "r1", name: "Wohnzimmer", outdoor: false, t: 21.4 + cold, swing: 1.2, h: cold ? 68 : 47, ageMin: age, battery: { pct: 94, volt: 4.09 } },
-    { id: "r2", name: "Schlafzimmer", outdoor: false, t: 19.6 + cold, swing: 1.5, h: cold ? 72 : 54, ageMin: scenario === "normal" ? 41 : age },
-    { id: "r3", name: "Balkon", outdoor: true, t: 3.8, swing: 4, h: 81, ageMin: age, battery: { pct: 38, volt: 3.71 } },
+    { id: "r2", name: "Schlafzimmer", outdoor: false, t: 19.6 + cold, swing: 1.5, h: cold ? 72 : 54, ageMin: scenario === "normal" ? 41 : age, battery: { pct: 15, volt: 3.68 } },
+    { id: "r3", name: "Balkon", outdoor: true, t: 3.8, swing: 4, h: 81, ageMin: age, battery: { pct: 8, volt: 3.55 } },
     { id: "r4", name: "Flur", outdoor: false, t: 20, swing: 1, h: 50, ageMin: 110 * 24 * 60 },
   ];
 }

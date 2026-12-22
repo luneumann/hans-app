@@ -109,6 +109,8 @@ describe("Ablauf", () => {
     await f.saveRoom("Balkon", true);
     expect(f.step).toMatchObject({ at: "done", needsOutdoor: false });
     expect((await probe.api.rooms(f.household!.id)).map((r) => [r.name, r.outdoor])).toEqual([["Küche", false], ["Balkon", true]]);
+    // neue Sparrows der Reihe nach: normaler, dann niedriger Akku
+    expect((await probe.api.rooms(f.household!.id)).map((r) => r.battery?.pct ?? null)).toEqual([94, 15]);
   });
 
   it("meldet an, bevor das WLAN drankommt, und beendet erst wenn er online ist", async () => {

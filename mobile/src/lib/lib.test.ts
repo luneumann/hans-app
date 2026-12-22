@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { chunkedStore } from "./chunkedStore";
 import { comfortScore, comfortText, feelsLike, moodFor } from "./comfort";
 import { authErrorText, isSecretKey, SIGNUP_OFF_TEXT, toApiError } from "./errors";
@@ -8,7 +8,7 @@ import { batteryText, num, spoken, value } from "./format";
 import { hourly, loadAll, nearest, pointsOf, segments, series, xTicks, yScale } from "./history";
 import { cleanName, inviteMessage, parseInvite, redeemText } from "./inviteText";
 import { createProbe, PROBE_LOGIN, PROBE_TOKEN } from "./probe";
-import { agoText, batteryOf, freshness, groupRooms, indoorSummary, mergeLatest, type Measurement, type Room } from "./readings";
+import { agoText, BATTERY_CRITICAL_PCT, BATTERY_LOW_PCT, batteryHint, batteryLevel, batteryOf, freshness, groupRooms, indoorSummary, mergeLatest, type Measurement, type Room } from "./readings";
 
 const NOW = Date.parse("2026-12-10T12:00:00Z");
 const ago = (min: number) => new Date(NOW - min * 60_000).toISOString();
@@ -163,6 +163,23 @@ describe("Akku", () => {
     const src = readFileSync(join(__dirname, "api.supabase.ts"), "utf8");
     expect(src).toMatch(/select\("id, kind, label, [^"]*battery_pct, battery_v"\)/);
     expect(src).toMatch(/battery: batteryOf\(d\.battery_pct, d\.battery_v\)/);
+  });
+  it("warnt ab 20 % in der Raumansicht und ab 10 % in der Übersicht", () => {
+    expect([BATTERY_LOW_PCT, BATTERY_CRITICAL_PCT]).toEqual([20, 10]);
+    const at = (pct: number | null) => ({ pct, volt: 3.7 });
+    expect([21, 20, 11, 10, null].map((p) => batteryLevel(at(p)))).toEqual(["ok", "low", "low", "critical", null]);
+    expect([21, 20, 11, 10, null].map((p) => batteryHint(at(p)))).toEqual([null, null, null, "Akku 10 %", null]);
+    expect([batteryLevel(null), batteryHint(undefined), batteryHint(at(0))]).toEqual([null, null, "Akku 0 %"]);
+  });
+  it("in der Demo sind alle Fälle zu sehen", async () => {
+    vi.useFakeTimers();
+    try {
+      const { demoApi } = await import("./api.demo");
+      const job = demoApi.rooms("h1");
+      await vi.advanceTimersByTimeAsync(2000);
+      const levels = (await job).map((r) => batteryLevel(r.battery));
+      expect(new Set(levels)).toEqual(new Set(["ok", "low", "critical", null]));
+    } finally { vi.useRealTimers(); }
   });
   it("in der Probe hat ein Sparrow Akku und einer keinen", async () => {
     const { api } = createProbe(async () => {});

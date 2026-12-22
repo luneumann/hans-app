@@ -19,6 +19,22 @@ export type Room = {
   battery?: Battery | null;
 };
 
+/** Ab hier und darunter hebt die Raumansicht den Akku hervor. */
+export const BATTERY_LOW_PCT = 20;
+/** Ab hier und darunter steht der Akku auch in der Übersicht. */
+export const BATTERY_CRITICAL_PCT = 10;
+
+/** Nur nach Prozent. Lädt der Sparrow gerade, ist der Wert eher zu hoch, das ist in Ordnung. */
+export function batteryLevel(b: Battery | null | undefined): "ok" | "low" | "critical" | null {
+  if (b?.pct == null) return null;
+  return b.pct <= BATTERY_CRITICAL_PCT ? "critical" : b.pct <= BATTERY_LOW_PCT ? "low" : "ok";
+}
+
+/** Kurzer Hinweis für die Übersicht, nur wenn der Akku fast leer ist. */
+export function batteryHint(b: Battery | null | undefined): string | null {
+  return batteryLevel(b) === "critical" ? `Akku ${Math.round(b!.pct!)} %` : null;
+}
+
 /** Akku aus den beiden Spalten, null wenn keine gemeldet ist. */
 export function batteryOf(pct: number | null | undefined, volt: number | null | undefined): Battery | null {
   return pct == null && volt == null ? null : { pct: pct ?? null, volt: volt ?? null };

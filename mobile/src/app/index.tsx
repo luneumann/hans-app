@@ -8,7 +8,7 @@ import { Button, EDGES, Icon, IconButton, Label, s, Text, useBigText } from "@/c
 import { useBackend } from "@/lib/backend";
 import { comfortText } from "@/lib/comfort";
 import { spoken, value } from "@/lib/format";
-import { agoText, emptyText, freshness, groupRooms, indoorSummary, silentText, splitRooms, type Room } from "@/lib/readings";
+import { agoText, batteryHint, emptyText, freshness, groupRooms, indoorSummary, silentText, splitRooms, type Room } from "@/lib/readings";
 import { ROOM } from "@/lib/setup/texts";
 import { useStore } from "@/lib/store";
 import { color, font, radius, space } from "@/lib/theme";
@@ -156,11 +156,12 @@ function RoomCard({ room }: { room: Room }) {
     !l ? emptyText(room, now)
     : old ? agoText(l.at, now)
     : room.outdoor ? "" : comfortText(l.temperature, l.humidity) ?? "";
+  const battery = batteryHint(room.battery);
   return (
     <Pressable
       onPress={() => router.push({ pathname: panel ? "/panel/[id]" : "/room/[id]", params: { id: room.id } })}
       accessibilityRole="button"
-      accessibilityLabel={[panel ? `Panel ${room.name}` : room.name, l && spoken(l.temperature, "temperature"), l && spoken(l.humidity, "humidity"), old && l ? `veraltet, ${note}` : note].filter(Boolean).join(", ")}
+      accessibilityLabel={[panel ? `Panel ${room.name}` : room.name, l && spoken(l.temperature, "temperature"), l && spoken(l.humidity, "humidity"), old && l ? `veraltet, ${note}` : note, battery].filter(Boolean).join(", ")}
       style={({ pressed }) => [styles.room, big && { flexDirection: "column", alignItems: "stretch" }, pressed && { backgroundColor: color.pressed }]}
     >
       <View style={[!big && { flex: 1 }, { gap: 2 }]}>
@@ -174,6 +175,7 @@ function RoomCard({ room }: { room: Room }) {
             <Text kind="small" tone="muted" style={{ flexShrink: 1 }}>{note}</Text>
           </View>
         )}
+        {battery && <Text kind="small" tone="bad">{battery}</Text>}
       </View>
       {l && state !== "silent" && (
         <View style={{ alignItems: big ? "flex-start" : "flex-end" }}>
