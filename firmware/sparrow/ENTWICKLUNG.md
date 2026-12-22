@@ -52,6 +52,9 @@ Schlüsseltest hier liest `supabase/functions/release/keys.ts`.
 
 ## Entscheidungen und Gründe
 
+- **Serieller Port setzt zurück.** Jedes Öffnen (Monitor, `flash.sh`) löst am XIAO
+  `USB_UART_CHIP_RESET` aus. `esp_reset_reason()` meldet das als `Button`, es öffnet also die
+  Einrichtung, und in der wird 10 Minuten nicht gemessen. Beim Mitlesen am Board beachten.
 - **Ein Image für alle.** Luki will flashen, ohne etwas einzustellen. Geräte-ID und Schlüssel
   erzeugt der Sparrow selbst, der Name kommt aus der MAC.
 - **Arduino mit ESP-IDF 4.4.7, Version fest.** Die Einrichtung hängt am mitgelieferten

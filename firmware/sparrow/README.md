@@ -60,7 +60,8 @@ nach dem Entfernen in der App. Steckt das Kabel schon: abziehen, 5 Sekunden wart
 - Das alte WLAN wird erst ersetzt, wenn das neue steht.
 - Nur das Einstecken zählt: Ein dauerhaft steckendes Kabel öffnet nichts erneut.
 - Dasselbe passiert bei Strom an und RESET, auch beim Öffnen des USB-Anschlusses am Mac
-  (`flash.sh`, Monitor). Ausnahme: neue Firmware auf Bewährung.
+  (`flash.sh`, `pio device monitor`): Jedes Öffnen des seriellen Ports setzt das Board zurück
+  (`USB_UART_CHIP_RESET`) und öffnet 10 Minuten die Einrichtung, in der nicht gemessen wird. Ausnahme: neue Firmware auf Bewährung.
 - **Leerer Akku** (unter 3,30 V): Am Kabel öffnet die Einrichtung trotzdem, ohne Kabel nicht.
 
 Protokoll für die App: [SPARROW-EINRICHTUNG.md](../../docs/SPARROW-EINRICHTUNG.md).
@@ -146,6 +147,10 @@ Was noch kein Ergebnis trägt, ist offen:
 5. Ab 1.2, ohne Akku: eingerichtet abziehen und wieder einstecken, die App findet ihn. Ebenso,
    nachdem man ihn in der App verworfen hat. Bricht man ab, gilt das alte WLAN, und nach 10 Minuten
    misst er wieder.
+   *22. Dezember, 1.2.0, `F67C` (BME280 jetzt angelötet, nur USB-C, kein Akku): Einrichtung in der App
+   abgeschlossen, direkt danach stand ein Messwert bei „Küche“. Sensor, Einrichtung und Messung
+   gehen also. Abziehen und Einstecken nach dem Verwerfen ist damit noch nicht bestätigt. Davor
+   kamen keine Werte, weil die Antenne nicht aufgesteckt war.*
 6. Meldung kommt mit 200 an, also auch: TLS-Zertifikat wird akzeptiert.
    *16. Dezember, 1.1.0, `F67C`: ja, noch ohne Sensor.*
 7. Akkuspannung gegen ein Multimeter, mit und ohne Teiler. Startet das Board zuverlässig?
