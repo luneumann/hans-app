@@ -2,11 +2,15 @@
 
 ## Hardware
 
-*Stand: 19. Dezember 2026*
+*Stand: 22. Dezember 2026*
 
-**Das erste Board (`Sparrow F67C`) läuft nur mit Antenne und USB-C:** geflasht, eingerichtet,
-meldet sich beim Server (laut „Sparrow Code“, 16. Dezember). Nächster Schritt: BME280 anlöten,
-danach Teiler und Akku. Teile, Gründe, Aufbau, Messung und Gehäuse stehen in
+**Das erste Board (`Sparrow F67C`) läuft mit BME280, Akku und Teiler** (22. Dezember): Der Sensor
+misst, am Akku liegen 3,86 bis 3,87 V (laut „Sparrow Code“), der Teiler wird erkannt, die
+Lade-LED am XIAO leuchtet (Luki: „LED leuchtet“). Zwischendurch war der Akku verpolt, Luki hat
+es korrigiert, das Board funktioniert normal. Lehre steht in [HARDWARE.md](HARDWARE.md): Polung
+vor dem Anlöten messen, nicht nach der Kabelfarbe. Die Antenne war anfangs nicht angeschlossen
+(Buchse lose), das Gehäuse sichert sie. **Offen:** Kabelerkennung an D2 (Widerstände bestellt)
+und der Dauerlauf mit Akku. Teile, Gründe, Aufbau, Messung und Gehäuse stehen in
 [HARDWARE.md](HARDWARE.md).
 
 Boards (fünf bestellt), Sensoren, Akkus und 220-kΩ-Widerstände sind da (Luki, 19. Dezember).

@@ -55,11 +55,11 @@ Reihenfolge einhalten: erst das Board allein, dann der Sensor, zuletzt Teiler un
 - [ ] Akku nicht aufgebläht, Kabel heil
 
 **Nur USB-C, ohne Akku**
-- [ ] Antenne aufstecken
-- [ ] Flashen und mit der App einrichten, noch ohne Sensor
-- [ ] USB-C abziehen, BME280 nach der Tabelle in der README anlöten, nur an 3V3. Hat das
+- [x] Antenne aufstecken (am 22. Dezember lag sie bei `F67C` lose, siehe Gehäuse)
+- [x] Flashen und mit der App einrichten, noch ohne Sensor
+- [x] USB-C abziehen, BME280 nach der Tabelle in der README anlöten, nur an 3V3. Hat das
       Modul sechs Pins, bleiben CSB und SDO zuerst frei.
-- [ ] USB-C anstecken: Die Ausgabe zeigt `[BME280]` mit Werten. Das beweist auch die
+- [x] USB-C anstecken: Die Ausgabe zeigt `[BME280]` mit Werten. Das beweist auch die
       Chip-ID `0x60`, einen BMP280 lehnt die Bibliothek ab.
 - [ ] Bei `[BME280] nicht gefunden`: Kabel prüfen, CSB an 3V3 und SDO an GND legen, dann der
       Sketch unten
@@ -71,13 +71,16 @@ Reihenfolge einhalten: erst das Board allein, dann der Sensor, zuletzt Teiler un
       (Multimeter, Gleichspannung, Bereich 20 V). Rund 3 bis 4,2 V ohne Minus: Das Kabel an
       der roten Spitze ist Plus. Markieren, die Kabelfarbe zählt nicht. Verpolt kann das
       Board kaputtgehen. Die Enden dürfen sich nicht berühren.
+      **Lehre von `F67C`:** Dort war die Polung zwischendurch vertauscht. Luki korrigierte sie,
+      das Board läuft danach normal, das war Glück. Also immer vor dem Anlöten messen, nie nach
+      der Kabelfarbe oder dem Gefühl gehen. Ohne Multimeter bleibt der Akku offen.
 - [ ] Buchse wieder abziehen, dann Plus an BAT+ und Minus an BAT− löten, Teiler an D1
 - [ ] Ohne Buchse: Stecker abschneiden, immer nur ein Kabel auf einmal, jedes Ende sofort
       isolieren. Polung messen, erst Minus, dann Plus anlöten.
 - [ ] Nie an der Akkuzelle oder ihrer kleinen Platine löten
 - [ ] Keine Lötbrücke zwischen BAT+ und BAT−
-- [ ] Akku anstecken, nichts wird warm
-- [ ] Erstes Laden unter Aufsicht auf nicht brennbarer Unterlage
+- [x] Akku anstecken (22. Dezember, `F67C`: 3,86 bis 3,87 V am Akku, Teiler erkannt). Dass nichts warm wird, ist nicht festgehalten
+- [ ] Erstes Laden unter Aufsicht auf nicht brennbarer Unterlage (Lade-LED am XIAO leuchtet, Luki 22. Dezember; Aufsicht und Temperatur offen)
 - [ ] Sobald 5,1 kΩ und 10 kΩ da sind: Akku und USB-C ab, Kabelerkennung an D2 anlöten. Dann
       messen, wie oben unter „Ladekabel erkennen“ beschrieben
 - [ ] Prüfliste der Firmware, Punkte 7, 8 und 10, danach die Updates ab Punkt 11
