@@ -1,11 +1,14 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { chunkedStore } from "./chunkedStore";
 import { comfortScore, comfortText, feelsLike, moodFor } from "./comfort";
 import { authErrorText, isSecretKey, SIGNUP_OFF_TEXT, toApiError } from "./errors";
-import { num, spoken, value } from "./format";
+import { batteryText, num, spoken, value } from "./format";
 import { hourly, loadAll, nearest, pointsOf, segments, series, xTicks, yScale } from "./history";
 import { cleanName, inviteMessage, parseInvite, redeemText } from "./inviteText";
-import { agoText, freshness, groupRooms, indoorSummary, mergeLatest, type Measurement, type Room } from "./readings";
+import { createProbe, PROBE_LOGIN, PROBE_TOKEN } from "./probe";
+import { agoText, batteryOf, freshness, groupRooms, indoorSummary, mergeLatest, type Measurement, type Room } from "./readings";
 
 const NOW = Date.parse("2026-12-10T12:00:00Z");
 const ago = (min: number) => new Date(NOW - min * 60_000).toISOString();
@@ -132,6 +135,41 @@ describe("Zahlen", () => {
     expect(num(-0.04, 1)).toBe("0,0");
     expect(num(-4.2, 1)).toBe("−4,2");
     expect(spoken(-4.2, "temperature")).toBe("minus 4,2 Grad");
+  });
+});
+
+describe("Akku", () => {
+  it("schreibt Prozent und Volt deutsch", () => {
+    expect(batteryText({ pct: 94, volt: 4.09 })).toBe("94 % · 4,09 V");
+    expect(batteryText({ pct: 100, volt: 4.2 })).toBe("100 % · 4,20 V");
+    expect(batteryText({ pct: 0, volt: 3.3 })).toBe("0 % · 3,30 V");
+    expect(batteryText({ pct: 94, volt: 4.0900000953674316 })).toBe("94 % · 4,09 V"); // real aus der Datenbank
+  });
+  it("zeigt, was da ist, und ohne Akku nichts", () => {
+    expect(batteryText({ pct: 94, volt: null })).toBe("94 %");
+    expect(batteryText({ pct: null, volt: 3.71 })).toBe("3,71 V");
+    expect(batteryText({ pct: null, volt: null })).toBeNull();
+    expect(batteryText(null)).toBeNull();
+    expect(batteryText(undefined)).toBeNull();
+  });
+  it("macht aus den Spalten einen Akku, am Netzteil keinen", () => {
+    expect(batteryOf(94, 4.09)).toEqual({ pct: 94, volt: 4.09 });
+    expect(batteryOf(0, null)).toEqual({ pct: 0, volt: null });
+    expect(batteryOf(null, 3.9)).toEqual({ pct: null, volt: 3.9 });
+    expect(batteryOf(null, null)).toBeNull();
+    expect(batteryOf(undefined, undefined)).toBeNull();
+  });
+  it("liest beide Spalten aus der Datenbank", () => {
+    const src = readFileSync(join(__dirname, "api.supabase.ts"), "utf8");
+    expect(src).toMatch(/select\("id, kind, label, [^"]*battery_pct, battery_v"\)/);
+    expect(src).toMatch(/battery: batteryOf\(d\.battery_pct, d\.battery_v\)/);
+  });
+  it("in der Probe hat ein Sparrow Akku und einer keinen", async () => {
+    const { api } = createProbe(async () => {});
+    await api.verifyCode("", PROBE_LOGIN);
+    await api.redeemInvite(PROBE_TOKEN);
+    const rooms = await api.rooms("alex");
+    expect(rooms.map((r) => [r.name, batteryText(r.battery)])).toEqual([["Wohnzimmer", "71 % · 3,92 V"], ["Balkon", null]]);
   });
 });
 

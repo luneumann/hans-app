@@ -2,7 +2,7 @@ import type { Api, Household, Invite, Member, User } from "./api";
 import { ApiError, OFFLINE_TEXT } from "./errors";
 import type { Panel } from "./panel/panel";
 import { fakeSearch } from "./panel/places";
-import { mergeLatest, type Measurement, type Room } from "./readings";
+import { mergeLatest, type Battery, type Measurement, type Room } from "./readings";
 import { LOCKED_TEXT } from "./remove";
 
 /** Erfundene Wohnung zum Ausprobieren und Prüfen. Alle Werte sind gerechnet, nichts davon ist gemessen. */
@@ -71,7 +71,7 @@ async function net<T>(job: () => T): Promise<T> {
   return job();
 }
 
-type Spec = { id: string; name: string; outdoor: boolean; t: number; swing: number; h: number; ageMin: number };
+type Spec = { id: string; name: string; outdoor: boolean; t: number; swing: number; h: number; ageMin: number; battery?: Battery };
 const specs = (household: string) => allSpecs(household).filter((s) => !gone.includes(s.id));
 function allSpecs(household: string): Spec[] {
   if (scenario === "leer") return [];
@@ -79,9 +79,9 @@ function allSpecs(household: string): Spec[] {
   const cold = scenario === "kalt" ? -5 : 0;
   if (household === "h2") return [{ id: "r9", name: "Gewächshaus", outdoor: false, t: 17.5, swing: 5, h: 66, ageMin: 4 }];
   return [
-    { id: "r1", name: "Wohnzimmer", outdoor: false, t: 21.4 + cold, swing: 1.2, h: cold ? 68 : 47, ageMin: age },
+    { id: "r1", name: "Wohnzimmer", outdoor: false, t: 21.4 + cold, swing: 1.2, h: cold ? 68 : 47, ageMin: age, battery: { pct: 94, volt: 4.09 } },
     { id: "r2", name: "Schlafzimmer", outdoor: false, t: 19.6 + cold, swing: 1.5, h: cold ? 72 : 54, ageMin: scenario === "normal" ? 41 : age },
-    { id: "r3", name: "Balkon", outdoor: true, t: 3.8, swing: 4, h: 81, ageMin: age },
+    { id: "r3", name: "Balkon", outdoor: true, t: 3.8, swing: 4, h: 81, ageMin: age, battery: { pct: 38, volt: 3.71 } },
     { id: "r4", name: "Flur", outdoor: false, t: 20, swing: 1, h: 50, ageMin: 110 * 24 * 60 },
   ];
 }
@@ -120,7 +120,7 @@ export const demoApi: Api = {
   households: () => net(() => households.map((h) => ({ ...h }))),
   rooms: (h) => net(() => specs(h).map((s): Room => {
     const last = measure(s, Date.now() - s.ageMin * MIN);
-    return { id: s.id, kind: "sparrow", name: names[s.id] ?? s.name, outdoor: s.outdoor, pairedAt: "2026-01-01T00:00:00Z", latest: mergeLatest([last]) };
+    return { id: s.id, kind: "sparrow", name: names[s.id] ?? s.name, outdoor: s.outdoor, pairedAt: "2026-01-01T00:00:00Z", battery: s.battery ?? null, latest: mergeLatest([last]) };
   })),
   history: (id, since) => net(() => {
     const s = [...specs("h1"), ...specs("h2"), panelSpec()].find((x) => x.id === id);

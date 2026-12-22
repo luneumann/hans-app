@@ -1,4 +1,4 @@
-import type { Metric } from "./readings";
+import type { Battery, Metric } from "./readings";
 
 export const METRIC_NAME: Record<Metric, string> = { temperature: "Temperatur", humidity: "Feuchte", pressure: "Luftdruck" };
 const UNIT: Record<Metric, string> = { temperature: "°", humidity: " %", pressure: " hPa" };
@@ -32,4 +32,10 @@ export function pointTime(t: number, range: "24h" | "7d"): string {
 export function shortDate(iso: string): string {
   const t = Date.parse(iso);
   return `${["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][new Date(t).getDay()]}, ${pointTime(t, "24h")}`;
+}
+
+/** „94 % · 4,09 V“; fehlt ein Wert, nur der andere. Ohne Akku null. */
+export function batteryText(b: Battery | null | undefined): string | null {
+  const parts = [b?.pct != null && `${Math.round(b.pct)} %`, b?.volt != null && `${num(b.volt, 2)} V`].filter(Boolean);
+  return parts.length ? parts.join(" · ") : null;
 }

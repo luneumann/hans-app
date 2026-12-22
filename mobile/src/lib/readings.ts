@@ -4,6 +4,8 @@ import { ROOM } from "./setup/texts";
 export type Metric = "temperature" | "humidity" | "pressure";
 export type Measurement = { measured_at: string; temperature: number | null; humidity: number | null; pressure: number | null };
 export type Latest = { at: string; temperature: number | null; humidity: number | null; pressure: number | null };
+/** Akku eines Sparrows, wie er ihn zuletzt gemeldet hat. Sparrows am Netzteil haben keinen. */
+export type Battery = { pct: number | null; volt: number | null };
 export type Room = {
   id: string;
   kind: "sparrow" | "display";
@@ -13,7 +15,14 @@ export type Room = {
   latest: Latest | null;
   /** Letzte Meldung beim Server seit der Anmeldung, auch ohne Messwert. Nur bei Sparrows. */
   seenAt?: string | null;
+  /** Nur bei Sparrows mit Akku, sonst null oder fehlt. */
+  battery?: Battery | null;
 };
+
+/** Akku aus den beiden Spalten, null wenn keine gemeldet ist. */
+export function batteryOf(pct: number | null | undefined, volt: number | null | undefined): Battery | null {
+  return pct == null && volt == null ? null : { pct: pct ?? null, volt: volt ?? null };
+}
 
 /** Raumname eines Sparrows, der gekoppelt, aber noch nicht fertig eingerichtet ist. */
 export const NEW_SPARROW = "Neuer Sparrow";

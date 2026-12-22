@@ -2,7 +2,7 @@ import type { Api, Household, Invite, Member, User } from "./api";
 import { ApiError, OFFLINE_TEXT, SIGNUP_OFF_TEXT } from "./errors";
 import type { Panel } from "./panel/panel";
 import { fakeSearch } from "./panel/places";
-import type { Measurement, Room } from "./readings";
+import type { Battery, Measurement, Room } from "./readings";
 import { RadioError, type Link, type LinkStatus, type Net, type PanelRadio, type SparrowRadio } from "./setup/radio";
 import { createWifiMemory, memoryKV } from "./wifiMemory";
 
@@ -60,8 +60,8 @@ const SPARROWS = ["Sparrow A3F2", "Sparrow 7C1E", "Sparrow 04B9", "Sparrow E85D"
 const PANELS = ["Panel 5B0D", "Panel A3F2", "Panel C41E"];
 const FOREIGN = "Sparrow FFFF";
 
-/** seen: meldet sich ab hier beim Server · since: misst ab hier */
-type Device = { id: string; home: string; name: string; outdoor: boolean; pairedAt: number; seen: number | null; since: number | null };
+/** seen: meldet sich ab hier beim Server · since: misst ab hier · battery: meldet ihn, sobald er sich meldet (ohne: Netzteil) */
+type Device = { id: string; home: string; name: string; outdoor: boolean; pairedAt: number; seen: number | null; since: number | null; battery?: Battery };
 export type Probe = ReturnType<typeof createProbe>;
 
 export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms))) {
@@ -144,7 +144,7 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
 
     households: () => net(() => households.map((h) => ({ ...h })), false),
     rooms: (home) => net(() => devices.filter((d) => d.home === home).map((d): Room => ({
-      id: d.id, kind: "sparrow", name: d.name, outdoor: d.outdoor, pairedAt: new Date(d.pairedAt).toISOString(), seenAt: seen(d), latest: last(d),
+      id: d.id, kind: "sparrow", name: d.name, outdoor: d.outdoor, pairedAt: new Date(d.pairedAt).toISOString(), seenAt: seen(d), battery: seen(d) && d.battery ? d.battery : null, latest: last(d),
     })), false),
     history: (id, since) => net(() => {
       const p = panels.find((x) => x.id === id);
@@ -189,7 +189,7 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
       const d = devices.find((x) => x.id === sparrow.id);
       if (d && d.home !== home) return { status: "taken" as const };
       if (d) Object.assign(d, { name, outdoor });
-      else devices.push({ id: sparrow.id, home, name, outdoor, pairedAt: Date.now(), seen: null, since: null });
+      else devices.push({ id: sparrow.id, home, name, outdoor, pairedAt: Date.now(), seen: null, since: null, battery: { pct: 94, volt: 4.09 } });
       return { status: "ok" as const };
     }),
     claimPanel: (home, code, name) => net(() => {
@@ -240,7 +240,7 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
       households.push({ id: "alex", name: "Bei Alex", role: "member" });
       const from = Date.now() - 7 * 24 * 3600_000;
       devices.push(
-        { id: "a1", home: "alex", name: "Wohnzimmer", outdoor: false, pairedAt: from, seen: from, since: from },
+        { id: "a1", home: "alex", name: "Wohnzimmer", outdoor: false, pairedAt: from, seen: from, since: from, battery: { pct: 71, volt: 3.92 } },
         { id: "a2", home: "alex", name: "Balkon", outdoor: true, pairedAt: from, seen: from, since: from },
       );
       panels.push({ id: "a3", home: "alex", name: "Flur", pairedAt: new Date(from).toISOString(), imageAt: null, battery: 64, layout: 1, rooms: ["a1", "a2"], latest: null });
