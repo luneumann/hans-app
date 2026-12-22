@@ -56,7 +56,7 @@ Laufende Subtasks: keine.
 
 ## Sparrow
 
-*Stand: 17. Dezember 2026*
+*Stand: 22. Dezember 2026*
 
 **Firmware 1.1.1 liegt in `firmware/sparrow/` auf `main`, gepusht, und läuft auf dem
 ersten Board (`Sparrow F67C`, 17. Dezember).** Ein Image für alle Sparrows: flashen mit `flash.sh`, jeder erzeugt
@@ -96,6 +96,15 @@ einem Zug bis `online`, danach Meldung mit HTTP 200. Warum TLS scheiterte, ist u
 Arbeitsspeicher lag es wohl nicht (106 KB frei). Ohne Sensor wartet die App am Ende endlos auf den ersten Wert.
 Als Nächstes der Sensor,
 zuletzt Teiler und Akku (Hans - Hardware), erst dann Updates und Rückfall.
+
+**BME280 an `F67C` bestätigt (22. Dezember, Luki):** Sensor angelötet, Einrichtung mit 1.2.0
+in der App abgeschlossen, direkt danach stand bei „Küche“ ein Messwert. Damit sind Sensor,
+Einrichtung und Messung am Board geprüft (nur USB-C, kein Akku). Nicht geprüft: die
+Kabelerkennung, sie braucht Widerstände und Akku. Davor kamen keine Werte („zuletzt gemeldet vor 3 Tagen“):
+Die Antenne war nicht aufgesteckt, laut Luki hatte er sie vorher dran, der Steckverbinder
+kann sich also lösen. Für Gehäuse (Hans - Hardware) und die Anleitung der Beschenkten
+merken. Zum Mitlesen am Mac: Jedes Öffnen des seriellen Anschlusses setzt das Board zurück
+und öffnet 10 Minuten die Einrichtung, in der nicht gemessen wird.
 
 ## App
 
