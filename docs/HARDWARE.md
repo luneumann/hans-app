@@ -190,6 +190,12 @@ Anforderungen:
 - Akku liegt lose mit etwa 1 mm Luft in der Dicke, ohne Schrauben, Grate oder Lötspitzen
   in seiner Nähe.
 - Antenne flach an einer Außenwand, nicht auf dem Akku und nicht neben Metall.
+- Antenne fixieren, Kabel nicht belasten: Bei `F67C` war die Antenne nicht angeschlossen, die
+  kleine Buchse hatte sich gelöst oder war nicht richtig aufgesteckt (Luki, 22. Dezember:
+  „direkt nach der einrichtung war ein wert da, ich hatte die antenne nicht angeschlossen“).
+  Der Stecker muss hörbar einrasten. Im Gehäuse gehört er in eine Aufnahme, das Antennenkabel
+  wird mit einem Steg oder Kleber an der Wand geführt, damit kein Zug am Stecker hängt.
+  `F67C` misst mit dem angelöteten BME280.
 - Akkukabel zugentlastet. Deckel ohne Kleben zu öffnen.
 - Gravur außen: nur „V2.0“. Der Name steht auf der Karte in der Box.
 
@@ -200,7 +206,7 @@ noch einmal beim Laden.
 
 Vor der Übergabe, in dieser Reihenfolge:
 
-- [ ] Antenne sitzt fest, Akku sitzt ohne Druck
+- [ ] Antenne sitzt fest (Stecker eingerastet, Kabel ohne Zug), Akku sitzt ohne Druck
 - [ ] Lädt an USB-C, nichts wird auffällig warm
 - [ ] Einen Tag auf Akku: keine Lücken, Temperatur, Feuchte, Druck und Akkustand plausibel
 - [ ] Firmware mindestens 1.2
