@@ -274,7 +274,8 @@ registrieren (BACKLOG 4.5). Übergabe-Sheet: Vorschlag beim Projektleiter, warte
   `hans-hauswart-1.0.0-4.apk`, 77 018 702 Bytes, Prüfsumme gleich dem Expo-Artefakt. Eingerichtet vom Projektleiter mit der
   angemeldeten Vercel-CLI, ohne Änderung im Repo. `HANS_ANDROID_APK_URL` zeigt darauf, neu ausgerollt. Vom Orchestrator live
   geprüft: `/app/android.apk` → 302 auf die Blob-Adresse, dort 200 und `application/vnd.android.package-archive` (BACKLOG 5.2a
-  erledigt). Neue APKs gehen bis zum Ein-Befehl-Skript nach Checkliste Abschnitt 7.
+  erledigt). Neue APKs gehen mit `npm run apk:ausliefern` (Checkliste Abschnitt 7, auf `main` seit 23. Dezember, Trockenlauf und 53 Tests grün,
+  echter Lauf erst mit dem nächsten Android-Build; vorher einmal `npx vercel@latest link`).
 - Für den nächsten gemeinsamen Build vor dem ersten Geschenk: „Der Name steht auf dem Gehäuse“ ist auf `main` (von Luki
   freigegeben), keiner der beiden Builds hat es. `/app` sagt jetzt „in der Anleitung in der Box“, das Blatt „vor Regen geschützt“. QR-Code auf dem gedruckten Blatt von Luki mit dem Handy getestet: geht (23. Dezember).
 
