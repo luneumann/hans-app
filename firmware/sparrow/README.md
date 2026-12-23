@@ -17,11 +17,11 @@ Am Ende steht der Name, z. B. `Sparrow A3F2`, und der fertige Befehl für die Qu
 Der Befehl gilt ab der Repo-Wurzel, nicht hier im Ordner. Außen am Gehäuse steht nur die
 Hardware-Revision.
 
-- **Findet das Skript keinen Sparrow:** abziehen, 5 Sekunden warten, einstecken. Ein schlafender
-  Sparrow ist am USB nicht zu sehen. Mit Akku weckt ihn das Kabel nur mit den zwei Widerständen
-  (siehe Verkabelung), sonst den Akku abstecken oder bis zum nächsten Messen warten (5 Minuten, ohne
-  WLAN nie). Werkstatt-Notweg, wenn die Tasten erreichbar sind: RESET drücken, notfalls BOOT halten,
-  RESET drücken, BOOT loslassen.
+- **Findet das Skript keinen Sparrow:** Ein schlafender Sparrow ist am USB nicht zu sehen. Mit
+  Akku: Akkustecker abziehen, bis fünf zählen, zügig wieder anstecken, ohne USB-Kabel, dann erst
+  das Kabel einstecken. Ohne Akku genügt Einstecken. Klappt es nicht, noch einmal. Nur für
+  Entwickler, wenn die Tasten erreichbar sind: RESET drücken, notfalls BOOT halten, RESET drücken,
+  BOOT loslassen.
 - **Vorher den Monitor beenden** (`pio device monitor`, Ctrl+C), auch in anderen Terminals. Er liest
   dem Skript sonst die Ausgabe weg. Das Skript prüft das.
 - **Neu flashen** behält Geräte-ID, Schlüssel und WLAN. Nur ein vollständiges Löschen
@@ -40,29 +40,40 @@ Hardware-Revision.
 | BME280 SCL | D5 (GPIO7) |
 | LiPo + und − | BAT+ und BAT− auf der Unterseite |
 | Teiler: BAT+ → 220 kΩ → **D1** → 220 kΩ → GND | D1 (GPIO3) |
-| Kabelerkennung, ab Firmware 1.2: Pin 5V → 5,1 kΩ → **D2** → 10 kΩ → GND | D2 (GPIO4) |
+| ~~Kabelerkennung: Pin 5V → 5,1 kΩ → D2 → 10 kΩ → GND~~ entfällt (Luki), nicht verdrahten | D2 (GPIO4) |
 
 Der Teiler darf fehlen, dann meldet der Sparrow keinen Akkustand, schützt den Akku nicht vor
 dem Leerlaufen und lädt Updates, ohne die Spannung zu kennen. D1 statt A0, weil A0 (GPIO2) beim Einschalten mitbestimmt, ob das
-Board startet. RESET und BOOT braucht ab 1.2 niemand mehr, das Gehäuse darf sie verdecken.
+Board startet. RESET und BOOT braucht ab 1.2 niemand mehr (die Einrichtung startet über den Akkustecker), das
+Gehäuse darf sie verdecken.
 
-Die Kabelerkennung darf fehlen: D2 bleibt dann offen, gelesen wird mit internem Pulldown, das
-löst nie etwas aus. Mit Akku öffnet Einstecken dann aber keine Einrichtung. Vor dem ersten
-Einbau nur mit Akku messen: 5V und D2 liegen nahe 0 V, am Kabel D2 bei rund 3,3 V.
+**Kabelerkennung an D2: entfällt, Code bleibt ruhend.** D2 bleibt offen, gelesen wird mit
+internem Pulldown, das löst nie etwas aus. Widerstände und Messung vor dem Einbau entfallen. Auf
+absehbare Zeit kommt sie nicht (Luki).
 
 ## Einrichten
 
-**Eine Regel für alles:** USB-C einstecken. Der Sparrow ist dann 10 Minuten per Bluetooth für die
-App sichtbar. Das gilt für die erste Einrichtung, nach einem Abbruch, zum Wechseln des WLANs und
-nach dem Entfernen in der App. Steckt das Kabel schon: abziehen, 5 Sekunden warten, einstecken.
+**Eine Regel für alles: Die Einrichtung öffnet sich durch Strom an.** Mit Akku: Akkustecker
+abziehen, bis fünf zählen, zügig wieder anstecken, ohne USB-Kabel. Klappt es nicht, noch einmal.
+Ohne Akku: USB-C einstecken (steckt es schon: abziehen, 5 Sekunden warten, einstecken). Der
+Sparrow ist dann 10 Minuten per Bluetooth für die App sichtbar. Das gilt für die erste
+Einrichtung, nach einem Abbruch, zum Wechseln des WLANs und nach dem Entfernen in der App.
+RESET gilt nur für Entwickler, im Gehäuse ist es versteckt.
+
+**Der Akkuweg ist aus dem Code bestätigt, am Board nicht geprüft.** Luki hat den Zehnfach-Test
+ausgelassen. Das ist kein offener Prüfpunkt. An der Firmware ändert sich nichts, solange keine
+Fehler gemeldet werden.
 
 - Danach misst er mit dem gespeicherten WLAN weiter, ohne WLAN schläft er bis zum nächsten Einstecken.
 - Das alte WLAN wird erst ersetzt, wenn das neue steht.
-- Nur das Einstecken zählt: Ein dauerhaft steckendes Kabel öffnet nichts erneut.
+- Nur Strom an zählt: Ein dauerhaft steckendes Kabel öffnet nichts erneut.
 - Dasselbe passiert bei Strom an und RESET, auch beim Öffnen des USB-Anschlusses am Mac
   (`flash.sh`, `pio device monitor`): Jedes Öffnen des seriellen Ports setzt das Board zurück
   (`USB_UART_CHIP_RESET`) und öffnet 10 Minuten die Einrichtung, in der nicht gemessen wird. Ausnahme: neue Firmware auf Bewährung.
-- **Leerer Akku** (unter 3,30 V): Am Kabel öffnet die Einrichtung trotzdem, ohne Kabel nicht.
+- **Leerer Akku:** Unter 3,30 V öffnet sich die Einrichtung nicht (nach „zu leer“ erst ab
+  3,45 V), erst laden.
+- **Wackler beim Anstecken** kann als Brownout zählen (`Reset::Crash`) und das Fenster verhindern.
+  Dann noch einmal.
 
 Protokoll für die App: [SPARROW-EINRICHTUNG.md](../../docs/SPARROW-EINRICHTUNG.md).
 
@@ -79,8 +90,8 @@ Protokoll für die App: [SPARROW-EINRICHTUNG.md](../../docs/SPARROW-EINRICHTUNG.
 - Hängt der Sensor, meldet er sich ohne Messwerte weiter und versucht es etwa jede Stunde neu.
 - Kann er WLAN oder Geräte-ID nur gerade nicht lesen, versucht er es alle 5 Minuten wieder.
 - Notbremsen: 100 Sekunden im Messbetrieb, 17 Minuten in der Einrichtung. Danach schläft er 5 Minuten.
-- Unter 3,30 V funkt er nicht mehr und prüft alle 6 Stunden. Ab 3,45 V läuft er wieder. Nur am
-  Kabel öffnet sich die Einrichtung trotzdem.
+- Unter 3,30 V funkt er nicht mehr und prüft alle 6 Stunden. Ab 3,45 V läuft er wieder. Die
+  Einrichtung öffnet sich dann auch nicht, erst laden.
 
 ## Updates
 
@@ -144,7 +155,8 @@ Was noch kein Ergebnis trägt, ist offen:
    *17. Dezember, 1.1.1, `F67C`: richtiges Passwort geht. Der Rest ist offen.*
 4. Die App liest `hans-info`, `hans-status` und beendet mit `hans-end`.
    *17. Dezember, 1.1.1, `F67C`: ja.*
-5. Ab 1.2, ohne Akku: eingerichtet abziehen und wieder einstecken, die App findet ihn. Ebenso,
+5. Ab 1.2, ohne Akku: eingerichtet abziehen und wieder einstecken, die App findet ihn. (Mit Akku:
+   Akkustecker abziehen, bis fünf zählen, anstecken; nicht am Board geprüft, siehe Einrichten.) Ebenso,
    nachdem man ihn in der App verworfen hat. Bricht man ab, gilt das alte WLAN, und nach 10 Minuten
    misst er wieder.
    *22. Dezember, 1.2.0, `F67C` (BME280 jetzt angelötet, nur USB-C, kein Akku): Einrichtung in der App
@@ -172,7 +184,7 @@ pio pkg exec -p tool-esptoolpy -- esptool.py --chip esp32c3 erase_region 0x9000 
 
 11. Update: lädt, startet neu, „bestätigt“. Der Server zeigt 1.1.0 und `ok`, genau einmal.
     Geräte-ID und WLAN sind geblieben. Wie lange war er wach (Grenze 180 s)?
-12. Direkt danach abziehen und einstecken: Einrichtung per Bluetooth geht mit der neuen Firmware.
+12. Direkt danach Strom aus und an (Akkustecker, ohne Akku USB-C): Einrichtung per Bluetooth geht mit der neuen Firmware.
 13. Falsche Signatur: in `lib/core/keys.h` in beiden Schlüsseln ein Zeichen ändern und mit
     `pio run -t upload` flashen (`flash.sh` lehnt ab). Das Angebot endet mit `bad_signature`,
     geladen wird nichts. Danach wieder richtig flashen.
@@ -194,19 +206,19 @@ pio pkg exec -p tool-esptoolpy -- esptool.py --chip esp32c3 erase_region 0x9000 
     den anderen.
 22. Router ohne Internet: Ab drei Fehlversuchen nur noch alle 30 Minuten wach am WLAN.
 
-### Kabelerkennung aus 1.2.0
+### Kabelerkennung aus 1.2.0: entfällt
 
-Alles offen. 23 bis 27 erst mit den zwei Widerständen und Akku, nachdem Hardware nur mit Akku
-gemessen hat, dass 5V und D2 nahe 0 V liegen.
+Entfällt, Code bleibt ruhend (Luki). 23 bis 29 sind nicht zu prüfen und kein offener Punkt.
+Der Text bleibt, falls die Kabelerkennung je zurückkommt.
 
-23. Schlafend mit WLAN und Akku einstecken: Einrichtung öffnet sofort. Am Kabel D2 rund 3,3 V.
-24. Kabel stecken lassen: Nach dem Fenster misst er alle 5 Minuten, die Einrichtung öffnet nicht wieder.
-25. Abziehen, 5 Sekunden warten, einstecken: öffnet wieder. Auch zweimal hintereinander und mit
+23. ~~entfällt~~ Schlafend mit WLAN und Akku einstecken: Einrichtung öffnet sofort. Am Kabel D2 rund 3,3 V.
+24. ~~entfällt~~ Kabel stecken lassen: Nach dem Fenster misst er alle 5 Minuten, die Einrichtung öffnet nicht wieder.
+25. ~~entfällt~~ Abziehen, 5 Sekunden warten, einstecken: öffnet wieder. Auch zweimal hintereinander und mit
     Wackeln beim Stecken. Nach dem Abziehen bleibt er im Schlaf (LOW an D2 rund 0,6 V durch den
     internen Pull-up, muss als LOW gelten).
-26. Ohne WLAN: 23 bis 25 ebenso.
-27. Leerer Akku (Labornetzteil unter 3,30 V): mit Kabel öffnet die Einrichtung, ohne nicht.
-28. Board ohne Widerstände (D2 offen), mit Akku: kein Aufwachen über D2, keine Einrichtung,
+26. ~~entfällt~~ Ohne WLAN: 23 bis 25 ebenso.
+27. ~~entfällt~~ Leerer Akku (Labornetzteil unter 3,30 V): mit Kabel öffnet die Einrichtung, ohne nicht.
+28. ~~entfällt~~ Board ohne Widerstände (D2 offen), mit Akku: kein Aufwachen über D2, keine Einrichtung,
     Tiefschlafstrom wie vorher.
-29. Absturz oder Spannungseinbruch ohne WLAN, danach einstecken: öffnet die Einrichtung.
+29. ~~entfällt~~ Absturz oder Spannungseinbruch ohne WLAN, danach einstecken: öffnet die Einrichtung.
 

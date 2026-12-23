@@ -35,9 +35,10 @@ def find_ports():
 def wait_for_port():
     ports = find_ports()
     if not ports:
-        print("Warte auf den Sparrow: Kabel abziehen, 5 Sekunden warten, wieder einstecken.")
-        print("Hilft das nicht: Akku abstecken, dann noch einmal einstecken.")
-        print("Werkstatt-Notweg, wenn die Tasten erreichbar sind: BOOT halten, RESET drücken, BOOT loslassen.", flush=True)
+        print("Warte auf den Sparrow. Ein schlafender Sparrow ist am USB unsichtbar.")
+        print("Mit Akku: Akku abziehen, bis fünf zählen, anstecken, dann das USB-Kabel einstecken. Klappt es nicht, noch einmal.")
+        print("Ohne Akku genügt Einstecken des USB-Kabels.")
+        print("Nur für Entwickler, wenn die Tasten erreichbar sind: BOOT halten, RESET drücken, BOOT loslassen.", flush=True)
         end = time.time() + WAIT_S
         while not ports and time.time() < end:
             time.sleep(0.2)

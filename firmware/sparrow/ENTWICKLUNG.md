@@ -61,7 +61,14 @@ Schlüsseltest hier liest `supabase/functions/release/keys.ts`.
   WiFi-Provisioning. Ein Wechsel der Plattform braucht neue Tests am Board.
 - **`ident` getrennt von `nvs`.** Der Arduino-Kern löscht `nvs` bei einem Schaden selbst. Die
   Partitionen nach dem ersten verschenkten Gerät nie mehr ändern, ein Update tauscht nur die App.
-- **Ladekabel statt Tasten** (1.2.0, Luki: niemand soll RESET oder BOOT drücken müssen). Strom an,
+- **Strom an statt Tasten** (1.2.0, Luki: niemand soll RESET oder BOOT drücken müssen). Im Gehäuse
+  ist RESET versteckt, die Einrichtung startet über den Akkustecker (abziehen, bis fünf zählen,
+  zügig anstecken, ohne USB-Kabel; klappt es nicht, noch einmal). RESET bleibt für Entwickler.
+  **Die Kabelerkennung an D2 entfällt auf absehbare Zeit (Luki), der Code bleibt ruhend**; die zwei
+  Absätze dazu unten sind nur Hintergrund. Der Akkuweg ist aus dem Code bestätigt, am Board nicht
+  geprüft, Luki hat den Zehnfach-Test ausgelassen (kein offener Prüfpunkt). Ein Wackler beim
+  Anstecken kann als Brownout zählen (`Reset::Crash`) und das Fenster verhindern. Unter 3,30 V
+  (nach „zu leer“ erst ab 3,45 V) öffnet sich nichts, erst laden. Strom an,
   RESET und Einstecken öffnen die Einrichtung. Nur die Flanke zählt, der Stand liegt in `RTC_NOINIT`
   (`core::CableMemory`), damit Neustart und Absturz ihn behalten. Jeder Tiefschlaf läuft über
   `deepSleep`, sonst ginge das Wecken verloren.

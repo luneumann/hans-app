@@ -8,13 +8,17 @@ Für die App. Die Firmware liegt in `firmware/sparrow/`. Meldungen danach:
 
 Für Hans - App. Bluetooth-Protokoll und Zustände sind unverändert.
 
-1. **USB-C einstecken öffnet die Einrichtung**, mit und ohne gespeichertes WLAN. RESET und BOOT
-   braucht niemand mehr, Texte dazu gehören aus App und Karte. Steckt das Kabel schon: abziehen,
-   5 Sekunden warten, einstecken.
+1. **Strom an öffnet die Einrichtung**, mit und ohne gespeichertes WLAN. Mit Akku: Akkustecker
+   abziehen, bis fünf zählen, zügig wieder anstecken, ohne USB-Kabel; klappt es nicht, noch
+   einmal. Ohne Akku genügt USB-C einstecken. RESET und BOOT braucht niemand mehr (RESET ist im
+   Gehäuse versteckt und nur für Entwickler), Texte dazu gehören aus App und Karte.
 2. **WLAN wechseln** ist derselbe Weg. Das Halten von BOOT gibt es nicht mehr.
-3. **Leerer Akku:** Am Kabel öffnet die Einrichtung sofort.
-4. Sparrows mit Akku brauchen dafür die Kabelerkennung an D2
-   ([Verkabelung](../firmware/sparrow/README.md#verkabelung)).
+3. **Leerer Akku:** Unter 3,30 V (nach „zu leer“ erst ab 3,45 V) öffnet sich nichts, erst laden.
+   Ein Wackler beim Anstecken kann als Brownout zählen und das Fenster verhindern, dann noch
+   einmal.
+4. **Kabelerkennung an D2 entfällt**, der Code bleibt ruhend, keine Widerstände nötig.
+5. Der Akkuweg ist aus dem Code bestätigt, am Board nicht geprüft (Luki hat den Zehnfach-Test
+   ausgelassen, kein offener Prüfpunkt).
 
 ## Geändert in 1.0.1
 
@@ -24,7 +28,7 @@ Für Hans - App:
    statt `provision()`, wartet höchstens 20 s auf die Antwort auf `apply` und fragt erst danach
    `hans-status` ab, höchstens 75 s lang. Siehe [WLAN übergeben](#wlan-übergeben).
 2. BOOT zählte ab dem Start (mit 1.2.0 entfallen).
-3. Leerer Akku: unter 3,30 V keine Einrichtung ohne Kabel.
+3. Leerer Akku: unter 3,30 V keine Einrichtung (ab 1.2.0 auch nicht mehr am Kabel, erst laden).
 4. **Anderes WLAN nach `no_internet` oder `server_unreachable`** nur über `hans-end` mit
    `again`, dann neu verbinden und `set`/`apply` erneut. Bis dahin gilt das zuletzt
    gespeicherte WLAN.
@@ -111,9 +115,10 @@ dazu in der Tabelle.
 
 ### Findet die App keinen Sparrow
 
-USB-C einstecken, falls es schon steckt: abziehen, 5 Sekunden warten, einstecken. Danach ist er 10
-Minuten sichtbar. Bei leerem Akku (unter 3,30 V) funkt er ohne Kabel nicht, am Kabel schon. Als
-Werkstatt-Notweg wirkt auch RESET.
+Mit Akku: Akkustecker abziehen, bis fünf zählen, zügig wieder anstecken, ohne USB-Kabel. Klappt es
+nicht, noch einmal. Ohne Akku: USB-C einstecken. Danach ist er 10 Minuten sichtbar. Bei leerem
+Akku (unter 3,30 V, nach „zu leer“ erst ab 3,45 V) öffnet sich nichts, erst laden. Für Entwickler
+wirkt auch RESET.
 
 ## Anmelden
 
@@ -206,7 +211,7 @@ eine Kopie im WLAN-Treiber ab, die der Sparrow nicht benutzt.
 
 ## WLAN wechseln
 
-USB-C einstecken (wenn es steckt: erst abziehen, 5 Sekunden warten). Gleicher Ablauf, Schritt 2
+Strom an (Akkustecker abziehen, bis fünf zählen, anstecken; ohne Akku USB-C einstecken). Gleicher Ablauf, Schritt 2
 entfällt, wenn die `id` dem Haushalt schon gehört. Das alte WLAN wird erst ersetzt, wenn das neue
 steht. Wer abbricht, behält das alte, nach dem Fenster misst er damit weiter.
 
