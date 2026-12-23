@@ -265,6 +265,13 @@ unter /app, Android-APK mit fester Adresse“ ist vorgeschlagen (Seite `/app`, W
 `apk`), noch nicht gebaut. Bis dahin keinen Android-Build für Freunde. Vor März 2027 muss Luki sich bei Google als Entwickler
 registrieren (BACKLOG 4.5). Übergabe-Sheet: Vorschlag beim Projektleiter, wartet auf Lukis Vorlage.
 
+**Einrichtung und Übergabeblatt (23. Dezember):** Die App sagt jetzt „Akku ab, bis fünf zählen, zügig wieder an“ statt
+RESET/BOOT (Luki: RESET ist versteckt), Wortlaut von Luki freigegeben, auf `main`. Grundlage Firmware 1.2.0, am Board nicht
+getestet (Luki: „ignorier den Test“). iOS-Build 6 und die APK haben noch die alten Texte: vor dem ersten Geschenk neue Builds
+für beide Plattformen. Übergabeblatt unter `docs/uebergabe/` (A4, QR auf `/app`), von Luki zum Druck freigegeben. Die
+Druck-PDFs mit Mail liegen nur lokal in `docs/uebergabe/druck/` (ignoriert), neu erzeugen mit
+`HANS_BLATT_MAIL=… node docs/uebergabe/erzeugen.mjs`.
+
 **App-Icon (23. Dezember):** Luki hat „b auf Creme“ gewählt: Original-Maskottchen unverändert, Topfboden minimal ergänzt,
 Hintergrund `#F4EFE4`. Auf `main` als iOS-Icon, Android Adaptive Icon, Favicons der App und Website, Store-Symbol. Geprüft in den
 gebauten Ressourcen (expo prebuild), auf einem echten Gerät noch nicht. Nächster Schritt bei Luki: APK und neuer iOS-Build 1.0.0. QR-Adresse: `https://hans-app-nine.vercel.app/app` (BACKLOG 5.1).
