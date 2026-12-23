@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <!--
   Übergabeblatt Hans Hauswart, A4, liegt beim Sparrow in der Box. ENTWURF.
-  Offene Stellen tragen data-platzhalter:
-    grep -n data-platzhalter docs/uebergabe/blatt.html
+  Einziger Platzhalter ist die Mail-Adresse (data-platzhalter="mail"), sie kommt nur beim Erzeugen hinein.
   Neu erzeugen (QR, PDF, Vorschaubilder, Rückscan): node docs/uebergabe/erzeugen.mjs
   Farben wie app/assets/main.css (--hh-*), Ton wie app/pages/app.vue.
 
@@ -94,14 +93,11 @@
 
   .klein-grau { color: var(--hh-muted); font-size: 11pt !important; }
 
-  /* Platzhalter: sichtbar grau gestrichelt, fliegt raus, sobald der Text da ist */
-  .platzhalter {
-    display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1mm;
-    min-height: 42mm; border: 1.2pt dashed var(--hh-muted); border-radius: 14px;
-    background: var(--hh-quiet); color: var(--hh-muted); text-align: center; padding: 4mm;
-  }
-  .platzhalter strong { font-size: 12pt; font-weight: 600; }
-  .platzhalter small { font-size: 9.5pt; }
+  /* Nummern wie die Schritte auf /app */
+  .schritte { margin: 0; padding-left: 6mm; font-size: 12pt; }
+  .schritte li { margin: 1.5mm 0; padding-left: 1.5mm; }
+  .schritte li::marker { color: #c2185b; font-weight: 600; }
+  .hinweis { margin-top: 3mm !important; }
 
   .fuss { margin-top: 6mm; text-align: center; font-size: 11pt; color: var(--hh-muted); }
   .fuss b { color: var(--hh-ink); font-weight: 600; }
@@ -135,10 +131,13 @@
 
     <section class="karte">
       <h2 class="gruen">So geht's</h2>
-      <div class="platzhalter" data-platzhalter="einrichtung">
-        <strong>Einrichtung folgt</strong>
-        <small>Platzhalter, den Ablauf liefern Sparrow Code und Hans - Hardware</small>
-      </div>
+      <ol class="schritte">
+        <li>App laden und anmelden.</li>
+        <li>Falls das Ladekabel steckt, zieh es ab.</li>
+        <li>Zieh den Akku vom Sparrow ab, zähl bis fünf und steck ihn zügig wieder an.</li>
+        <li>Tipp in der App auf „Sparrow hinzufügen“ und folg der Anleitung. Du hast zehn Minuten Zeit.</li>
+      </ol>
+      <p class="klein-grau hinweis">Hans findet ihn nicht? Akku noch einmal ab und wieder an. War er ganz leer, lade ihn erst etwa eine Stunde.</p>
     </section>
 
     <div class="zwei">

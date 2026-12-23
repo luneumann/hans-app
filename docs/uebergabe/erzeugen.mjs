@@ -7,7 +7,7 @@
 //   node docs/uebergabe/erzeugen.mjs --creme    Druck-PDFs mit Creme-Grund statt Weiß
 //
 // Die Mail kommt aus HANS_BLATT_MAIL oder aus docs/uebergabe/.lokal.json ({ "mail": "..." }).
-// Druck-PDFs landen in docs/uebergabe/druck/ (mit und ohne Panel). .lokal.json und druck/
+// Druck-PDFs samt PNG-Vorschau landen in docs/uebergabe/druck/ (mit und ohne Panel). .lokal.json und druck/
 // stehen in .gitignore: die echte Adresse kommt nie ins Repo.
 //
 // Braucht: Google Chrome unter /Applications (oder CHROME=/pfad), node_modules
@@ -81,9 +81,12 @@ for (const [name, mach, schalter] of repo) { mach(join(hier, name), schalter); p
 if (mail) {
   const druck = join(hier, 'druck')
   mkdirSync(druck, { recursive: true })
-  for (const [name, schalter] of [['blatt-mit-panel.pdf', {}], ['blatt-ohne-panel.pdf', { 'ohne-panel': true }]]) {
-    pdf(join(druck, name), { ...schalter, creme: druckCreme, mail })
-    pruefe(join(druck, name), `druck/${name}`)
+  for (const [name, schalter] of [['blatt-mit-panel', {}], ['blatt-ohne-panel', { 'ohne-panel': true }]]) {
+    const voll = { ...schalter, creme: druckCreme, mail }
+    pdf(join(druck, `${name}.pdf`), voll)
+    pruefe(join(druck, `${name}.pdf`), `druck/${name}.pdf`)
+    png(join(druck, `${name}.png`), voll)
+    pruefe(join(druck, `${name}.png`), `druck/${name}.png`)
   }
   console.log(`Druck-PDFs mit Mail in docs/uebergabe/druck/ (${druckCreme ? 'Creme' : 'weiß'})`)
 } else {
