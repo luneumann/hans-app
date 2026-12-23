@@ -181,7 +181,7 @@ cd ~/Projects/hans-app/mobile && npx eas-cli@latest build --platform android --p
 3. In den Bucket `downloads` hochladen, Name mit Version, z. B. `hans-hauswart-1.0.0.apk`. Alte Dateien können liegen bleiben.
 4. Beim hochgeladenen File „Get URL“ wählen. Die Adresse hat die Form `https://<projekt>.supabase.co/storage/v1/object/public/downloads/hans-hauswart-1.0.0.apk`.
 5. In Vercel `HANS_ANDROID_APK_URL` auf diese Adresse setzen (Schritte unten).
-6. Bei `HANS_ANDROID_APK_URL` reicht das Speichern, neu ausrollen schadet aber nicht.
+6. Neu ausrollen (Schritt 5 unten). Ohne neues Deployment zeigt `/app/android.apk` weiter auf die alte Datei, denn Vercel übernimmt geänderte Variablen nur in neue Deployments.
 7. Am Android-Handy `/app` öffnen, auf „Hans Hauswart für Android laden“ tippen und über die alte Version installieren.
 
 **Wichtig:** Jede neue APK muss mit demselben EAS-Schlüssel signiert sein und eine höhere Versionsnummer haben. Sonst lässt sie sich nicht über die alte installieren, und Freunde müssten die App löschen und ihre Daten neu einrichten. EAS nimmt den Schlüssel des Projekts von selbst und zählt die Versionsnummer mit `autoIncrement` hoch. Den Schlüssel unter expo.dev → Credentials nie löschen oder ersetzen.
@@ -192,7 +192,7 @@ cd ~/Projects/hans-app/mobile && npx eas-cli@latest build --platform android --p
 2. Oben **Settings**, links **Environment Variables**.
 3. Bei **Key** den Namen eintragen (`HANS_IOS_TESTFLIGHT_URL` oder `HANS_ANDROID_APK_URL`), bei **Value** die Adresse, ohne Leerzeichen und mit `https://`.
 4. Bei **Environments** nur **Production** anhaken, dann **Save**. Gibt es den Namen schon, stattdessen beim Eintrag rechts auf „…“ → **Edit**.
-5. Neu ausrollen: oben **Deployments**, beim obersten Eintrag mit „Production“ rechts auf „…“ → **Redeploy** → bestätigen. Nach etwa zwei Minuten ist er „Ready“.
+5. Neu ausrollen, nach **jeder** Änderung: oben **Deployments**, beim obersten Eintrag mit „Production“ rechts auf „…“ → **Redeploy** → bestätigen. Nach etwa zwei Minuten ist er „Ready“.
 6. Prüfen: `https://hans-app-nine.vercel.app/app` öffnen. Statt „Kommt bald“ steht dort der Button.
 
 Der TestFlight-Link für das iPhone auf derselben Seite kommt aus `HANS_IOS_TESTFLIGHT_URL`, ebenfalls in Vercel. Er wird beim Bauen gelesen, nach dem Ändern also auch neu ausrollen. Fehlt einer der beiden Werte, zeigt `/app` an der Stelle „Kommt bald, frag Luki“.
