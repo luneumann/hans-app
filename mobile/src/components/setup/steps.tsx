@@ -44,30 +44,24 @@ export function ResumeStep({ step, onGo, onDiscard }: { step: At<"resume">; onGo
 }
 
 /**
- * Wie lange BOOT nach RESET gehalten wird, um das WLAN zu wechseln. Gilt ab Firmware 1.0.1:
- * gezählt wird ab dem Start, das Fenster ist 10 s lang (docs/SPARROW-EINRICHTUNG.md).
+ * Strom an öffnet bei Firmware 1.2.0 immer die Einrichtung, auch mit gespeichertem WLAN, zehn Minuten lang
+ * (docs/SPARROW-EINRICHTUNG.md). Der Akku muss etwa fünf Sekunden ab sein, sonst startet das Board eventuell
+ * nicht neu. Steckt das Ladekabel, startet es gar nicht neu. Wortlaut passt zum Übergabeblatt.
  */
-const BOOT_HOLD = "zwei";
-const BOOT_STEP = `2. RESET loslassen, dann BOOT ${BOOT_HOLD} Sekunden halten`;
+const REPLUG = "Zieh das Ladekabel ab, falls es steckt. Zieh dann den Akku ab, zähl bis fünf und steck ihn zügig wieder an. Danach findet Hans ihn zehn Minuten lang.";
 
-/** Hinweis, wenn die Suche keinen Sparrow findet. Wortlaut von Luki freigegeben. */
+/** Hinweis, wenn die Suche keinen Sparrow findet. */
 const NOT_FOUND = {
   title: "Kein Sparrow gefunden.",
-  text: "Steck ihn per USB-C ein und drück kurz RESET. Bei leerem Akku startet die Einrichtung erst, wenn er am Kabel hängt.",
+  text: "Ist der Akku leer, lade den Sparrow erst etwa eine Stunde per USB-C. Zieh dann das Kabel und den Akku ab, zähl bis fünf und steck den Akku wieder an.",
 };
 
 export const CheckStep = () => <Busy title="Einen Moment" />;
 
-export function GuideStep({ wifi, onGo }: { wifi: boolean; onGo: () => void }) {
+export function GuideStep({ onGo }: { onGo: () => void }) {
   const { probe } = useBackend();
   return (
-    <Page title="Weck deinen Sparrow" text={wifi ? "Danach findet Hans ihn zehn Minuten lang." : "Drück an ihm kurz auf RESET. Danach findet Hans ihn zehn Minuten lang."}>
-      {wifi && (
-        <Card>
-          <Row first title="1. RESET kurz drücken" />
-          <Row title={BOOT_STEP} />
-        </Card>
-      )}
+    <Page title="Weck deinen Sparrow" text={REPLUG}>
       <View style={{ gap: space.m }}>
         {probe && <Text kind="small" tone="muted">In der Probe brauchst du keinen Sparrow.</Text>}
         <Button title="Sparrow suchen" onPress={onGo} />
@@ -116,8 +110,8 @@ const PROBLEMS: Record<Problem, ProblemText> = {
   bt_denied: { title: "Bluetooth ist nicht erlaubt", text: android
     ? `Nur so findet Hans deinen Sparrow. Erlaube in den Einstellungen unter „Berechtigungen“ „${Number(Platform.Version) >= 31 ? "Geräte in der Nähe" : "Standort"}“.`
     : "Nur so findet Hans deinen Sparrow. Erlaube es in den Einstellungen unter „Hans“.", settings: true },
-  not_found: { ...NOT_FOUND, tips: [`War er schon im WLAN? Dann drück RESET, lass los und halte BOOT ${BOOT_HOLD} Sekunden.`, `Geh mit dem ${PHONE} näher heran.`] },
-  lost: { title: "Die Verbindung ist abgerissen", text: "Geh näher an den Sparrow und versuch es noch einmal. Findet Hans ihn nicht, drück an ihm RESET." },
+  not_found: { ...NOT_FOUND, tips: ["Steck den Akku noch einmal ab, zähl bis fünf und steck ihn wieder an, dann such gleich wieder.", `Geh mit dem ${PHONE} näher heran.`] },
+  lost: { title: "Die Verbindung ist abgerissen", text: "Geh näher an den Sparrow und versuch es noch einmal. Findet Hans ihn nicht, steck den Akku noch einmal ab und wieder an." },
   update: { title: "Hans braucht ein Update", text: "Dein Sparrow ist neuer als diese App. Lade die neueste Version, dann geht es weiter.", again: "" },
   foreign: { title: "Der gehört nicht hierher", text: "Dieser Sparrow ist nicht in deiner Wohnung angemeldet. Vergleich den Namen auf der Karte in der Box.", again: "", other: true },
   taken: { title: "Er gehört schon jemandem", text: "Dieser Sparrow ist in einer anderen Wohnung angemeldet. Lass dich dorthin einladen oder frag Luki.", again: "", other: true },
