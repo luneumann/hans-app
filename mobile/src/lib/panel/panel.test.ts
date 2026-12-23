@@ -411,6 +411,9 @@ describe("Panel per Bluetooth", () => {
     const steps = readFileSync(join(__dirname, "../../components/setup/steps.tsx"), "utf8");
     expect(steps).not.toMatch(/RESET|BOOT/);
     expect(steps).toMatch(/Akku ab, zähl bis fünf/);
+    expect(steps).not.toMatch(/Karte in der Box/);
+    expect(steps).toMatch(/Der Name steht auf dem Gehäuse\./);
+    expect(steps).toMatch(/Vergleich den Namen auf dem Gehäuse\./);
   });
 });
 

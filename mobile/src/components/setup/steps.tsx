@@ -113,7 +113,7 @@ const PROBLEMS: Record<Problem, ProblemText> = {
   not_found: { ...NOT_FOUND, tips: ["Steck den Akku noch einmal ab, zähl bis fünf und steck ihn wieder an, dann such gleich wieder.", `Geh mit dem ${PHONE} näher heran.`] },
   lost: { title: "Die Verbindung ist abgerissen", text: "Geh näher an den Sparrow und versuch es noch einmal. Findet Hans ihn nicht, steck den Akku noch einmal ab und wieder an." },
   update: { title: "Hans braucht ein Update", text: "Dein Sparrow ist neuer als diese App. Lade die neueste Version, dann geht es weiter.", again: "" },
-  foreign: { title: "Der gehört nicht hierher", text: "Dieser Sparrow ist nicht in deiner Wohnung angemeldet. Vergleich den Namen auf der Karte in der Box.", again: "", other: true },
+  foreign: { title: "Der gehört nicht hierher", text: "Dieser Sparrow ist nicht in deiner Wohnung angemeldet. Vergleich den Namen auf dem Gehäuse.", again: "", other: true },
   taken: { title: "Er gehört schon jemandem", text: "Dieser Sparrow ist in einer anderen Wohnung angemeldet. Lass dich dorthin einladen oder frag Luki.", again: "", other: true },
   full: { title: "Mehr Sparrows gehen nicht", text: "In eine Wohnung passen höchstens 20. Frag Luki.", again: "" },
   limited: { title: "Zu viele Versuche", text: "Warte kurz und versuch es dann noch einmal." },
@@ -248,7 +248,7 @@ export function JoiningStep({ step, words = SPARROW, onOther, onLater }: { words
 }
 
 const SPARROW: Words = {
-  choose: { title: "Welcher ist deiner?", text: "Der Name steht auf der Karte in der Box.", missing: "Deiner fehlt? Weck ihn noch einmal." },
+  choose: { title: "Welcher ist deiner?", text: "Der Name steht auf dem Gehäuse.", missing: "Deiner fehlt? Weck ihn noch einmal." },
   searching: SEARCHING,
   problems: PROBLEMS,
   nets: {
