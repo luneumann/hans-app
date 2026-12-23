@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<!--
+  Übergabeblatt Hans Hauswart, A4, liegt beim Sparrow in der Box. ENTWURF.
+  Einziger Platzhalter ist die Mail-Adresse (data-platzhalter="mail"), sie kommt nur beim Erzeugen hinein.
+  Neu erzeugen (QR, PDF, Vorschaubilder, Rückscan): node docs/uebergabe/erzeugen.mjs
+  Farben wie app/assets/main.css (--hh-*), Ton wie app/pages/app.vue.
+
+  Schalter in der Adresse (erzeugen.mjs setzt sie):
+    ?ohne-panel  Panel-Zeile in „In der Box“ weglassen
+    ?creme       Seitengrund Creme wie /app statt Weiß (Weiß ist Standard, Heimdrucker drucken nicht randlos)
+    ?sw          Graustufen wie ein Schwarzweißdruck
+    ?mail=...    Mail-Adresse statt [Mail-Adresse], nur für das lokale Druck-PDF, nie ins Repo
+-->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Hans Hauswart · Übergabeblatt</title>
+<link rel="icon" href="../../public/hans/good.png" type="image/png">
+<style>
+  @font-face { font-family: Geist; font-weight: 400; src: url('../../server/assets/fonts/Geist-Regular.ttf') format('truetype'); }
+  @font-face { font-family: Geist; font-weight: 600; src: url('../../server/assets/fonts/Geist-SemiBold.ttf') format('truetype'); }
+  @font-face { font-family: 'Geist Mono'; font-weight: 500; src: url('../../server/assets/fonts/GeistMono_500Medium.ttf') format('truetype'); }
+
+  /* Gleiche Werte wie --hh-* in app/assets/main.css */
+  :root {
+    --hh-cream: #f4efe4;
+    --hh-surface: #fbf8f0;
+    --hh-quiet: #ece5d5;
+    --hh-ink: #1b1b1b;
+    --hh-muted: #5e5747;
+    --hh-green: #00a650;
+    --hh-pink: #f02a85;
+    --hh-yellow: #f5d800;
+    /* Druck: weiße Seite, Karten leicht in Creme getönt */
+    --seite: #fff;
+    --karte: var(--hh-cream);
+  }
+  /* Bildschirmvorschau wie /app */
+  html.creme { --seite: var(--hh-cream); --karte: var(--hh-surface); }
+
+  @page { size: A4; margin: 0; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; background: #d9d4c8; }
+  body {
+    font-family: Geist, system-ui, sans-serif; color: var(--hh-ink);
+    -webkit-font-smoothing: antialiased; line-height: 1.5;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  html.sw { filter: grayscale(1); }
+
+  .blatt {
+    width: 210mm; height: 297mm; margin: 0 auto; overflow: hidden;
+    background: var(--seite); padding: 14mm 18mm 12mm;
+    display: flex; flex-direction: column;
+  }
+  @media print { html, body { background: none; } }
+
+  .kopf { text-align: center; }
+  .kopf img { width: 30mm; height: auto; display: block; margin: 0 auto; }
+  .kopf h1 { margin: 3mm 0 0; font-size: 30pt; font-weight: 600; line-height: 1.1; letter-spacing: -.02em; }
+  /* Gelber Wachsmalstrich unter dem Namen wie auf /app */
+  .kopf h1 span { padding: 0 .1em; background: linear-gradient(transparent 62%, var(--hh-yellow) 62%, var(--hh-yellow) 92%, transparent 92%); }
+  .kopf p { margin: 4mm auto 0; max-width: 120mm; font-size: 13pt; }
+
+  main { margin-top: 8mm; display: grid; gap: 5mm; flex: 1; align-content: start; }
+
+  .karte { background: var(--karte); border-radius: 22px; padding: 6mm 7mm; }
+  .karte h2 { display: flex; align-items: center; gap: 2.5mm; margin: 0 0 3.5mm; font-size: 15pt; font-weight: 600; line-height: 1.2; }
+  .karte h2::before { content: ''; width: 3mm; height: 3mm; border-radius: 999px; background: var(--hh-ink); flex: none; }
+  .karte h2.pink::before { background: var(--hh-pink); }
+  .karte h2.gruen::before { background: var(--hh-green); }
+  .karte h2.gelb::before { background: var(--hh-yellow); }
+  .karte p { margin: 0; font-size: 12pt; }
+  .karte p + p { margin-top: 2.5mm; }
+
+  .app { display: grid; grid-template-columns: 44mm 1fr; gap: 8mm; align-items: center; }
+  /* Weißer Grund und vier Module Rand gehören zum Code, damit jede Kamera ihn findet */
+  .app img { width: 44mm; height: 44mm; display: block; background: #fff; border-radius: 10px; }
+  .app h2 { margin-bottom: 2.5mm; }
+  .app p { font-size: 11.5pt; }
+  .app p.klein { margin-top: 4mm; font-size: 10.5pt; color: var(--hh-muted); }
+  .app p.adresse {
+    margin-top: 1mm; font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 500;
+    font-size: 11pt; letter-spacing: .01em;
+  }
+
+  .zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+
+  .liste { margin: 0; padding-left: 5mm; font-size: 12pt; }
+  .liste li { margin: 1mm 0; padding-left: 1mm; }
+  .liste li::marker { color: var(--hh-muted); }
+  html.ohne-panel [data-panel] { display: none; }
+
+  .klein-grau { color: var(--hh-muted); font-size: 11pt !important; }
+
+  /* Nummern wie die Schritte auf /app */
+  .schritte { margin: 0; padding-left: 6mm; font-size: 12pt; }
+  .schritte li { margin: 1.5mm 0; padding-left: 1.5mm; }
+  .schritte li::marker { color: #c2185b; font-weight: 600; }
+  .hinweis { margin-top: 3mm !important; }
+
+  .fuss { margin-top: 6mm; text-align: center; font-size: 11pt; color: var(--hh-muted); }
+  .fuss b { color: var(--hh-ink); font-weight: 600; }
+</style>
+<script>
+  const schalter = new URLSearchParams(location.search)
+  for (const name of ['ohne-panel', 'creme', 'sw']) if (schalter.has(name)) document.documentElement.classList.add(name)
+  if (schalter.get('mail')) addEventListener('DOMContentLoaded', () => {
+    document.querySelector('[data-platzhalter="mail"]').textContent = schalter.get('mail')
+  })
+</script>
+</head>
+<body>
+<div class="blatt">
+  <header class="kopf">
+    <img src="../../public/hans/good.png" alt="Hans, eine lächelnde Topfpflanze">
+    <h1><span>Hans Hauswart</span></h1>
+    <p>Hans ist bei dir eingezogen. In der App siehst du, wie es deinem Raumklima geht.</p>
+  </header>
+
+  <main>
+    <section class="karte app">
+      <img src="qr-app.svg" alt="QR-Code zur Seite App laden">
+      <div>
+        <h2 class="pink">App laden</h2>
+        <p>Halte die Kamera deines Handys auf den Code.</p>
+        <p class="klein">Oder tipp die Adresse ein:</p>
+        <p class="adresse">hans-app-nine.vercel.app/app</p>
+      </div>
+    </section>
+
+    <section class="karte">
+      <h2 class="gruen">So geht's</h2>
+      <ol class="schritte">
+        <li>App laden und anmelden.</li>
+        <li>Falls das Ladekabel steckt, zieh es ab.</li>
+        <li>Zieh den Akku vom Sparrow ab, zähl bis fünf und steck ihn zügig wieder an.</li>
+        <li>Tipp in der App auf „Sparrow hinzufügen“ und folg der Anleitung. Du hast zehn Minuten Zeit.</li>
+      </ol>
+      <p class="klein-grau hinweis">Hans findet ihn nicht? Akku noch einmal ab und wieder an. War er ganz leer, lade ihn erst etwa eine Stunde.</p>
+    </section>
+
+    <div class="zwei">
+      <section class="karte">
+        <h2 class="gelb">In der Box</h2>
+        <ul class="liste">
+          <li>Sparrow</li>
+          <li data-panel>Panel</li>
+          <li>Diese Anleitung</li>
+        </ul>
+      </section>
+
+      <section class="karte">
+        <h2>Akku</h2>
+        <p>Nur für drinnen, nie bei Frost laden.</p>
+        <p class="klein-grau">Zum Laden brauchst du ein <span style="white-space: nowrap">USB-C-Kabel</span> und ein Handy-Netzteil. Beides ist nicht in der Box.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="fuss">
+    Fragen? Schreib an <b data-platzhalter="mail">[Mail-Adresse]</b>
+  </footer>
+</div>
+</body>
+</html>
