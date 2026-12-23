@@ -183,23 +183,32 @@ cd ~/Projects/hans-app && npx vercel@latest link
 cd ~/Projects/hans-app/mobile && npx eas-cli@latest build --platform android --profile apk
 ```
 
-2. Die `.apk` von expo.dev nach `~/Downloads/hans-hauswart.apk` laden. Die Links dort verfallen nach etwa 30 Tagen, deshalb die eigene Ablage.
-3. Hochladen. Name mit Version und Build-Nummer, z. B. `hans-hauswart-1.0.0-4.apk` (Version und Nummer stehen auf expo.dev beim Build). Der Befehl holt den Schreibschlüssel nur für diesen einen Aufruf aus Vercel, er erscheint weder im Terminal noch in einer Datei:
+2. Ist der Build auf expo.dev fertig, ausliefern:
+
+```bash
+cd ~/Projects/hans-app && npm run apk:ausliefern
+```
+
+   Das Skript (`tools/apk-ausliefern.mjs`) holt den neuesten fertigen Android-Build mit Profil `apk` von EAS, lädt die APK und bildet ihre SHA-256-Prüfsumme. Es bricht ab, wenn die Datei schon im Speicher liegt. Sonst lädt es sie als `hans-hauswart-<version>-<buildnummer>.apk` nach `hans-downloads`, prüft dort 200, Content-Type und Prüfsumme und stellt erst dann `HANS_ANDROID_APK_URL` in Production um. Danach rollt es das neueste Production-Deployment von `main` neu aus, nur wenn das dem aktuellen Stand von `main` entspricht. Zum Schluss prüft es, dass `/app/android.apk` mit 302 auf die neue Datei zeigt und dieselbe Prüfsumme liefert. Es gibt alte und neue Adresse, Größe, Prüfsumme und Commit aus. Den Blob-Schlüssel holt es wie der Handweg nur für den einen Aufruf, es zeigt und speichert keine Schlüssel. Schlägt das Neu-Ausrollen fehl, stellt es die Variable auf die alte Adresse zurück.
+
+   Erst ansehen, was passieren würde: `npm run apk:ausliefern -- --dry-run`. Das lädt die APK zum Prüfen, lädt aber nichts hoch und ändert nichts.
+
+   Voraussetzungen: Vercel-CLI angemeldet, Hauptordner verknüpft (siehe oben, sonst bricht das Skript mit dem `link`-Befehl ab), EAS-CLI angemeldet, `mobile/node_modules` vorhanden.
+3. Am Android-Handy `/app` öffnen, auf „Hans Hauswart für Android“ tippen und über die alte Version installieren.
+4. Läuft die neue, die vorige APK im Dashboard unter Storage → `hans-downloads` löschen. Das Skript löscht nie alte Dateien.
+
+**Ausweichweg von Hand**, falls das Skript nicht geht:
+
+1. Die `.apk` von expo.dev nach `~/Downloads/hans-hauswart.apk` laden. Die Links dort verfallen nach etwa 30 Tagen, deshalb die eigene Ablage.
+2. Hochladen, Name mit Version und Build-Nummer wie auf expo.dev beim Build. Der Schreibschlüssel kommt nur für diesen Aufruf aus Vercel:
 
 ```bash
 cd ~/Projects/hans-app && npx vercel@latest env run -e production -- env -u VERCEL_OIDC_TOKEN npx vercel@latest blob put ~/Downloads/hans-hauswart.apk --access public --pathname hans-hauswart-1.0.0-4.apk --content-type application/vnd.android.package-archive
 ```
 
-   Die Ausgabe nennt die Adresse, Form `https://<id>.public.blob.vercel-storage.com/hans-hauswart-1.0.0-4.apk`. Klappt der Befehl nicht, geht es auch im Dashboard: Storage → `hans-downloads` → **Upload**, danach die Adresse der Datei kopieren.
-4. Prüfen, dass sie lädt (Adresse einsetzen): Erwartet ist `200` und `application/vnd.android.package-archive`.
-
-```bash
-curl -sI <Adresse> | grep -iE "^HTTP|content-type|content-length"
-```
-
-5. In Vercel `HANS_ANDROID_APK_URL` auf diese Adresse setzen und neu ausrollen (Schritte unten). Ohne neues Deployment zeigt `/app/android.apk` weiter auf die alte Datei.
-6. Am Android-Handy `/app` öffnen, auf „Hans Hauswart für Android“ tippen und über die alte Version installieren.
-7. Läuft die neue, die vorige APK im Dashboard unter Storage → `hans-downloads` löschen.
+   Die Ausgabe nennt die Adresse, Form `https://<id>.public.blob.vercel-storage.com/hans-hauswart-1.0.0-4.apk`. Geht auch im Dashboard: Storage → `hans-downloads` → **Upload**.
+3. Prüfen, erwartet `200` und `application/vnd.android.package-archive`: `curl -sI <Adresse> | grep -iE "^HTTP|content-type|content-length"`
+4. `HANS_ANDROID_APK_URL` auf diese Adresse setzen und neu ausrollen (Schritte unten). Ohne neues Deployment zeigt `/app/android.apk` weiter auf die alte Datei.
 
 **Wichtig:** Jede neue APK muss mit demselben EAS-Schlüssel signiert sein und eine höhere Versionsnummer haben. Sonst lässt sie sich nicht über die alte installieren, und Freunde müssten die App löschen und ihre Daten neu einrichten. EAS nimmt den Schlüssel des Projekts von selbst und zählt die Versionsnummer mit `autoIncrement` hoch. Den Schlüssel unter expo.dev → Credentials nie löschen oder ersetzen.
 
