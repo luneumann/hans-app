@@ -38,9 +38,10 @@ Beschlossen:
   Entschieden am 23. Dezember: kein Loch über RESET, die Einrichtung startet über den Akkustecker
   (kurz abziehen, wieder anstecken). Der Akku braucht eine lösbare, verpolsichere Steckverbindung
   mit Zugentlastung ([HARDWARE.md](HARDWARE.md)). Offen: ob die vier Sparrows sie schon haben.
-- Beschriftung (Luki, 13. Dezember): Außen auf dem Gehäuse steht als Gravur nur
-  die Hardware-Revision. Der Gerätename (`Sparrow XXXX`) kommt auf einen Zettel in
-  der Box, nicht aufs Gehäuse.
+- Beschriftung (Luki, 13. Dezember, **geändert am 23. Dezember**): Außen auf dem Gehäuse steht
+  der Gerätename genau wie der Bluetooth-Name (`Sparrow F67C`), Luki: „der name des sparrows ist
+  auf das gehäuse eingedruckt“. Kein Zettel, kein Aufkleber. Jedes Gehäuse gehört zu einem
+  Board. Ein Modell oder Druck gibt es noch nicht. Gravur „V2.0“ daneben: offen.
 - Gravur „V2.0“ (Luki, 13. Dezember): V1 war der D1 Mini am Netzteil, der Sparrow
   mit XIAO ESP32-C3, BME280 und Akku ist V2.
 - Zählregel V‹Generation›.‹Revision› (Luki bestätigt, 13. Dezember): Die Generation

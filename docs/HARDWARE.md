@@ -299,7 +299,18 @@ Anforderungen:
   wird mit einem Steg oder Kleber an der Wand geführt, damit kein Zug am Stecker hängt.
   `F67C` misst mit dem angelöteten BME280.
 - Akkukabel zugentlastet. Deckel ohne Kleben zu öffnen.
-- Gravur außen: nur „V2.0“. Der Name steht auf der Karte in der Box.
+- **Name auf dem Gehäuse** (Luki, 23. Dezember: „der name des sparrows ist auf das gehäuse
+  eingedruckt“): Außen steht der Name genau wie der Bluetooth-Name, also `Sparrow 41A0`,
+  `Sparrow 1924`, `Sparrow 5E14`, `Sparrow F67C`, gut lesbar. App und Übergabeblatt verlassen
+  sich darauf, eine Karte oder ein Aufkleber mit dem Namen gibt es nicht. Folgen: Jedes
+  Gehäuse gehört fest zu einem Board und wird einzeln gedruckt. Der Name kommt aus der MAC,
+  steht also erst nach dem ersten Flashen fest. Wird ein Board ersetzt, ist das Gehäuse
+  neu zu drucken oder der Name zu überkleben, und ein Board in ein fremdes Gehäuse zu
+  stecken ist ein Fehler. Stand: Ein Modell oder einen Druck gibt es nach meiner Doku
+  noch nicht, der Entwurf ist nur Maßskizze. Die Schrift muss am Entwurf eingeplant
+  werden (Fläche, Schriftgröße, Material, bei Draußen auch Haltbarkeit).
+- Zusätzlich die Gravur „V2.0“ wie am 13. Dezember beschlossen. Ob sie neben dem Namen
+  bleibt, ist Lukis Entscheidung (offen).
 
 Nach dem Druck: im Gehäuse einen Tag neben einem Vergleichsthermometer laufen lassen, danach
 noch einmal beim Laden.
@@ -313,9 +324,10 @@ Vor der Übergabe, in dieser Reihenfolge:
 - [ ] Einen Tag auf Akku: keine Lücken, Temperatur, Feuchte, Druck und Akkustand plausibel
 - [ ] Firmware mindestens 1.2
 - [ ] Nur auf Akku: Einstecken von USB-C öffnet die Einrichtung, auch aus dem Tiefschlaf
+- [ ] Aufdruck außen gleich dem Bluetooth-Namen des Boards in diesem Gehäuse (`Sparrow XXXX`), von außen lesbar, in der App denselben Namen gesehen
 - [ ] Gravur „V2.0“
 - [ ] Voll geladen
 - [ ] In der App entfernen, vollständig löschen und neu flashen
       ([BACKLOG](BACKLOG.md), Sparrow). Der Name bleibt gleich, er kommt aus der MAC des
       Boards. Neu sind nur Geräte-ID und Schlüssel.
-- [ ] Karte in der Box: richtiger Name, Einsatzort laut „Einsatzort“ (draußen nur geschützt, siehe Gehäuse), nur drinnen und nicht unter 0 °C laden
+- [ ] Karte in der Box (ohne Namen, der steht auf dem Gehäuse): Einsatzort laut „Einsatzort“ (draußen nur geschützt, siehe Gehäuse), nur drinnen und nicht unter 0 °C laden

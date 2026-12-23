@@ -16,7 +16,7 @@ Teile, Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md).
    bis zur Abschaltung, mehrere Wochen, Plan und offene
    Fragen in [HARDWARE.md](HARDWARE.md) unter „Dauerlauf bis zur Abschaltung“. Wartet auf
    Lukis Ja und auf Antworten von Hans - App und Sparrow Code. Strommessung nur zusätzlich.
-4. **Gehäuse** mit Gravur „V2.0“. USB-C erreichbar, Luft an den BME280,
+4. **Gehäuse** mit dem Namen des Sparrows (`Sparrow XXXX`, eingedruckt, Luki 23. Dezember) und Gravur „V2.0“ (offen). USB-C erreichbar, Luft an den BME280,
    Sensor weg von Board und Akku, Antenne frei, Akku ohne Druck und scharfe Kanten.
    Entwurf ab den Teilemaßen, hängt nicht mehr an der Kabelerkennung (zurückgestellt). Offen: Loch über RESET (Lukis Entscheidung), Antennenhalterung, Maße der Teile. Danach Temperatur im Gehäuse
    gegen ein Vergleichsthermometer prüfen, auch beim Laden.
@@ -107,7 +107,7 @@ aufeinander auf, innerhalb eines Schritts geht vieles nebeneinander.
 | 1.6 | Update und Rückfall am Board: eine lokal gebaute 1.0.9 per USB, sie holt sich 1.1.0 über das Internet. Für den Rückfall ist der Router beim Neustart aus. Ablauf: Punkte 11 bis 17 in `firmware/sparrow/README.md`. Luki signiert nur 1.1.0, einmal Touch ID | Luki, Sparrow Code | 1.2, 1.4, 1.5 |
 | 1.7 | Laufzeit: Strom messen und hochrechnen, mit 1.1 kurz nachmessen. Ein Dauerlauf geht nebenher | Hardware | 1.2 |
 | 1.8 | Dauertest: mindestens eine Woche am Akku in Lukis Wohnung, mit der Version, die verschenkt wird. Gemeldet wird alle 5 Minuten, per Update später änderbar | Luki, Sparrow Code | 1.6 |
-| 1.9 | Gehäuse mit Gravur „V2.0“. Der Entwurf kann nach 1.1 beginnen, fertig wird es nach 1.2, weil ein Kondensator dazukommen könnte | Hardware | 1.2 |
+| 1.9 | Gehäuse mit eingedrucktem Namen des Sparrows (`Sparrow XXXX`, ein Gehäuse je Board) und Gravur „V2.0“ (offen). Der Entwurf kann nach 1.1 beginnen, fertig wird es nach 1.2, weil ein Kondensator dazukommen könnte | Hardware | 1.2 |
 | 1.10 | Temperatur im fertigen Gehäuse gegen ein Vergleichsthermometer prüfen, auch beim Laden. Board und Akku können den Sensor erwärmen | Hardware, Luki | 1.9 |
 
 **2. Die App ist vollständig**
