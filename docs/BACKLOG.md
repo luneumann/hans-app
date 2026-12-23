@@ -145,7 +145,7 @@ aufeinander auf, innerhalb eines Schritts geht vieles nebeneinander.
 
 | | Was | Wer | Braucht |
 |---|---|---|---|
-| 5.1 | Eigene Domain ja oder nein, vor dem Druck der Karten | Luki | – |
+| 5.1 | **Entschieden (Luki, 23. Dezember):** vorerst keine eigene Domain, QR-Code auf `https://hans-app-nine.vercel.app/app`. Diese Adresse steht dann gedruckt auf Karten und Sheets und muss auch nach einem späteren Domainwechsel weiter funktionieren: Vercel-Projekt und diese Adresse behalten, `/app` dort nie entfernen, bei einer eigenen Domain höchstens weiterleiten | Luki | – |
 | 5.2 | Seite „App laden“ unter `/app` mit iOS- und Android-Link, Ziel des QR-Codes (Karte im Chat Hans - App, 23. Dezember) | App | 5.1 |
 | 5.3 | Quick-Start-Karte für den Sparrow drucken (Akku-Hinweis „nur für drinnen, nie bei Frost laden“ steht drauf), eigene Karte für das Panel gestalten | App, Luki | 2.4, 5.2 |
 | 5.4 | Endprüfung je Gerät: lädt, meldet Werte und Akkustand, Antenne fest | Luki, Hardware | 1.9, 1.10 |

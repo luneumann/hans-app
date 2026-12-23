@@ -263,6 +263,12 @@ unter /app, Android-APK mit fester Adresse“ ist vorgeschlagen (Seite `/app`, W
 `apk`), noch nicht gebaut. Bis dahin keinen Android-Build für Freunde. Vor März 2027 muss Luki sich bei Google als Entwickler
 registrieren (BACKLOG 4.5). Übergabe-Sheet: Vorschlag beim Projektleiter, wartet auf Lukis Vorlage.
 
+**App-Icon (23. Dezember):** Die vier neu gezeichneten Entwürfe hat Luki abgelehnt, Branch `app/app-icon-entwuerfe` wird
+nicht so zusammengeführt. Neue Runde mit dem Original-Maskottchen (`mobile/assets/hans/good.png`, nur skaliert und mittig
+gesetzt) läuft. Ein größeres Original wird gesucht. QR-Adresse: `https://hans-app-nine.vercel.app/app` (BACKLOG 5.1).
+Seite „App laden“ geprüft auf Branch `claude/charming-varahamihira-082f5c`, wartet auf Lukis Freigabe. Die APK ist über
+50 MB groß und passt nicht in den kostenlosen Supabase-Speicher, Vorschlag: Vercel Blob.
+
 Bekannt, nicht behoben: Geht beim Anlegen der Wohnung die Antwort verloren, legt ein zweiter Versuch womöglich eine
 zweite Wohnung an.
 

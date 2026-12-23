@@ -52,6 +52,7 @@ Gründe der Sparrow-Firmware in [ENTWICKLUNG.md](../firmware/sparrow/ENTWICKLUNG
 | Wetterort in den Stores als „Ungefährer Standort“ angeben (16. Dez.) | Vorsichtshalber, obwohl die App den Standort nicht abfragt |
 | Wetterort per Ortssuche, nie per Koordinaten oder Standort des Handys | Einfacher, und die App braucht kein Standortrecht |
 | Android kommt vorerst als direkte APK über `/app`, der geschlossene Play-Test ist zurückgestellt (Luki, 23. Dez.) | Kein Eintrag der Google-Adresse je Freund. Updates kommen nicht von selbst, die APK liegt unter fester Adresse `/app/android.apk`, weil Links von expo.dev nach etwa 30 Tagen verfallen |
+| QR-Code auf Karten und Übergabe-Sheet zeigt auf `https://hans-app-nine.vercel.app/app`, vorerst keine eigene Domain (Luki, 23. Dez.) | Gedruckte Adressen lassen sich nicht zurückholen: Vercel-Projekt und Adresse bleiben auch nach einem Domainwechsel erreichbar |
 | Bei einem späteren Wechsel zu Google Play beim Anlegen der App den EAS-Signaturschlüssel hochladen, nicht Googles eigenen Schlüssel wählen (23. Dez.) | Sonst passt die Play-Version nicht zur APK, und jeder Freund müsste die App löschen und neu installieren |
 
 ## Signaturen
