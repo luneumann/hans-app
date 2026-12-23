@@ -263,9 +263,9 @@ unter /app, Android-APK mit fester Adresse“ ist vorgeschlagen (Seite `/app`, W
 `apk`), noch nicht gebaut. Bis dahin keinen Android-Build für Freunde. Vor März 2027 muss Luki sich bei Google als Entwickler
 registrieren (BACKLOG 4.5). Übergabe-Sheet: Vorschlag beim Projektleiter, wartet auf Lukis Vorlage.
 
-**App-Icon (23. Dezember):** Die vier neu gezeichneten Entwürfe hat Luki abgelehnt, Branch `app/app-icon-entwuerfe` wird
-nicht so zusammengeführt. Neue Runde mit dem Original-Maskottchen (`mobile/assets/hans/good.png`, nur skaliert und mittig
-gesetzt) läuft. Ein größeres Original wird gesucht. QR-Adresse: `https://hans-app-nine.vercel.app/app` (BACKLOG 5.1).
+**App-Icon (23. Dezember):** Luki hat „b auf Creme“ gewählt: Original-Maskottchen unverändert, Topfboden minimal ergänzt,
+Hintergrund `#F4EFE4`. Auf `main` als iOS-Icon, Android Adaptive Icon, Favicons der App und Website, Store-Symbol. Geprüft in den
+gebauten Ressourcen (expo prebuild), auf einem echten Gerät noch nicht. Nächster Schritt bei Luki: APK und neuer iOS-Build 1.0.0. QR-Adresse: `https://hans-app-nine.vercel.app/app` (BACKLOG 5.1).
 Seite „App laden“ auf `main` (23. Dezember, `73dca11`, vom Orchestrator geprüft: 39 Servertests, Typecheck und Build grün): `/app`, `/app/android.apk`, Build-Profil `apk`. Zeigt „Kommt bald“, bis Luki `HANS_IOS_TESTFLIGHT_URL` und `HANS_ANDROID_APK_URL` in Vercel setzt (Checkliste Abschnitt 7). Texte von Luki freigegeben.
 iOS: Build 5 ist in TestFlight für die Gruppe „Freunde“ freigegeben, öffentlicher Link `https://testflight.apple.com/join/bmnCnhCs`
 (Wert für `HANS_IOS_TESTFLIGHT_URL`, setzt Luki in Vercel). Android-APK wartet auf das neue Icon (Luki: soll direkt dabei sein),
