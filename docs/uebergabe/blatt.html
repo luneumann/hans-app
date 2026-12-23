@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<!--
+  Übergabeblatt Hans Hauswart, A4, liegt beim Sparrow in der Box. ENTWURF.
+  Offene Stellen tragen data-platzhalter:
+    grep -n data-platzhalter docs/uebergabe/blatt.html
+  Neu erzeugen (QR, PDF, Vorschaubilder, Rückscan): node docs/uebergabe/erzeugen.mjs
+  Farben wie app/assets/main.css (--hh-*), Ton wie app/pages/app.vue.
+-->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Hans Hauswart · Übergabeblatt</title>
+<link rel="icon" href="../../public/hans/good.png" type="image/png">
+<style>
+  @font-face { font-family: Geist; font-weight: 400; src: url('../../server/assets/fonts/Geist-Regular.ttf') format('truetype'); }
+  @font-face { font-family: Geist; font-weight: 600; src: url('../../server/assets/fonts/Geist-SemiBold.ttf') format('truetype'); }
+  @font-face { font-family: 'Geist Mono'; font-weight: 500; src: url('../../server/assets/fonts/GeistMono_500Medium.ttf') format('truetype'); }
+
+  /* Gleiche Werte wie --hh-* in app/assets/main.css */
+  :root {
+    --hh-cream: #f4efe4;
+    --hh-surface: #fbf8f0;
+    --hh-quiet: #ece5d5;
+    --hh-ink: #1b1b1b;
+    --hh-muted: #5e5747;
+    --hh-green: #00a650;
+    --hh-pink: #f02a85;
+    --hh-yellow: #f5d800;
+  }
+
+  @page { size: A4; margin: 0; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; background: #d9d4c8; }
+  body {
+    font-family: Geist, system-ui, sans-serif; color: var(--hh-ink);
+    -webkit-font-smoothing: antialiased; line-height: 1.5;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  /* Vorschau in Graustufen wie ein Schwarzweißdruck: blatt.html#sw */
+  html.sw { filter: grayscale(1); }
+
+  .blatt {
+    width: 210mm; height: 297mm; margin: 0 auto; overflow: hidden;
+    background: var(--hh-cream); padding: 14mm 18mm 12mm;
+    display: flex; flex-direction: column;
+  }
+  @media print { html, body { background: none; } }
+
+  .kopf { text-align: center; }
+  .kopf img { width: 30mm; height: auto; display: block; margin: 0 auto; }
+  .kopf h1 { margin: 3mm 0 0; font-size: 30pt; font-weight: 600; line-height: 1.1; letter-spacing: -.02em; }
+  /* Gelber Wachsmalstrich unter dem Namen wie auf /app */
+  .kopf h1 span { padding: 0 .1em; background: linear-gradient(transparent 62%, var(--hh-yellow) 62%, var(--hh-yellow) 92%, transparent 92%); }
+  .kopf p { margin: 4mm auto 0; max-width: 120mm; font-size: 13pt; }
+
+  main { margin-top: 8mm; display: grid; gap: 5mm; flex: 1; align-content: start; }
+
+  .karte { background: var(--hh-surface); border-radius: 22px; padding: 6mm 7mm; }
+  .karte h2 { display: flex; align-items: center; gap: 2.5mm; margin: 0 0 3.5mm; font-size: 15pt; font-weight: 600; line-height: 1.2; }
+  .karte h2::before { content: ''; width: 3mm; height: 3mm; border-radius: 999px; background: var(--hh-ink); flex: none; }
+  .karte h2.pink::before { background: var(--hh-pink); }
+  .karte h2.gruen::before { background: var(--hh-green); }
+  .karte h2.gelb::before { background: var(--hh-yellow); }
+
+  .app { display: grid; grid-template-columns: 44mm 1fr; gap: 8mm; align-items: center; }
+  /* Weißer Grund und vier Module Rand gehören zum Code, damit jede Kamera ihn findet */
+  .app img { width: 44mm; height: 44mm; display: block; background: #fff; border-radius: 10px; }
+  .app h2 { margin-bottom: 2.5mm; }
+  .app p { margin: 0; font-size: 11.5pt; }
+  .app .klein { margin-top: 4mm; font-size: 10.5pt; color: var(--hh-muted); }
+  .app .adresse {
+    margin-top: 1mm; font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 500;
+    font-size: 11pt; letter-spacing: .01em;
+  }
+
+  .zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+
+  /* Platzhalter: sichtbar grau gestrichelt, fliegt raus, sobald der Text da ist */
+  .platzhalter {
+    display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1mm;
+    min-height: 30mm; border: 1.2pt dashed var(--hh-muted); border-radius: 14px;
+    background: var(--hh-quiet); color: var(--hh-muted); text-align: center; padding: 4mm;
+  }
+  .platzhalter strong { font-size: 12pt; font-weight: 600; }
+  .platzhalter small { font-size: 9.5pt; }
+  .so .platzhalter { min-height: 42mm; }
+
+  .akku p { margin: 0; font-size: 12pt; }
+
+  .fuss { margin-top: 6mm; text-align: center; font-size: 11pt; color: var(--hh-muted); }
+  .fuss b { color: var(--hh-ink); font-weight: 600; }
+</style>
+<script>if (location.hash === '#sw') document.documentElement.classList.add('sw')</script>
+</head>
+<body>
+<div class="blatt">
+  <header class="kopf">
+    <img src="../../public/hans/good.png" alt="Hans, eine lächelnde Topfpflanze">
+    <h1><span>Hans Hauswart</span></h1>
+    <p>Hans ist bei dir eingezogen. In der App siehst du, wie es deinem Raumklima geht.</p>
+  </header>
+
+  <main>
+    <section class="karte app">
+      <img src="qr-app.svg" alt="QR-Code zur Seite App laden">
+      <div>
+        <h2 class="pink">App laden</h2>
+        <p>Halte die Kamera deines Handys auf den Code.</p>
+        <p class="klein">Oder tipp die Adresse ein:</p>
+        <p class="adresse">hans-app-nine.vercel.app/app</p>
+      </div>
+    </section>
+
+    <section class="karte so">
+      <h2 class="gruen">So geht's</h2>
+      <div class="platzhalter" data-platzhalter="einrichtung">
+        <strong>Einrichtung folgt</strong>
+        <small>Platzhalter, den Ablauf liefern Sparrow Code und Hans - Hardware</small>
+      </div>
+    </section>
+
+    <div class="zwei">
+      <section class="karte">
+        <h2 class="gelb">In der Box</h2>
+        <div class="platzhalter" data-platzhalter="box">
+          <strong>Boxinhalt folgt</strong>
+          <small>Platzhalter</small>
+        </div>
+      </section>
+
+      <section class="karte akku">
+        <h2>Akku</h2>
+        <p>Nur für drinnen, nie bei Frost laden.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="fuss">
+    Fragen? Schreib an <b data-platzhalter="mail">[Mail-Adresse]</b>
+  </footer>
+</div>
+</body>
+</html>
