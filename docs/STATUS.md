@@ -266,7 +266,7 @@ registrieren (BACKLOG 4.5). Übergabe-Sheet: Vorschlag beim Projektleiter, warte
 **App-Icon (23. Dezember):** Luki hat „b auf Creme“ gewählt: Original-Maskottchen unverändert, Topfboden minimal ergänzt,
 Hintergrund `#F4EFE4`. Auf `main` als iOS-Icon, Android Adaptive Icon, Favicons der App und Website, Store-Symbol. Geprüft in den
 gebauten Ressourcen (expo prebuild), auf einem echten Gerät noch nicht. Nächster Schritt bei Luki: APK und neuer iOS-Build 1.0.0. QR-Adresse: `https://hans-app-nine.vercel.app/app` (BACKLOG 5.1).
-Seite „App laden“ auf `main` (23. Dezember, `73dca11`, vom Orchestrator geprüft: 39 Servertests, Typecheck und Build grün): `/app`, `/app/android.apk`, Build-Profil `apk`. Zeigt „Kommt bald“, bis Luki `HANS_IOS_TESTFLIGHT_URL` und `HANS_ANDROID_APK_URL` in Vercel setzt (Checkliste Abschnitt 7). Texte von Luki freigegeben.
+Seite „App laden“ auf `main` (23. Dezember, `73dca11`, vom Orchestrator geprüft: 39 Servertests, Typecheck und Build grün): `/app`, `/app/android.apk`, Build-Profil `apk`. Zeigt „Kommt bald“, bis Luki `HANS_IOS_TESTFLIGHT_URL` und `HANS_ANDROID_APK_URL` in Vercel setzt (Checkliste Abschnitt 7). Texte von Luki freigegeben. Neu gestaltet am 23. Dezember (Karten, Maskottchen, Creme), die Privatanschrift steht nicht mehr auf `/app`.
 iOS: Build 5 ist in TestFlight für die Gruppe „Freunde“ freigegeben, öffentlicher Link `https://testflight.apple.com/join/bmnCnhCs`
 (Wert für `HANS_IOS_TESTFLIGHT_URL`, setzt Luki in Vercel). Das neue Icon ist auf `main`, APK und neuer iOS-Build 1.0.0
 können jetzt gebaut werden. Ablage der APK: vorgeschlagen zuerst der Expo-Link, später Vercel Blob,
