@@ -151,7 +151,7 @@ aufeinander auf, innerhalb eines Schritts geht vieles nebeneinander.
 | 5.2 | ~~Seite „App laden“ unter `/app`~~ erledigt am 23. Dezember, live | App | 5.1 |
 | 5.2a | **Vorschlag, Termin 15. Januar 2027:** APK vom Expo-Artefakt auf eine dauerhafte Ablage umziehen. Der Expo-Link (Build vom 23. Dezember) verfällt nach etwa 30 Tagen. Vorgeschlagen ist Vercel Blob (Checkliste Abschnitt 7), von Luki noch nicht bestätigt. Danach `HANS_ANDROID_APK_URL` umstellen und neu ausrollen | Luki, App | 5.2 |
 | 5.2b | ~~Übergabeblatt~~ fertig und zum Druck freigegeben (23. Dezember), `docs/uebergabe/`. Eine A4-Seite mit QR-Code auf `/app`, Stil und Ton wie `/app`, Kontakt nur per Mail. Textentwurf als Karte im Chat Hans - App, Einrichtung und Boxinhalt folgen von Sparrow und Hardware | App | 5.2 |
-| 5.3 | **Alte Quick-Start-Karte (`tools/karte/karte.py`) so nicht drucken** (23. Dezember): Sie sagt noch „USB-C einstecken und RESET drücken“, „Am Kabel startet die Einrichtung trotzdem“ und „Nur für drinnen“. Das Übergabeblatt ersetzt sie weitgehend. Nur sie trägt den Namen des Sparrows, auf den die App verweist („Der Name steht auf der Karte in der Box.“). Ob sie gestrichen wird, entscheidet Luki. Eigene Karte für das Panel offen | App, Luki | 2.4, 5.2 |
+| 5.3 | ~~Quick-Start-Karte~~ **entfällt** (Luki, 23. Dezember): ersetzt durch das Übergabeblatt und den Namen, der auf das Gehäuse gedruckt ist. `tools/karte/` bleibt vorerst liegen, nicht drucken. Eigene Karte für das Panel offen | App, Luki | – |
 | 5.4 | Endprüfung je Gerät: lädt, meldet Werte und Akkustand, Antenne fest | Luki, Hardware | 1.9, 1.10 |
 | 5.5 | Danach leeren, sonst verschenkt man das WLAN-Passwort mit: in der App entfernen, vollständig löschen, neu flashen, Karte drucken | Luki | 2.2, 5.3, 5.4 |
 | 5.6 | Version für `stable` freigeben. Geräte von Freunden hängen nie im Kanal `luki` | Luki | 1.8, 3.5 |
@@ -163,6 +163,7 @@ Panel-Karte keine Voraussetzung. Das entscheidet Luki.
 
 ### Unabhängig davon
 
+- **Für den nächsten gemeinsamen Build vor dem ersten Geschenk:** App-Texte zum Namen des Sparrows von „Karte in der Box“ auf „Gehäuse“ umstellen (`mobile/src/components/setup/steps.tsx`, `choose` und `foreign`). Luki: „der name des sparrows ist auf das gehäuse eingedruckt“. Android-Build 4 hat es noch nicht. Karte im Chat Hans - App.
 - **Erledigt bis auf die Builds (23. Dezember): Einrichtungstexte auf „Akku kurz ab- und wieder anstecken“ umstellen.** Texte auf `main`, offen sind neue Builds für iOS und Android (Luki, 23. Dezember:
   RESET ist versteckt, Beschenkte stecken den Akku ab und an). iOS-Build 6 und die APK sagen noch RESET und BOOT,
   danach braucht es neue Builds für beide Plattformen, gesammelt. Karte mit Wortlautvorschlag im Chat Hans - App,
