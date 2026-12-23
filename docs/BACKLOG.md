@@ -161,12 +161,12 @@ Panel-Karte keine Voraussetzung. Das entscheidet Luki.
 
 ### Unabhängig davon
 
-- **Vorgemerkt für den nächsten App-Build: zwei Einrichtungstexte an Firmware 1.2.0 anpassen** (23. Dezember).
-  Sparrow Code hat aus dem Code bestätigt: RESET allein öffnet die Einrichtung, auch mit gespeichertem WLAN, mit Akku
-  und ohne Kabel. Das Fenster ist zehn Minuten ab RESET, auch ohne Verbindung (`SETUP_WINDOW_S` = 600). Ladedauer bis
-  3,45 V nicht gemessen, keine Minutenzahl zusagen. Am Board noch nicht geprüft. Nicht ändern, bevor Luki zu RESET
-  entschieden und den Wortlaut freigegeben hat. Vorher klären, ob noch Sparrows mit Firmware vor 1.2.0 an Freunde gehen,
-  denn dort braucht der WLAN-Wechsel BOOT noch.
+- **Vor dem ersten Geschenk: Einrichtungstexte auf „Akku kurz ab- und wieder anstecken“ umstellen** (Luki, 23. Dezember:
+  RESET ist versteckt, Beschenkte stecken den Akku ab und an). iOS-Build 6 und die APK sagen noch RESET und BOOT,
+  danach braucht es neue Builds für beide Plattformen, gesammelt. Karte mit Wortlautvorschlag im Chat Hans - App,
+  Luki gibt den Wortlaut frei. Grundlage Firmware 1.2.0: Strom an öffnet immer die Einrichtung, zehn Minuten lang,
+  das Ladekabel muss dabei ab sein. Sparrow Code bestätigt noch. Am Board noch nicht geprüft. Ladedauer bei leerem
+  Akku nicht gemessen, keine Minutenzahl zusagen. Übergabeblatt „So geht's“ erst danach.
   In `mobile/src/components/setup/steps.tsx`:
   1. WLAN-Wechsel (`BOOT_STEP`, Tipp in `not_found`): In 1.2.0 öffnet RESET allein die Einrichtung, auch mit
      gespeichertem WLAN. „Dann BOOT zwei Sekunden halten“ entfiele dann.
