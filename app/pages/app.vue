@@ -3,7 +3,7 @@
     <header class="hh-head">
       <img src="/hans/good.png" width="360" height="355" alt="Hans, eine lächelnde Topfpflanze">
       <h1><span>Hans Hauswart</span></h1>
-      <p>Hans ist bei dir eingezogen. Mit der App siehst du, wie warm und feucht es bei dir zu Hause ist.</p>
+      <p>Hans ist bei dir eingezogen. In der App siehst du, wie es deinem Raumklima geht.</p>
     </header>
 
     <main>
