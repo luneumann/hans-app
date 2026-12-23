@@ -132,7 +132,7 @@ function Wizard({ resume, wifi }: { resume?: string; wifi?: string }) {
           {step.at === "check" && <CheckStep />}
           {step.at === "home" && <HomeStep step={step} onSave={(n) => flow.nameHome(n)} />}
           {step.at === "resume" && <ResumeStep step={step} onGo={() => flow.resume()} onDiscard={askDiscard} />}
-          {step.at === "guide" && <GuideStep wifi={!!wifi} onGo={() => flow.search()} />}
+          {step.at === "guide" && <GuideStep onGo={() => flow.search()} />}
           {step.at === "choose" && <ChooseStep step={step} onPick={(n) => flow.choose(n)} onAgain={() => flow.search()} />}
           {step.at === "known" && <KnownStep step={step} onWifi={() => flow.changeWifi()} onAnother={() => flow.another()} />}
           {step.at === "search" && <SearchStep step={step} />}

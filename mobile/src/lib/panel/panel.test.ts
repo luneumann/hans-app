@@ -406,6 +406,12 @@ describe("Panel per Bluetooth", () => {
     for (const k of ["bt_off", "bt_denied", "not_found", "lost", "update", "server"]) expect(words).toContain(`${k}:`);
     expect(words).toMatch(/wifi_failed:[^\n]*Prüf das Passwort/);
   });
+
+  it("die Sparrow-Einrichtung spricht vom Akku, nie von RESET oder BOOT", () => {
+    const steps = readFileSync(join(__dirname, "../../components/setup/steps.tsx"), "utf8");
+    expect(steps).not.toMatch(/RESET|BOOT/);
+    expect(steps).toMatch(/Akku ab, zähl bis fünf/);
+  });
 });
 
 describe("Rechte und Entfernen", () => {
