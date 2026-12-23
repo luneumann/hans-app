@@ -19,6 +19,17 @@ offen ist, steht in [STATUS.md](STATUS.md). Verkabelung und Prüfliste der Firmw
   Schutzschaltung trennt erst bei etwa 2,5 bis 3,0 V und ist nur die letzte Sicherung. Der
   Abstand verhindert, dass der Sparrow ständig aus- und angeht.
 - **Nicht unter 0 °C laden:** Das schadet dem Akku, und der XIAO misst die Akkutemperatur nicht.
+- **Einsatzort (Luki, 23. Dezember: „der sparrow ist nicht nur für drinnen gedacht, sondern man
+  soll ihn zum laden drin haben. Also er darf schon draußen sein.“):** Betrieb auch draußen,
+  **geladen wird nur drinnen** bei Zimmertemperatur. Ein draußen ausgekühlter Sparrow kommt
+  erst ein bis zwei Stunden in den Raum, dann an USB-C (Kälte und Kondenswasser).
+  Der Akku wurde bisher nur bei etwa 21 °C getestet. Ein Datenblatt des LP603449 liegt im
+  Repo nicht vor. Für LiPo dieser Bauart gelten üblicherweise Entladen bis etwa −20 °C und
+  Laden von 0 bis 45 °C, das ist ein typischer Wert und **am Aufdruck oder Datenblatt des
+  Akkus zu prüfen**. In der Kälte sinkt die nutzbare Kapazität deutlich, und unter
+  Funklast bricht die Spannung weiter ein. Der Sparrow schaltet dann früher bei 3,30 V ab,
+  die Laufzeit wird kürzer, aber die Richtung ist sicher. Offen und zu messen: ob die
+  Firmware die Spannung während des Funkens oder davor misst.
 - **Verworfen:** ESP8266 (D1 Mini, NodeMCU), weil ohne Bluetooth. Mikrofon und Lichtsensor,
   weil nicht gebraucht. CO₂ (SCD41) ginge später am selben I2C-Bus.
 
@@ -179,9 +190,9 @@ deshalb ein Lauf von **mehreren Wochen, möglicherweise gut zwei Monaten**.
    Laufzeit als Richtwert. Die Kabelerkennung ist zurückgestellt, `F67C` läuft also so, wie die Sparrows
    verschenkt werden. Die anderen drei sind von dem Lauf frei, Luki darf sie
    verschenken, laden und bewegen.
-2. **Startzustand:** `F67C` wird mit USB-C voll geladen. Der XIAO lädt mit
-   etwa 100 mA, ein leerer 1100-mAh-Akku braucht also rund 11 Stunden, ein halb voller die
-   Hälfte (Datenblattwert, an `F67C` prüfen). Voll ist er, wenn die Lade-LED ausgeht. Danach
+2. **Startzustand:** `F67C` wird mit USB-C voll geladen. Die Angaben zum
+   Ladestrom widersprechen sich (380 mA in der Teileliste, 100 mA nach meiner früheren Angabe):
+   ein leerer 1100-mAh-Akku braucht also drei bis elf Stunden. An `F67C` messen, nicht annehmen. Voll ist er, wenn die Lade-LED ausgeht. Danach
    **eine Stunde** abgestöpselt ruhen lassen, dann an den Messplatz legen. Die Zeit des
    Abziehens und die erste gemeldete Spannung danach sind der Start. Ohne Kabelerkennung
    meldet der Sparrow „lädt“ nicht, die Uhrzeit muss also notiert werden.
@@ -266,6 +277,16 @@ Anforderungen:
   - Zugentlastung: Beim Abziehen darf kein Zug an die Lötstellen an BAT+ und BAT− kommen.
     Buchse und Kabel werden am Board oder im Gehäuse fixiert, gezogen wird am Stecker.
   - Die Karte in der Box beschreibt das Abziehen und Anstecken.
+- **Draußen (Luki, 23. Dezember).** Das Gehäuse in diesem Entwurf (zwei Kammern, Schlitze
+  an mehreren Seiten für den BME280, Deckel zum Öffnen) ist **nicht wetterfest**. Es taugt nur
+  an einem regengeschützten, schattigen Platz (Balkon unter Dach, Vordach). Für freies
+  Draußen fehlen: Strahlungsschutz mit Lamellen oder Dach über dem BME280 (Sonne auf dem
+  Gehäuse verfälscht die Temperatur), Tropfkante und Öffnungen nach unten statt Schlitze von
+  oben und seitlich, Regenschutz über dem Akkustecker, der trotzdem ohne Werkzeug zugänglich
+  bleibt (Klappe oder Stopfen mit Dichtung statt offener Deckel), heller Farbton und
+  Material, das Sonne und Frost aushält (PETG oder ASA statt PLA). Der BME280 braucht Luft und
+  verträgt weder Spritzwasser noch Dauerkondenswasser. Das ist ein anderes Gehäuse als das
+  geplante und nicht entschieden. Bis dahin gilt: draußen nur geschützt.
 - Wärme vom Board und vom Laden steigt auf: Der BME280 sitzt unterhalb oder seitlich davon,
   nie darüber.
 - Akku liegt lose mit etwa 1 mm Luft in der Dicke, ohne Schrauben, Grate oder Lötspitzen
@@ -297,4 +318,4 @@ Vor der Übergabe, in dieser Reihenfolge:
 - [ ] In der App entfernen, vollständig löschen und neu flashen
       ([BACKLOG](BACKLOG.md), Sparrow). Der Name bleibt gleich, er kommt aus der MAC des
       Boards. Neu sind nur Geräte-ID und Schlüssel.
-- [ ] Karte in der Box: richtiger Name, nur für drinnen, nicht unter 0 °C laden
+- [ ] Karte in der Box: richtiger Name, Einsatzort laut „Einsatzort“ (draußen nur geschützt, siehe Gehäuse), nur drinnen und nicht unter 0 °C laden

@@ -22,7 +22,9 @@ Teile, Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md).
    gegen ein Vergleichsthermometer prüfen, auch beim Laden.
 5. **Akku-Sicherheit**, vor dem ersten verschenkten Sparrow: nur Akkus mit
    Schutzschaltung, Polung vor dem Löten messen, erstes Laden unter Aufsicht. LiPo nicht
-   unter 0 °C laden, deshalb verschenkte Sparrows nur für drinnen. Balkon bleibt offen.
+   unter 0 °C laden. Einsatzort (Luki, 23. Dezember): auch draußen erlaubt, **geladen wird nur drinnen**.
+   Das geplante Gehäuse ist dafür nur an einem regengeschützten Platz tauglich, Wetterschutz
+   ist ein eigener Entwurf, siehe [HARDWARE.md](HARDWARE.md). Akku-Datenblatt zu Kälte prüfen.
 6. **Endprüfung je Gerät** vor der Übergabe, dann die übrigen Sparrows umbauen.
 
 ## Sparrow
