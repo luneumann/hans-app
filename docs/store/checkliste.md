@@ -165,7 +165,7 @@ Ziel: ein geschlossener Test mit einer Google-Gruppe. Niemand wird einzeln einge
 
 Gewählt am 23. Dezember: Freunde laden Android direkt als APK über `/app`, ohne Play Store. Die Seite verlinkt auf die feste Adresse `/app/android.apk`, die auf die Datei weiterleitet. Dieselbe Adresse kann auf Karte und Übergabe-Sheet stehen.
 
-**Einmalig: Ablage anlegen.** Im Supabase-Dashboard unter Storage einen Bucket `downloads` anlegen, „Public bucket“ an. Öffentlich ist damit nur das Lesen, hochladen kann weiter nur Luki im Dashboard. Im kostenlosen Tarif nimmt Supabase höchstens 50 MB je Datei. Ist die APK größer, lehnt das Dashboard sie ab, dann bei „Hans - App“ melden.
+**Einmalig: Ablage anlegen.** Im Supabase-Dashboard unter Storage einen Bucket `downloads` anlegen, „Public bucket“ an. Öffentlich ist damit nur das Lesen, hochladen kann weiter nur Luki im Dashboard. Im kostenlosen Tarif nimmt Supabase höchstens 50 MB je Datei. Die APK wird voraussichtlich größer (die .aab vom 23. Dezember hat schon 53 MB). Dann statt Supabase **Vercel Blob** nehmen: in Vercel unter Storage einen Blob-Speicher anlegen, die APK dort hochladen und deren Adresse als `HANS_ANDROID_APK_URL` setzen. Hobby-Tarif: 1 GB Speicher, 10 GB Download im Monat, darüber 30 Tage gesperrt, also alte APKs löschen. Mit Supabase Pro geht der Bucket, dort das globale Dateilimit hochsetzen.
 
 **Bei jeder Version:**
 

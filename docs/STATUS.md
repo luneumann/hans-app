@@ -266,7 +266,7 @@ registrieren (BACKLOG 4.5). Übergabe-Sheet: Vorschlag beim Projektleiter, warte
 **App-Icon (23. Dezember):** Die vier neu gezeichneten Entwürfe hat Luki abgelehnt, Branch `app/app-icon-entwuerfe` wird
 nicht so zusammengeführt. Neue Runde mit dem Original-Maskottchen (`mobile/assets/hans/good.png`, nur skaliert und mittig
 gesetzt) läuft. Ein größeres Original wird gesucht. QR-Adresse: `https://hans-app-nine.vercel.app/app` (BACKLOG 5.1).
-Seite „App laden“ geprüft auf Branch `claude/charming-varahamihira-082f5c`, wartet auf Lukis Freigabe. Die APK ist über
+Seite „App laden“ auf `main` (23. Dezember, `73dca11`, vom Orchestrator geprüft: 39 Servertests, Typecheck und Build grün): `/app`, `/app/android.apk`, Build-Profil `apk`. Zeigt „Kommt bald“, bis Luki `HANS_IOS_TESTFLIGHT_URL` und `HANS_ANDROID_APK_URL` in Vercel setzt (Checkliste Abschnitt 7). Texte von Luki freigegeben. Die APK ist über
 50 MB groß und passt nicht in den kostenlosen Supabase-Speicher, Vorschlag: Vercel Blob.
 
 Bekannt, nicht behoben: Geht beim Anlegen der Wohnung die Antwort verloren, legt ein zweiter Versuch womöglich eine
