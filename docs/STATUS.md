@@ -272,8 +272,8 @@ registrieren (BACKLOG 4.5). Übergabe-Sheet: Vorschlag beim Projektleiter, warte
   jemanden an, bis dahin bleibt `HANS_IOS_TESTFLIGHT_URL` in Vercel leer und `/app` zeigt beim iPhone „Kommt bald“.
 - Android: Build 4 (`05657cb`) ist fertig, `HANS_ANDROID_APK_URL` zeigt auf sein Expo-Artefakt und ist neu ausgerollt
   (vom Projektleiter geprüft: Weiterleitung und Download gehen). Der Link verfällt nach etwa 30 Tagen (BACKLOG 5.2a).
-- Für den nächsten gemeinsamen Build vor dem ersten Geschenk vorgemerkt: „Der Name steht auf dem Gehäuse“ (Branch
-  `claude/sparrow-name-gehaeuse`, geprüft, wartet auf Lukis Freigabe). Keiner der beiden Builds hat es.
+- Für den nächsten gemeinsamen Build vor dem ersten Geschenk: „Der Name steht auf dem Gehäuse“ ist auf `main` (von Luki
+  freigegeben), keiner der beiden Builds hat es. `/app` sagt jetzt „in der Anleitung in der Box“, das Blatt „vor Regen geschützt“.
 
 **Einrichtung und Übergabeblatt (23. Dezember):** Die App sagt jetzt „Akku ab, bis fünf zählen, zügig wieder an“ statt
 RESET/BOOT (Luki: RESET ist versteckt), Wortlaut von Luki freigegeben, auf `main`. Grundlage Firmware 1.2.0, am Board nicht
