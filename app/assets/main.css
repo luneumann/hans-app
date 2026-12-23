@@ -4,6 +4,21 @@
   --ink: #22242c;
   --muted: #62646d;
   --accent: #002b8f;
+
+  /* Hans Hauswart (/app): Creme wie das App-Icon, Akzente aus dem Maskottchen. Kontraste nach WCAG AA:
+     Schwarz auf Creme 15:1, Weiß auf --hh-green-deep 5,4:1, --hh-muted auf --hh-quiet 5,7:1,
+     --hh-pink-text auf --hh-surface 5,5:1. Grün, Pink und Gelb selbst nur als Fläche, nie als Schrift. */
+  --hh-cream: #f4efe4;
+  --hh-surface: #fbf8f0;
+  --hh-quiet: #ece5d5;
+  --hh-ink: #1b1b1b;
+  --hh-muted: #5e5747;
+  --hh-green: #00a650;
+  --hh-green-deep: #0d7a40;
+  --hh-green-press: #0a6b38;
+  --hh-pink: #f02a85;
+  --hh-pink-text: #c2185b;
+  --hh-yellow: #f5d800;
 }
 
 /* Schriften liegen auf dem eigenen Server, es sind dieselben Dateien wie im Panel-Bild */

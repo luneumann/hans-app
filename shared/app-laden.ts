@@ -19,10 +19,20 @@ export function httpsUrl(value: unknown): string | null {
   }
 }
 
-export function appLadenLinks(iosTestflightUrl: unknown, androidReady: boolean) {
+/** Eine schlichte Mail-Adresse, sonst null. Name und Anschrift stehen nur in der Datenschutzerklärung. */
+export function plainEmail(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const v = value.trim()
+  return /^[^\s@<>"?&]+@[^\s@<>"?&]+\.[^\s@<>"?&]+$/.test(v) ? v : null
+}
+
+export function appLadenLinks(iosTestflightUrl: unknown, server: { android?: boolean, email?: unknown } | null | undefined) {
+  const email = plainEmail(server?.email)
   return {
     testflightApp: TESTFLIGHT_APP_URL,
     ios: httpsUrl(iosTestflightUrl),
-    android: androidReady ? ANDROID_APK_PATH : null,
+    android: server?.android === true ? ANDROID_APK_PATH : null,
+    // Ohne Mail-Adresse führt „Hilfe“ auf die Datenschutzseite, dort steht der Kontakt.
+    help: email ? `mailto:${email}?subject=${encodeURIComponent('Hans Hauswart')}` : '/datenschutz',
   }
 }
