@@ -250,6 +250,14 @@ Feuchte innerhalb der Sensortoleranz. Ergebnis als Grundlage fürs Datenblatt:
 [MESSREIHE-SPARROW-2026-12.md](MESSREIHE-SPARROW-2026-12.md). Akkulaufzeit bleibt offen, dafür braucht es
 einen Test bis zur Abschaltung.
 
+**Panel „Flur“ umgestellt (23. Dezember, Luki):** Firmware 2.0.0, eigener Schlüssel, Übernahme mit
+`hans.takeover_legacy_display` (Antwort „ok: Flur hat jetzt …“). Lesend geprüft: weiter nur eine Panel-Zeile
+(dieselbe ID, Verlauf bleibt), Layout 2, holt das Bild alle 15 Minuten, meldet Akku und ab 15:25 Uhr eigene
+Messwerte. Akku beim Flashen 3,56 V. Noch offen: Nachtprogramm (0 bis 6 Uhr stündlich, erst morgen früh
+sichtbar), Prüfliste in [firmware/hans_display/README.md](../firmware/hans_display/README.md), Schritte 6 bis 11.
+Rückweg `~/Hans-Panel-alt` und `EPAPER_TOKEN` bleiben, bis das Panel einige Wochen gut läuft. Bis zum
+Vogel-Umbau zeigt Layout 2 noch die Vogelzahl.
+
 Bekannt, nicht behoben: Geht beim Anlegen der Wohnung die Antwort verloren, legt ein zweiter Versuch womöglich eine
 zweite Wohnung an.
 
@@ -270,7 +278,7 @@ Freunde bekommen vorerst den **öffentlichen TestFlight-Link** (Luki: „ja lass
 TestFlight Link arbeiten“). Ziel bleibt die nicht gelistete App bei Apple: vorbereitet samt Bildern in
 `docs/store/bilder/`, abgesendet erst nach der ersten Einrichtung eines echten Sparrows.
 
-Als Nächstes bei Luki: TestFlight-Build, Panel umstellen. Migration 11 ist
+Als Nächstes bei Luki: TestFlight-Build. Migration 11 ist
 eingespielt (16. Dezember, Prüfabfrage stimmt, vier alte Geräte gesperrt). Das Panel kann jetzt umgestellt werden, Firmware 2.0.0 ist vollständig.
 
 Alte Sparrows auf neuer Firmware kommen als neue Geräte an. Migration 12 nimmt ihren Verlauf mit
