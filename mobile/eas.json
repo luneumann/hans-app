@@ -10,6 +10,11 @@
       "autoIncrement": true,
       "environment": "production",
       "android": { "buildType": "app-bundle" }
+    },
+    "apk": {
+      "autoIncrement": true,
+      "environment": "production",
+      "android": { "buildType": "apk" }
     }
   },
   "submit": {
