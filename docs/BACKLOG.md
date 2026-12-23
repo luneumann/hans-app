@@ -153,9 +153,9 @@ aufeinander auf, innerhalb eines Schritts geht vieles nebeneinander.
 | 5.2b | ~~Übergabeblatt~~ fertig und zum Druck freigegeben (23. Dezember), `docs/uebergabe/`. Eine A4-Seite mit QR-Code auf `/app`, Stil und Ton wie `/app`, Kontakt nur per Mail. Textentwurf als Karte im Chat Hans - App, Einrichtung und Boxinhalt folgen von Sparrow und Hardware | App | 5.2 |
 | 5.3 | ~~Quick-Start-Karte~~ **entfällt** (Luki, 23. Dezember): ersetzt durch das Übergabeblatt und den Namen, der auf das Gehäuse gedruckt ist. `tools/karte/` bleibt vorerst liegen, nicht drucken. Eigene Karte für das Panel offen | App, Luki | – |
 | 5.4 | Endprüfung je Gerät: lädt, meldet Werte und Akkustand, Antenne fest | Luki, Hardware | 1.9, 1.10 |
-| 5.5 | Danach leeren, sonst verschenkt man das WLAN-Passwort mit: in der App entfernen, vollständig löschen, neu flashen, Karte drucken | Luki | 2.2, 5.3, 5.4 |
+| 5.5 | Vor dem Verschenken jeden Sparrow in der App entfernen. Das reicht (Luki, 23. Dezember: „ich verschenke nur an freunde, das wlan passwort kann drauf bleiben“). Löschen und neu flashen entfällt. Der Sparrow behält Kennung und Schlüssel, das Konto der Beschenkten kann ihn ohne Flashen hinzufügen (`register_sparrow` übernimmt entfernte Geräte mit passendem Schlüssel). Nicht entfernt kommt dort „Er gehört schon jemandem“ | Luki | 2.2, 5.4 |
 | 5.6 | Version für `stable` freigeben. Geräte von Freunden hängen nie im Kanal `luki` | Luki | 1.8, 3.5 |
-| 5.7 | Einpacken: mindestens 1.2 (Einrichten per Ladekabel), Kanal `stable`, geladen, Karte in der Box | Luki | 5.5, 5.6 |
+| 5.7 | Einpacken: Firmware 1.2.0 (Einrichten per Akku ab und wieder an), Kanal `stable`, geladen, in der App entfernt (5.5), gedrucktes Übergabeblatt in der Box (5.2b, die Karte entfällt) | Luki | 5.5, 5.6 |
 | 5.8 | Link auf `/app` schicken bzw. QR-Code auf Sheet und Karte. Android: einmal „unbekannte Quellen“ erlauben. Eintragen der Google-Adresse entfällt, solange Android als APK kommt | Luki | 4.4 |
 
 Bekommt der erste Freund nur einen Sparrow und kein Panel, sind 2.3, 2.4 und die
