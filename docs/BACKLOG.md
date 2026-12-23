@@ -161,6 +161,14 @@ Panel-Karte keine Voraussetzung. Das entscheidet Luki.
 
 ### Unabhängig davon
 
+- **Vorgemerkt für den nächsten App-Build: zwei Einrichtungstexte an Firmware 1.2.0 anpassen** (Projektleiter, 23. Dezember,
+  am Board noch nicht geprüft). Nicht ändern, bevor Sparrow Code bestätigt und Luki den Wortlaut freigibt.
+  In `mobile/src/components/setup/steps.tsx`:
+  1. WLAN-Wechsel (`BOOT_STEP`, Tipp in `not_found`): In 1.2.0 öffnet RESET allein die Einrichtung, auch mit
+     gespeichertem WLAN. „Dann BOOT zwei Sekunden halten“ entfiele dann.
+  2. Leerer Akku (`NOT_FOUND`): „startet die Einrichtung erst, wenn er am Kabel hängt“ stimmt ohne Kabelerkennung
+     nicht. Unter 3,30 V öffnet er auch am Kabel nicht, erst ab 3,45 V. Also erst eine Weile laden, dann RESET.
+     Die Dauer liefert Sparrow Code.
 - **Später: Signieren ohne Lukis Mac.** Von Luki zurückgestellt (16. Dezember), keine
   Voraussetzung für den ersten Freund. Heute geht es
   nur dort, mit dem Werkzeug aus dem Projekt Vogelhaus. `release.py` muss auch mit dem
