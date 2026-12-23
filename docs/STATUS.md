@@ -239,7 +239,7 @@ Branch `claude/panel-app-fc5991`. Erst zusammenführen, wenn Sparrow Code 1.2 am
 
 **Akkustand der Sparrows fehlt in der App (Luki, 22. Dezember, an `F67C`):** Die Werte kommen an,
 in der Datenbank stehen 94 % und 4,09 V (Ladekabel steckte). Die App liest den Akku bisher nur für
-Panels. Auftrag „Akkustand pro Sparrow in der App anzeigen“ läuft (22. Dezember), soll in den nächsten Build.
+Panels. Akku-Anzeige auf `main` (23. Dezember, `7ce3051`, vom Orchestrator geprüft: 260 App-Tests und Typecheck grün, auf keinem Gerät angesehen), kommt in den nächsten Build.
 Entschieden (Luki über den Projektleiter): Raumansicht zeigt Prozent und Volt immer, ab 20 % hervorgehoben;
 Übersicht nur ab 10 % als Hinweis. Ohne Akku keine Zeile. Kein Lade-Flag, ein beim Laden zu hoher Wert
 ist in Ordnung.
