@@ -14,7 +14,7 @@
   },
   "submit": {
     "production": {
-      "ios": { "appName": "Hans Hauswart", "language": "de-DE" }
+      "ios": { "appName": "Hans Hauswart", "language": "de-DE", "ascAppId": "6848288727" }
     }
   }
 }

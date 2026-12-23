@@ -10,7 +10,7 @@ Was nur Luki tun kann. Apple-Mitgliedschaft und Google-Play-Konto gibt es schon.
 | **TestFlight, öffentlicher Link** | jeder mit dem Link, bis 10.000 | Apple prüft die erste Version | Jeder Build läuft nach 90 Tagen ab, vorher einen neuen hochladen |
 | **Apple, nicht gelistet** | jeder mit dem Link, dauerhaft | volle Prüfung, dazu ein Antrag | Für verschenkte Geräte auf Dauer der richtige Weg |
 | **Google, interner Test** | eingetragene Google-Adressen | keine volle Prüfung vorab | Jede Adresse vorher eintragen |
-| **Google, geschlossener Test** | jeder, der der Google-Gruppe beitritt | Google kann vorab prüfen | Zwei Schritte für Freunde: Gruppe, dann Testlink. Gewählter Weg (Abschnitt 6) |
+| **Google, geschlossener Test** | jeder, der der Google-Gruppe beitritt | Google kann vorab prüfen | Zwei Schritte für Freunde: Gruppe, dann Testlink. Zurückgestellt, Android kommt vorerst als APK (Abschnitt 6) |
 
 Erster iOS-Build. **Jeden Befehl mit dem `cd` davor:** Im Hauptordner legt `eas` ein falsches Projekt an und lädt die `.env` des Servers hoch, samt geheimer Schlüssel.
 
@@ -31,6 +31,16 @@ cd ~/Projects/hans-app/mobile && npx eas-cli@latest env:push production --path .
 ```bash
 cd ~/Projects/hans-app/mobile && npx eas-cli@latest build --platform ios --profile production --auto-submit
 ```
+
+**Apple-ID der App** (App Store Connect → App-Informationen, nicht geheim) steht in `mobile/eas.json` unter `submit.production.ios.ascAppId`. Ohne sie sucht `eas` die App über eine Apple-Anmeldung, und die stürzte am 23. Dezember ab („The first argument must be of type string … Received undefined“, Node 24). Die Frage „Do you want to log in to your Apple account?“ beim Build mit **no** beantworten, die Zertifikate liegen bei Expo.
+
+Ist der Build fertig, aber das Hochladen gescheitert, einen fertigen Build nachträglich hochladen (`<Build-ID>` aus der Adresse auf expo.dev):
+
+```bash
+cd ~/Projects/hans-app/mobile && npx eas-cli@latest submit --platform ios --profile production --id <Build-ID>
+```
+
+Dafür braucht Expo einen App-Store-Connect-API-Schlüssel. Fehlt er, fragt `eas submit` danach und kann ihn selbst anlegen, das braucht dann einmal die Apple-Anmeldung. Stürzt die wieder ab, den Schlüssel in App Store Connect (Benutzer und Zugriff → Integrationen → App Store Connect API, Rolle „App Manager“) anlegen und mit `eas credentials` → iOS → App Store Connect API Key hinterlegen.
 
 ### Öffentlicher TestFlight-Link
 
