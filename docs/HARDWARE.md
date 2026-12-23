@@ -286,7 +286,7 @@ Anforderungen:
   bleibt (Klappe oder Stopfen mit Dichtung statt offener Deckel), heller Farbton und
   Material, das Sonne und Frost aushält (PETG oder ASA statt PLA). Der BME280 braucht Luft und
   verträgt weder Spritzwasser noch Dauerkondenswasser. Das ist ein anderes Gehäuse als das
-  geplante und nicht entschieden. Bis dahin gilt: draußen nur geschützt.
+  geplante und **nicht beauftragt** (Luki, 23. Dezember). Es bleibt bei: draußen nur vor Regen geschützt.
 - Wärme vom Board und vom Laden steigt auf: Der BME280 sitzt unterhalb oder seitlich davon,
   nie darüber.
 - Akku liegt lose mit etwa 1 mm Luft in der Dicke, ohne Schrauben, Grate oder Lötspitzen
@@ -330,4 +330,4 @@ Vor der Übergabe, in dieser Reihenfolge:
 - [ ] In der App entfernen, vollständig löschen und neu flashen
       ([BACKLOG](BACKLOG.md), Sparrow). Der Name bleibt gleich, er kommt aus der MAC des
       Boards. Neu sind nur Geräte-ID und Schlüssel.
-- [ ] Übergabeblatt liegt in der Box (keine Karte): Es sagt „Darf auch draußen stehen. Zum Laden reinholen.“ Das gilt nur, wenn das Gehäuse Regen aushält, sonst Zusatz „nur geschützt vor Regen und praller Sonne“. Nicht unter 0 °C laden
+- [ ] Übergabeblatt liegt in der Box (keine Karte): Es sagt „Darf auch draußen stehen. Zum Laden reinholen.“ Entschieden (Luki, 23. Dezember: „Ja, draufschreiben“): Der Text lautet „Darf auch draußen stehen, vor Regen geschützt. Zum Laden reinholen.“ Das passt zum geplanten Gehäuse für geschützte Plätze, ein regenfestes ist nicht beauftragt. Nicht unter 0 °C laden
