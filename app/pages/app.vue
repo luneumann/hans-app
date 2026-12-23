@@ -35,7 +35,7 @@
 
       <p class="hh-next">
         Danach öffnest du Hans Hauswart und meldest dich mit deiner Mail-Adresse und dem Code aus der Mail an.
-        Deinen Sparrow richtest du so ein, wie es auf der Karte in der Box steht.
+        Deinen Sparrow richtest du so ein, wie es in der Anleitung in der Box steht.
       </p>
     </main>
 
