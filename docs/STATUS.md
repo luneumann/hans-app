@@ -112,7 +112,7 @@ und öffnet 10 Minuten die Einrichtung, in der nicht gemessen wird.
 
 ## App
 
-*Stand: 22. Dezember 2026, beschriebener Commit `122d9ab`*
+*Stand: 23. Dezember 2026, beschriebener Commit `122d9ab`*
 
 **PRD steht ([PRD.md](PRD.md)), die Datenbank für mehrere Haushalte ist eingespielt (Migrationen 1 bis 5).** Freunde bekommen Sparrows und
 wahlweise ein E-Ink-Dashboard und richten beides per iPhone-App ein.
@@ -237,6 +237,11 @@ Panels. Auftrag „Akkustand pro Sparrow in der App anzeigen“ läuft (22. Deze
 Entschieden (Luki über den Projektleiter): Raumansicht zeigt Prozent und Volt immer, ab 20 % hervorgehoben;
 Übersicht nur ab 10 % als Hinweis. Ohne Akku keine Zeile. Kein Lade-Flag, ein beim Laden zu hoher Wert
 ist in Ordnung.
+
+**Laufzeittest am Akku seit 23. Dezember (Luki):** F67C, 41A0, 1924 und 5E14 liegen ohne Kabel nebeneinander.
+Erste Nacht ohne Ausfall, Temperaturen innerhalb von 0,4 °C. Hans - App schreibt den Akkustand täglich gegen 9 Uhr
+in [AKKU-LAUFZEIT.md](AKKU-LAUFZEIT.md) fort (geplante Aufgabe auf Lukis Mac, `tools/akku-laufzeit.py`, nur lesend)
+und meldet dem Projektleiter unter 3,60 V, bei Ausfall oder Abschaltung (unter 3,30 V).
 
 Bekannt, nicht behoben: Geht beim Anlegen der Wohnung die Antwort verloren, legt ein zweiter Versuch womöglich eine
 zweite Wohnung an.
