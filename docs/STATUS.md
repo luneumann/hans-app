@@ -35,8 +35,9 @@ Beschlossen:
 - Kabelerkennung (Luki, 19. Dezember): 5,1 kΩ und 10 kΩ an D2. **Zurückgestellt am 23. Dezember**
   (Luki: „lass die Kabelerkennung mal aus, die werden wir nicht mehr machen in absehbarer
   Zeit“), die bestellten Widerstände bleiben liegen. Mit Akku öffnet nur RESET die Einrichtung.
-  Offen, von Luki zu entscheiden: kleines Loch im Gehäuse über RESET (Empfehlung des Projektleiters,
-  Entwurf in [HARDWARE.md](HARDWARE.md)). Gedruckt wird erst nach seinem Ja.
+  Entschieden am 23. Dezember: kein Loch über RESET, die Einrichtung startet über den Akkustecker
+  (kurz abziehen, wieder anstecken). Der Akku braucht eine lösbare, verpolsichere Steckverbindung
+  mit Zugentlastung ([HARDWARE.md](HARDWARE.md)). Offen: ob die vier Sparrows sie schon haben.
 - Beschriftung (Luki, 13. Dezember): Außen auf dem Gehäuse steht als Gravur nur
   die Hardware-Revision. Der Gerätename (`Sparrow XXXX`) kommt auf einen Zettel in
   der Box, nicht aufs Gehäuse.

@@ -13,7 +13,7 @@ offen ist, steht in [STATUS.md](STATUS.md). Verkabelung und Prüfliste der Firmw
 | Akku | LP603449, 3,7 V, 1100 mAh, mit Schutzschaltung. Ersatz: 1000 mAh mit Schutzschaltung (Amazon `B0HDBYZMRF`) | Der XIAO lädt mit rund 380 mA (Datenblatt), das passt zur Größe. Reichelt hat keinen kleinen Akku mit Schutzschaltung |
 | Teiler | 2 × 220 kΩ je Sparrow (Reichelt `METALL 220K`) | Halbiert die Akkuspannung für den Messeingang und braucht dauerhaft nur rund 10 µA |
 | Kabelerkennung (zurückgestellt) | 5,1 kΩ und 10 kΩ je Sparrow, Metallschicht, 1 % | Entfällt auf absehbare Zeit (Luki, 23. Dezember), siehe unten. Bestellte Widerstände aufheben |
-| Akkubuchse | passend zum Stecker, noch nicht bestellt | Kontaktabstand messen: 2,0 mm ist meist JST PH, 1,25 mm meist Molex PicoBlade oder JST 1.25 |
+| Akkubuchse | passend zum Stecker, **Pflicht** seit 23. Dezember (Einrichtung über Abziehen und Anstecken des Akkus), Stand bei den vier Sparrows ungeklärt | Kontaktabstand messen: 2,0 mm ist meist JST PH, 1,25 mm meist Molex PicoBlade oder JST 1.25 |
 
 - **Abschaltung unter 3,30 V, wieder an ab 3,45 V:** Darunter ist kaum noch Ladung da. Die
   Schutzschaltung trennt erst bei etwa 2,5 bis 3,0 V und ist nur die letzte Sicherung. Der
@@ -251,14 +251,21 @@ Aufbau: zwei Kammern, dazwischen eine Wand mit Kabeldurchlass.
 
 Anforderungen:
 - USB-C von außen erreichbar.
-- RESET: Die Kabelerkennung ist zurückgestellt, mit Akku öffnet nur RESET die Einrichtung. Er
-  muss deshalb von außen erreichbar sein. Empfehlung von Hans - Projektleiter: ein kleines
-  Loch im Deckel über RESET, mit Büroklammer zu drücken. **Noch nicht entschieden, nichts
-  drucken.** Die Taste sitzt auf der Oberseite des XIAO, gegenüber von USB-C neben dem
-  Antennenstecker, BOOT daneben. Deshalb zeigt die Oberseite zum Deckel, die Seite mit BAT+
-  und BAT− zum Akku. Das Loch (etwa 2 mm) liegt nur über RESET, mit kurzem Führungskanal bis
-  knapp über die Taste, nicht über BOOT, Antennenstecker und Lötstellen. Maße und Lage der Taste
-  am echten Board nachmessen, bevor gedruckt wird. BOOT braucht keine Öffnung.
+- **Kein Loch über RESET** (Luki, 23. Dezember: „nein reset drücken geht nicht, das ist
+  versteckt. Akku ist schon drin wenn ich es verschenke, kann man aber nochmal kurz raus
+  machen“). Die Einrichtung startet über den Akkustecker: Beschenkte ziehen den Akku kurz ab
+  und stecken ihn wieder an, ohne USB-Kabel. Strom an öffnet laut Firmware 1.2.0 das Fenster
+  von zehn Minuten, ebenso bei neuem WLAN. RESET und BOOT bleiben verdeckt. Daraus folgt:
+  - Akkustecker ohne Werkzeug erreichbar, Deckel ohne Kleben zu öffnen oder eine Klappe
+    über dem Stecker.
+  - Der Akku hängt **an einer Steckverbindung, nicht fest angelötet**, passende Buchse mit
+    Kabel am Board (siehe Teileliste).
+  - Verpolsicher: nur in einer Richtung steckbar. Die Buchse wird einmal richtig verdrahtet,
+    die Polung vor dem Anlöten gemessen (Lehre von `F67C`), danach kann nichts mehr
+    verdreht werden.
+  - Zugentlastung: Beim Abziehen darf kein Zug an die Lötstellen an BAT+ und BAT− kommen.
+    Buchse und Kabel werden am Board oder im Gehäuse fixiert, gezogen wird am Stecker.
+  - Die Karte in der Box beschreibt das Abziehen und Anstecken.
 - Wärme vom Board und vom Laden steigt auf: Der BME280 sitzt unterhalb oder seitlich davon,
   nie darüber.
 - Akku liegt lose mit etwa 1 mm Luft in der Dicke, ohne Schrauben, Grate oder Lötspitzen
