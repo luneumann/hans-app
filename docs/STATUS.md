@@ -238,10 +238,11 @@ Entschieden (Luki über den Projektleiter): Raumansicht zeigt Prozent und Volt i
 Übersicht nur ab 10 % als Hinweis. Ohne Akku keine Zeile. Kein Lade-Flag, ein beim Laden zu hoher Wert
 ist in Ordnung.
 
-**Laufzeittest am Akku seit 23. Dezember (Luki):** F67C, 41A0, 1924 und 5E14 liegen ohne Kabel nebeneinander.
-Erste Nacht ohne Ausfall, Temperaturen innerhalb von 0,4 °C. Hans - App schreibt den Akkustand täglich gegen 9 Uhr
-in [AKKU-LAUFZEIT.md](AKKU-LAUFZEIT.md) fort (`tools/akku-laufzeit.py`, nur lesend; die tägliche geplante Aufgabe wartet auf Lukis Freigabe, bis dahin von Hand)
-und meldet dem Projektleiter unter 3,60 V, bei Ausfall oder Abschaltung (unter 3,30 V).
+**Messreihe der vier Sparrows abgeschlossen (23. Dezember, Luki: „sie ist gut“):** F67C, 41A0, 1924 und 5E14
+knapp 9 Stunden am Akku nebeneinander. Keine Ausfälle, Temperatur untereinander innerhalb von 0,4 °C,
+Feuchte innerhalb der Sensortoleranz. Ergebnis als Grundlage fürs Datenblatt:
+[MESSREIHE-SPARROW-2026-12.md](MESSREIHE-SPARROW-2026-12.md). Akkulaufzeit bleibt offen, dafür braucht es
+einen Test bis zur Abschaltung.
 
 Bekannt, nicht behoben: Geht beim Anlegen der Wohnung die Antwort verloren, legt ein zweiter Versuch womöglich eine
 zweite Wohnung an.
