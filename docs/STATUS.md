@@ -268,8 +268,8 @@ Hintergrund `#F4EFE4`. Auf `main` als iOS-Icon, Android Adaptive Icon, Favicons 
 gebauten Ressourcen (expo prebuild), auf einem echten Gerät noch nicht. Nächster Schritt bei Luki: APK und neuer iOS-Build 1.0.0. QR-Adresse: `https://hans-app-nine.vercel.app/app` (BACKLOG 5.1).
 Seite „App laden“ auf `main` (23. Dezember, `73dca11`, vom Orchestrator geprüft: 39 Servertests, Typecheck und Build grün): `/app`, `/app/android.apk`, Build-Profil `apk`. Zeigt „Kommt bald“, bis Luki `HANS_IOS_TESTFLIGHT_URL` und `HANS_ANDROID_APK_URL` in Vercel setzt (Checkliste Abschnitt 7). Texte von Luki freigegeben.
 iOS: Build 5 ist in TestFlight für die Gruppe „Freunde“ freigegeben, öffentlicher Link `https://testflight.apple.com/join/bmnCnhCs`
-(Wert für `HANS_IOS_TESTFLIGHT_URL`, setzt Luki in Vercel). Android-APK wartet auf das neue Icon (Luki: soll direkt dabei sein),
-danach ein neuer iOS-Build mit Icon in Version 1.0.0. Ablage der APK: vorgeschlagen zuerst der Expo-Link, später Vercel Blob,
+(Wert für `HANS_IOS_TESTFLIGHT_URL`, setzt Luki in Vercel). Das neue Icon ist auf `main`, APK und neuer iOS-Build 1.0.0
+können jetzt gebaut werden. Ablage der APK: vorgeschlagen zuerst der Expo-Link, später Vercel Blob,
 Lukis Antwort steht aus. Die APK ist über
 50 MB groß und passt nicht in den kostenlosen Supabase-Speicher, Vorschlag: Vercel Blob.
 
