@@ -52,6 +52,8 @@ Gewählt am 16. Dezember: Freunde bekommen vorerst diesen Link, niemand wird ein
 4. Nach der Freigabe in der Gruppe den öffentlichen Link einschalten, mit Obergrenze.
 5. Vor Ablauf der 90 Tage einen neuen Build hochladen.
 
+**Stand 23. Dezember:** Build 5 ist für die externe Gruppe „Freunde“ freigegeben. Öffentlicher Link (nicht geheim, steht auch auf `/app`): `https://testflight.apple.com/join/bmnCnhCs`. Er ist der Wert für `HANS_IOS_TESTFLIGHT_URL` in Vercel (Abschnitt 7). Neue Builds kommen in dieselbe Gruppe, der Link bleibt.
+
 Einzelne Testperson ohne Prüfung: in App Store Connect unter „Benutzer und Zugriff“ mit der Rolle Marketing und Zugriff nur auf Hans anlegen, sie nimmt die Einladung von Apple an. Dann TestFlight → interne Gruppe → Tester hinzufügen.
 
 `init` schreibt `projectId` und `owner` in `app.json`. Beides ist nicht geheim. Ins Repo kommt nur `projectId`, Expo braucht `owner` nicht. Für Android dasselbe mit `--platform android` und ohne `--auto-submit`, die erste AAB von Hand in der Play Console hochladen.
@@ -178,10 +180,19 @@ cd ~/Projects/hans-app/mobile && npx eas-cli@latest build --platform android --p
 2. Die Datei mit der Endung `.apk` von expo.dev laden. Die Links dort verfallen nach etwa 30 Tagen, deshalb die eigene Ablage.
 3. In den Bucket `downloads` hochladen, Name mit Version, z. B. `hans-hauswart-1.0.0.apk`. Alte Dateien können liegen bleiben.
 4. Beim hochgeladenen File „Get URL“ wählen. Die Adresse hat die Form `https://<projekt>.supabase.co/storage/v1/object/public/downloads/hans-hauswart-1.0.0.apk`.
-5. In Vercel unter Settings → Environment Variables `HANS_ANDROID_APK_URL` für Production auf diese Adresse setzen.
-6. Neu ausrollen: Deployments → letzter Production-Deploy → Redeploy.
+5. In Vercel `HANS_ANDROID_APK_URL` auf diese Adresse setzen (Schritte unten).
+6. Bei `HANS_ANDROID_APK_URL` reicht das Speichern, neu ausrollen schadet aber nicht.
 7. Am Android-Handy `/app` öffnen, auf „Hans Hauswart für Android laden“ tippen und über die alte Version installieren.
 
 **Wichtig:** Jede neue APK muss mit demselben EAS-Schlüssel signiert sein und eine höhere Versionsnummer haben. Sonst lässt sie sich nicht über die alte installieren, und Freunde müssten die App löschen und ihre Daten neu einrichten. EAS nimmt den Schlüssel des Projekts von selbst und zählt die Versionsnummer mit `autoIncrement` hoch. Den Schlüssel unter expo.dev → Credentials nie löschen oder ersetzen.
+
+**Variable in Vercel setzen:**
+
+1. vercel.com öffnen, Projekt `hans-app` wählen.
+2. Oben **Settings**, links **Environment Variables**.
+3. Bei **Key** den Namen eintragen (`HANS_IOS_TESTFLIGHT_URL` oder `HANS_ANDROID_APK_URL`), bei **Value** die Adresse, ohne Leerzeichen und mit `https://`.
+4. Bei **Environments** nur **Production** anhaken, dann **Save**. Gibt es den Namen schon, stattdessen beim Eintrag rechts auf „…“ → **Edit**.
+5. Neu ausrollen: oben **Deployments**, beim obersten Eintrag mit „Production“ rechts auf „…“ → **Redeploy** → bestätigen. Nach etwa zwei Minuten ist er „Ready“.
+6. Prüfen: `https://hans-app-nine.vercel.app/app` öffnen. Statt „Kommt bald“ steht dort der Button.
 
 Der TestFlight-Link für das iPhone auf derselben Seite kommt aus `HANS_IOS_TESTFLIGHT_URL`, ebenfalls in Vercel. Er wird beim Bauen gelesen, nach dem Ändern also auch neu ausrollen. Fehlt einer der beiden Werte, zeigt `/app` an der Stelle „Kommt bald, frag Luki“.
