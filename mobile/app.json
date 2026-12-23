@@ -27,7 +27,7 @@
       "package": "com.hanssparrow.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#002B8F"
+        "backgroundColor": "#F4EFE4"
       },
       "allowBackup": false,
       "blockedPermissions": [
