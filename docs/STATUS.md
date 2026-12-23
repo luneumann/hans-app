@@ -240,7 +240,7 @@ ist in Ordnung.
 
 **Laufzeittest am Akku seit 23. Dezember (Luki):** F67C, 41A0, 1924 und 5E14 liegen ohne Kabel nebeneinander.
 Erste Nacht ohne Ausfall, Temperaturen innerhalb von 0,4 °C. Hans - App schreibt den Akkustand täglich gegen 9 Uhr
-in [AKKU-LAUFZEIT.md](AKKU-LAUFZEIT.md) fort (geplante Aufgabe auf Lukis Mac, `tools/akku-laufzeit.py`, nur lesend)
+in [AKKU-LAUFZEIT.md](AKKU-LAUFZEIT.md) fort (`tools/akku-laufzeit.py`, nur lesend; die tägliche geplante Aufgabe wartet auf Lukis Freigabe, bis dahin von Hand)
 und meldet dem Projektleiter unter 3,60 V, bei Ausfall oder Abschaltung (unter 3,30 V).
 
 Bekannt, nicht behoben: Geht beim Anlegen der Wohnung die Antwort verloren, legt ein zweiter Versuch womöglich eine
