@@ -269,10 +269,12 @@ registrieren (BACKLOG 4.5). Übergabe-Sheet: Vorschlag beim Projektleiter, warte
 **Auslieferung, Stand 23. Dezember abends:**
 - iOS: Build 7 (1.0.0, `73e030b`, mit neuem Icon und Akkuschritt) ist bei Apple in der Beta-Prüfung. Build 5 hat Luki aus der
   Prüfung genommen. Der öffentliche TestFlight-Link `https://testflight.apple.com/join/bmnCnhCs` nimmt erst nach der Freigabe
-  jemanden an, bis dahin bleibt `HANS_IOS_TESTFLIGHT_URL` in Vercel leer und `/app` zeigt beim iPhone „Kommt bald“.
-- Android: Build 4 (`05657cb`) ist fertig, `HANS_ANDROID_APK_URL` zeigt auf sein Expo-Artefakt und ist neu ausgerollt
-  (vom Projektleiter geprüft: Weiterleitung und Download gehen). Der Link verfällt nach etwa 30 Tagen. Luki hat Vercel Blob als
-  dauerhafte Ablage entschieden (Speicher `hans-downloads`), das Umziehen macht Luki nach Checkliste Abschnitt 7 (BACKLOG 5.2a).
+  jemanden an. `HANS_IOS_TESTFLIGHT_URL` ist trotzdem schon gesetzt und live, der Button auf `/app` zeigt dorthin.
+- Android: Build 4 (`05657cb`) liegt dauerhaft in Vercel Blob (Speicher `hans-downloads`, öffentlich, Frankfurt, nur Production):
+  `hans-hauswart-1.0.0-4.apk`, 77 018 702 Bytes, Prüfsumme gleich dem Expo-Artefakt. Eingerichtet vom Projektleiter mit der
+  angemeldeten Vercel-CLI, ohne Änderung im Repo. `HANS_ANDROID_APK_URL` zeigt darauf, neu ausgerollt. Vom Orchestrator live
+  geprüft: `/app/android.apk` → 302 auf die Blob-Adresse, dort 200 und `application/vnd.android.package-archive` (BACKLOG 5.2a
+  erledigt). Neue APKs gehen bis zum Ein-Befehl-Skript nach Checkliste Abschnitt 7.
 - Für den nächsten gemeinsamen Build vor dem ersten Geschenk: „Der Name steht auf dem Gehäuse“ ist auf `main` (von Luki
   freigegeben), keiner der beiden Builds hat es. `/app` sagt jetzt „in der Anleitung in der Box“, das Blatt „vor Regen geschützt“. QR-Code auf dem gedruckten Blatt von Luki mit dem Handy getestet: geht (23. Dezember).
 
