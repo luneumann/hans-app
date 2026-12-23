@@ -276,7 +276,7 @@ Anforderungen:
     verdreht werden.
   - Zugentlastung: Beim Abziehen darf kein Zug an die Lötstellen an BAT+ und BAT− kommen.
     Buchse und Kabel werden am Board oder im Gehäuse fixiert, gezogen wird am Stecker.
-  - Die Karte in der Box beschreibt das Abziehen und Anstecken.
+  - Das Übergabeblatt beschreibt das Abziehen und Anstecken (die Box enthält keine Karte mehr).
 - **Draußen (Luki, 23. Dezember).** Das Gehäuse in diesem Entwurf (zwei Kammern, Schlitze
   an mehreren Seiten für den BME280, Deckel zum Öffnen) ist **nicht wetterfest**. Es taugt nur
   an einem regengeschützten, schattigen Platz (Balkon unter Dach, Vordach). Für freies
@@ -302,7 +302,7 @@ Anforderungen:
 - **Name auf dem Gehäuse** (Luki, 23. Dezember: „der name des sparrows ist auf das gehäuse
   eingedruckt“): Außen steht der Name genau wie der Bluetooth-Name, also `Sparrow 41A0`,
   `Sparrow 1924`, `Sparrow 5E14`, `Sparrow F67C`, gut lesbar. App und Übergabeblatt verlassen
-  sich darauf, eine Karte oder ein Aufkleber mit dem Namen gibt es nicht. Folgen: Jedes
+  sich darauf, eine Karte oder ein Aufkleber mit dem Namen gibt es nicht (in der Box liegen nur Sparrows, eventuell ein Panel und das Übergabeblatt). Folgen: Jedes
   Gehäuse gehört fest zu einem Board und wird einzeln gedruckt. Der Name kommt aus der MAC,
   steht also erst nach dem ersten Flashen fest. Wird ein Board ersetzt, ist das Gehäuse
   neu zu drucken oder der Name zu überkleben, und ein Board in ein fremdes Gehäuse zu
@@ -330,4 +330,4 @@ Vor der Übergabe, in dieser Reihenfolge:
 - [ ] In der App entfernen, vollständig löschen und neu flashen
       ([BACKLOG](BACKLOG.md), Sparrow). Der Name bleibt gleich, er kommt aus der MAC des
       Boards. Neu sind nur Geräte-ID und Schlüssel.
-- [ ] Karte in der Box (ohne Namen, der steht auf dem Gehäuse): Einsatzort laut „Einsatzort“ (draußen nur geschützt, siehe Gehäuse), nur drinnen und nicht unter 0 °C laden
+- [ ] Übergabeblatt liegt in der Box (keine Karte): Es sagt „Darf auch draußen stehen. Zum Laden reinholen.“ Das gilt nur, wenn das Gehäuse Regen aushält, sonst Zusatz „nur geschützt vor Regen und praller Sonne“. Nicht unter 0 °C laden
