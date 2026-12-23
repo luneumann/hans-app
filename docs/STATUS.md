@@ -9,8 +9,7 @@ misst, am Akku liegen 3,86 bis 3,87 V (laut „Sparrow Code“), der Teiler wird
 Lade-LED am XIAO leuchtet (Luki: „LED leuchtet“). Zwischendurch war der Akku verpolt, Luki hat
 es korrigiert, das Board funktioniert normal. Lehre steht in [HARDWARE.md](HARDWARE.md): Polung
 vor dem Anlöten messen, nicht nach der Kabelfarbe. Die Antenne war anfangs nicht angeschlossen
-(Buchse lose), das Gehäuse sichert sie. **Offen:** Kabelerkennung an D2 (Widerstände bestellt)
-und der Dauerlauf mit Akku. Teile, Gründe, Aufbau, Messung und Gehäuse stehen in
+(Buchse lose), das Gehäuse sichert sie. **Offen:** der Dauerlauf mit Akku. Die Kabelerkennung an D2 ist zurückgestellt (Luki, 23. Dezember, siehe unten). Teile, Gründe, Aufbau, Messung und Gehäuse stehen in
 [HARDWARE.md](HARDWARE.md).
 
 **Laufzeitmessung (23. Dezember):** Luki will die Akkulaufzeit bis zur Abschaltung messen („Ja,
@@ -33,9 +32,11 @@ Beschlossen:
 - Neue BME280, die alten werden nicht weiterverwendet
 - BH1750 entfällt, gemessen werden Temperatur, Luftfeuchtigkeit und Luftdruck
 - Akkubetrieb, der Akkustand wird im Dashboard angezeigt
-- Kabelerkennung (Luki, 19. Dezember): 5,1 kΩ und 10 kΩ an D2, damit das Ladekabel auch mit
-  Akku die Einrichtung öffnet ([HARDWARE.md](HARDWARE.md)). Teiler und Akku müssen darauf nicht
-  warten, die zwei Widerstände werden nachgelötet. RESET und BOOT bleiben im Gehäuse verdeckt.
+- Kabelerkennung (Luki, 19. Dezember): 5,1 kΩ und 10 kΩ an D2. **Zurückgestellt am 23. Dezember**
+  (Luki: „lass die Kabelerkennung mal aus, die werden wir nicht mehr machen in absehbarer
+  Zeit“), die bestellten Widerstände bleiben liegen. Mit Akku öffnet nur RESET die Einrichtung.
+  Offen, von Luki zu entscheiden: kleines Loch im Gehäuse über RESET (Empfehlung des Projektleiters,
+  Entwurf in [HARDWARE.md](HARDWARE.md)). Gedruckt wird erst nach seinem Ja.
 - Beschriftung (Luki, 13. Dezember): Außen auf dem Gehäuse steht als Gravur nur
   die Hardware-Revision. Der Gerätename (`Sparrow XXXX`) kommt auf einen Zettel in
   der Box, nicht aufs Gehäuse.

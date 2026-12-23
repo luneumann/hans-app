@@ -12,7 +12,7 @@ offen ist, steht in [STATUS.md](STATUS.md). Verkabelung und Prüfliste der Firmw
 | Sensor | BME280, Modul „GY-BME/P280“ vorhanden, Ersatz `DEBO SEN BME280` (Reichelt) | Misst alle drei Werte. Der fast gleiche BMP280 misst keine Feuchtigkeit |
 | Akku | LP603449, 3,7 V, 1100 mAh, mit Schutzschaltung. Ersatz: 1000 mAh mit Schutzschaltung (Amazon `B0HDBYZMRF`) | Der XIAO lädt mit rund 380 mA (Datenblatt), das passt zur Größe. Reichelt hat keinen kleinen Akku mit Schutzschaltung |
 | Teiler | 2 × 220 kΩ je Sparrow (Reichelt `METALL 220K`) | Halbiert die Akkuspannung für den Messeingang und braucht dauerhaft nur rund 10 µA |
-| Kabelerkennung | 5,1 kΩ und 10 kΩ je Sparrow, Metallschicht, 1 % | Einstecken von USB-C öffnet die Einrichtung, siehe unten |
+| Kabelerkennung (zurückgestellt) | 5,1 kΩ und 10 kΩ je Sparrow, Metallschicht, 1 % | Entfällt auf absehbare Zeit (Luki, 23. Dezember), siehe unten. Bestellte Widerstände aufheben |
 | Akkubuchse | passend zum Stecker, noch nicht bestellt | Kontaktabstand messen: 2,0 mm ist meist JST PH, 1,25 mm meist Molex PicoBlade oder JST 1.25 |
 
 - **Abschaltung unter 3,30 V, wieder an ab 3,45 V:** Darunter ist kaum noch Ladung da. Die
@@ -22,7 +22,7 @@ offen ist, steht in [STATUS.md](STATUS.md). Verkabelung und Prüfliste der Firmw
 - **Verworfen:** ESP8266 (D1 Mini, NodeMCU), weil ohne Bluetooth. Mikrofon und Lichtsensor,
   weil nicht gebraucht. CO₂ (SCD41) ginge später am selben I2C-Bus.
 
-**Ladekabel erkennen.** Luki will, dass niemand RESET oder BOOT drücken muss: Ab Sparrow 1.2
+**Ladekabel erkennen. ZURÜCKGESTELLT (Luki, 23. Dezember: „lass die Kabelerkennung mal aus, die werden wir nicht mehr machen in absehbarer Zeit“).** Es werden keine Widerstände gelötet. Mit Akku öffnet nur RESET die Einrichtung. Der Rest dieses Abschnitts bleibt als Stand der Überlegung stehen. Luki wollte, dass niemand RESET oder BOOT drücken muss: Ab Sparrow 1.2
 öffnet das Einstecken von USB-C die Einrichtung. Die zwei Widerstände dafür sind beschlossen
 (Luki, 19. Dezember), aber noch nicht erprobt. Die Firmware läuft mit und ohne sie, mit Akku
 braucht es sie aber. Laut Schaltplan des XIAO v1.3 hängen D− und D+ über 22 Ω an GPIO18 und GPIO19, VBUS
@@ -81,8 +81,8 @@ Reihenfolge einhalten: erst das Board allein, dann der Sensor, zuletzt Teiler un
 - [ ] Keine Lötbrücke zwischen BAT+ und BAT−
 - [x] Akku anstecken (22. Dezember, `F67C`: 3,86 bis 3,87 V am Akku, Teiler erkannt). Dass nichts warm wird, ist nicht festgehalten
 - [ ] Erstes Laden unter Aufsicht auf nicht brennbarer Unterlage (Lade-LED am XIAO leuchtet, Luki 22. Dezember; Aufsicht und Temperatur offen)
-- [ ] Sobald 5,1 kΩ und 10 kΩ da sind: Akku und USB-C ab, Kabelerkennung an D2 anlöten. Dann
-      messen, wie oben unter „Ladekabel erkennen“ beschrieben
+- [ ] ~~Kabelerkennung an D2 anlöten und messen~~ zurückgestellt (Luki, 23. Dezember), nicht
+      mehr nötig für die Übergabe
 - [ ] Prüfliste der Firmware, Punkte 7, 8 und 10, danach die Updates ab Punkt 11
       (brauchen den Teiler und mindestens 3,80 V)
 
@@ -176,9 +176,8 @@ deshalb ein Lauf von **mehreren Wochen, möglicherweise gut zwei Monaten**.
    verschenke ich ja“), Firmware 1.2.0, 5-Minuten-Takt, Aufbau wie in der Messreihe (Sensor,
    Teiler, Akku, ohne Kabelerkennung). Folge: **ein Akku, ein Wert.** Die Streuung zwischen
    Akkus ist damit nicht gemessen, im Datenblatt steht „gemessen an einem Gerät“ und die
-   Laufzeit als Richtwert. Wird die Kabelerkennung an `F67C` später nachgelötet, ändert das
-   den Verbrauch und ist ein zweiter Lauf. Deshalb vorher löten oder den Lauf ohne sie
-   durchziehen, nicht mittendrin. Die anderen drei sind von dem Lauf frei, Luki darf sie
+   Laufzeit als Richtwert. Die Kabelerkennung ist zurückgestellt, `F67C` läuft also so, wie die Sparrows
+   verschenkt werden. Die anderen drei sind von dem Lauf frei, Luki darf sie
    verschenken, laden und bewegen.
 2. **Startzustand:** `F67C` wird mit USB-C voll geladen. Der XIAO lädt mit
    etwa 100 mA, ein leerer 1100-mAh-Akku braucht also rund 11 Stunden, ein halb voller die
@@ -226,8 +225,7 @@ deshalb ein Lauf von **mehreren Wochen, möglicherweise gut zwei Monaten**.
 
 Offene Fragen, ohne die der Plan nicht startet:
 - Luki: Ja zu Start nach dem Laden und der Regel „nichts anfassen“? Wie lange darf `F67C` am
-  Messplatz liegen, also bis etwa Februar 2027? Soll die Kabelerkennung vorher an `F67C`
-  (Widerstände sind bestellt) oder erst nach dem Lauf?
+  Messplatz liegen, also bis etwa Februar 2027? 
 - Hans - App: stündlicher Akkuverlauf von `F67C` auf dem Server möglich? `last_seen_at` und
   Spannung lesbar, auch nach der Abschaltung? Kann `F67C` vom Update ausgenommen werden?
 - Sparrow Code: Wachzeit je Meldung in der Ausgabe oder im Meldeformat? Lade-LED und
@@ -253,11 +251,14 @@ Aufbau: zwei Kammern, dazwischen eine Wand mit Kabeldurchlass.
 
 Anforderungen:
 - USB-C von außen erreichbar.
-- RESET und BOOT brauchen keine Öffnung, das Ladekabel ersetzt sie (Luki, 19. Dezember). Als
-  Notweg bleiben sie bei offenem Deckel erreichbar: Sie sitzen auf der Oberseite des XIAO,
-  gegenüber von USB-C neben dem Antennenstecker. Deshalb zeigt die Oberseite zum Deckel, die
-  Seite mit BAT+ und BAT− zum Akku. Gedruckt wird erst, wenn die Kabelerkennung am Board
-  läuft. Sonst kommen zwei federnde Zungen in den Deckel, je eine über einer Taste.
+- RESET: Die Kabelerkennung ist zurückgestellt, mit Akku öffnet nur RESET die Einrichtung. Er
+  muss deshalb von außen erreichbar sein. Empfehlung von Hans - Projektleiter: ein kleines
+  Loch im Deckel über RESET, mit Büroklammer zu drücken. **Noch nicht entschieden, nichts
+  drucken.** Die Taste sitzt auf der Oberseite des XIAO, gegenüber von USB-C neben dem
+  Antennenstecker, BOOT daneben. Deshalb zeigt die Oberseite zum Deckel, die Seite mit BAT+
+  und BAT− zum Akku. Das Loch (etwa 2 mm) liegt nur über RESET, mit kurzem Führungskanal bis
+  knapp über die Taste, nicht über BOOT, Antennenstecker und Lötstellen. Maße und Lage der Taste
+  am echten Board nachmessen, bevor gedruckt wird. BOOT braucht keine Öffnung.
 - Wärme vom Board und vom Laden steigt auf: Der BME280 sitzt unterhalb oder seitlich davon,
   nie darüber.
 - Akku liegt lose mit etwa 1 mm Luft in der Dicke, ohne Schrauben, Grate oder Lötspitzen
