@@ -11,6 +11,12 @@ export default defineNuxtConfig({
     },
   },
   css: ['~/assets/main.css'],
+  runtimeConfig: {
+    public: {
+      // Öffentlicher TestFlight-Link für /app. Wird beim Bauen gelesen, nach dem Ändern neu ausrollen.
+      hansIosTestflightUrl: process.env.HANS_IOS_TESTFLIGHT_URL ?? '',
+    },
+  },
   // Die Seiten sind reiner Text, der Browser braucht dafür kein JavaScript.
   features: { noScripts: 'production' },
   routeRules: {

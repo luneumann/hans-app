@@ -71,7 +71,7 @@ Einzelne Testperson ohne Prüfung: in App Store Connect unter „Benutzer und Zu
 
 ## 3. Expo (EAS)
 
-Die Profile stehen in `mobile/eas.json`: `preview` baut eine APK zum direkten Installieren, `production` baut für die Stores.
+Die Profile stehen in `mobile/eas.json`: `preview` baut eine APK zum direkten Installieren, `production` baut für die Stores, `apk` baut die Android-App für `/app` (Abschnitt 7).
 
 - [ ] Projekt anlegen und Werte hochladen, siehe Abschnitt 0. Gebraucht werden:
 
@@ -150,3 +150,28 @@ Ziel: ein geschlossener Test mit einer Google-Gruppe. Niemand wird einzeln einge
 **12 Tester über 14 Tage:** gilt für private Konten, die nach dem 13. November 2023 angelegt wurden, und nur für die Veröffentlichung in der Produktion. Den geschlossenen Test sperrt die Regel nicht ([Google](https://support.google.com/googleplay/android-developer/answer/14151465)). Hans braucht die Produktion nicht.
 
 **Echtes Android-Handy:** Bei neuen privaten Konten verlangt Google eine Bestätigung mit der Play-Console-App auf einem echten Gerät ab Android 10, ohne Root. Die Aufgabe steht dann auf der Startseite der Play Console ([Google](https://support.google.com/googleplay/android-developer/answer/14316361)).
+
+## 7. Android als APK
+
+Gewählt am 23. Dezember: Freunde laden Android direkt als APK über `/app`, ohne Play Store. Die Seite verlinkt auf die feste Adresse `/app/android.apk`, die auf die Datei weiterleitet. Dieselbe Adresse kann auf Karte und Übergabe-Sheet stehen.
+
+**Einmalig: Ablage anlegen.** Im Supabase-Dashboard unter Storage einen Bucket `downloads` anlegen, „Public bucket“ an. Öffentlich ist damit nur das Lesen, hochladen kann weiter nur Luki im Dashboard. Im kostenlosen Tarif nimmt Supabase höchstens 50 MB je Datei. Ist die APK größer, lehnt das Dashboard sie ab, dann bei „Hans - App“ melden.
+
+**Bei jeder Version:**
+
+1. APK bauen, mit dem `cd` davor:
+
+```bash
+cd ~/Projects/hans-app/mobile && npx eas-cli@latest build --platform android --profile apk
+```
+
+2. Die Datei mit der Endung `.apk` von expo.dev laden. Die Links dort verfallen nach etwa 30 Tagen, deshalb die eigene Ablage.
+3. In den Bucket `downloads` hochladen, Name mit Version, z. B. `hans-hauswart-1.0.0.apk`. Alte Dateien können liegen bleiben.
+4. Beim hochgeladenen File „Get URL“ wählen. Die Adresse hat die Form `https://<projekt>.supabase.co/storage/v1/object/public/downloads/hans-hauswart-1.0.0.apk`.
+5. In Vercel unter Settings → Environment Variables `HANS_ANDROID_APK_URL` für Production auf diese Adresse setzen.
+6. Neu ausrollen: Deployments → letzter Production-Deploy → Redeploy.
+7. Am Android-Handy `/app` öffnen, auf „Hans Hauswart für Android laden“ tippen und über die alte Version installieren.
+
+**Wichtig:** Jede neue APK muss mit demselben EAS-Schlüssel signiert sein und eine höhere Versionsnummer haben. Sonst lässt sie sich nicht über die alte installieren, und Freunde müssten die App löschen und ihre Daten neu einrichten. EAS nimmt den Schlüssel des Projekts von selbst und zählt die Versionsnummer mit `autoIncrement` hoch. Den Schlüssel unter expo.dev → Credentials nie löschen oder ersetzen.
+
+Der TestFlight-Link für das iPhone auf derselben Seite kommt aus `HANS_IOS_TESTFLIGHT_URL`, ebenfalls in Vercel. Er wird beim Bauen gelesen, nach dem Ändern also auch neu ausrollen. Fehlt einer der beiden Werte, zeigt `/app` an der Stelle „Kommt bald, frag Luki“.
