@@ -245,6 +245,8 @@ Offene Fragen, ohne die der Plan nicht startet:
 
 ## 3. Gehäuse, Entwurf
 
+**Stand: fertig nach Lukis Angabe** (23. Dezember: „gehäuse ist fertig, sparrow leer und alles sitzt“). Modell und Maße liegen nicht in der Doku, der Entwurf unten bleibt als Anforderungsliste. Offen: Temperatur im Gehäuse gegen ein Vergleichsthermometer (BACKLOG 1.10) und ob der Akkustecker ohne Werkzeug abzuziehen ist.
+
 Maße aus Datenblatt und Aufdruck. Vor dem Druck am echten Teil nachmessen.
 
 | Teil | Maß (mm) |
@@ -323,11 +325,11 @@ Vor der Übergabe, in dieser Reihenfolge:
 - [ ] Lädt an USB-C, nichts wird auffällig warm
 - [ ] Einen Tag auf Akku: keine Lücken, Temperatur, Feuchte, Druck und Akkustand plausibel
 - [ ] Firmware mindestens 1.2
-- [ ] Nur auf Akku: Einstecken von USB-C öffnet die Einrichtung, auch aus dem Tiefschlaf
+- [ ] Nur auf Akku: Akku abziehen, bis fünf zählen, wieder anstecken öffnet die Einrichtung (Fenster von zehn Minuten, Firmware 1.2.0). Kein USB-C dabei
 - [ ] Aufdruck außen gleich dem Bluetooth-Namen des Boards in diesem Gehäuse (`Sparrow XXXX`), von außen lesbar, in der App denselben Namen gesehen
 - [ ] Gravur „V2.0“
 - [ ] Voll geladen
-- [ ] In der App entfernen, vollständig löschen und neu flashen
-      ([BACKLOG](BACKLOG.md), Sparrow). Der Name bleibt gleich, er kommt aus der MAC des
-      Boards. Neu sind nur Geräte-ID und Schlüssel.
-- [ ] Übergabeblatt liegt in der Box (keine Karte): Es sagt „Darf auch draußen stehen. Zum Laden reinholen.“ Entschieden (Luki, 23. Dezember: „Ja, draufschreiben“): Der Text lautet „Darf auch draußen stehen, vor Regen geschützt. Zum Laden reinholen.“ Das passt zum geplanten Gehäuse für geschützte Plätze, ein regenfestes ist nicht beauftragt. Nicht unter 0 °C laden
+- [ ] In der App entfernen. Vollständig löschen und neu flashen entfällt (Luki, 23. Dezember:
+      „ich verschenke nur an freunde, das wlan passwort kann drauf bleiben“). Der Name kommt aus
+      der MAC des Boards und bleibt gleich.
+- [ ] Übergabeblatt liegt in der Box (keine Karte). Der Text zum Akku lautet „Darf auch draußen stehen, vor Regen geschützt. Zum Laden reinholen.“ (Luki, 23. Dezember: „Ja, draufschreiben“). Das passt zum geplanten Gehäuse für geschützte Plätze, ein regenfestes ist nicht beauftragt. Nicht unter 0 °C laden

@@ -9,7 +9,7 @@ misst, am Akku liegen 3,86 bis 3,87 V (laut „Sparrow Code“), der Teiler wird
 Lade-LED am XIAO leuchtet (Luki: „LED leuchtet“). Zwischendurch war der Akku verpolt, Luki hat
 es korrigiert, das Board funktioniert normal. Lehre steht in [HARDWARE.md](HARDWARE.md): Polung
 vor dem Anlöten messen, nicht nach der Kabelfarbe. Die Antenne war anfangs nicht angeschlossen
-(Buchse lose), das Gehäuse sichert sie. **Offen:** der Dauerlauf mit Akku. Die Kabelerkennung an D2 ist zurückgestellt (Luki, 23. Dezember, siehe unten). Teile, Gründe, Aufbau, Messung und Gehäuse stehen in
+(Buchse lose), das Gehäuse sichert sie. **Offen:** der Dauerlauf mit Akku. Die Kabelerkennung an D2 ist zurückgestellt (Luki, 23. Dezember, siehe unten). **Gehäuse fertig** nach Lukis Angabe (23. Dezember: „gehäuse ist fertig, sparrow leer und alles sitzt“), Modell und Maße liegen nicht in der Doku. Teile, Gründe, Aufbau, Messung und Gehäuse stehen in
 [HARDWARE.md](HARDWARE.md).
 
 **Laufzeitmessung (23. Dezember):** Luki will die Akkulaufzeit bis zur Abschaltung messen („Ja,
