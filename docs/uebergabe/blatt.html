@@ -5,6 +5,12 @@
     grep -n data-platzhalter docs/uebergabe/blatt.html
   Neu erzeugen (QR, PDF, Vorschaubilder, Rückscan): node docs/uebergabe/erzeugen.mjs
   Farben wie app/assets/main.css (--hh-*), Ton wie app/pages/app.vue.
+
+  Schalter in der Adresse (erzeugen.mjs setzt sie):
+    ?ohne-panel  Panel-Zeile in „In der Box“ weglassen
+    ?creme       Seitengrund Creme wie /app statt Weiß (Weiß ist Standard, Heimdrucker drucken nicht randlos)
+    ?sw          Graustufen wie ein Schwarzweißdruck
+    ?mail=...    Mail-Adresse statt [Mail-Adresse], nur für das lokale Druck-PDF, nie ins Repo
 -->
 <html lang="de">
 <head>
@@ -26,7 +32,12 @@
     --hh-green: #00a650;
     --hh-pink: #f02a85;
     --hh-yellow: #f5d800;
+    /* Druck: weiße Seite, Karten leicht in Creme getönt */
+    --seite: #fff;
+    --karte: var(--hh-cream);
   }
+  /* Bildschirmvorschau wie /app */
+  html.creme { --seite: var(--hh-cream); --karte: var(--hh-surface); }
 
   @page { size: A4; margin: 0; }
   *, *::before, *::after { box-sizing: border-box; }
@@ -36,12 +47,11 @@
     -webkit-font-smoothing: antialiased; line-height: 1.5;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
-  /* Vorschau in Graustufen wie ein Schwarzweißdruck: blatt.html#sw */
   html.sw { filter: grayscale(1); }
 
   .blatt {
     width: 210mm; height: 297mm; margin: 0 auto; overflow: hidden;
-    background: var(--hh-cream); padding: 14mm 18mm 12mm;
+    background: var(--seite); padding: 14mm 18mm 12mm;
     display: flex; flex-direction: column;
   }
   @media print { html, body { background: none; } }
@@ -55,42 +65,54 @@
 
   main { margin-top: 8mm; display: grid; gap: 5mm; flex: 1; align-content: start; }
 
-  .karte { background: var(--hh-surface); border-radius: 22px; padding: 6mm 7mm; }
+  .karte { background: var(--karte); border-radius: 22px; padding: 6mm 7mm; }
   .karte h2 { display: flex; align-items: center; gap: 2.5mm; margin: 0 0 3.5mm; font-size: 15pt; font-weight: 600; line-height: 1.2; }
   .karte h2::before { content: ''; width: 3mm; height: 3mm; border-radius: 999px; background: var(--hh-ink); flex: none; }
   .karte h2.pink::before { background: var(--hh-pink); }
   .karte h2.gruen::before { background: var(--hh-green); }
   .karte h2.gelb::before { background: var(--hh-yellow); }
+  .karte p { margin: 0; font-size: 12pt; }
+  .karte p + p { margin-top: 2.5mm; }
 
   .app { display: grid; grid-template-columns: 44mm 1fr; gap: 8mm; align-items: center; }
   /* Weißer Grund und vier Module Rand gehören zum Code, damit jede Kamera ihn findet */
   .app img { width: 44mm; height: 44mm; display: block; background: #fff; border-radius: 10px; }
   .app h2 { margin-bottom: 2.5mm; }
-  .app p { margin: 0; font-size: 11.5pt; }
-  .app .klein { margin-top: 4mm; font-size: 10.5pt; color: var(--hh-muted); }
-  .app .adresse {
+  .app p { font-size: 11.5pt; }
+  .app p.klein { margin-top: 4mm; font-size: 10.5pt; color: var(--hh-muted); }
+  .app p.adresse {
     margin-top: 1mm; font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 500;
     font-size: 11pt; letter-spacing: .01em;
   }
 
   .zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
 
+  .liste { margin: 0; padding-left: 5mm; font-size: 12pt; }
+  .liste li { margin: 1mm 0; padding-left: 1mm; }
+  .liste li::marker { color: var(--hh-muted); }
+  html.ohne-panel [data-panel] { display: none; }
+
+  .klein-grau { color: var(--hh-muted); font-size: 11pt !important; }
+
   /* Platzhalter: sichtbar grau gestrichelt, fliegt raus, sobald der Text da ist */
   .platzhalter {
     display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1mm;
-    min-height: 30mm; border: 1.2pt dashed var(--hh-muted); border-radius: 14px;
+    min-height: 42mm; border: 1.2pt dashed var(--hh-muted); border-radius: 14px;
     background: var(--hh-quiet); color: var(--hh-muted); text-align: center; padding: 4mm;
   }
   .platzhalter strong { font-size: 12pt; font-weight: 600; }
   .platzhalter small { font-size: 9.5pt; }
-  .so .platzhalter { min-height: 42mm; }
-
-  .akku p { margin: 0; font-size: 12pt; }
 
   .fuss { margin-top: 6mm; text-align: center; font-size: 11pt; color: var(--hh-muted); }
   .fuss b { color: var(--hh-ink); font-weight: 600; }
 </style>
-<script>if (location.hash === '#sw') document.documentElement.classList.add('sw')</script>
+<script>
+  const schalter = new URLSearchParams(location.search)
+  for (const name of ['ohne-panel', 'creme', 'sw']) if (schalter.has(name)) document.documentElement.classList.add(name)
+  if (schalter.get('mail')) addEventListener('DOMContentLoaded', () => {
+    document.querySelector('[data-platzhalter="mail"]').textContent = schalter.get('mail')
+  })
+</script>
 </head>
 <body>
 <div class="blatt">
@@ -111,7 +133,7 @@
       </div>
     </section>
 
-    <section class="karte so">
+    <section class="karte">
       <h2 class="gruen">So geht's</h2>
       <div class="platzhalter" data-platzhalter="einrichtung">
         <strong>Einrichtung folgt</strong>
@@ -122,15 +144,17 @@
     <div class="zwei">
       <section class="karte">
         <h2 class="gelb">In der Box</h2>
-        <div class="platzhalter" data-platzhalter="box">
-          <strong>Boxinhalt folgt</strong>
-          <small>Platzhalter</small>
-        </div>
+        <ul class="liste">
+          <li>Sparrow</li>
+          <li data-panel>Panel</li>
+          <li>Diese Anleitung</li>
+        </ul>
       </section>
 
-      <section class="karte akku">
+      <section class="karte">
         <h2>Akku</h2>
         <p>Nur für drinnen, nie bei Frost laden.</p>
+        <p class="klein-grau">Zum Laden brauchst du ein <span style="white-space: nowrap">USB-C-Kabel</span> und ein Handy-Netzteil. Beides ist nicht in der Box.</p>
       </section>
     </div>
   </main>

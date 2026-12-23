@@ -58,3 +58,7 @@ supabase/.temp
 
 # Python
 __pycache__/
+
+# Übergabeblatt: echte Mail-Adresse und Druck-PDFs nur lokal
+docs/uebergabe/.lokal.json
+docs/uebergabe/druck/

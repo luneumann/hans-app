@@ -1,12 +1,20 @@
-// Erzeugt das Übergabeblatt neu: QR-Code, PDF, Vorschau in Farbe und in Schwarzweiß,
-// und scannt den QR-Code aus beiden Vorschaubildern zurück.
+// Erzeugt das Übergabeblatt neu: QR-Code, PDF, Vorschaubilder, und scannt den QR-Code
+// aus jedem erzeugten Bild und PDF zurück.
 //
-//   node docs/uebergabe/erzeugen.mjs
+//   node docs/uebergabe/erzeugen.mjs            nur die Dateien im Repo (mit [Mail-Adresse])
+//   HANS_BLATT_MAIL=... node docs/uebergabe/erzeugen.mjs
+//                                               zusätzlich die Druck-PDFs mit echter Mail
+//   node docs/uebergabe/erzeugen.mjs --creme    Druck-PDFs mit Creme-Grund statt Weiß
+//
+// Die Mail kommt aus HANS_BLATT_MAIL oder aus docs/uebergabe/.lokal.json ({ "mail": "..." }).
+// Druck-PDFs landen in docs/uebergabe/druck/ (mit und ohne Panel). .lokal.json und druck/
+// stehen in .gitignore: die echte Adresse kommt nie ins Repo.
 //
 // Braucht: Google Chrome unter /Applications (oder CHROME=/pfad), node_modules
-// (uqr kommt über Nuxt mit), für den Rückscan macOS mit swift (Vision-Framework).
+// (uqr kommt über Nuxt mit), für den Rückscan macOS mit swift und sips.
 import { execFileSync } from 'node:child_process'
-import { writeFileSync, existsSync } from 'node:fs'
+import { writeFileSync, readFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { encode } from 'uqr'
@@ -15,6 +23,11 @@ const ADRESSE = 'https://hans-app-nine.vercel.app/app'
 const hier = dirname(fileURLToPath(import.meta.url))
 const chrome = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if (!existsSync(chrome)) throw new Error(`Chrome nicht gefunden: ${chrome} (CHROME=... setzen)`)
+const druckCreme = process.argv.includes('--creme')
+
+let mail = process.env.HANS_BLATT_MAIL || ''
+const lokal = join(hier, '.lokal.json')
+if (!mail && existsSync(lokal)) mail = JSON.parse(readFileSync(lokal, 'utf8')).mail || ''
 
 // 1. QR-Code als SVG, Fehlerkorrektur M, vier Module Ruhezone, ein Pfad ohne Kantenglättung
 const { data, size } = encode(ADRESSE, { ecc: 'M', border: 4 })
@@ -25,23 +38,56 @@ writeFileSync(join(hier, 'qr-app.svg'),
   `<rect width="${size}" height="${size}" fill="#fff"/><path d="${pfad}" fill="#000"/></svg>\n`)
 console.log(`QR-Code: ${size - 8} Module plus Rand, ${ADRESSE}`)
 
-// 2. PDF und Vorschaubilder per Headless-Chrome. 794 x 1123 px sind A4 bei 96 dpi.
-const url = pathToFileURL(join(hier, 'blatt.html')).href
+// 2. Chrome headless. 794 x 1123 px sind A4 bei 96 dpi.
+const seite = pathToFileURL(join(hier, 'blatt.html')).href
+const url = (schalter) => {
+  const q = new URLSearchParams()
+  for (const [k, v] of Object.entries(schalter)) if (v) q.set(k, v === true ? '' : v)
+  const s = q.toString().replace(/=(&|$)/g, '$1')
+  return s ? `${seite}?${s}` : seite
+}
 const basis = ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--allow-file-access-from-files',
   '--virtual-time-budget=3000']
 const lauf = (args) => execFileSync(chrome, [...basis, ...args], { stdio: 'pipe' })
-lauf([`--print-to-pdf=${join(hier, 'blatt.pdf')}`, '--no-pdf-header-footer', url])
-for (const [datei, anker] of [['blatt.png', ''], ['blatt-sw.png', '#sw']]) {
-  lauf(['--window-size=794,1123', '--force-device-scale-factor=2', `--screenshot=${join(hier, datei)}`, url + anker])
-}
-console.log('Erzeugt: blatt.pdf, blatt.png, blatt-sw.png')
+const pdf = (ziel, schalter) => lauf([`--print-to-pdf=${ziel}`, '--no-pdf-header-footer', url(schalter)])
+const png = (ziel, schalter) => lauf(['--window-size=794,1123', '--force-device-scale-factor=2', `--screenshot=${ziel}`, url(schalter)])
 
-// 3. Rückscan: beide Bilder müssen genau die Adresse liefern
+// Rückscan: Bild direkt, PDF über sips bei 72 dpi (strenger als jeder Druck)
+const tmp = mkdtempSync(join(tmpdir(), 'hans-blatt-'))
 let ok = true
-for (const datei of ['blatt.png', 'blatt-sw.png']) {
-  const gelesen = execFileSync('swift', [join(hier, 'qr-pruefen.swift'), join(hier, datei)], { encoding: 'utf8' }).trim()
+const pruefe = (datei, anzeige) => {
+  let bild = datei
+  if (datei.endsWith('.pdf')) {
+    bild = join(tmp, 'seite.png')
+    execFileSync('sips', ['-s', 'format', 'png', datei, '--out', bild], { stdio: 'pipe' })
+  }
+  const gelesen = execFileSync('swift', [join(hier, 'qr-pruefen.swift'), bild], { encoding: 'utf8' }).trim()
   const passt = gelesen === ADRESSE
   ok &&= passt
-  console.log(`Rückscan ${datei}: ${gelesen || '(nichts erkannt)'} ${passt ? 'OK' : 'FALSCH'}`)
+  console.log(`Rückscan ${anzeige}: ${gelesen || '(nichts erkannt)'} ${passt ? 'OK' : 'FALSCH'}`)
 }
+
+// 3. Dateien im Repo, immer mit [Mail-Adresse]
+const repo = [
+  ['blatt.pdf', pdf, {}],
+  ['blatt.png', png, {}],
+  ['blatt-ohne-panel.png', png, { 'ohne-panel': true }],
+  ['blatt-sw.png', png, { sw: true }],
+  ['blatt-creme.png', png, { creme: true }],
+]
+for (const [name, mach, schalter] of repo) { mach(join(hier, name), schalter); pruefe(join(hier, name), name) }
+
+// 4. Druck-PDFs mit echter Mail, nur lokal
+if (mail) {
+  const druck = join(hier, 'druck')
+  mkdirSync(druck, { recursive: true })
+  for (const [name, schalter] of [['blatt-mit-panel.pdf', {}], ['blatt-ohne-panel.pdf', { 'ohne-panel': true }]]) {
+    pdf(join(druck, name), { ...schalter, creme: druckCreme, mail })
+    pruefe(join(druck, name), `druck/${name}`)
+  }
+  console.log(`Druck-PDFs mit Mail in docs/uebergabe/druck/ (${druckCreme ? 'Creme' : 'weiß'})`)
+} else {
+  console.log('Keine Mail gesetzt (HANS_BLATT_MAIL oder .lokal.json): keine Druck-PDFs')
+}
+rmSync(tmp, { recursive: true, force: true })
 if (!ok) process.exit(1)
