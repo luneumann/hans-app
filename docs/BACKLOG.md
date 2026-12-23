@@ -127,7 +127,7 @@ aufeinander auf, innerhalb eines Schritts geht vieles nebeneinander.
 |---|---|---|---|
 | 3.1 | Registrierung in Supabase einschalten, „Confirm email“ an. Mailversand über Resend läuft | Luki | – |
 | 3.2 | Mit neuer Adresse und echtem Code anmelden, einladen, Konto löschen | Luki, App | 3.1, 1.3 |
-| 3.3 | **Echtes Android-Handy.** Ohne Gerät bleibt Bluetooth auf Android ungetestet, dann wird nicht ausgeliefert. Möglich ist auch ein Freund mit Android-Handy als Tester | Luki | – |
+| 3.3 | **Test auf dem Android-Tablet, offen (Luki, 23. Dezember: „nach hinten gestellt“).** Voraussetzung vor dem ersten Android-Freund: App über `/app` installieren, anmelden, Akku-Anzeige sehen, einen Sparrow per Bluetooth einrichten. Ohne diesen Test bleibt Bluetooth auf Android ungetestet, dann wird an Android nicht ausgeliefert | Luki | 4.4 |
 | 3.4 | Auf iPhone und Android: Einrichten, WLAN wechseln, Mitteilung, Panel | Luki, App | 1.6, 2.1 bis 2.6, 3.3 |
 | 3.5 | Generalprobe: Jemand ohne Vorwissen richtet mit Karte und App alles allein ein. Das Gerät hängt im Kanal `stable` und bekommt dabei ein Update | Luki | 3.4 |
 
@@ -146,7 +146,9 @@ aufeinander auf, innerhalb eines Schritts geht vieles nebeneinander.
 | | Was | Wer | Braucht |
 |---|---|---|---|
 | 5.1 | **Entschieden (Luki, 23. Dezember):** vorerst keine eigene Domain, QR-Code auf `https://hans-app-nine.vercel.app/app`. Diese Adresse steht dann gedruckt auf Karten und Sheets und muss auch nach einem späteren Domainwechsel weiter funktionieren: Vercel-Projekt und diese Adresse behalten, `/app` dort nie entfernen, bei einer eigenen Domain höchstens weiterleiten | Luki | – |
-| 5.2 | Seite „App laden“ unter `/app` mit iOS- und Android-Link, Ziel des QR-Codes (Karte im Chat Hans - App, 23. Dezember) | App | 5.1 |
+| 5.2 | ~~Seite „App laden“ unter `/app`~~ erledigt am 23. Dezember, live | App | 5.1 |
+| 5.2a | **Vorschlag, Termin 15. Januar 2027:** APK vom Expo-Artefakt auf eine dauerhafte Ablage umziehen. Der Expo-Link (Build vom 23. Dezember) verfällt nach etwa 30 Tagen. Vorgeschlagen ist Vercel Blob (Checkliste Abschnitt 7), von Luki noch nicht bestätigt. Danach `HANS_ANDROID_APK_URL` umstellen und neu ausrollen | Luki, App | 5.2 |
+| 5.2b | Übergabeblatt: eine A4-Seite mit QR-Code auf `/app`, Stil und Ton wie `/app`, Kontakt nur per Mail. Textentwurf als Karte im Chat Hans - App, Einrichtung und Boxinhalt folgen von Sparrow und Hardware | App | 5.2 |
 | 5.3 | Quick-Start-Karte für den Sparrow drucken (Akku-Hinweis „nur für drinnen, nie bei Frost laden“ steht drauf), eigene Karte für das Panel gestalten | App, Luki | 2.4, 5.2 |
 | 5.4 | Endprüfung je Gerät: lädt, meldet Werte und Akkustand, Antenne fest | Luki, Hardware | 1.9, 1.10 |
 | 5.5 | Danach leeren, sonst verschenkt man das WLAN-Passwort mit: in der App entfernen, vollständig löschen, neu flashen, Karte drucken | Luki | 2.2, 5.3, 5.4 |
