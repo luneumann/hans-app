@@ -164,6 +164,73 @@ Mit fünf Boards können zwei nebeneinander laufen, eins mit 5 und eins mit 10 M
 entscheidet Luki das Intervall. Die Datenbank speichert nur den letzten Akkustand,
 keinen Verlauf, deshalb das tägliche Notieren.
 
+### Dauerlauf bis zur Abschaltung (Plan vom 23. Dezember, Auftrag von Luki: „Ja, messen“)
+
+Ziel: Laufzeit je Ladung als Zahl für ein späteres Datenblatt. Die Messreihe vom 23. Dezember
+([MESSREIHE-SPARROW-2026-12.md](MESSREIHE-SPARROW-2026-12.md)) reicht dafür nicht: 1 bis 3 % in
+8,5 Stunden ergeben rechnerisch 12 bis 40 Tage, die Rechnung oben 19 bis 88 Tage. Erwartet wird
+deshalb ein Lauf von **mehreren Wochen, möglicherweise gut zwei Monaten**. Was Luki daran
+entscheidet, steht als „Vorschlag“ da und gilt erst nach seinem Ja.
+
+1. **Boards (Vorschlag):** alle vier der Messreihe (`F67C`, `41A0`, `1924`, `5E14`), alle mit
+   Firmware 1.2.0 und 5-Minuten-Takt. Vier Werte zeigen die Streuung zwischen Akkus, ein Wert
+   zeigt sie nicht. Die Boards laufen nach der Messreihe schon an Akkus mit 71 bis 90 %,
+   deshalb vorher neu laden. Alle in dem Aufbau der Messreihe lassen (Sensor, Teiler, Akku,
+   ohne Kabelerkennung), sonst ist das Ergebnis nicht das der Messreihe. Wird die
+   Kabelerkennung später nachgelötet, ist das ein zweiter Lauf.
+2. **Startzustand:** Jeder Sparrow wird einzeln mit USB-C voll geladen. Der XIAO lädt mit
+   etwa 100 mA, ein leerer 1100-mAh-Akku braucht also rund 11 Stunden, ein halb voller die
+   Hälfte (Datenblattwert, an `F67C` prüfen). Voll ist er, wenn die Lade-LED ausgeht. Danach
+   **eine Stunde** abgestöpselt ruhen lassen, dann an den Messplatz legen. Zeit des
+   Abziehens und die erste gemeldete Spannung danach sind der Start. Ohne Kabelerkennung
+   meldet der Sparrow „lädt“ nicht, die Uhrzeit muss also notiert werden.
+3. **Takt:** 5 Minuten, wie die Firmware ausliefert ([ENTSCHEIDUNGEN.md](ENTSCHEIDUNGEN.md)). Das ist
+   der Takt der Praxis, solange Luki nicht auf 10 Minuten wechselt. Die Laufzeit bei 10
+   Minuten wird aus der Messung und der Wachzeit gerechnet, nicht gemessen, weil ein anderer
+   Takt pro Board eine eigene Firmware bräuchte (Frage an Sparrow Code, siehe unten).
+4. **Ablesen:** Das Ende gibt `last_seen_at` aus der Datenbank. Wer liest: Hans - App,
+   nur lesend. Nötig sind Startzeit je Board (von Luki), `last_seen_at` und die letzte
+   gemeldete Spannung. Ein Akkuverlauf ist nicht nötig, aber für die Kurve im Datenblatt gut:
+   dafür müsste Hans - App stündlich Spannung und `last_seen_at` je Board sichern, auf dem
+   Server und nicht auf Lukis Mac (Frage an Hans - App).
+5. **Ende:** Unter 3,30 V funkt der Sparrow nicht mehr und prüft alle 6 Stunden, ab 3,45 V
+   läuft er wieder. Der Akku erholt sich ohne Last um einige 0,01 V, ein Sparrow kann also
+   nach der Abschaltung kurz wieder melden. Als Ende gilt die **letzte Meldung vor der ersten
+   Lücke von mehr als 6 Stunden, deren letzte Spannung unter 3,40 V lag**. Eine Lücke bei
+   guter Spannung ist ein Ausfall von WLAN oder Server, kein Ende. Nach dem Ende **innerhalb
+   weniger Tage wieder laden**: Auch der Tiefschlaf zieht weiter, und ein leerer LiPo soll
+   nicht wochenlang so liegen.
+6. **Messplatz:** alle vier nebeneinander wie in der Messreihe, drinnen, bei Zimmertemperatur
+   (die Messreihe lief bei etwa 21 °C), normaler WLAN-Empfang, nicht am Fenster, nicht auf
+   Heizung oder Ladegerät. Das Ergebnis gilt für diese Bedingungen, in der Kälte wird es
+   kürzer.
+7. **Was Luki in der Zeit nicht tut:** Boards nicht bewegen, nicht an USB-C stecken (das lädt
+   und verfälscht den Lauf), RESET nicht drücken, WLAN-Name und Passwort nicht ändern, Router
+   nicht tagelang abschalten. Ein Board, das doch gestört wurde, ist mit Datum zu
+   vermerken und aus der Auswertung zu nehmen. **Keine neue Firmware in der Zeit:** Updates
+   kosten Strom und ändern den Takt. Sparrow Code und Hans - App sollen keinen neuen `luki`-
+   oder `stable`-Stand ausrollen, bis der Lauf zu Ende ist.
+8. **Zwischenstand:** nach einer Woche Spannung und Prozent je Board prüfen, danach alle zwei
+   Wochen. Eine Hochrechnung aus der Mitte der Kurve gilt nicht, sie ist flach und trügt.
+   Zählbar wird erst das Ende.
+9. **Strommessung, Empfehlung:** Zum Absichern lohnt sich das Multimeter nur begrenzt. Im
+   Schlaf fließen rund 55 µA (44 µA laut Datenblatt, Teiler 10 µA), das sind etwa 1,3 mAh am
+   Tag. Eine Meldung mit 3 bis 6 s bei 80 bis 100 mA kostet 0,07 bis 0,17 mAh, bei 288
+   Meldungen 19 bis 48 mAh am Tag. Die Meldungen bestimmen die Laufzeit, und deren Strom
+   zeigt ein normales Multimeter nicht (siehe oben). Besser absichert: die **Wachzeit je
+   Meldung** aus der seriellen Ausgabe (Sparrow Code) und, falls Luki ein USB-C-Messgerät für
+   etwa 10 € kauft, die **Ladung nach dem Lauf**: Die geladenen mAh sind ungefähr die
+   verbrauchten. Das Multimeter für den Schlafstrom ist ein Zusatz, kein Muss.
+
+Offene Fragen, ohne die der Plan nicht startet:
+- Luki: Ja zu den vier Boards, dem Start nach dem Laden und der Regel „nichts anfassen“?
+  Wie lange darf der Platz belegt sein, also bis etwa Februar 2027?
+- Hans - App: stündlicher Akkuverlauf auf dem Server möglich? `last_seen_at` und Spannung je
+  Gerät lesbar, auch nach der Abschaltung?
+- Sparrow Code: Wachzeit je Meldung in der Ausgabe oder im Meldeformat? Gibt es einen Takt
+  je Gerät ohne eigene Firmware? Lade-LED und Ladestrom am XIAO wie angenommen? Verhalten
+  zwischen 3,30 und 3,45 V in der Erholung wie in der README beschrieben?
+
 ## 3. Gehäuse, Entwurf
 
 Maße aus Datenblatt und Aufdruck. Vor dem Druck am echten Teil nachmessen.
