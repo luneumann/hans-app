@@ -10,7 +10,8 @@
     "postinstall": "nuxt prepare",
     "test": "vitest run --dir server",
     "typecheck": "nuxt prepare && vue-tsc --noEmit -p .nuxt/tsconfig.server.json && vue-tsc --noEmit -p .nuxt/tsconfig.app.json",
-    "panel:vorschau": "jiti tools/panel-vorschau.ts"
+    "panel:vorschau": "jiti tools/panel-vorschau.ts",
+    "apk:ausliefern": "node tools/apk-ausliefern.mjs"
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",
