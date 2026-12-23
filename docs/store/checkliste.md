@@ -167,7 +167,16 @@ Ziel: ein geschlossener Test mit einer Google-Gruppe. Niemand wird einzeln einge
 
 Gewählt am 23. Dezember: Freunde laden Android direkt als APK über `/app`, ohne Play Store. Die Seite verlinkt auf die feste Adresse `/app/android.apk`, die auf die Datei weiterleitet. Dieselbe Adresse kann auf Karte und Übergabe-Sheet stehen.
 
-**Einmalig: Ablage anlegen.** Im Supabase-Dashboard unter Storage einen Bucket `downloads` anlegen, „Public bucket“ an. Öffentlich ist damit nur das Lesen, hochladen kann weiter nur Luki im Dashboard. Im kostenlosen Tarif nimmt Supabase höchstens 50 MB je Datei. Die APK wird voraussichtlich größer (die .aab vom 23. Dezember hat schon 53 MB). Dann statt Supabase **Vercel Blob** nehmen: in Vercel unter Storage einen Blob-Speicher anlegen, die APK dort hochladen und deren Adresse als `HANS_ANDROID_APK_URL` setzen. Hobby-Tarif: 1 GB Speicher, 10 GB Download im Monat, darüber 30 Tage gesperrt, also alte APKs löschen. Mit Supabase Pro geht der Bucket, dort das globale Dateilimit hochsetzen.
+**Ablage: Vercel Blob** (Luki, 23. Dezember: „wie bei piepmatz soll die android app auch von vercel blob kommen“). Eigener öffentlicher Speicher `hans-downloads` in Frankfurt, verbunden mit dem Vercel-Projekt `hans-app`. Nicht den Speicher von Piepmatz mitbenutzen. Hobby-Tarif: 1 GB Speicher und 10 GB Download im Monat, nach meinem Lesen für das ganze Vercel-Konto, also zusammen mit Piepmatz. Darüber sperrt Vercel Blob 30 Tage. Deshalb nur die aktuelle APK behalten, die vorige erst löschen, wenn die neue läuft.
+
+**Einmalig: Speicher anlegen und Ordner verknüpfen.**
+
+1. vercel.com → Projekt `hans-app` → oben **Storage** → **Create** → **Blob**. Name `hans-downloads`, Region **Frankfurt (fra1)**, Zugriff **Public**. Mit `hans-app` verbinden, Umgebung **Production** genügt.
+2. Den Hauptordner einmal mit dem Vercel-Projekt verknüpfen. `.vercel/` steht in `.gitignore`, es landet nichts im Repo. Bei der Frage nach dem Projekt `hans-app` wählen. Eine Frage, ob Umgebungsvariablen heruntergeladen werden sollen, mit **no** beantworten.
+
+```bash
+cd ~/Projects/hans-app && npx vercel@latest link
+```
 
 **Bei jeder Version:**
 
@@ -177,12 +186,23 @@ Gewählt am 23. Dezember: Freunde laden Android direkt als APK über `/app`, ohn
 cd ~/Projects/hans-app/mobile && npx eas-cli@latest build --platform android --profile apk
 ```
 
-2. Die Datei mit der Endung `.apk` von expo.dev laden. Die Links dort verfallen nach etwa 30 Tagen, deshalb die eigene Ablage.
-3. In den Bucket `downloads` hochladen, Name mit Version, z. B. `hans-hauswart-1.0.0.apk`. Alte Dateien können liegen bleiben.
-4. Beim hochgeladenen File „Get URL“ wählen. Die Adresse hat die Form `https://<projekt>.supabase.co/storage/v1/object/public/downloads/hans-hauswart-1.0.0.apk`.
-5. In Vercel `HANS_ANDROID_APK_URL` auf diese Adresse setzen (Schritte unten).
-6. Neu ausrollen (Schritt 5 unten). Ohne neues Deployment zeigt `/app/android.apk` weiter auf die alte Datei, denn Vercel übernimmt geänderte Variablen nur in neue Deployments.
-7. Am Android-Handy `/app` öffnen, auf „Hans Hauswart für Android laden“ tippen und über die alte Version installieren.
+2. Die `.apk` von expo.dev nach `~/Downloads/hans-hauswart.apk` laden. Die Links dort verfallen nach etwa 30 Tagen, deshalb die eigene Ablage.
+3. Hochladen. Name mit Version und Build-Nummer, z. B. `hans-hauswart-1.0.0-4.apk` (Version und Nummer stehen auf expo.dev beim Build). Der Befehl holt den Schreibschlüssel nur für diesen einen Aufruf aus Vercel, er erscheint weder im Terminal noch in einer Datei:
+
+```bash
+cd ~/Projects/hans-app && npx vercel@latest env run -e production -- env -u VERCEL_OIDC_TOKEN npx vercel@latest blob put ~/Downloads/hans-hauswart.apk --access public --pathname hans-hauswart-1.0.0-4.apk --content-type application/vnd.android.package-archive
+```
+
+   Die Ausgabe nennt die Adresse, Form `https://<id>.public.blob.vercel-storage.com/hans-hauswart-1.0.0-4.apk`. Klappt der Befehl nicht, geht es auch im Dashboard: Storage → `hans-downloads` → **Upload**, danach die Adresse der Datei kopieren.
+4. Prüfen, dass sie lädt (Adresse einsetzen): Erwartet ist `200` und `application/vnd.android.package-archive`.
+
+```bash
+curl -sI <Adresse> | grep -iE "^HTTP|content-type|content-length"
+```
+
+5. In Vercel `HANS_ANDROID_APK_URL` auf diese Adresse setzen und neu ausrollen (Schritte unten). Ohne neues Deployment zeigt `/app/android.apk` weiter auf die alte Datei.
+6. Am Android-Handy `/app` öffnen, auf „Hans Hauswart für Android“ tippen und über die alte Version installieren.
+7. Läuft die neue, die vorige APK im Dashboard unter Storage → `hans-downloads` löschen.
 
 **Wichtig:** Jede neue APK muss mit demselben EAS-Schlüssel signiert sein und eine höhere Versionsnummer haben. Sonst lässt sie sich nicht über die alte installieren, und Freunde müssten die App löschen und ihre Daten neu einrichten. EAS nimmt den Schlüssel des Projekts von selbst und zählt die Versionsnummer mit `autoIncrement` hoch. Den Schlüssel unter expo.dev → Credentials nie löschen oder ersetzen.
 
