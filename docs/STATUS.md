@@ -266,10 +266,18 @@ unter /app, Android-APK mit fester Adresse“ ist vorgeschlagen (Seite `/app`, W
 `apk`), noch nicht gebaut. Bis dahin keinen Android-Build für Freunde. Vor März 2027 muss Luki sich bei Google als Entwickler
 registrieren (BACKLOG 4.5). Übergabe-Sheet: Vorschlag beim Projektleiter, wartet auf Lukis Vorlage.
 
+**Auslieferung, Stand 23. Dezember abends:**
+- iOS: Build 7 (1.0.0, `73e030b`, mit neuem Icon und Akkuschritt) ist bei Apple in der Beta-Prüfung. Build 5 hat Luki aus der
+  Prüfung genommen. Der öffentliche TestFlight-Link `https://testflight.apple.com/join/bmnCnhCs` nimmt erst nach der Freigabe
+  jemanden an, bis dahin bleibt `HANS_IOS_TESTFLIGHT_URL` in Vercel leer und `/app` zeigt beim iPhone „Kommt bald“.
+- Android: Build 4 (`05657cb`) ist fertig, `HANS_ANDROID_APK_URL` zeigt auf sein Expo-Artefakt und ist neu ausgerollt
+  (vom Projektleiter geprüft: Weiterleitung und Download gehen). Der Link verfällt nach etwa 30 Tagen (BACKLOG 5.2a).
+- Für den nächsten gemeinsamen Build vor dem ersten Geschenk vorgemerkt: „Der Name steht auf dem Gehäuse“ (Branch
+  `claude/sparrow-name-gehaeuse`, geprüft, wartet auf Lukis Freigabe). Keiner der beiden Builds hat es.
+
 **Einrichtung und Übergabeblatt (23. Dezember):** Die App sagt jetzt „Akku ab, bis fünf zählen, zügig wieder an“ statt
 RESET/BOOT (Luki: RESET ist versteckt), Wortlaut von Luki freigegeben, auf `main`. Grundlage Firmware 1.2.0, am Board nicht
-getestet (Luki: „ignorier den Test“). iOS-Build 6 und die APK haben noch die alten Texte: vor dem ersten Geschenk neue Builds
-für beide Plattformen. Übergabeblatt unter `docs/uebergabe/` (A4, QR auf `/app`), von Luki zum Druck freigegeben. Die
+getestet (Luki: „ignorier den Test“). iOS-Build 7 und Android-Build 4 enthalten den Akkuschritt. Übergabeblatt unter `docs/uebergabe/` (A4, QR auf `/app`), von Luki zum Druck freigegeben. Die
 Druck-PDFs mit Mail liegen nur lokal in `docs/uebergabe/druck/` (ignoriert), neu erzeugen mit
 `HANS_BLATT_MAIL=… node docs/uebergabe/erzeugen.mjs`.
 
@@ -277,11 +285,7 @@ Druck-PDFs mit Mail liegen nur lokal in `docs/uebergabe/druck/` (ignoriert), neu
 Hintergrund `#F4EFE4`. Auf `main` als iOS-Icon, Android Adaptive Icon, Favicons der App und Website, Store-Symbol. Geprüft in den
 gebauten Ressourcen (expo prebuild), auf einem echten Gerät noch nicht. Nächster Schritt bei Luki: APK und neuer iOS-Build 1.0.0. QR-Adresse: `https://hans-app-nine.vercel.app/app` (BACKLOG 5.1).
 Seite „App laden“ auf `main` (23. Dezember, `73dca11`, vom Orchestrator geprüft: 39 Servertests, Typecheck und Build grün): `/app`, `/app/android.apk`, Build-Profil `apk`. Zeigt „Kommt bald“, bis Luki `HANS_IOS_TESTFLIGHT_URL` und `HANS_ANDROID_APK_URL` in Vercel setzt (Checkliste Abschnitt 7). Texte von Luki freigegeben. APK-Weiterleitung live auf das Expo-Artefakt vom 23. Dezember (verfällt nach etwa 30 Tagen, Umzug bis 15. Januar vorgeschlagen, BACKLOG 5.2a). Offen: Test auf dem Android-Tablet (BACKLOG 3.3, Luki: „nach hinten gestellt“), Voraussetzung vor dem ersten Android-Freund. Neu gestaltet am 23. Dezember (Karten, Maskottchen, Creme), die Privatanschrift steht nicht mehr auf `/app`.
-iOS: Build 5 ist in TestFlight für die Gruppe „Freunde“ freigegeben, öffentlicher Link `https://testflight.apple.com/join/bmnCnhCs`
-(Wert für `HANS_IOS_TESTFLIGHT_URL`, setzt Luki in Vercel). Das neue Icon ist auf `main`, APK und neuer iOS-Build 1.0.0
-können jetzt gebaut werden. Ablage der APK: vorgeschlagen zuerst der Expo-Link, später Vercel Blob,
-Lukis Antwort steht aus. Die APK ist über
-50 MB groß und passt nicht in den kostenlosen Supabase-Speicher, Vorschlag: Vercel Blob.
+Auslieferungsstand siehe oben (23. Dezember, abends).
 
 Bekannt, nicht behoben: Geht beim Anlegen der Wohnung die Antwort verloren, legt ein zweiter Versuch womöglich eine
 zweite Wohnung an.
