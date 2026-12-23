@@ -51,6 +51,8 @@ Gründe der Sparrow-Firmware in [ENTWICKLUNG.md](../firmware/sparrow/ENTWICKLUNG
 | Verlauf der alten Sparrows zieht auf die neue Firmware mit um (16. Dez.) | Sonst blieben alte Einträge als stille Räume stehen |
 | Wetterort in den Stores als „Ungefährer Standort“ angeben (16. Dez.) | Vorsichtshalber, obwohl die App den Standort nicht abfragt |
 | Wetterort per Ortssuche, nie per Koordinaten oder Standort des Handys | Einfacher, und die App braucht kein Standortrecht |
+| Android kommt vorerst als direkte APK über `/app`, der geschlossene Play-Test ist zurückgestellt (Luki, 23. Dez.) | Kein Eintrag der Google-Adresse je Freund. Updates kommen nicht von selbst, die APK liegt unter fester Adresse `/app/android.apk`, weil Links von expo.dev nach etwa 30 Tagen verfallen |
+| Bei einem späteren Wechsel zu Google Play beim Anlegen der App den EAS-Signaturschlüssel hochladen, nicht Googles eigenen Schlüssel wählen (23. Dez.) | Sonst passt die Play-Version nicht zur APK, und jeder Freund müsste die App löschen und neu installieren |
 
 ## Signaturen
 

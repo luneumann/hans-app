@@ -135,6 +135,8 @@ Danach gilt „nicht gelistet“ auch für alle späteren Versionen.
 
 ## 6. Google Play
 
+**Zurückgestellt (Luki, 23. Dezember):** Android kommt vorerst als direkte APK über `/app` (Abschnitt 7). Dieser Abschnitt gilt erst wieder, wenn Hans in den Play Store soll. Dann beim Anlegen der App den EAS-Signaturschlüssel hochladen, nicht Googles eigenen Schlüssel wählen, sonst müssen alle Freunde die APK löschen und neu installieren.
+
 Ziel: ein geschlossener Test mit einer Google-Gruppe. Niemand wird einzeln eingetragen. Öffentlich im Store steht Hans damit nicht.
 
 - [ ] **Google-Gruppe** auf groups.google.com anlegen. Beitreten darf jeder im Web, Mitgliederliste und Beiträge sehen nur Inhaber.

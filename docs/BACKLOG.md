@@ -138,20 +138,21 @@ aufeinander auf, innerhalb eines Schritts geht vieles nebeneinander.
 | 4.1 | Verträge zur Auftragsverarbeitung und Regionen bei Supabase, Vercel, Resend prüfen, Datenschutzerklärung ergänzen | Luki, App | 2.7 |
 | 4.2 | Expo (EAS) einrichten, Store-Builds für beide Plattformen | Luki, App | 2.1 bis 2.6 |
 | 4.3 | Postfach und Konto für die Prüfer, Texte, Bilder | Luki, App | 3.1 |
-| 4.4 | Beide Stores mit derselben Version einreichen, bei Apple „nicht gelistet“ beantragen ([Checkliste](store/checkliste.md)) | Luki | 3.4, 4.1 bis 4.3 |
+| 4.4 | Apple: öffentlicher TestFlight-Link, später „nicht gelistet“ beantragen. Android: APK auf `/app/android.apk` ablegen ([Checkliste](store/checkliste.md), Abschnitt 7). Der Play-Test (Abschnitt 6) ist zurückgestellt (Luki, 23. Dezember) | Luki | 3.4, 4.1 bis 4.3 |
+| 4.5 | **Android-Entwicklerregistrierung vor März 2027:** in der Android Developer Console bzw. Play Console Identität bestätigen und die App `com.hanssparrow.app` mit dem EAS-Signaturschlüssel anmelden. Ohne das lässt sich die APK auf zertifizierten Geräten ab der weltweiten Einführung (Januar 2027 in Play und sechs weiteren Stores, bis März 2027 überall) nur noch über einen umständlichen Umweg installieren ([Google](https://developer.android.com/developer-verification), [Zeitplan](https://developer.android.com/developer-verification/guides/distributor-resources)) | Luki | – |
 
 **5. Übergabe**
 
 | | Was | Wer | Braucht |
 |---|---|---|---|
 | 5.1 | Eigene Domain ja oder nein, vor dem Druck der Karten | Luki | – |
-| 5.2 | Kurze, dauerhafte Adresse für den QR-Code, die in den richtigen Store führt. Store-Links auf die Startseite | App | 4.4, 5.1 |
+| 5.2 | Seite „App laden“ unter `/app` mit iOS- und Android-Link, Ziel des QR-Codes (Karte im Chat Hans - App, 23. Dezember) | App | 5.1 |
 | 5.3 | Quick-Start-Karte für den Sparrow drucken (Akku-Hinweis „nur für drinnen, nie bei Frost laden“ steht drauf), eigene Karte für das Panel gestalten | App, Luki | 2.4, 5.2 |
 | 5.4 | Endprüfung je Gerät: lädt, meldet Werte und Akkustand, Antenne fest | Luki, Hardware | 1.9, 1.10 |
 | 5.5 | Danach leeren, sonst verschenkt man das WLAN-Passwort mit: in der App entfernen, vollständig löschen, neu flashen, Karte drucken | Luki | 2.2, 5.3, 5.4 |
 | 5.6 | Version für `stable` freigeben. Geräte von Freunden hängen nie im Kanal `luki` | Luki | 1.8, 3.5 |
 | 5.7 | Einpacken: mindestens 1.2 (Einrichten per Ladekabel), Kanal `stable`, geladen, Karte in der Box | Luki | 5.5, 5.6 |
-| 5.8 | Google-Adresse des Freunds in den Test eintragen, Link schicken | Luki | 4.4 |
+| 5.8 | Link auf `/app` schicken bzw. QR-Code auf Sheet und Karte. Android: einmal „unbekannte Quellen“ erlauben. Eintragen der Google-Adresse entfällt, solange Android als APK kommt | Luki | 4.4 |
 
 Bekommt der erste Freund nur einen Sparrow und kein Panel, sind 2.3, 2.4 und die
 Panel-Karte keine Voraussetzung. Das entscheidet Luki.

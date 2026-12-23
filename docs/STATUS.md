@@ -258,6 +258,11 @@ sichtbar), Prüfliste in [firmware/hans_display/README.md](../firmware/hans_disp
 Rückweg `~/Hans-Panel-alt` und `EPAPER_TOKEN` bleiben, bis das Panel einige Wochen gut läuft. Bis zum
 Vogel-Umbau zeigt Layout 2 noch die Vogelzahl.
 
+**Android als direkte APK (Luki, 23. Dezember):** statt geschlossenem Play-Test, wie bei Piepmatz. Karte „Seite ‚App laden'
+unter /app, Android-APK mit fester Adresse“ ist vorgeschlagen (Seite `/app`, Weiterleitung `/app/android.apk`, Build-Profil
+`apk`), noch nicht gebaut. Bis dahin keinen Android-Build für Freunde. Vor März 2027 muss Luki sich bei Google als Entwickler
+registrieren (BACKLOG 4.5). Übergabe-Sheet: Vorschlag beim Projektleiter, wartet auf Lukis Vorlage.
+
 Bekannt, nicht behoben: Geht beim Anlegen der Wohnung die Antwort verloren, legt ein zweiter Versuch womöglich eine
 zweite Wohnung an.
 
