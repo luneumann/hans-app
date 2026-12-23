@@ -12,8 +12,8 @@ Teile, Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md).
    nachlöten (5,1 kΩ und 10 kΩ, sobald sie da sind) und messen.
 2. **Akkustand im Dashboard**, mit Warnung bei niedrigem Stand. Lichtanzeige
    entfernen. Weggabelung: Messintervall 5 oder 10 Minuten.
-3. **Laufzeit messen**: Auftrag von Luki am 23. Dezember („Ja, messen“). Plan: Dauerlauf
-   der vier Sparrows der Messreihe bis zur Abschaltung, mehrere Wochen, Plan und offene
+3. **Laufzeit messen**: Auftrag von Luki am 23. Dezember („Ja, messen“). Entschieden (Luki, 23. Dezember): nur `F67C`. Plan: Dauerlauf
+   bis zur Abschaltung, mehrere Wochen, Plan und offene
    Fragen in [HARDWARE.md](HARDWARE.md) unter „Dauerlauf bis zur Abschaltung“. Wartet auf
    Lukis Ja und auf Antworten von Hans - App und Sparrow Code. Strommessung nur zusätzlich.
 4. **Gehäuse** mit Gravur „V2.0“. USB-C erreichbar, Luft an den BME280,

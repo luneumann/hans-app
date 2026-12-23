@@ -15,8 +15,9 @@ und der Dauerlauf mit Akku. Teile, Gründe, Aufbau, Messung und Gehäuse stehen 
 
 **Laufzeitmessung (23. Dezember):** Luki will die Akkulaufzeit bis zur Abschaltung messen („Ja,
 messen“), später als Datenblatt. Plan steht in [HARDWARE.md](HARDWARE.md) („Dauerlauf bis zur
-Abschaltung“): vier Sparrows, voll geladen, 5-Minuten-Takt, mehrere Wochen, Ende ist die
-Lücke nach der Abschaltung bei 3,30 V. Nichts davon ist entschieden, bis Luki zustimmt.
+Abschaltung“): nur `F67C` (Luki: „das machen wir nur für F67C, alle anderen verschenke ich ja“), voll
+geladen, 5-Minuten-Takt, mehrere Wochen, Ende ist die Lücke nach der Abschaltung bei 3,30 V.
+Start und Ablauf stehen noch unter Lukis Ja, ein Akku ergibt nur einen Richtwert.
 
 Boards (fünf bestellt), Sensoren, Akkus und 220-kΩ-Widerstände sind da (Luki, 19. Dezember).
 5,1 kΩ und 10 kΩ bestellt Luki. Akku: LP603449, 1100 mAh, laut Aufdruck höchstens
