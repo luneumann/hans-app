@@ -2,7 +2,7 @@
 
 ## Hardware
 
-*Stand: 24. Dezember 2026*
+*Stand: 22. Dezember 2026*
 
 **Das erste Board (`Sparrow F67C`) läuft mit BME280, Akku und Teiler** (22. Dezember): Der Sensor
 misst, am Akku liegen 3,86 bis 3,87 V (laut „Sparrow Code“), der Teiler wird erkannt, die
