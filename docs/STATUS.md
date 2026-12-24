@@ -2,7 +2,7 @@
 
 ## Hardware
 
-*Stand: 22. Dezember 2026*
+*Stand: 24. Dezember 2026*
 
 **Das erste Board (`Sparrow F67C`) läuft mit BME280, Akku und Teiler** (22. Dezember): Der Sensor
 misst, am Akku liegen 3,86 bis 3,87 V (laut „Sparrow Code“), der Teiler wird erkannt, die
@@ -69,7 +69,7 @@ Laufende Subtasks: keine.
 
 ## Sparrow
 
-*Stand: 22. Dezember 2026*
+*Stand: 24. Dezember 2026*
 
 **Firmware 1.1.1 liegt in `firmware/sparrow/` auf `main`, gepusht, und läuft auf dem
 ersten Board (`Sparrow F67C`, 17. Dezember).** Ein Image für alle Sparrows: flashen mit `flash.sh`, jeder erzeugt
@@ -123,6 +123,14 @@ Die Antenne war nicht aufgesteckt, laut Luki hatte er sie vorher dran, der Steck
 kann sich also lösen. Für Gehäuse (Hans - Hardware) und die Anleitung der Beschenkten
 merken. Zum Mitlesen am Mac: Jedes Öffnen des seriellen Anschlusses setzt das Board zurück
 und öffnet 10 Minuten die Einrichtung, in der nicht gemessen wird.
+
+**Firmware 1.2.0 auf `main` (24. Dezember, Luki: „Merge auf main freigeben“):** Einrichtung per
+Akkustecker (abziehen, bis fünf zählen, zügig anstecken, ohne USB-Kabel) oder USB-C-Einstecken ohne
+Akku, Kabelerkennung ruht (Code bleibt, D2 unbestückt, Prüfpunkte 23 bis 29 entfallen). Doku
+(README, ENTWICKLUNG, SPARROW-EINRICHTUNG) und Meldungen in `flash.py` sind darauf umgestellt. Geprüft:
+53 von 53 Tests, Build ok. **Am Board nicht geprüft:** der Weg über den Akkustecker (Luki hat den
+Zehnfach-Test ausgelassen). Offen für „Hans - App“: Sparrow-Akku in der App anzeigen, Texte in App
+und Kurzanleitung auf Akkustecker umstellen, RESET/BOOT-Hinweise entfernen.
 
 ## App
 
