@@ -181,6 +181,11 @@ Panel-Karte keine Voraussetzung. Das entscheidet Luki.
   2. Leerer Akku (`NOT_FOUND`): „startet die Einrichtung erst, wenn er am Kabel hängt“ stimmt ohne Kabelerkennung
      nicht. Unter 3,30 V öffnet er auch am Kabel nicht, erst ab 3,45 V. Also erst eine Weile laden, dann RESET.
      Die Dauer liefert Sparrow Code.
+- **Später: Panel-Firmware im Browser installieren.** Von Luki zurückgestellt (24. Dezember: „wir schreiben die Panel
+  Einrichtung in die Zukunft, heute machen wir alle Panel Firmwares hier drüber drauf“). Idee: eine Installationsseite, nur
+  für den reTerminal E1002. Panel per USB an den Computer, Seite in Chrome oder Edge öffnen, „Installieren“ klicken. Gemeint
+  ist nach Einordnung des Projektleiters diese Seite, nicht die Einrichtung in der App (gebaut, 2.1). Bis dahin bespielt Luki
+  die Panels per USB am eigenen Mac.
 - **Später: Signieren ohne Lukis Mac.** Von Luki zurückgestellt (16. Dezember), keine
   Voraussetzung für den ersten Freund. Heute geht es
   nur dort, mit dem Werkzeug aus dem Projekt Vogelhaus. `release.py` muss auch mit dem
