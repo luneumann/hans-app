@@ -279,10 +279,12 @@ unter /app, Android-APK mit fester Adresse“ ist vorgeschlagen (Seite `/app`, W
 `apk`), noch nicht gebaut. Bis dahin keinen Android-Build für Freunde. Vor März 2027 muss Luki sich bei Google als Entwickler
 registrieren (BACKLOG 4.5). Übergabe-Sheet: Vorschlag beim Projektleiter, wartet auf Lukis Vorlage.
 
-**Auslieferung, Stand 23. Dezember abends:**
-- iOS: Build 7 (1.0.0, `73e030b`, mit neuem Icon und Akkuschritt) ist bei Apple in der Beta-Prüfung. Build 5 hat Luki aus der
-  Prüfung genommen. Der öffentliche TestFlight-Link `https://testflight.apple.com/join/bmnCnhCs` nimmt erst nach der Freigabe
-  jemanden an. `HANS_IOS_TESTFLIGHT_URL` ist trotzdem schon gesetzt und live, der Button auf `/app` zeigt dorthin.
+**Auslieferung, Stand 24. Dezember:**
+- iOS: Build 7 (1.0.0, `73e030b`, mit neuem Icon und Akkuschritt) ist freigegeben (Luki, 24. Dezember: „build 7 ist genehmigt“).
+  Der öffentliche TestFlight-Link `https://testflight.apple.com/join/bmnCnhCs` lädt jetzt zum Testen ein und steht live auf
+  `/app`. Eine Installation über den Link hat noch niemand gemeldet. TestFlight-Builds laufen nach 90 Tagen ab, Build 7 also um
+  den 23. März 2027: vorher einen neuen Build in die Gruppe „Freunde“ geben.
+- Offen: Lukis Durchlauf mit dem Übergabeblatt. Bis dahin ist kein neuer Build nötig.
 - Android: Build 4 (`05657cb`) liegt dauerhaft in Vercel Blob (Speicher `hans-downloads`, öffentlich, Frankfurt, nur Production):
   `hans-hauswart-1.0.0-4.apk`, 77 018 702 Bytes, Prüfsumme gleich dem Expo-Artefakt. Eingerichtet vom Projektleiter mit der
   angemeldeten Vercel-CLI, ohne Änderung im Repo. `HANS_ANDROID_APK_URL` zeigt darauf, neu ausgerollt. Vom Orchestrator live

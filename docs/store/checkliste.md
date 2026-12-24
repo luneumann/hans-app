@@ -52,7 +52,7 @@ Gewählt am 16. Dezember: Freunde bekommen vorerst diesen Link, niemand wird ein
 4. Nach der Freigabe in der Gruppe den öffentlichen Link einschalten, mit Obergrenze.
 5. Vor Ablauf der 90 Tage einen neuen Build hochladen.
 
-**Stand 23. Dezember:** Build 7 ist für die externe Gruppe „Freunde“ zur Beta-Prüfung eingereicht, Build 5 ist zurückgezogen. Öffentlicher Link (nicht geheim): `https://testflight.apple.com/join/bmnCnhCs`. Er nimmt erst nach Apples Freigabe jemanden an. Erst dann in Vercel `HANS_IOS_TESTFLIGHT_URL` darauf setzen und neu ausrollen (Abschnitt 7). Neue Builds kommen in dieselbe Gruppe, der Link bleibt.
+**Stand 24. Dezember:** Build 7 ist für die externe Gruppe „Freunde“ freigegeben. Öffentlicher Link (nicht geheim): `https://testflight.apple.com/join/bmnCnhCs`. Er lädt zum Testen ein und ist als `HANS_IOS_TESTFLIGHT_URL` in Vercel gesetzt. Neue Builds kommen in dieselbe Gruppe, der Link bleibt. Build 7 läuft um den 23. März 2027 ab, vorher einen neuen Build freigeben lassen.
 
 Einzelne Testperson ohne Prüfung: in App Store Connect unter „Benutzer und Zugriff“ mit der Rolle Marketing und Zugriff nur auf Hans anlegen, sie nimmt die Einladung von Apple an. Dann TestFlight → interne Gruppe → Tester hinzufügen.
 
