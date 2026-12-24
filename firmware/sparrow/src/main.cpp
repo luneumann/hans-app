@@ -8,6 +8,9 @@
 #include <esp_timer.h>
 #include <sys/time.h>
 
+#include <vector>
+
+#include "cable.h"
 #include "config.h"
 #include "core.h"
 #include "server.h"
@@ -23,6 +26,13 @@ RTC_DATA_ATTR uint16_t wifiFailures;
 RTC_DATA_ATTR bool batteryWasLow;
 RTC_DATA_ATTR uint8_t apBssid[6];
 RTC_DATA_ATTR int32_t apChannel;
+RTC_DATA_ATTR uint8_t badBssid[6];  // Zugangspunkt, über den zuletzt nichts durchkam
+RTC_DATA_ATTR bool hasBadBssid;
+RTC_DATA_ATTR bool slowRouter;       // die letzte Verbindung hat lange gedauert
+RTC_DATA_ATTR uint16_t sensorPause;  // so oft noch ohne den hängenden Sensor
+RTC_DATA_ATTR uint32_t nextWake;     // clockSeconds beim geplanten Aufwachen, 0 = keines
+
+RTC_NOINIT_ATTR core::CrashGuard guard;  // überlebt auch einen Absturz
 
 namespace {
 
@@ -30,6 +40,7 @@ bool trial;           // neue Firmware auf Bewährung, siehe core::Trial
 core::OtaMemory ota;  // Stand des letzten Updates
 volatile bool brakeResets;
 esp_timer_handle_t brake;
+bool accepted;  // der Server hat in diesem Durchgang eine Meldung angenommen
 
 // Läuft im Tiefschlaf weiter. Keine echte Uhrzeit, nur Abstände.
 uint32_t clockSeconds() {
@@ -48,21 +59,19 @@ void noSleepOnTrial() {
 [[noreturn]] void sleepFor(uint32_t seconds) {
   noSleepOnTrial();
   Serial.printf("[Schlaf] %lu s\n", (unsigned long)seconds);
-  Serial.flush();
-  esp_sleep_enable_timer_wakeup(seconds * 1000000ULL);
-  esp_deep_sleep_start();
-  for (;;) {}
+  nextWake = clockSeconds() + seconds;
+  deepSleep(seconds);
 }
 
 [[noreturn]] void sleepForever() {
   noSleepOnTrial();
-  Serial.println("[Schlaf] Nicht eingerichtet, RESET öffnet die Einrichtung.");
-  Serial.flush();
-  esp_deep_sleep_start();
-  for (;;) {}
+  Serial.println("[Schlaf] Nicht eingerichtet, USB-C einstecken öffnet die Einrichtung.");
+  nextWake = 0;
+  deepSleep(0);
 }
 
 [[noreturn]] void sleepUntilNext() {
+  if (accepted) core::guardGood(guard);  // erst hier: Auch das Laden eines Updates gehört dazu
   uint32_t awake = millis() / 1000;
   sleepFor(awake + 60 < INTERVAL_S ? INTERVAL_S - awake : 60);
 }
@@ -74,8 +83,9 @@ void startWatchdog(uint32_t seconds) {
     // Neustart statt Schlaf: Der Bootloader verwirft dann ein Image auf Bewährung. abort() statt
     // esp_restart(), weil das erst den Funk beenden will, an dem es vielleicht gerade hängt.
     if (brakeResets) abort();
-    esp_sleep_enable_timer_wakeup(INTERVAL_S * 1000000ULL);
-    esp_deep_sleep_start();
+    core::guardFailed(guard);
+    nextWake = clockSeconds() + INTERVAL_S;
+    deepSleep(INTERVAL_S);
   };
   a.name = "notbremse";
   if (!brake && esp_timer_create(&a, &brake) != ESP_OK) return;
@@ -96,34 +106,34 @@ core::Reset resetKind() {
   }
 }
 
-// Nach RESET: die Zeile für flash.sh ausgeben und dabei schon auf BOOT achten. GPIO9 ist
-// Strapping-Pin, BOOT während des Resets gehalten startet den Flash-Modus. Gezählt wird deshalb
-// ab dem Start der Firmware: RESET loslassen, dann BOOT 2 s halten. Logik in core::BootButton.
-bool greetAndWatchBoot(bool watch) {
-  pinMode(BOOT_BUTTON, INPUT_PULLUP);
+// Nach Strom an oder RESET: die Zeile, auf die flash.sh wartet
+void greet() {
   const std::string name = deviceName();
-  if (watch) Serial.println("[Start] BOOT jetzt 2 s halten, um das WLAN zu wechseln.");
-  const uint32_t start = millis();
-  core::BootButton boot(start, BOOT_WINDOW_MS, BOOT_HOLD_MS);
-  // Ohne WLAN-Daten öffnet RESET die Einrichtung ohnehin, dann nur die sechs Zeilen für flash.sh
-  const uint32_t greetMs = 6 * HELLO_EVERY_MS;
-  for (uint32_t lastLine = 0, lines = 0;; delay(20)) {
-    uint32_t now = millis();
-    if (!lines || now - lastLine >= HELLO_EVERY_MS) {
-      Serial.printf("HANS %s %s\n", name.c_str(), FIRMWARE_VERSION);  // flash.sh wartet auf diese Zeile
-      lastLine = now;
-      lines++;
-    }
-    if (!watch) {
-      if (now - start >= greetMs) return false;
-      continue;
-    }
-    switch (boot.update(now, digitalRead(BOOT_BUTTON) == LOW)) {
-      case core::BootButton::Result::Held: return true;
-      case core::BootButton::Result::TimedOut: return false;
-      case core::BootButton::Result::Waiting: break;
-    }
+  for (uint32_t i = 0; i < HELLO_LINES; i++) {
+    Serial.printf("HANS %s %s\n", name.c_str(), FIRMWARE_VERSION);
+    delay(HELLO_EVERY_MS);
   }
+}
+
+bool crashed() {  // ohne Unterspannung, die liegt am Akku und nicht an der Firmware
+  esp_reset_reason_t r = esp_reset_reason();
+  return r == ESP_RST_PANIC || r == ESP_RST_INT_WDT || r == ESP_RST_TASK_WDT || r == ESP_RST_WDT;
+}
+
+// Die bestätigte Firmware kommt nicht mehr bis zu einer Meldung: zurück zur vorigen, falls es eine gibt
+void fallBackIfBroken() {
+  if (trial || !core::guardExhausted(guard)) return;
+  core::guardGood(guard);  // neu zählen, sonst prüfte jeder Start das andere Image
+  if (!canRollBack()) {
+    Serial.println("[Start] Viele Abstürze, aber keine ältere Firmware");
+    return;
+  }
+  const core::OtaMemory before = ota;
+  core::otaCrashed(ota, FIRMWARE_VERSION, guard.serverTime);
+  saveOta(ota);
+  rollBack("Viele Abstürze");
+  ota = before;  // nur wenn das Umschalten misslang
+  saveOta(ota);
 }
 
 int readPinMv(const esp_adc_cal_characteristics_t& cal) {
@@ -151,23 +161,54 @@ bool readBattery(float& volts) {
   return present;
 }
 
-core::Reading measure() {
+// Was die Sensor-Aufgabe liefert. Nicht auf ihrem Stapel, sie kann ja hängen bleiben.
+struct {
+  SemaphoreHandle_t done;
+  bool found;
   float t = NAN, h = NAN, p = NAN;
-  Adafruit_BME280 bme;
+} sensor;
+
+void readSensor(void*) {
+  static Adafruit_BME280 bme;
   Wire.begin();
-  if (bme.begin(0x76) || bme.begin(0x77)) {
+  sensor.found = bme.begin(0x76) || bme.begin(0x77);
+  if (sensor.found) {
     bme.setSampling(Adafruit_BME280::MODE_FORCED, Adafruit_BME280::SAMPLING_X1, Adafruit_BME280::SAMPLING_X1,
                     Adafruit_BME280::SAMPLING_X1, Adafruit_BME280::FILTER_OFF);
     if (bme.takeForcedMeasurement()) {
-      t = bme.readTemperature();
-      h = bme.readHumidity();
-      p = bme.readPressure() / 100;
+      sensor.t = bme.readTemperature();
+      sensor.h = bme.readHumidity();
+      sensor.p = bme.readPressure() / 100;
     }
-    Serial.printf("[BME280] %.2f °C  %.2f %%  %.1f hPa\n", t, h, p);
-  } else {
-    Serial.println("[BME280] nicht gefunden");
   }
-  return core::makeReading(clockSeconds(), t, h, p);
+  xSemaphoreGive(sensor.done);
+  for (;;) vTaskSuspend(nullptr);  // nicht löschen: measure() hält die Aufgabe vielleicht gerade selbst an
+}
+
+// In einer eigenen Aufgabe: Die Bibliothek wartet bei einem gestörten Sensor ohne Ende. Melden und
+// Updates laden muss der Sparrow trotzdem.
+core::Reading measure() {
+  const core::Reading none = core::makeReading(clockSeconds(), NAN, NAN, NAN);
+  if (sensorPause) {
+    sensorPause--;
+    Serial.println("[BME280] hing zuletzt, diesmal ausgelassen");
+    return none;
+  }
+  sensor.done = xSemaphoreCreateBinary();
+  TaskHandle_t task = nullptr;
+  if (!sensor.done || xTaskCreate(readSensor, "sensor", 6 * 1024, nullptr, 1, &task) != pdPASS) return none;
+  if (xSemaphoreTake(sensor.done, pdMS_TO_TICKS(SENSOR_LIMIT_MS)) != pdTRUE) {
+    vTaskSuspend(task);  // der Tiefschlaf räumt sie ab
+    sensorPause = SENSOR_PAUSE;
+    Serial.println("[BME280] antwortet nicht");
+    return none;
+  }
+  if (!sensor.found) {
+    Serial.println("[BME280] nicht gefunden");
+    return none;
+  }
+  Serial.printf("[BME280] %.2f °C  %.2f %%  %.1f hPa\n", sensor.t, sensor.h, sensor.p);
+  return core::makeReading(clockSeconds(), sensor.t, sensor.h, sensor.p);
 }
 
 bool waitForWifi(uint32_t ms) {
@@ -176,21 +217,52 @@ bool waitForWifi(uint32_t ms) {
   return false;
 }
 
+// Sucht alle Zugangspunkte dieses WLANs. false: keiner zu sehen, etwa bei verstecktem Namen.
+bool findAp(const char* ssid, core::Ap& out) {
+  int16_t n = WiFi.scanNetworks(false, true, false, 120, 0, ssid);
+  std::vector<core::Ap> found;
+  for (int i = 0; i < n; i++) {
+    core::Ap a;
+    if (!WiFi.BSSID(i)) continue;
+    memcpy(a.bssid, WiFi.BSSID(i), 6);
+    a.channel = WiFi.channel(i);
+    a.rssi = WiFi.RSSI(i);
+    found.push_back(a);
+  }
+  WiFi.scanDelete();
+  int best = core::pickAp(found, hasBadBssid ? badBssid : nullptr);
+  if (best >= 0) out = found[best];
+  return best >= 0;
+}
+
+// Über diesen Zugangspunkt ging nichts: nächstes Mal neu suchen und lieber einen anderen nehmen
+void avoidAp(const uint8_t* bssid) {
+  apChannel = 0;
+  hasBadBssid = bssid != nullptr;
+  if (bssid) memcpy(badBssid, bssid, 6);
+}
+
 bool connectWifi(const WifiCreds& c) {
   WiFi.persistent(false);
   WiFi.mode(WIFI_STA);
   const char* pass = c.pass[0] ? c.pass : nullptr;
   // Erst direkt an den zuletzt benutzten Router, das spart die Suche über alle Kanäle
-  if (apChannel) {
+  if (apChannel && !slowRouter) {
     WiFi.begin(c.ssid, pass, apChannel, apBssid);
     if (waitForWifi(4000)) return true;
     WiFi.disconnect();
   }
-  WiFi.begin(c.ssid, pass);
-  if (!waitForWifi(12000)) {
-    apChannel = 0;
+  core::Ap ap;
+  bool chosen = findAp(c.ssid, ap);
+  if (chosen) WiFi.begin(c.ssid, pass, ap.channel, ap.bssid);
+  else WiFi.begin(c.ssid, pass);
+  const uint32_t start = millis();
+  if (!waitForWifi(core::wifiWaitMs(trial ? 1 : wifiFailures, slowRouter))) {
+    avoidAp(chosen ? ap.bssid : nullptr);
+    slowRouter = false;
     return false;
   }
+  slowRouter = millis() - start > core::WIFI_WAIT_MS;
   apChannel = WiFi.channel();
   memcpy(apBssid, WiFi.BSSID(), 6);
   return true;
@@ -206,6 +278,8 @@ int sendReport(const Identity& id, const core::Status& battery, core::ServerRepl
   std::string body = core::buildReport(s, buffer, now, sent, core::otaJson(ota, trial)), answer;
   int code = postReport(id, body, answer);
   Serial.printf("[Meldung] %u Messungen, HTTP %d\n", (unsigned)sent, code);
+  if (code > 0) hasBadBssid = false;
+  else avoidAp(WiFi.BSSID());
   switch (core::afterResponse(code)) {
     case core::After::DropSent: buffer.dropOldest(sent); break;
     // Auf Bewährung nichts verwerfen: Lehnt der Server die Meldung ab, taugt die neue Firmware nicht,
@@ -214,6 +288,7 @@ int sendReport(const Identity& id, const core::Status& battery, core::ServerRepl
     case core::After::Keep: break;
   }
   if (code != 200) return code;
+  accepted = true;
 
   bool wasTrial = trial;
   if (trial) {
@@ -223,6 +298,7 @@ int sendReport(const Identity& id, const core::Status& battery, core::ServerRepl
   }
   if (core::otaDelivered(ota, wasTrial)) saveOta(ota);
   reply = core::parseReply(answer);
+  if (reply.time) guard.serverTime = reply.time;
   return code;
 }
 
@@ -264,19 +340,24 @@ void maybeUpdate(const core::ServerReply& reply, const core::Status& battery) {
   saveOta(ota);
 }
 
+void countWifiFailure() { wifiFailures = wifiFailures < 60000 ? wifiFailures + 1 : 6; }
+
 void report(const WifiCreds& wifi, const Identity& id, const core::Status& battery) {
   if (!core::shouldTryWifi(wifiFailures)) {
     wifiFailures++;
     return;
   }
   if (!connectWifi(wifi)) {
-    wifiFailures = wifiFailures < 60000 ? wifiFailures + 1 : 6;
+    countWifiFailure();
     Serial.printf("[WLAN] nicht verbunden, %u Messungen im Puffer\n", buffer.count);
     return;
   }
-  wifiFailures = 0;
   core::ServerReply reply;
-  if (sendReport(id, battery, reply) == 200) maybeUpdate(reply, battery);
+  int code = sendReport(id, battery, reply);
+  // Ohne Antwort zählt wie ohne WLAN: Auch ein Router ohne Internet darf den Akku nicht leeren
+  if (code > 0) wifiFailures = 0;
+  else countWifiFailure();
+  if (code == 200) maybeUpdate(reply, battery);
   WiFi.disconnect(true);
 }
 
@@ -291,6 +372,7 @@ void proveNewFirmware(const WifiCreds& wifi, const Identity& id, const core::Sta
         core::ServerReply reply;  // ein Angebot darin kommt mit der nächsten Meldung wieder
         if (WiFi.status() != WL_CONNECTED) WiFi.disconnect();
         if (WiFi.status() == WL_CONNECTED || connectWifi(wifi)) code = sendReport(id, battery, reply);
+        if (code <= 0) WiFi.disconnect();  // beim nächsten Versuch neu suchen, siehe avoidAp
         t.answered(code, millis());
         break;
       }
@@ -306,22 +388,34 @@ void proveNewFirmware(const WifiCreds& wifi, const Identity& id, const core::Sta
 void setup() {
   Serial.begin(115200);
   Serial.setTxTimeoutMs(5);  // ohne angeschlossenen Mac nicht auf die Ausgabe warten
+  core::guardStart(guard, core::versionId(FIRMWARE_VERSION), crashed());
   core::Reset reset = resetKind();
   bool again = takeSetupRequest();
   trial = brakeResets = onTrial();
-  // Ab hier, nicht erst vor dem Messen: Auch ein Hänger davor muss zurückfallen
-  if (trial) startWatchdog(TRIAL_S + 60);
+  // Ab hier, nicht erst vor dem Messen: Auch ein Hänger davor darf weder den Akku leeren noch eine
+  // neue Firmware behalten. Auf Bewährung mit Platz für einen letzten langen Versuch.
+  startWatchdog(trial ? TRIAL_S + MAX_AWAKE_S : MAX_AWAKE_S);
+  const bool pinWake = reset == core::Reset::Sleep && esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_GPIO;
+  const bool plugged = cableStart(pinWake);  // früh: Ab hier weiß auch jeder Schlaf davon
   ota = loadOta();
   if (core::otaAfterBoot(ota, FIRMWARE_VERSION, trial)) saveOta(ota);
+  fallBackIfBroken();
 
   WifiCreds wifi;
   Identity id;
   Load identity = loadIdentity(id);
-  bool ready = loadWifi(wifi) && identity != Load::Missing;
+  Load network = loadWifi(wifi);
+  // Nur was sicher fehlt, gilt als nicht eingerichtet. Ein Lesefehler führte sonst in den Schlaf ohne Wecker.
+  bool ready = network != Load::Missing && identity != Load::Missing;
 
-  bool held = false;
-  if (reset == core::Reset::Button && !trial) held = greetAndWatchBoot(ready);
-  core::Start start = core::decideStart(reset, ready, held, again, trial);
+  // D2 hat nur wegen Abziehen oder Unsinn geweckt: weiterschlafen bis zum geplanten Aufwachen
+  if (pinWake && !plugged && !trial) {
+    const uint32_t now = clockSeconds();
+    if (nextWake > now + 1) deepSleep(nextWake - now);
+  }
+  if (plugged) Serial.println("[Start] Ladekabel eingesteckt");
+  if (reset == core::Reset::Button && !trial) greet();
+  core::Start start = core::decideStart(reset, ready, plugged, again, trial);
   if (start == core::Start::SleepForever) sleepForever();
   if (start == core::Start::SleepShort) sleepFor(INTERVAL_S);
 
@@ -331,7 +425,8 @@ void setup() {
   float volts;
   if (readBattery(volts)) {
     batteryWasLow = core::batteryTooLow(volts, batteryWasLow);
-    if (batteryWasLow) {
+    // Am Kabel kommt der Strom von dort, die Einrichtung darf auch mit leerem Akku öffnen
+    if (batteryWasLow && !(start == core::Start::Setup && cablePresent())) {
       Serial.printf("[Akku] %.2f V, zu leer\n", volts);
       sleepFor(LOW_BATTERY_SLEEP_S);
     }
@@ -340,9 +435,12 @@ void setup() {
     battery.batteryPct = core::batteryPercent(volts);
   }
 
-  if (start == core::Start::Setup) runSetup();
-  if (identity != Load::Ok) {
-    Serial.println("[Start] Geräte-ID ist nicht lesbar.");
+  if (start == core::Start::Setup) {
+    startWatchdog(SETUP_BRAKE_S);
+    runSetup();
+  }
+  if (identity != Load::Ok || network != Load::Ok) {
+    Serial.println("[Start] Geräte-ID oder WLAN ist nicht lesbar.");
     sleepFor(INTERVAL_S);
   }
 

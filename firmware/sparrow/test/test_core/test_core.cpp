@@ -160,17 +160,22 @@ void test_battery_low_hysteresis() {
 
 // ── Start
 void test_start() {
+  // Strom an oder RESET öffnet immer die Einrichtung, mit und ohne WLAN
   TEST_ASSERT_TRUE(decideStart(Reset::Button, false, false, false) == Start::Setup);
-  TEST_ASSERT_TRUE(decideStart(Reset::Button, true, true, false) == Start::Setup);
-  TEST_ASSERT_TRUE(decideStart(Reset::Button, true, false, false) == Start::Measure);
-  TEST_ASSERT_TRUE(decideStart(Reset::Sleep, true, true, true) == Start::Measure);
+  TEST_ASSERT_TRUE(decideStart(Reset::Button, true, false, false) == Start::Setup);
+  // Neu eingestecktes Kabel ebenso, auch nach Absturz oder ohne WLAN
+  for (Reset reset : {Reset::Sleep, Reset::Software, Reset::Crash}) {
+    TEST_ASSERT_TRUE(decideStart(reset, true, true, false) == Start::Setup);
+    TEST_ASSERT_TRUE(decideStart(reset, false, true, false) == Start::Setup);
+  }
+  TEST_ASSERT_TRUE(decideStart(Reset::Sleep, true, false, true) == Start::Measure);
   TEST_ASSERT_TRUE(decideStart(Reset::Sleep, false, false, false) == Start::SleepForever);
   TEST_ASSERT_TRUE(decideStart(Reset::Software, true, false, true) == Start::Setup);
   TEST_ASSERT_TRUE(decideStart(Reset::Software, true, false, false) == Start::Measure);
   TEST_ASSERT_TRUE(decideStart(Reset::Crash, true, false, false) == Start::SleepShort);
   TEST_ASSERT_TRUE(decideStart(Reset::Crash, false, false, false) == Start::SleepForever);
 }
-// Neue Firmware auf Bewährung: immer zuerst melden, nie in die Einrichtung
+
 void test_start_on_trial() {
   for (Reset reset : {Reset::Sleep, Reset::Button, Reset::Software, Reset::Crash}) {
     TEST_ASSERT_TRUE(decideStart(reset, true, true, true, true) == Start::Measure);
@@ -178,38 +183,67 @@ void test_start_on_trial() {
   }
 }
 
-// BOOT nach RESET: 10 s Fenster ab Start, 2 s halten
-void test_boot_counts_from_start() {
-  BootButton b(1000, 10000, 2000);
-  TEST_ASSERT_TRUE(b.update(1000, false) == BootButton::Result::Waiting);
-  TEST_ASSERT_TRUE(b.update(1300, true) == BootButton::Result::Waiting);  // gleich nach dem Start gedrückt
-  TEST_ASSERT_TRUE(b.update(3299, true) == BootButton::Result::Waiting);
-  TEST_ASSERT_TRUE(b.update(3300, true) == BootButton::Result::Held);
+// ── Ladekabel
+void test_cable_only_the_edge_counts() {
+  CableMemory m = {};
+  TEST_ASSERT_FALSE(cableBoot(m, false, false));
+  TEST_ASSERT_TRUE(cableSleep(m, false) == CableWake::High);
+  TEST_ASSERT_TRUE(cableBoot(m, true, true));                  // eingesteckt
+  TEST_ASSERT_TRUE(cableSleep(m, true) == CableWake::Low);     // steckt: nicht auf HIGH wecken
+  TEST_ASSERT_FALSE(cableBoot(m, true, false));                // Timer: öffnet nicht noch einmal
+  TEST_ASSERT_TRUE(cableSleep(m, true) == CableWake::Low);
+  TEST_ASSERT_FALSE(cableBoot(m, false, true));                // abgezogen
+  TEST_ASSERT_TRUE(cableSleep(m, false) == CableWake::High);
+  TEST_ASSERT_TRUE(cableBoot(m, true, true));                  // wieder eingesteckt
 }
-void test_boot_release_restarts_hold() {
-  BootButton b(0, 10000, 2000);
-  TEST_ASSERT_TRUE(b.update(500, true) == BootButton::Result::Waiting);
-  TEST_ASSERT_TRUE(b.update(2000, false) == BootButton::Result::Waiting);  // zu früh losgelassen
-  TEST_ASSERT_TRUE(b.update(2100, true) == BootButton::Result::Waiting);
-  TEST_ASSERT_TRUE(b.update(4000, true) == BootButton::Result::Waiting);
-  TEST_ASSERT_TRUE(b.update(4100, true) == BootButton::Result::Held);
+
+void test_cable_missed_removal_and_plug_while_awake() {
+  CableMemory m = {};
+  cableBoot(m, true, false);
+  // Abziehen erst beim Schlafengehen bemerkt: Das nächste Einstecken zählt
+  TEST_ASSERT_TRUE(cableSleep(m, false) == CableWake::High);
+  // Im Wachen eingesteckt: auf HIGH wecken, das geschieht sofort und öffnet genau einmal
+  TEST_ASSERT_TRUE(cableSleep(m, true) == CableWake::High);
+  TEST_ASSERT_TRUE(cableBoot(m, true, true));
+  TEST_ASSERT_TRUE(cableSleep(m, true) == CableWake::Low);
 }
-void test_boot_window() {
-  BootButton quiet(0, 10000, 2000);
-  TEST_ASSERT_TRUE(quiet.update(10000, false) == BootButton::Result::Waiting);
-  TEST_ASSERT_TRUE(quiet.update(10001, false) == BootButton::Result::TimedOut);
-  // im Fenster begonnen, danach zu Ende gehalten
-  BootButton late(0, 10000, 2000);
-  TEST_ASSERT_TRUE(late.update(9500, true) == BootButton::Result::Waiting);
-  TEST_ASSERT_TRUE(late.update(11000, true) == BootButton::Result::Waiting);
-  TEST_ASSERT_TRUE(late.update(11500, true) == BootButton::Result::Held);
-  // nach dem Fenster begonnen zählt nicht
-  BootButton tooLate(0, 10000, 2000);
-  TEST_ASSERT_TRUE(tooLate.update(10500, true) == BootButton::Result::TimedOut);
-  // millis() läuft nach 49 Tagen über, die Abstände stimmen trotzdem
-  BootButton wrap(UINT32_MAX - 1000, 10000, 2000);
-  TEST_ASSERT_TRUE(wrap.update(500, true) == BootButton::Result::Waiting);
-  TEST_ASSERT_TRUE(wrap.update(2500, true) == BootButton::Result::Held);
+
+void test_cable_memory_after_power_on() {
+  CableMemory m;
+  memset(&m, 0xA5, sizeof m);
+  TEST_ASSERT_TRUE(cableBoot(m, true, false));
+  TEST_ASSERT_FALSE(cableBoot(m, true, false));  // übersteht Neustart und Absturz
+}
+
+void test_cable_idle_wakes_stop() {
+  CableMemory m = {};
+  cableBoot(m, false, false);
+  for (int i = 1; i < MAX_IDLE_WAKES; i++) {
+    TEST_ASSERT_FALSE(cableBoot(m, false, true));
+    TEST_ASSERT_TRUE(cableSleep(m, false) == CableWake::High);
+  }
+  cableBoot(m, false, true);
+  TEST_ASSERT_TRUE(cableSleep(m, false) == CableWake::Off);
+  cableBoot(m, false, false);  // der Timer versucht es wieder
+  TEST_ASSERT_TRUE(cableSleep(m, false) == CableWake::High);
+}
+
+void test_cable_sleep_seconds() {
+  TEST_ASSERT_EQUAL_UINT32(0, sleepSeconds(0, false, CableWake::High, 300));  // ohne Kabel wie bisher
+  TEST_ASSERT_EQUAL_UINT32(300, sleepSeconds(0, true, CableWake::Low, 300));
+  TEST_ASSERT_EQUAL_UINT32(300, sleepSeconds(0, false, CableWake::Off, 300));
+  TEST_ASSERT_EQUAL_UINT32(60, sleepSeconds(60, true, CableWake::Low, 300));
+}
+
+void test_cable_debounce() {
+  Debounce d(0, false, 50);
+  TEST_ASSERT_FALSE(d.update(10, true));
+  TEST_ASSERT_FALSE(d.update(20, false));  // prellt
+  TEST_ASSERT_FALSE(d.update(30, true));
+  TEST_ASSERT_FALSE(d.update(79, true));
+  TEST_ASSERT_TRUE(d.update(80, true));
+  Debounce wrap(UINT32_MAX - 10, true, 50);
+  TEST_ASSERT_TRUE(wrap.update(40, true));
 }
 
 // ── Einrichtung
@@ -420,9 +454,15 @@ void test_offer_battery() {
     s.volts = v;
     TEST_ASSERT_TRUE(isRefused(planUpdate(anOffer(), {}, s, yes), OtaResult::LowBattery));
   }
+  // Ohne Messwert trotzdem laden, aber auch dann höchstens einmal am Tag
   Situation noDivider = aSparrow();
   noDivider.hasBattery = false;
-  TEST_ASSERT_TRUE(isRefused(planUpdate(anOffer(), {}, noDivider, yes), OtaResult::LowBattery));
+  noDivider.volts = 0;
+  TEST_ASSERT_TRUE(isLoad(planUpdate(anOffer(), {}, noDivider, yes)));
+  OtaMemory tried;
+  otaNote(tried, planUpdate(anOffer(), tried, noDivider, yes), anOffer());
+  otaFailed(tried);
+  TEST_ASSERT_TRUE(isNothing(planUpdate(anOffer(), tried, noDivider, yes)));
 
   // Nur einmal am Tag melden, aber sofort laden, sobald der Akku reicht
   OtaMemory m;
@@ -503,6 +543,21 @@ void test_rollback_is_reported() {
   ServerReply r = anOffer();
   r.time += 600;
   TEST_ASSERT_TRUE(isNothing(planUpdate(r, m, aSparrow(), yes)));
+}
+// Schon bestätigt, stürzt danach aber ständig ab
+void test_crashes_fall_back() {
+  OtaMemory m;
+  otaCrashed(m, "1.2.0", NOW);                        // 1.2.0 gibt auf
+  TEST_ASSERT_FALSE(otaAfterBoot(m, "1.1.0", false));  // die alte läuft und meldet es
+  eq("{\"version\":\"1.2.0\",\"result\":\"rolled_back\"}", otaJson(m, false));
+  TEST_ASSERT_TRUE(otaDelivered(m, false));
+  ServerReply r = anOffer();
+  r.time = NOW + DAY - 1;
+  TEST_ASSERT_TRUE(isNothing(planUpdate(r, m, aSparrow(), yes)));
+  r.time = NOW + DAY;
+  TEST_ASSERT_TRUE(isLoad(planUpdate(r, m, aSparrow(), yes)));
+  otaCrashed(m, std::string(60, '1'), 0);
+  TEST_ASSERT_EQUAL(39, strlen(m.version));
 }
 void test_memory_layout() {  // liest auch eine andere Firmware nach Update oder Rückfall
   TEST_ASSERT_EQUAL(52, sizeof(OtaMemory));
@@ -592,6 +647,49 @@ void test_real_signature() {
   TEST_ASSERT_TRUE(version && hw && size && sha);
 }
 
+void test_wifi_wait() {
+  TEST_ASSERT_EQUAL(WIFI_WAIT_MS, wifiWaitMs(0, false));
+  TEST_ASSERT_EQUAL(WIFI_WAIT_LONG_MS, wifiWaitMs(1, false));
+  TEST_ASSERT_EQUAL(WIFI_WAIT_LONG_MS, wifiWaitMs(2, false));
+  TEST_ASSERT_EQUAL(WIFI_WAIT_MS, wifiWaitMs(6, false));  // langer Ausfall: Akku schonen
+  TEST_ASSERT_EQUAL(WIFI_WAIT_LONG_MS, wifiWaitMs(0, true));
+}
+void test_pick_ap() {
+  Ap router = {{1, 1, 1, 1, 1, 1}, 1, -70}, repeater = {{2, 2, 2, 2, 2, 2}, 6, -45}, far = {{3, 3, 3, 3, 3, 3}, 11, -85};
+  TEST_ASSERT_EQUAL(-1, pickAp({}, nullptr));
+  TEST_ASSERT_EQUAL(-1, pickAp({}, router.bssid));
+  TEST_ASSERT_EQUAL(1, pickAp({router, repeater, far}, nullptr));
+  TEST_ASSERT_EQUAL(0, pickAp({router, repeater, far}, repeater.bssid));  // Repeater ohne Internet umgehen
+  TEST_ASSERT_EQUAL(1, pickAp({router, repeater, far}, far.bssid));
+  TEST_ASSERT_EQUAL(0, pickAp({repeater}, repeater.bssid));  // nur der ist da
+}
+void test_crash_guard() {
+  CrashGuard g;
+  memset(&g, 0xa5, sizeof g);  // nach Strom an steht dort Zufall
+  guardStart(g, versionId("1.1.2"), true);
+  TEST_ASSERT_EQUAL(0, g.failures);
+  TEST_ASSERT_EQUAL(0, g.serverTime);
+  g.serverTime = NOW;
+  for (int i = 1; i < MAX_FAILURES; i++) {
+    guardStart(g, versionId("1.1.2"), true);
+    guardStart(g, versionId("1.1.2"), false);  // Aufwachen dazwischen ändert nichts
+    TEST_ASSERT_EQUAL(i, g.failures);
+    TEST_ASSERT_FALSE(guardExhausted(g));
+  }
+  CrashGuard good = g, other = g, damaged = g;
+  guardFailed(g);  // die Notbremse zählt genauso
+  TEST_ASSERT_TRUE(guardExhausted(g));
+  TEST_ASSERT_EQUAL(NOW, g.serverTime);
+  guardGood(good);
+  guardStart(good, versionId("1.1.2"), true);
+  TEST_ASSERT_EQUAL(1, good.failures);
+  guardStart(other, versionId("1.1.3"), true);  // andere Firmware beginnt bei null
+  TEST_ASSERT_EQUAL(0, other.failures);
+  damaged.failures = 60000;
+  guardStart(damaged, versionId("1.1.2"), false);
+  TEST_ASSERT_FALSE(guardExhausted(damaged));
+}
+
 void test_redirect_to_server() {
   const std::string base = "https://abc.example.co";
   TEST_ASSERT_TRUE(redirectsToServer(301, "https://abc.example.co/", base));
@@ -610,6 +708,10 @@ void test_redirect_to_server() {
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_redirect_to_server);
+  RUN_TEST(test_wifi_wait);
+  RUN_TEST(test_pick_ap);
+  RUN_TEST(test_crash_guard);
+  RUN_TEST(test_crashes_fall_back);
   RUN_TEST(test_id_format);
   RUN_TEST(test_secret_format);
   RUN_TEST(test_short_name);
@@ -626,9 +728,12 @@ int main() {
   RUN_TEST(test_divider_detection);
   RUN_TEST(test_battery_low_hysteresis);
   RUN_TEST(test_start);
-  RUN_TEST(test_boot_counts_from_start);
-  RUN_TEST(test_boot_release_restarts_hold);
-  RUN_TEST(test_boot_window);
+  RUN_TEST(test_cable_only_the_edge_counts);
+  RUN_TEST(test_cable_missed_removal_and_plug_while_awake);
+  RUN_TEST(test_cable_memory_after_power_on);
+  RUN_TEST(test_cable_idle_wakes_stop);
+  RUN_TEST(test_cable_sleep_seconds);
+  RUN_TEST(test_cable_debounce);
   RUN_TEST(test_phase_names);
   RUN_TEST(test_setup_success);
   RUN_TEST(test_setup_rejected_then_again);

@@ -1,6 +1,7 @@
 #include "core.h"
 
 #include <cstdio>
+#include <cstring>
 
 namespace core {
 
@@ -83,6 +84,50 @@ After afterResponse(int code) {
 
 bool shouldTryWifi(uint16_t failures) { return failures < 3 || failures % 6 == 0; }
 
+uint32_t wifiWaitMs(uint16_t failures, bool slowRouter) {
+  return slowRouter || failures == 1 || failures == 2 ? WIFI_WAIT_LONG_MS : WIFI_WAIT_MS;
+}
+
+int pickAp(const std::vector<Ap>& found, const uint8_t* avoid) {
+  int best = -1, avoided = -1;
+  for (size_t i = 0; i < found.size(); i++) {
+    int& slot = avoid && memcmp(found[i].bssid, avoid, 6) == 0 ? avoided : best;
+    if (slot < 0 || found[i].rssi > found[slot].rssi) slot = i;
+  }
+  return best >= 0 ? best : avoided;
+}
+
+uint32_t versionId(const std::string& version) {  // FNV-1a
+  uint32_t h = 2166136261u;
+  for (unsigned char c : version) h = (h ^ c) * 16777619u;
+  return h;
+}
+
+static void setFailures(CrashGuard& g, uint16_t n) {
+  g.failures = n;
+  g.inverse = ~n;
+}
+
+void guardStart(CrashGuard& g, uint32_t firmware, bool crashed) {
+  constexpr uint32_t MAGIC = 0x48475244;
+  if (g.magic != MAGIC || g.firmware != firmware || g.failures != (uint16_t)~g.inverse) {
+    g.magic = MAGIC;
+    g.firmware = firmware;
+    g.serverTime = 0;
+    setFailures(g, 0);  // ein Absturz davor gehört nicht sicher zu dieser Firmware
+    return;
+  }
+  if (crashed) guardFailed(g);
+}
+
+void guardFailed(CrashGuard& g) {
+  if (g.failures < UINT16_MAX) setFailures(g, g.failures + 1);
+}
+
+void guardGood(CrashGuard& g) { setFailures(g, 0); }
+
+bool guardExhausted(const CrashGuard& g) { return g.failures >= MAX_FAILURES; }
+
 int batteryPercent(float v) {
   // Ruhespannung eines 1-Zellen-LiPo, dazwischen linear
   static const struct { float v; int pct; } curve[] = {
@@ -106,26 +151,40 @@ bool dividerPresent(int plainMv, int pulledMv) {
 
 bool batteryTooLow(float v, bool wasLow) { return v < (wasLow ? 3.45f : 3.30f); }
 
-Start decideStart(Reset reset, bool ready, bool bootHeld, bool setupRequested, bool trial) {
+Start decideStart(Reset reset, bool ready, bool cablePlugged, bool setupRequested, bool trial) {
   if (trial) return ready ? Start::Measure : Start::SleepForever;
-  if (reset == Reset::Button && (bootHeld || !ready)) return Start::Setup;
+  if (reset == Reset::Button || cablePlugged) return Start::Setup;
   if (reset == Reset::Software && setupRequested) return Start::Setup;
-  if (!ready) return Start::SleepForever;  // ohne WLAN gibt es nichts zu tun, RESET öffnet die Einrichtung
+  if (!ready) return Start::SleepForever;  // ohne WLAN gibt es nichts zu tun, Einstecken öffnet die Einrichtung
   if (reset == Reset::Crash) return Start::SleepShort;  // eine Absturzschleife darf den Akku nicht leeren
   return Start::Measure;
 }
 
-BootButton::Result BootButton::update(uint32_t now, bool pressed) {
-  if (pressed) {
-    if (!down_) {
-      if (now - start_ > window_) return Result::TimedOut;  // zu spät angefangen
-      down_ = true;
-      downSince_ = now;
-    }
-    return now - downSince_ >= hold_ ? Result::Held : Result::Waiting;
-  }
-  down_ = false;
-  return now - start_ > window_ ? Result::TimedOut : Result::Waiting;
+static void cableCheck(CableMemory& m) {
+  constexpr uint32_t MAGIC = 0x4b41424c;
+  if (m.magic == MAGIC && m.armed <= 1 && m.idleWakes <= MAX_IDLE_WAKES) return;
+  m = {MAGIC, 1, 0};
+}
+
+bool cableBoot(CableMemory& m, bool present, bool pinWake) {
+  cableCheck(m);
+  const bool plugged = present && m.armed;
+  const bool removed = !present && !m.armed;
+  if (!pinWake || plugged || removed) m.idleWakes = 0;
+  else if (m.idleWakes < MAX_IDLE_WAKES) m.idleWakes++;
+  m.armed = !present;
+  return plugged;
+}
+
+CableWake cableSleep(CableMemory& m, bool present) {
+  cableCheck(m);
+  if (!present) m.armed = 1;
+  if (m.idleWakes >= MAX_IDLE_WAKES) return CableWake::Off;
+  return present && !m.armed ? CableWake::Low : CableWake::High;
+}
+
+uint32_t sleepSeconds(uint32_t wanted, bool present, CableWake wake, uint32_t fallback) {
+  return !wanted && (present || wake == CableWake::Off) ? fallback : wanted;
 }
 
 const char* phaseName(Phase p) {

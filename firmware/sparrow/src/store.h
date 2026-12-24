@@ -21,7 +21,7 @@ Load loadIdentity(Identity& out);
 bool createIdentity(Identity& out);
 std::string secretHash(const Identity& id);  // wie hans.sha256_hex: über den Hex-Text
 
-bool loadWifi(WifiCreds& out);
+Load loadWifi(WifiCreds& out);
 bool saveWifi(const WifiCreds& c);
 
 // Stand des letzten Updates, eigener Namensraum in "nvs" neben den WLAN-Daten. Fehlt er oder stammt

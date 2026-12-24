@@ -35,8 +35,10 @@ def find_ports():
 def wait_for_port():
     ports = find_ports()
     if not ports:
-        print("Warte auf den Sparrow: Kabel abziehen, 5 Sekunden warten, wieder einstecken.")
-        print("Hilft das nicht: BOOT halten, RESET drücken, BOOT loslassen.", flush=True)
+        print("Warte auf den Sparrow. Ein schlafender Sparrow ist am USB unsichtbar.")
+        print("Mit Akku: Akku abziehen, bis fünf zählen, anstecken, dann das USB-Kabel einstecken. Klappt es nicht, noch einmal.")
+        print("Ohne Akku genügt Einstecken des USB-Kabels.")
+        print("Nur für Entwickler, wenn die Tasten erreichbar sind: BOOT halten, RESET drücken, BOOT loslassen.", flush=True)
         end = time.time() + WAIT_S
         while not ports and time.time() < end:
             time.sleep(0.2)
@@ -48,11 +50,17 @@ def wait_for_port():
     return ports[0]
 
 
+def stop_if_monitor_runs():
+    """Ein offener Monitor verbindet sich von selbst neu und liest die Antworten des Sparrows weg."""
+    if subprocess.run(["pgrep", "-f", "pio(run)? device monitor"], capture_output=True).returncode == 0:
+        fail("In einem anderen Terminal läuft noch „pio device monitor“.\nDort mit Ctrl+C beenden, dann noch einmal starten.")
+
+
 def started(port, name, seconds=45, setup_only=False):
     """Liest mit, bis der Sparrow bereit ist. Ergebnis: Fehlertext oder None, wenn alles läuft."""
     ready = ["einrichtungsbereit", "Bluetooth offen"]
     if not setup_only:
-        ready.append("[BME280]")  # schon eingerichtet und misst
+        ready.append("[BME280]")  # misst schon, etwa mit der alten Firmware auf Bewährung
     end, seen = time.time() + seconds, False
     while time.time() < end:
         try:
@@ -109,6 +117,7 @@ def main():
     print(f"\n  ┌{'─' * (len(name) + 4)}┐\n  │  {name}  │\n  └{'─' * (len(name) + 4)}┘\n")
     if problem:
         fail(problem)
+    print("Frisch geflasht ist die Einrichtung 10 Minuten lang offen, danach misst er mit dem gespeicherten WLAN.")
     print("Fertig. Quick-Start-Karte für die Box erzeugen, der Befehl gilt ab der Repo-Wurzel:\n")
     print(f'tools/karte/karte.sh "{name}"')
 
@@ -116,6 +125,7 @@ def main():
 if __name__ == "__main__":
     if sys.argv[1:] not in ([], ["--neu-einrichten"]):
         fail("Aufruf: ./flash.sh oder ./flash.sh --neu-einrichten")
+    stop_if_monitor_runs()
     try:
         forget_wifi() if sys.argv[1:] else main()
     except KeyboardInterrupt:

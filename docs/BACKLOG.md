@@ -72,6 +72,11 @@ Teile, Prüflisten, Messablauf und Gehäuse-Entwurf: [HARDWARE.md](HARDWARE.md).
    `flash.sh` in `firmware/sparrow/` läuft). Hardware-Revision: `V2.0`. Jeder Sparrow, der das Haus verlässt, bekommt mindestens 1.2.
    Gebaut, auf `main`. Offen am Board: Punkte 11 bis 17 der Prüfliste.
    Dafür reicht ein signiertes Release 1.1.0, die ältere Version baut man lokal als 1.0.9.
+   **Vor dem ersten verschenkten Sparrow muss ein echtes Update samt Rückfall gelaufen sein.** Geht
+   ab 1.1.2 auch ohne Teiler, also schon mit `F67C`.
+   Offen für verschenkte Geräte: Die Serveradresse steckt fest in der Firmware. Zieht der Server um,
+   erreicht sie ihn nie wieder. Eine eigene Domain löst das (siehe App, 5.1), vor dem ersten Geschenk.
+   Ferndiagnose (Abstürze, WLAN-Fehler, kein Sensor) melden: braucht Datenbank und App.
 3. **Vor dem Verschenken, je Sparrow:** in der App entfernen, dann vollständig löschen
    (`pio run -t erase`) und neu flashen. Sonst bleibt Lukis WLAN-Passwort auf dem Gerät.
    Danach nicht mehr mit Lukis WLAN einrichten.

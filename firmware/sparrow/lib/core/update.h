@@ -60,6 +60,9 @@ struct OtaMemory {
 bool otaAfterBoot(OtaMemory& m, const std::string& running, bool trial);
 // Feld "ota" für die nächste Meldung, leer wenn es nichts zu melden gibt
 std::string otaJson(const OtaMemory& m, bool trial);
+// Die laufende, schon bestätigte Firmware stürzt immer wieder ab: vor dem Rückfall merken, damit die
+// alte ihn meldet. serverTime: letzte bekannte Serverzeit, ab da läuft die Tagesfrist.
+void otaCrashed(OtaMemory& m, const std::string& running, uint32_t serverTime);
 // Der Server hat die Meldung angenommen. true: geändert, speichern.
 bool otaDelivered(OtaMemory& m, bool wasTrial);
 
@@ -69,7 +72,7 @@ constexpr uint32_t UPDATE_RETRY_S = 24 * 3600;
 
 struct Situation {
   std::string running, hw;
-  bool hasBattery = false;  // ohne Teiler gibt es keine Messung und damit kein Update
+  bool hasBattery = false;  // false: kein Teiler erkannt. Geladen wird trotzdem, siehe planUpdate
   float volts = 0;
   size_t buffered = 0;      // noch nicht gemeldete Messungen: Der Neustart würde sie löschen
   uint32_t slotSize = 0;

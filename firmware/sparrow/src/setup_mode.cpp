@@ -8,6 +8,7 @@
 #include <wifi_provisioning/manager.h>
 #include <wifi_provisioning/scheme_ble.h>
 
+#include "cable.h"
 #include "config.h"
 #include "core.h"
 #include "server.h"
@@ -98,20 +99,20 @@ esp_err_t onStatus(uint32_t, const uint8_t*, ssize_t, uint8_t** out, ssize_t* ou
 esp_err_t onEnd(uint32_t, const uint8_t* in, ssize_t len, uint8_t** out, ssize_t* outlen, void*) {
   std::string req(in && len > 0 ? (const char*)in : "", in && len > 0 ? len : 0);
   WifiCreds c;
-  int action = req == "again" ? 2 : req == "done" && loadWifi(c) ? 1 : 0;
+  int action = req == "again" ? 2 : req == "done" && loadWifi(c) == Load::Ok ? 1 : 0;
   if (action) endAction = action;
   return reply(out, outlen, action ? "{\"ok\":true}" : "{\"ok\":false}");
 }
 
 [[noreturn]] void sleepForever(const char* why) {
-  Serial.printf("[Einrichtung] %s Schlafe, RESET öffnet die Einrichtung erneut.\n", why);
-  Serial.flush();
-  esp_deep_sleep_start();
-  for (;;) {}
+  Serial.printf("[Einrichtung] %s Schlafe, USB-C einstecken öffnet die Einrichtung erneut.\n", why);
+  cableSeen();
+  deepSleep(0);
 }
 
 [[noreturn]] void restart(bool setupAgain) {
   setupRequest = setupAgain ? MAGIC : 0;
+  cableSeen();
   Serial.flush();
   esp_restart();
   for (;;) {}
@@ -171,7 +172,7 @@ void runSetup() {
     if (needsReset.exchange(false)) wifi_prov_mgr_reset_sm_state_on_failure();  // neuer Versuch möglich
     Phase p = currentPhase();
     if (p == Phase::Connecting && !extended) {  // wer gerade tippt, wird nicht abgehängt
-      window += 5 * 60 * 1000;
+      window += SETUP_EXTRA_S * 1000;
       extended = true;
     }
     if (change([](uint32_t now) { return attempt.expired(now); })) {
@@ -200,6 +201,6 @@ void runSetup() {
   if (endAction) delay(1500);  // die Antwort an die App noch zustellen
   WifiCreds c;
   if (endAction == 2) restart(true);
-  if (loadWifi(c)) restart(false);
+  if (loadWifi(c) != Load::Missing) restart(false);
   sleepForever("Fenster abgelaufen.");
 }

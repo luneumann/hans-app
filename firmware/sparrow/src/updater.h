@@ -10,6 +10,9 @@ bool markGood();
 // Zurück auf das alte Image, startet neu. Kehrt nur zurück, wenn es keines gibt.
 void rollBack(const char* why);
 
+// Gibt es ein älteres, startfähiges Image? Prüft es ganz, dauert also etwas.
+bool canRollBack();
+
 // Größe des freien Slots, 0 wenn es keinen gibt
 uint32_t freeSlotSize();
 // ECDSA P-256 über SHA-256 des Textes, gegen Haupt- und Ersatzschlüssel

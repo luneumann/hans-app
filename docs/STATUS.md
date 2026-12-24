@@ -97,8 +97,13 @@ Geräte-ID und Schlüssel selbst, WLAN kommt per Bluetooth aus der App. Build un
 
 - 1.1.0 (Freigabe Luki, 15. Dezember): signierte Updates über den Server, `release.sh`. Eine neue
   Firmware hat 5 Minuten für die erste angenommene Meldung, sonst läuft wieder die alte.
-  Ohne Akkuteiler lädt ein Sparrow keine Updates. Nur am Board prüfbar: Signaturprüfung,
-  Laden, Umschalten, Rückfall.
+  Nur am Board prüfbar: Signaturprüfung, Laden, Umschalten, Rückfall.
+
+- 1.1.2 (Freigabe Luki, 17. Dezember): Absicherungen für Sparrows außer Haus. Updates auch ohne
+  Akkumessung, Rückfall nach 5 Abstürzen, ein hängender Sensor blockiert keine Meldung, andere
+  Zugangspunkte bei totem Internet, Lesefehler führen nicht in den Dauerschlaf, Notbremse in der
+  Einrichtung. Liegt auf Branch `sparrow-1.1.2-absicherung`, 50 Tests und Build grün, **am Board noch
+  nicht geprüft** (Prüfliste 18 bis 22).
 
 Laufende Subtasks: keine. Test am Board, bisher nur mit Antenne und USB-C: Die
 Einrichtung öffnete sich zuerst nicht, weil `flash.sh` Partitionen und Bootloader wegließ (behoben,
