@@ -79,7 +79,7 @@ Einzelne Testperson ohne Prüfung: in App Store Connect unter „Benutzer und Zu
 |---|---|
 | **Link zur Datenschutzerklärung** | Eingebaut, erscheint aber nur mit `EXPO_PUBLIC_SITE_URL` (Abschnitt 3). Apple verlangt den Link in der App, also vor dem Einreichen im fertigen Build antippen. |
 | **Kamera-Text** | Gesetzt: „Hans nutzt die Kamera nicht.“ Die Bibliothek ESPProvision enthält Kamera-Code, deshalb prüft Apple beim Hochladen vermutlich darauf (ITMS-90683). Lehnt Apple den Text ab, kommt die Meldung per E-Mail. |
-| **Bluetooth auf Android** | Ungetestet, es fehlt ein Android-Handy. |
+| **Bluetooth auf Android** | Sparrow einrichten am 24. Dezember von Luki getestet, geklappt (5E14, Android-Build 4). Panel auf Android noch ungetestet. |
 
 ## 3. Expo (EAS)
 

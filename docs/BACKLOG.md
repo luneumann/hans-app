@@ -134,7 +134,7 @@ aufeinander auf, innerhalb eines Schritts geht vieles nebeneinander.
 |---|---|---|---|
 | 3.1 | Registrierung in Supabase einschalten, „Confirm email“ an. Mailversand über Resend läuft | Luki | – |
 | 3.2 | Mit neuer Adresse und echtem Code anmelden, einladen, Konto löschen | Luki, App | 3.1, 1.3 |
-| 3.3 | **Test auf dem Android-Tablet, offen (Luki, 23. Dezember: „nach hinten gestellt“).** Voraussetzung vor dem ersten Android-Freund: App über `/app` installieren, anmelden, Akku-Anzeige sehen, einen Sparrow per Bluetooth einrichten. Ohne diesen Test bleibt Bluetooth auf Android ungetestet, dann wird an Android nicht ausgeliefert | Luki | 4.4 |
+| 3.3 | ~~Test auf Android~~ **Geklappt 24. Dezember** (Luki: „er hat geklappt“, „5E14 und Android“): vom Übergabeblatt bis zum per Bluetooth eingerichteten Sparrow, mit einem anderen Konto. Damit ist Android für Freunde frei. Nicht einzeln bestätigt: Werte und Akku-Anzeige in der App, zweites Akku ab/an | Luki | 4.4 |
 | 3.4 | Auf iPhone und Android: Einrichten, WLAN wechseln, Mitteilung, Panel | Luki, App | 1.6, 2.1 bis 2.6, 3.3 |
 | 3.5 | Generalprobe: Jemand ohne Vorwissen richtet mit Karte und App alles allein ein. Das Gerät hängt im Kanal `stable` und bekommt dabei ein Update | Luki | 3.4 |
 

@@ -171,8 +171,8 @@ Verteilung nur per Link (Apple „nicht gelistet“, Google interner oder
 geschlossener Test). Das E-Ink-Panel wird aus der App eingerichtet. Es gibt zwei
 Layouts: Lukis Entwurf ist Layout 1, das heutige Layout ist Layout 2. Auf dem
 Panel steht alles auf Deutsch. Für Layout 1 wählt man drei Räume, ein
-Draußen-Raum ist immer dabei. Luki hat kein Android-Handy, Bluetooth auf Android
-bleibt bis dahin ungetestet.
+Draußen-Raum ist immer dabei. Bluetooth auf Android hat Luki am
+24. Dezember mit Sparrow 5E14 erfolgreich getestet, das Panel auf Android noch nicht.
 
 Apple-Mitgliedschaft und Google-Play-Konto hat Luki schon (FloraDex dient als
 Vorlage). Firmware-Updates über den Server: Format mit „Sparrow Code“ abgestimmt
@@ -284,7 +284,12 @@ registrieren (BACKLOG 4.5). Übergabe-Sheet: Vorschlag beim Projektleiter, warte
   Der öffentliche TestFlight-Link `https://testflight.apple.com/join/bmnCnhCs` lädt jetzt zum Testen ein und steht live auf
   `/app`. Eine Installation über den Link hat noch niemand gemeldet. TestFlight-Builds laufen nach 90 Tagen ab, Build 7 also um
   den 23. März 2027: vorher einen neuen Build in die Gruppe „Freunde“ geben.
-- Offen: Lukis Durchlauf mit dem Übergabeblatt. Bis dahin ist kein neuer Build nötig.
+- **Durchlauf wie ein Beschenkter (Luki, 24. Dezember: „er hat geklappt“, „5E14 und Android“):** vom Übergabeblatt bis zum
+  eingerichteten Sparrow. Lesend in der Datenbank bestätigt: 5E14 hat dabei ein anderes Konto mit eigenem, neuem Haushalt
+  angemeldet, ohne neu zu flashen. Er meldet sich weiter (24. Dezember, 10:12 Uhr: Firmware 1.2.0, Kanal `stable`, Akku 73 %).
+  5E14, 1924 und 41A0 sind zu diesem Zeitpunkt aus jedem Haushalt entfernt, F67C noch nicht (BACKLOG 5.5).
+- Nicht bestätigt: ob Werte und Akkustand in der App zu sehen waren (beim Entfernen löscht die Datenbank die Messwerte) und das
+  zweite Akku ab/an. Der iPhone-Weg über TestFlight ist ungetestet. Ein neuer Build ist dafür nicht nötig.
 - Android: Build 4 (`05657cb`) liegt dauerhaft in Vercel Blob (Speicher `hans-downloads`, öffentlich, Frankfurt, nur Production):
   `hans-hauswart-1.0.0-4.apk`, 77 018 702 Bytes, Prüfsumme gleich dem Expo-Artefakt. Eingerichtet vom Projektleiter mit der
   angemeldeten Vercel-CLI, ohne Änderung im Repo. `HANS_ANDROID_APK_URL` zeigt darauf, neu ausgerollt. Vom Orchestrator live
@@ -303,7 +308,7 @@ Druck-PDFs mit Mail liegen nur lokal in `docs/uebergabe/druck/` (ignoriert), neu
 **App-Icon (23. Dezember):** Luki hat „b auf Creme“ gewählt: Original-Maskottchen unverändert, Topfboden minimal ergänzt,
 Hintergrund `#F4EFE4`. Auf `main` als iOS-Icon, Android Adaptive Icon, Favicons der App und Website, Store-Symbol. Geprüft in den
 gebauten Ressourcen (expo prebuild), auf einem echten Gerät noch nicht. Nächster Schritt bei Luki: APK und neuer iOS-Build 1.0.0. QR-Adresse: `https://hans-app-nine.vercel.app/app` (BACKLOG 5.1).
-Seite „App laden“ auf `main` (23. Dezember, `73dca11`, vom Orchestrator geprüft: 39 Servertests, Typecheck und Build grün): `/app`, `/app/android.apk`, Build-Profil `apk`. Zeigt „Kommt bald“, bis Luki `HANS_IOS_TESTFLIGHT_URL` und `HANS_ANDROID_APK_URL` in Vercel setzt (Checkliste Abschnitt 7). Texte von Luki freigegeben. APK-Weiterleitung live auf das Expo-Artefakt vom 23. Dezember (verfällt nach etwa 30 Tagen, Umzug bis 15. Januar vorgeschlagen, BACKLOG 5.2a). Offen: Test auf dem Android-Tablet (BACKLOG 3.3, Luki: „nach hinten gestellt“), Voraussetzung vor dem ersten Android-Freund. Neu gestaltet am 23. Dezember (Karten, Maskottchen, Creme), die Privatanschrift steht nicht mehr auf `/app`.
+Seite „App laden“ auf `main` (23. Dezember, `73dca11`, vom Orchestrator geprüft: 39 Servertests, Typecheck und Build grün): `/app`, `/app/android.apk`, Build-Profil `apk`. Zeigt „Kommt bald“, bis Luki `HANS_IOS_TESTFLIGHT_URL` und `HANS_ANDROID_APK_URL` in Vercel setzt (Checkliste Abschnitt 7). Texte von Luki freigegeben. APK-Weiterleitung live auf das Expo-Artefakt vom 23. Dezember (verfällt nach etwa 30 Tagen, Umzug bis 15. Januar vorgeschlagen, BACKLOG 5.2a). Test auf Android am 24. Dezember geklappt (BACKLOG 3.3). Neu gestaltet am 23. Dezember (Karten, Maskottchen, Creme), die Privatanschrift steht nicht mehr auf `/app`.
 Auslieferungsstand siehe oben (23. Dezember, abends).
 
 Bekannt, nicht behoben: Geht beim Anlegen der Wohnung die Antwort verloren, legt ein zweiter Versuch womöglich eine
