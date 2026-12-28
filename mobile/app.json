@@ -52,6 +52,13 @@
         }
       ],
       [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#002b8f"
+        }
+      ],
+      [
         "@orbital-systems/react-native-esp-idf-provisioning",
         {
           "transport": "ble",
