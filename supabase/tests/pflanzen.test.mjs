@@ -243,6 +243,77 @@ test('Logbuch: „Alle gegossen“ auf einmal, alles oder nichts, zurücknehmen 
   assert.equal(await n(), 0, 'Pflanze weg, Logbuch weg')
 })
 
+const updateLog = (who, id, details) => val(who, 'select hans.update_log($1,$2)', [id, details])
+const entryOf = async id => (await db.query('select * from hans.plant_log where id = $1', [id])).rows[0]
+
+test('Eintrag ergänzen: nur Notiz und Foto, nur genannte Felder, Rückgängig greift weiter', async () => {
+  const p = await add(U.anna, H.anna), photo = photoPath(H.anna, p), other = await add(U.anna, H.anna)
+  const [id] = await log(U.ben, [p])
+  await db.query(`update hans.plant_log set logged_at = now() - interval '3 days' where id = $1`, [id])
+  const start = await entryOf(id)
+  const overview = () => rows(U.anna, 'select * from hans.plant_overview where id = $1', [p])
+  const plan = await overview()
+  const is = async want => assert.deepEqual(await entryOf(id), { ...start, ...want })
+  for (let i = 0; i < 2; i++) { // zweimal schadet nicht
+    await updateLog(U.ben, id, { note: '  Milben ' })
+    await is({ note: 'Milben' })
+  }
+  await updateLog(U.ben, id, { photo })
+  await is({ note: 'Milben', photo })
+  await updateLog(U.ben, id, {})
+  await is({ note: 'Milben', photo })
+  await updateLog(U.ben, id, { note: null })
+  await is({ photo })
+  await updateLog(U.ben, id, { photo: null, note: 'x'.repeat(500) })
+  await is({ note: 'x'.repeat(500) })
+  assert.deepEqual(await overview(), plan)
+  for (const bad of [null, '[]', '"x"', { quatsch: 1 }, { note: 'a', kind: 'treated' }, { logged_at: '2020-01-01' }, { user_id: U.anna },
+    { plant_id: other }, { id: randomUUID() }, { note: 'x'.repeat(501) }, { photo: 'x' }, { photo: photoPath(H.anna, other) },
+    { photo: photoPath(H.carl, p) }, { photo: photo.replace('.jpg', '_klein.jpg') }]) await invalid(updateLog(U.ben, id, bad))
+  await is({ note: 'x'.repeat(500) })
+
+  // Eine reine Notiz braucht danach noch Notiz oder Foto
+  const [n] = await log(U.ben, [p], 'note', 'Mücken')
+  const empty = q => assert.rejects(q, e => e.code === '22023' && e.message === 'Notiz oder Foto fehlt')
+  await empty(updateLog(U.ben, n, { note: ' ' }))
+  await updateLog(U.ben, n, { note: null, photo })
+  await empty(updateLog(U.ben, n, { photo: null }))
+  assert.deepEqual([(await entryOf(n)).note, (await entryOf(n)).photo], [null, photo])
+
+  assert.equal(await val(U.ben, 'select hans.undo_log($1)', [[id, n]]), 2)
+  await denied(updateLog(U.ben, id, { note: 'weg' }))
+})
+
+test('Eintrag ergänzen: nur der eigene und nur als Mitglied, alles andere sieht gleich aus', async () => {
+  const u = await addUser('kurz@example.com')
+  await join(H.anna, u)
+  await join(H.carl, u)
+  const [mine] = await log(u, [P.anna]), [annas] = await log(U.anna, [P.anna]), [carls] = await log(U.carl, [P.carl])
+  const same = p => assert.rejects(p, e => e.code === '42501' && e.message === 'kein Zugriff')
+  await updateLog(u, mine, { note: 'meins' })
+  const all = () => db.query('select * from hans.plant_log order by id').then(r => r.rows)
+  const before = await all()
+  // Mitglied im selben Haushalt, auch der Besitzer nicht, fremder Haushalt, unbekannt. Auch mit Unsinn als Angabe.
+  for (const details of [{ note: 'x' }, { quatsch: 1 }, null]) {
+    await same(updateLog(u, annas, details))
+    await same(updateLog(U.anna, mine, details))
+    await same(updateLog(U.ben, carls, details))
+    await same(updateLog(U.neu, mine, details))
+    await same(updateLog(U.anna, randomUUID(), details))
+    await same(updateLog(U.anna, null, details))
+  }
+  await denied(updateLog('anon', mine, { note: 'x' }))
+  assert.deepEqual(await all(), before)
+  // Ausgetreten: der Eintrag ist ohne Person, auch nach einer Rückkehr nicht mehr der eigene
+  await val(u, 'select hans.leave_household($1)', [H.anna])
+  await same(updateLog(u, mine, { note: 'x' }))
+  await join(H.anna, u)
+  await same(updateLog(u, mine, { note: 'x' }))
+  assert.deepEqual([(await entryOf(mine)).note, (await entryOf(mine)).user_id], ['meins', null])
+  assert.equal(await val(U.anna, 'select hans.undo_log($1)', [[mine, annas]]), 2, 'löschen darf weiter jeder')
+  await db.query('delete from auth.users where id = $1', [u])
+})
+
 test('Obergrenze 200 Pflanzen je Haushalt hält auch gleichzeitig', async () => {
   const h = await val(U.neu, 'select hans.create_household($1)', ['Voll'])
   await db.query(`insert into hans.plants (household_id, name, water_days) select $1, 'x', 7 from generate_series(1, 198)`, [h])
@@ -311,10 +382,10 @@ test('Rechte: anonym nichts, angemeldet nie direkt schreiben, Internes bleibt zu
       has_function_privilege('authenticated', p.oid, 'execute') app, has_function_privilege('service_role', p.oid, 'execute') srv
     from pg_proc p where p.pronamespace = 'hans'::regnamespace
       and position('create function hans.' || p.proname || '(' in $1) > 0 order by 1`, [read('../migrations', M13)])
-  assert.equal(fns.length, 20)
+  assert.equal(fns.length, 21)
   assert.deepEqual(fns.filter(f => f.anon), [])
   assert.deepEqual(fns.filter(f => f.app).map(f => f.n), ['add_plant', 'is_plant_file', 'log_plants', 'my_plants', 'plant_next_day',
-    'register_push', 'remove_plant', 'set_my_name', 'set_plant_settings', 'undo_log', 'unregister_push', 'update_plant'])
+    'register_push', 'remove_plant', 'set_my_name', 'set_plant_settings', 'undo_log', 'unregister_push', 'update_log', 'update_plant'])
   assert.deepEqual(fns.filter(f => f.srv).map(f => f.n), ['plant_next_day', 'take_identify_use'])
   await denied(val(U.anna, 'select hans.take_identify_use($1)', [U.anna]))
   assert.ok((await rows('service_role', 'select * from hans.plant_overview')).length >= 2, 'für die Erinnerung')
@@ -523,6 +594,16 @@ test('gleichzeitig eintragen und entfernt werden: kein Name bleibt stehen, keine
   await untilWaiting(b)
   await a.query('commit')
   await refused
+  // 3. Ebenso beim Ergänzen eines Eintrags
+  await join(H.anna, u)
+  const [mine] = await log(u, [P.anna])
+  await a.query('begin')
+  await a.query('delete from hans.household_members where household_id = $1 and user_id = $2', [H.anna, u])
+  const late = denied(as(b, u, f => f('select hans.update_log($1,$2)', [mine, { note: 'zu spät' }])))
+  await untilWaiting(b)
+  await a.query('commit')
+  await late
+  assert.equal((await entryOf(mine)).note, null)
   await db.query('delete from auth.users where id = $1', [u])
 })
 
