@@ -28,6 +28,8 @@ let before0
 before(async () => {
   s = await startDb()
   db = s.db
+  // Wie bei Supabase. In deutscher Zeit fehlt oder doppelt sich um die Zeitumstellung eine Stunde Verlauf.
+  await db.query(`set timezone to 'UTC'`)
   U.luki = await addUser('luki@example.com')
   for (const n of [1, 2, 3]) await db.query(migration(n))
   await db.query(`select hans.adopt_legacy_home('luki@example.com')`)
