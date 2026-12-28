@@ -6,7 +6,7 @@ steht im Repo. Was nur in einem Chat steht, gilt nicht.
 ## Einstieg
 
 1. `CLAUDE.md`, `git log -1` und [STATUS.md](STATUS.md) lesen. Weicht etwas ab, gilt der Code.
-2. Was als Nächstes kommt: [BACKLOG.md](BACKLOG.md). Was gebaut wird und warum:
+2. Was als Nächstes kommt: [plan.json](plan.json), Ideen: [BACKLOG.md](BACKLOG.md). Was gebaut wird und warum:
    [PRD.md](PRD.md) und [ENTSCHEIDUNGEN.md](ENTSCHEIDUNGEN.md).
 3. Frischer Rechner, Befehle, Schlüssel: [EINRICHTUNG.md](EINRICHTUNG.md).
 4. Je nach Teil: [App](../mobile/README.md),
@@ -18,13 +18,11 @@ steht im Repo. Was nur in einem Chat steht, gilt nicht.
 | Rolle | Aufgabe |
 |---|---|
 | **Luki** | Entscheidet Produkt, Geld, Veröffentlichung. Macht alles mit Zugangsdaten, Migrationen, Signaturen und Hardware |
-| **Projektleiter** | Lukis Ansprechpartner. Gibt Anforderungen wörtlich weiter, bündelt Rückfragen, baut nichts |
-| **Bereichsleiter** (Hardware, Sparrow, App) | Plant, vergibt Aufträge, prüft, führt zusammen. Schreibt in STATUS und BACKLOG nur in seinen Abschnitt |
-| **Auftrag** | Setzt eine Aufgabe auf eigenem Branch um |
+| **Projektleiter** | Lukis Ansprechpartner. Plant in [plan.json](plan.json), vergibt Aufträge, prüft, führt zusammen, pusht. Baut nicht selbst |
+| **Auftrag** | Setzt eine Aufgabe einer Kategorie auf eigenem Branch um, committet, pusht nicht |
 
-Heute ist jede Rolle ein eigener KI-Chat, die Namen stehen in `CLAUDE.md`. Mit einem anderen
-Werkzeug kann eine Person oder ein Chat alle Rollen übernehmen. Die Regeln darunter gelten
-trotzdem.
+Die Kategorien stehen in `CLAUDE.md`. Mit einem anderen Werkzeug kann eine Person oder ein Chat
+alle Rollen übernehmen. Die Regeln darunter gelten trotzdem.
 
 ## Ein Auftrag
 
@@ -39,12 +37,12 @@ heißt, wie geprüft wird, was nicht dazugehört.
 
 ## Prüfen und zusammenführen
 
-1. Der Bereichsleiter hält den Diff gegen den Auftrag und lässt die Tests selbst laufen.
+1. Der Projektleiter hält den Diff gegen den Auftrag und lässt die Tests selbst laufen.
 2. Erst wenn alles grün ist, kommt es auf `main` und wird gepusht.
-3. STATUS nachtragen: was fertig ist, mit Commit, und ehrlich, was ungetestet ist.
+3. Plan und STATUS nachziehen: was fertig ist und ehrlich, was ungetestet ist. STATUS bleibt unter 8 KB.
 
-**Jeder Push auf `main` geht sofort live**, weil Vercel daraus den Server baut. Braucht der
-Code eine neue Migration, kommt die Migration zuerst.
+**Jeder Push auf `main` geht sofort live**, weil Vercel daraus den Server baut, und braucht Lukis
+Ja (reine Doku nicht). Braucht der Code eine neue Migration, kommt die Migration zuerst.
 
 ## Feste Regeln
 
