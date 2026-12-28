@@ -100,12 +100,13 @@ async function main() {
   console.log(DRY ? 'APK ausliefern, TROCKENLAUF: es wird nichts hochgeladen und nichts umgestellt.' : 'APK ausliefern.')
 
   schritt(0, 'Voraussetzungen')
-  const verknuepft = existsSync(join(ROOT, '.vercel', 'project.json'))
+  // `vercel link` legt je nach Weg .vercel/project.json oder (über Git verknüpft) .vercel/repo.json an.
+  const verknuepft = ['project.json', 'repo.json'].some((f) => existsSync(join(ROOT, '.vercel', f)))
   const perVariablen = Boolean(process.env.VERCEL_ORG_ID && process.env.VERCEL_PROJECT_ID)
   if (!verknuepft && !perVariablen) {
     abbruch(`Der Ordner ${ROOT} ist nicht mit Vercel verknüpft. Einmal ausführen (bei der Frage nach Umgebungsvariablen „no“):\n   cd ${ROOT} && npx vercel@latest link`)
   }
-  info(verknuepft ? 'Vercel-Verknüpfung: .vercel/project.json vorhanden.' : 'Vercel-Verknüpfung: über VERCEL_ORG_ID und VERCEL_PROJECT_ID.')
+  info(verknuepft ? 'Vercel-Verknüpfung: .vercel/ vorhanden.' : 'Vercel-Verknüpfung: über VERCEL_ORG_ID und VERCEL_PROJECT_ID.')
   const wer = await vercel(['whoami'])
   if (wer.code !== 0) abbruch(`Vercel-CLI ist nicht angemeldet. Einmal ausführen: npx vercel@latest login${fehlerText(wer)}`)
   info('Vercel-CLI angemeldet.')

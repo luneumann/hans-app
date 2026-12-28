@@ -169,7 +169,7 @@ Gewählt am 23. Dezember: Freunde laden Android direkt als APK über `/app`, ohn
 
 **Ablage: Vercel Blob** (Luki, 23. Dezember: „wie bei piepmatz soll die android app auch von vercel blob kommen“). Eigener öffentlicher Speicher `hans-downloads` in Frankfurt, verbunden mit dem Vercel-Projekt `hans-app`. Nicht den Speicher von Piepmatz mitbenutzen. Hobby-Tarif: 1 GB Speicher und 10 GB Download im Monat, nach meinem Lesen für das ganze Vercel-Konto, also zusammen mit Piepmatz. Darüber sperrt Vercel Blob 30 Tage. Deshalb nur die aktuelle APK behalten, die vorige erst löschen, wenn die neue läuft.
 
-**Eingerichtet am 23. Dezember:** Speicher `hans-downloads` (öffentlich, Frankfurt, mit `hans-app` verbunden, nur Production). Darin `hans-hauswart-1.0.0-4.apk` (Android-Build 4), `HANS_ANDROID_APK_URL` zeigt darauf. Die Vercel-CLI auf Lukis Mac ist angemeldet. Für die Befehle unten muss der Hauptordner einmal verknüpft sein (`.vercel/` ist in `.gitignore`, bei der Frage nach Umgebungsvariablen **no**):
+**Eingerichtet am 23. Dezember:** Speicher `hans-downloads` (öffentlich, Frankfurt, mit `hans-app` verbunden, nur Production). Darin `hans-hauswart-1.0.0-4.apk` (Android-Build 4), `HANS_ANDROID_APK_URL` zeigt darauf. Die Vercel-CLI auf Lukis Mac ist angemeldet. Für die Befehle unten muss der Hauptordner einmal verknüpft sein (`.vercel/` ist in `.gitignore`). Erledigt am 24. Dezember: über Git verknüpft (`.vercel/repo.json`). Die CLI legt dabei `.env.local` mit einem kurzlebigen `VERCEL_OIDC_TOKEN` an und trägt `.env*` in `.gitignore` ein. Beides bleibt lokal. Neu verknüpfen nur, falls nötig:
 
 ```bash
 cd ~/Projects/hans-app && npx vercel@latest link
