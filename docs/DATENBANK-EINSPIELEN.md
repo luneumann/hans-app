@@ -276,6 +276,36 @@ Fehlermeldung, hat sich nichts geändert, sie nennt den Grund.
 - Der Update-Kanal (`luki`) zieht mit um.
 - Ob der Raum draußen ist, bestimmt die Angabe beim neuen Sparrow.
 
+## 15. Pflanzen
+
+Braucht nur die Migrationen 1 und 2, alles andere ist egal. App, Sparrows und Panel laufen unverändert
+weiter: Es kommt nur Neues dazu, der Bereich erscheint erst mit einer App, die ihn kennt.
+
+`20261228001300_pflanzen.sql` einspielen. Ein zweites Mal ausgeführt, bricht die Datei mit
+„Migration 13 ist schon eingespielt“ ab und ändert nichts. Dann prüfen:
+
+```sql
+select has_function_privilege('authenticated', 'hans.add_plant(uuid,jsonb,uuid)', 'execute') as app,
+       has_function_privilege('anon', 'hans.add_plant(uuid,jsonb,uuid)', 'execute')
+         or has_table_privilege('anon', 'hans.plant_overview', 'select')
+         or has_table_privilege('authenticated', 'hans.plants', 'insert')
+         or has_table_privilege('authenticated', 'hans.push_devices', 'select')
+         or has_function_privilege('authenticated', 'hans.take_identify_use(uuid)', 'execute') as offen,
+       (select not public and file_size_limit = 1048576 and allowed_mime_types = array['image/jpeg']
+          from storage.buckets where id = 'hans-pflanzen') as speicher_privat,
+       (select count(*) from hans.households) = (select count(*) from hans.plant_settings) as giesstage,
+       hans.plant_next_day('2027-01-07 12:00+01', now(), 7, 7, 3) = '2027-01-17' as regel,
+       (select string_agg(policyname, ', ' order by policyname) from pg_policies
+         where schemaname = 'storage' and tablename = 'objects') as speicher_regeln;
+```
+
+Richtig ist `offen` = false und `app`, `speicher_privat`, `giesstage` und `regel` = true. Unter
+`speicher_regeln` stehen genau `hans_pflanzen_delete, hans_pflanzen_insert, hans_pflanzen_read`. Steht dort
+noch etwas, die Zeile in den Chat kopieren: Eine fremde Regel könnte auch diese Fotos öffnen.
+
+Rückweg: Er löscht alle Pflanzen und Logbücher. Der Speicher `hans-pflanzen` bleibt samt Fotos stehen, ist
+dann aber für alle gesperrt. Löschen lässt er sich nur unter **Storage** im Dashboard.
+
 ## Rückweg
 
 Dateien gleichen Namens aus `supabase/rollback/`, in **umgekehrter** Reihenfolge, nur für
