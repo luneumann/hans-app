@@ -1,6 +1,6 @@
 # Pflanzen
 
-Plan für den zweiten Bereich der App. *Stand: 28. Dezember 2026. P1, P2 und P3 sind gebaut und auf
+Plan für den zweiten Bereich der App. *Stand: 28. Dezember 2026. P1 bis P4 sind gebaut und auf
 `app/pflanzen` zusammengeführt. Nichts ist eingespielt, ausgerollt oder live.*
 
 Drei Arten von Aussagen, bitte nicht vermischen:
@@ -215,9 +215,10 @@ Geht zusammen mit Stufe 1 live, nicht früher und nicht später:
 | P5 | Erinnerung: `plants-cron`, Aufräumen der Fotos, Zeitplan-Migration, Mitteilungen in der App | P1, P4 | `supabase/`, `mobile/` |
 | P6 | Datenschutzseite, Store-Angaben | P3, P5 | `app/pages/`, `docs/store/` |
 
-P1, P2 und P3 sind fertig (28. Dezember). P4 läuft. Der Modelltest aus P3 steht noch aus, er hält P4 nicht auf.
+P1 bis P4 sind fertig (28. Dezember). Nächster Auftrag: P5. Der Modelltest aus P3 steht noch aus.
 
-**Noch nie geprüft:** Speicher und Regeln im echten Supabase, `plants-identify` in Deno und mit echter API.
+**Noch nie geprüft:** Speicher und Regeln im echten Supabase, `plants-identify` in Deno und mit echter API,
+die App auf einem echten Handy, mit echter Kamera und auf Android.
 
 **Was Luki macht, wenn es so weit ist:**
 1. API-Zugang in der Claude Console anlegen, Ausgabenlimit setzen. Schlüssel als `ANTHROPIC_API_KEY` in den Supabase-Secrets,
@@ -240,6 +241,9 @@ Der Projektleiter hat Luki vier Fragen mit Empfehlung vorgelegt. Luki: „Ja, pa
 
 **[Luki]** Entwurf: **B Fensterbank**, siehe `docs/design/pflanzen/` auf `app/pflanzen`.
 
+**[Luki]** Zur gebauten App, nach Ansicht der Bilder: „ich finde die artworks noch nicth so super, aber das holen wir später
+mal nach, jetzt erst funktion. Alles zusammenführen“. Texte damit freigegeben, die gezeichneten Pflanzen werden später überarbeitet.
+
 **[Plan]** Lücken, die beim Bau von P1 auffielen. Luki kennt die Vorschläge, hat sie aber noch nicht bestätigt:
 
 - Erinnerung ist bei neuen Pflanzen an.
@@ -252,5 +256,4 @@ Die ersten drei stehen in Migration 13. Ist die Fotogrenze voll, enthält der Fe
 (Status 403, deshalb auf den Text prüfen). Sie zählt Fotos, nicht Megabyte: Wer die App umgeht, kann mit
 großen Dateien und mehreren Haushalten den Speicher trotzdem füllen. Vorerst so hingenommen.
 
-**Einspielen, wenn P4 geprüft ist:** Vorher nutzt nichts die Migration, und Änderungen aus P4 gehen noch in dieselbe Datei.
-Anleitung: Schritt 15 in `DATENBANK-EINSPIELEN.md` auf `app/pflanzen`. Danach ein echtes Foto hochladen.
+**Migration 13 ist bereit zum Einspielen.** Spätere Änderungen gehören in eine neue Migration. Anleitung: Schritt 15 in `DATENBANK-EINSPIELEN.md` auf `app/pflanzen`. Danach ein echtes Foto hochladen.
