@@ -14,7 +14,7 @@
       { "titel": "Neues Panel per USB an den Mac stecken", "kategorie": "App", "wer": "Luki", "status": "offen", "notiz": "Claude flasht, Löschen erst nach Lukis Ja" }
     ] },
     { "titel": "Pflanzen Stufe 1 live", "schritte": [
-      { "titel": "Claude-Zugang mit Ausgabenlimit anlegen, Schlüssel in Supabase eintragen", "kategorie": "App", "wer": "Luki", "status": "offen" },
+      { "titel": "Claude-Zugang mit Ausgabenlimit anlegen, Schlüssel in Supabase eintragen", "kategorie": "App", "wer": "Luki", "status": "live" },
       { "titel": "Etwa 20 Pflanzenfotos mit Namen liefern", "kategorie": "App", "wer": "Luki", "status": "offen" },
       { "titel": "Modelltest mit den Fotos", "kategorie": "App", "wer": "Claude", "status": "offen" },
       { "titel": "Migration für Erinnerungen einspielen, Zeitplan und Functions ausrollen", "kategorie": "App", "wer": "Luki", "status": "live" },
