@@ -47,7 +47,7 @@ function Wizard({ home }: { home: string }) {
   const [choice, setChoice] = useState(0);
   const [picked, setPicked] = useState<Candidate | null>(null);
   const [species, setSpecies] = useState("");
-  const [draft, setDraft] = useState<Draft>({ name: "", room: "", place: "", waterDays: 7 });
+  const [draft, setDraft] = useState<Draft>({ name: "", room: "", place: "", waterDays: 7, remind: true });
   const [names, setNames] = useState<string[]>([]);
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
@@ -127,7 +127,7 @@ function Wizard({ home }: { home: string }) {
       const file = withPhoto && photo.current ? await photo.current.catch(() => { throw new ApiError("photo", UNREADABLE); }) : null;
       await api.addPlant(home, id, {
         name, species: picked?.name_de ?? cleanText(species), species_latin: picked?.name_botanical ?? null,
-        room: cleanText(draft.room), place: cleanText(draft.place), water_days: draft.waterDays, care: picked?.care ?? null,
+        room: cleanText(draft.room), place: cleanText(draft.place), water_days: draft.waterDays, care: picked?.care ?? null, remind: draft.remind,
       }, file);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       await refresh();

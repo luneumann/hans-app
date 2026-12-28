@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text as RNText, TextInput, useWindowDimensions, View, type ScrollViewProps, type TextInputProps, type TextProps, type ViewStyle } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Switch, Text as RNText, TextInput, useWindowDimensions, View, type ScrollViewProps, type TextInputProps, type TextProps, type ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 import { useBackend } from "@/lib/backend";
@@ -139,6 +139,15 @@ export function Row({ title, detail, right, onPress, tone, label, first }: {
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [s.row, line, pressed && { backgroundColor: color.pressed }]}>
       {inner}
     </Pressable>
+  );
+}
+
+/** Zeile mit Schalter. busy: gesperrt, bis die Antwort da ist. */
+export function Toggle({ title, detail, value, onChange, busy, first }: { title: string; detail?: string | null; value: boolean; onChange: (on: boolean) => void; busy?: boolean; first?: boolean }) {
+  return (
+    <Row first={first} title={title} detail={detail} right={
+      <Switch value={value} onValueChange={onChange} disabled={busy} trackColor={{ true: color.accent, false: color.line }} thumbColor={color.surface} accessibilityLabel={title} accessibilityState={{ busy: !!busy, disabled: !!busy }} />
+    } />
   );
 }
 

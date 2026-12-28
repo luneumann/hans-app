@@ -13,6 +13,8 @@ import { DEFAULT_SETTINGS } from "./plants/memory";
 import { photoPath, smallPath, type Photo } from "./plants/photo";
 import { parseCare, parseIdentified, type LogEntry, type Plant } from "./plants/plants";
 import { ENTRY_GONE, identifyText, PHOTO_FAILED, PHOTO_LIMIT, PLANT_GONE } from "./plants/texts";
+import { phone } from "./push/phone";
+import { createPush } from "./push/push";
 import { isReviewer } from "./review";
 import { createWifiMemory, WIFI } from "./wifiMemory";
 import { batteryOf, mergeLatest, seenSince, type Latest, type Measurement, type Room } from "./readings";
@@ -141,6 +143,12 @@ async function latest(deviceId: string): Promise<Latest | null> {
     : null;
 }
 
+/** Mitteilungen auf diesem Handy. Wer angemeldet ist, sagt onUser(). */
+export const push = createPush(phone, {
+  async register(token, platform) { await must(supabase.rpc("register_push", { token, platform })); },
+  async unregister(token) { await must(supabase.rpc("unregister_push", { token })); },
+}, AsyncStorage);
+
 // Pflanzen --------------------------------------------------------------------------------------
 const PHOTOS = "hans-pflanzen";
 const URL_SECONDS = 3600;
@@ -176,7 +184,7 @@ export const supabaseApi: Api = {
   onUser(tell) {
     let state: "unknown" | "reading" | "known" = "unknown";
     let busy = false, shown = false, alive = true;
-    const listener = (u: User | null) => { state = "known"; reviewer = isReviewer(u?.email); wifiMemory.as(u?.id ?? null); tell(u); };
+    const listener = (u: User | null) => { state = "known"; reviewer = isReviewer(u?.email); wifiMemory.as(u?.id ?? null); push.as(u?.id ?? null); tell(u); };
     listeners.add(listener);
 
     // Liest die Sitzung selbst nach. Klappt es nicht, erscheint die Anmeldung, damit die App nicht beim
@@ -237,6 +245,7 @@ export const supabaseApi: Api = {
     if (error) throw new Error(authErrorText(error, "verify"));
   },
   async signOut() {
+    await push.leave(); // vorher, danach gilt die Sitzung nicht mehr
     const { error } = await supabase.auth.signOut({ scope: "local" });
     if (error) {
       // Server nicht erreichbar: auf diesem Gerät trotzdem abmelden
@@ -346,9 +355,9 @@ export const supabaseApi: Api = {
   async setMyName(household, name) { await must(supabase.rpc("set_my_name", { household, name })); },
 
   async plants(household) {
-    type Row = { id: string; name: string; species: string | null; species_latin: string | null; room: string | null; place: string | null; water_days: number; care: unknown; photo: string | null; created_at: string; last_watered_at: string | null; next_day: string };
+    type Row = { id: string; name: string; species: string | null; species_latin: string | null; room: string | null; place: string | null; water_days: number; care: unknown; photo: string | null; remind: boolean; created_at: string; last_watered_at: string | null; next_day: string };
     const [rows, settings] = await Promise.all([
-      must<Row[]>(supabase.from("plant_overview").select("id, name, species, species_latin, room, place, water_days, care, photo, created_at, last_watered_at, next_day").eq("household_id", household).order("created_at")),
+      must<Row[]>(supabase.from("plant_overview").select("id, name, species, species_latin, room, place, water_days, care, photo, remind, created_at, last_watered_at, next_day").eq("household_id", household).order("created_at")),
       must<{ main_day: number; second_day: number | null; remind_hour: number }[]>(supabase.from("plant_settings").select("main_day, second_day, remind_hour").eq("household_id", household)),
     ]);
     const s = settings[0];
@@ -356,7 +365,7 @@ export const supabaseApi: Api = {
       settings: s ? { mainDay: s.main_day, secondDay: s.second_day, remindHour: s.remind_hour } : DEFAULT_SETTINGS,
       plants: rows.map((r): Plant => ({
         id: r.id, name: r.name, species: r.species, speciesLatin: r.species_latin, room: r.room, place: r.place, waterDays: r.water_days, care: parseCare(r.care),
-        photo: r.photo, createdAt: r.created_at, lastWateredAt: r.last_watered_at, nextDay: r.next_day,
+        photo: r.photo, remind: r.remind, createdAt: r.created_at, lastWateredAt: r.last_watered_at, nextDay: r.next_day,
       })),
     };
   },

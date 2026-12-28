@@ -16,6 +16,8 @@ export type Plant = {
   care: Care | null;
   /** Pfad im Speicher */
   photo: string | null;
+  /** Erinnert ans Gießen, für alle im Haushalt */
+  remind: boolean;
   createdAt: string;
   lastWateredAt: string | null;
   /** „2026-01-10“. Liegt er in der Vergangenheit, wurde der Tag verpasst. */
@@ -27,7 +29,7 @@ export type PlantsData = { plants: Plant[]; settings: PlantSettings };
 export type LogKind = "watered" | "treated" | "note";
 export type LogEntry = { id: string; kind: LogKind; at: string; userId: string | null; note: string | null; photo: string | null };
 /** Nur genannte Felder ändern sich, null leert. */
-export type PlantDetails = { name: string; species: string | null; species_latin: string | null; room: string | null; place: string | null; water_days: number; care: Care | null };
+export type PlantDetails = { name: string; species: string | null; species_latin: string | null; room: string | null; place: string | null; water_days: number; care: Care | null; remind: boolean };
 
 export type Candidate = { name_de: string; name_botanical: string; confidence: "high" | "medium" | "low"; care: Care };
 export type Identified = { is_plant: boolean; candidates: Candidate[]; name_ideas: string[] };

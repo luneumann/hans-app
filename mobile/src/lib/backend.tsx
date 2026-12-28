@@ -3,6 +3,7 @@ import { createContext, useContext } from "react";
 import type { Api } from "./api";
 import * as pending from "./pending";
 import type { Probe } from "./probe";
+import { pretendPush, type Push } from "./push/push";
 import type { WifiMemory } from "./wifiMemory";
 import type { PanelRadio, SparrowRadio } from "./setup/radio";
 
@@ -27,6 +28,8 @@ export type Backend = {
   panelRadio: PanelRadio | null;
   /** Gemerkte WLAN-Passwörter, für Sparrow und Panel dieselben. null (Demo): kein Vorschlag. */
   wifi: WifiMemory | null;
+  /** Mitteilungen auf diesem Handy. Demo und Probe tun nur so und melden keinen Empfänger an. */
+  push: Push;
   probe: Probe | null;
 };
 
@@ -40,6 +43,7 @@ export const realBackend: Backend = {
   radio: isDemo ? null : (require("./setup/bluetooth") as typeof import("./setup/bluetooth")).bluetooth,
   panelRadio: isDemo ? null : (require("./setup/bluetooth") as typeof import("./setup/bluetooth")).panelBluetooth,
   wifi: isDemo ? null : (require("./api.supabase") as typeof import("./api.supabase")).wifiMemory,
+  push: isDemo ? pretendPush() : (require("./api.supabase") as typeof import("./api.supabase")).push,
   probe: null,
 };
 
@@ -52,6 +56,7 @@ export function probeBackend(probe: Probe): Backend {
     radio: probe.radio,
     panelRadio: probe.panelRadio,
     wifi: probe.wifi,
+    push: pretendPush(),
     probe,
     cache: {
       getItem: async (k) => memory.get(k) ?? null,

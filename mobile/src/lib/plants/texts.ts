@@ -48,3 +48,8 @@ export const ENTRY_GONE = "Diesen Eintrag gibt es nicht mehr.";
 export const PHOTO_FAILED = "Das Foto ließ sich nicht speichern. Versuch es gleich noch einmal.";
 export const PHOTO_LIMIT = "Mehr als 300 Fotos passen nicht hinein.";
 export const OFTEN = "Sie braucht öfter Wasser, als ihr Gießtage habt. Schau zwischendurch nach ihr.";
+
+// Erinnerung. Der Text der Mitteilung selbst steht in supabase/functions/plants-cron/handler.ts
+export const REMIND_ELSEWHERE = "Dieses Handy erinnert noch nicht. Das schaltest du unter „Gießtage“ ein.";
+export const PUSH_BLOCKED = "Dein Handy erlaubt Hans keine Mitteilungen. Das änderst du in den Einstellungen.";
+export const pushDetail = (hour: number) => `am Gießtag um ${hour} Uhr, wenn noch niemand gegossen hat`;
