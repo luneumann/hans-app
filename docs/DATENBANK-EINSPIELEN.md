@@ -310,6 +310,77 @@ noch etwas, die Zeile in den Chat kopieren: Eine fremde Regel könnte auch diese
 Rückweg: Er löscht alle Pflanzen und Logbücher. Der Speicher `hans-pflanzen` bleibt samt Fotos stehen, ist
 dann aber für alle gesperrt. Löschen lässt er sich nur unter **Storage** im Dashboard.
 
+## 16. Gieß-Erinnerungen und Aufräumen der Fotos
+
+Braucht Schritt 15. Ab hier verschickt Hans echte Mitteilungen, sobald jemand in der App „Auf diesem Handy“
+einschaltet, und löscht täglich Fotos, zu denen es keine Pflanze mehr gibt. Die Reihenfolge ist wichtig: Der
+Zeitplan läuft los, sobald die Migration eingespielt ist.
+
+1. Unter **Database → Extensions** `pg_cron` und `pg_net` einschalten. Schritt 7 (Verdichtung) beginnt davon nicht.
+2. Im SQL Editor zwei Werte in den Vault legen. Das Geheimnis würfelt die Datenbank selbst, es erscheint
+   nirgends. Projekt-Kennung einsetzen, ohne Schrägstrich am Ende. Nur einmal ausführen:
+
+```sql
+select vault.create_secret('https://PROJEKT-KENNUNG.supabase.co', 'hans_project_url');
+select vault.create_secret(replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''), 'hans_plants_cron_secret');
+```
+
+3. Den Prüfwert dazu anzeigen (64 Zeichen). Er verrät das Geheimnis nicht:
+
+```sql
+select encode(sha256(convert_to(decrypted_secret, 'UTF8')), 'hex') as pruefwert
+from vault.decrypted_secrets where name = 'hans_plants_cron_secret';
+```
+
+   Unter **Edge Functions → Secrets** als `HANS_PLANTS_CRON_SHA256` eintragen.
+
+4. Function ausrollen:
+
+```bash
+npx supabase functions deploy plants-cron --use-api --project-ref PROJEKT-KENNUNG
+```
+
+5. `20261228001400_pflanzen_erinnerung.sql` einspielen. Fehlt etwas aus 1 oder 2, oder läuft die Datei ein zweites
+   Mal, bricht sie mit einer klaren Meldung ab und ändert nichts. Dann prüfen:
+
+```sql
+select (select count(*) from cron.job where jobname in ('hans-pflanzen-erinnerung', 'hans-pflanzen-fotos')) as zeitplan,
+       has_function_privilege('service_role', 'hans.take_plant_reminders(timestamptz)', 'execute') as annahme,
+       has_function_privilege('authenticated', 'hans.take_plant_reminders(timestamptz)', 'execute')
+         or has_function_privilege('anon', 'hans.orphan_plant_photos(int)', 'execute')
+         or has_function_privilege('service_role', 'hans.call_plants_cron(text)', 'execute')
+         or has_table_privilege('authenticated', 'hans.push_tickets', 'select') as offen,
+       (select count(*) from vault.decrypted_secrets
+         where name in ('hans_project_url', 'hans_plants_cron_secret')) = 2 as vault;
+```
+
+Richtig ist `zeitplan` = 2, `annahme` = true, `offen` = false und `vault` = true.
+
+6. Einen Lauf von Hand anstoßen. Er verschickt nur dann etwas, wenn gerade wirklich eine Erinnerung ansteht:
+
+```sql
+select hans.call_plants_cron('reminders');
+```
+
+   Nach einer halben Minute die Antwort ansehen:
+
+```sql
+select status_code, content, error_msg from net._http_response order by created desc limit 1;
+```
+
+   Richtig ist `status_code` = 200. Bei 401 stimmt der Prüfwert aus 3 nicht, bei 503 fehlt er, bei 404 ist
+   die Function nicht ausgerollt, bei 500 den Inhalt in den Chat kopieren.
+
+7. Dasselbe mit `'photos'` statt `'reminders'`. Unter `found` steht, wie viele Dateien verwaist waren, unter `removed`,
+   wie viele gelöscht sind. Gelöschte Fotos kommen nicht zurück. Vorher nachsehen geht so:
+
+```sql
+select hans.orphan_plant_photos(500);
+```
+
+Ausbleibende Läufe zeigt **Integrations → Cron → History**. Rückweg: Er stoppt beides, Pflanzen und Empfänger bleiben.
+Die Werte im Vault bleiben auch und werden beim nächsten Mal wieder benutzt.
+
 ## Rückweg
 
 Dateien gleichen Namens aus `supabase/rollback/`, in **umgekehrter** Reihenfolge, nur für
