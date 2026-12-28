@@ -26,7 +26,6 @@ Fassung mit allen Schritten und Begründungen: [archiv/BACKLOG-2026-12-28.md](ar
 ## App
 
 - Am iPhone: „Einstellungen öffnen“ bei den Erinnerungen landet bei Hans? Im Simulator nicht.
-- Android: Schalter für Erinnerungen ausblenden, solange Firebase fehlt. Luki fragen.
 - Firebase für Erinnerungen auf Android, zurückgestellt (28. Dez.).
 - Generalprobe mit Update im Kanal `stable`: Jemand ohne Vorwissen richtet alles allein ein.
 - iPhone und Android: Einrichten, WLAN wechseln, Mitteilung, Panel einmal durchspielen.
