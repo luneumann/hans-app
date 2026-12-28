@@ -140,7 +140,7 @@ und Kurzanleitung auf Akkustecker umstellen, RESET/BOOT-Hinweise entfernen.
 wahlweise ein E-Ink-Dashboard und richten beides per iPhone-App ein.
 
 **Neu, nur geplant (28. Dezember): Bereich „Pflanzen“.** Plan in [PFLANZEN.md](PFLANZEN.md), noch kein Code. Er entsteht auf
-dem Sammelbranch `app/pflanzen`, `main` bleibt für den nächsten Build frei. Offene Fragen an Luki stehen am Ende des Plans.
+dem Sammelbranch `app/pflanzen`, `main` bleibt für den nächsten Build frei, er wartet nicht auf die Pflanzen (Luki). Die vier offenen Fragen sind entschieden.
 
 - Das Supabase-Projekt gehört wieder allein Hans. ORBIT ist gelöscht, seine Daten
   liegen lokal unter `~/Projects/Orbit-Sicherung-2026-12-10`.

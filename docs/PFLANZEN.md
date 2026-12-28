@@ -82,9 +82,11 @@ weiß nicht, dass der Mitbewohner schon gegossen hat. Der Server prüft erst im 
 
 - `pg_cron` ruft stündlich über `pg_net` die Edge Function `plants-cron` auf. Schutz: eigenes Geheimnis im
   Supabase Vault, nicht der Service-Schlüssel, weil `pg_net` den Wert kurz in einer Tabelle ablegt.
-- Die Funktion sucht Haushalte, bei denen heute Gießtag und die gewählte Stunde (Vorgabe 10 Uhr) erreicht
+- Die Funktion sucht Haushalte, bei denen heute Gießtag (oder der Tag danach) und die gewählte Stunde (Vorgabe 10 Uhr) erreicht
   ist und noch Pflanzen fällig sind. Eine Mitteilung je Haushalt und Tag, nie eine je Pflanze:
   „Heute gießen: Fred, Olga und 3 weitere“.
+- **[Luki]** Ist am Tag nach dem Gießtag noch etwas fällig, kommt genau eine zweite Erinnerung, zur selben Stunde. Danach
+  erst wieder am nächsten Gießtag. Ist der Folgetag selbst ein Gießtag, bleibt es bei einer Mitteilung.
 - `plant_reminders` hält je Haushalt und Tag fest, dass verschickt wurde. Doppelte Läufe schicken nichts doppelt.
 - Versand über den Expo-Push-Dienst (kostenlos). Ungültige Empfänger (`DeviceNotRegistered`) werden gelöscht.
 - An- und ausschalten: je Pflanze für den Haushalt, dazu je Handy über die Mitteilungs-Erlaubnis und einen
@@ -96,7 +98,7 @@ deshalb allgemein benennen (`push_devices`), nicht nach Pflanzen.
 
 ## Bestimmung und Steckbrief
 
-**[Vorschlag]** Claude über eine Server-Funktion mit strukturierter Ausgabe. Reicht die Trefferquote nicht:
+**[Luki]** Claude bestimmt, nach dem Modelltest. **[Vorschlag]** Über eine Server-Funktion mit strukturierter Ausgabe. Reicht die Trefferquote nicht:
 Pl@ntNet zum Bestimmen, Claude nur für den Steckbrief. Plant.id nicht (laut Recherche des Projektleiters
 weitreichende Lizenz an allen Fotos).
 
@@ -167,8 +169,8 @@ Funktionen: `add_plant`, `update_plant`, `remove_plant`, `log_plants` (eine oder
 
 Zwei Dinge, die heute fehlen:
 
-- **Mitglieder dürfen bisher nur ansehen.** Bei den Pflanzen darf jedes Mitglied alles **[Plan]**: anlegen, ändern,
-  eintragen. Sonst könnte der Mitbewohner nicht abhaken. Für Sparrows, Panels und Personen bleibt es, wie es ist.
+- **Mitglieder dürfen bisher nur ansehen.** Bei den Pflanzen darf jedes Mitglied alles **[Luki]**: anlegen, ändern,
+  löschen, eintragen. Sonst könnte der Mitbewohner nicht abhaken. Für Sparrows, Panels und Personen bleibt es, wie es ist.
 - **Der Besitzer hat keinen Namen.** `create_household` speichert keinen, das Logbuch könnte nicht sagen, wer gegossen
   hat. Beim ersten Eintrag fragt die App einmal „Wie heißt du für die anderen?“ (`set_my_name`), sobald
   mehr als eine Person im Haushalt ist.
@@ -222,11 +224,13 @@ P1, P2 und P3 laufen nebeneinander. P1 legt auch die Zählung für die Mengengre
 4. Für Mitteilungen: Apple-Schlüssel beim nächsten iOS-Build über EAS anlegen lassen. Für Android ein Firebase-Projekt, den
    Schlüssel des Dienstkontos bei Expo hochladen. `google-services.json` darf laut Expo ins Repo, der Dienstkonto-Schlüssel nie.
 
-## Offen, entscheidet Luki
+## Entschieden am 28. Dezember
 
-| Frage | Vorgabe bis dahin |
+Der Projektleiter hat Luki vier Fragen mit Empfehlung vorgelegt. Luki: „Ja, passt so“.
+
+| Frage | Entscheidung |
 |---|---|
-| Claude zum Bestimmen, mit Kosten und Fotos an Anthropic? | ja, nach dem Modelltest |
+| Claude zum Bestimmen, Fotos gehen dafür an Anthropic (USA)? | ja, nach dem Modelltest |
 | Dürfen alle im Haushalt Pflanzen anlegen, ändern und löschen? | ja |
-| Verpasster Gießtag: am nächsten Tag noch einmal erinnern? | ja, genau einmal |
-| Kommt Stufe 1 schon in den nächsten gemeinsamen Build? | nein, der nächste Build wartet nicht darauf |
+| Verpasster Gießtag: noch einmal erinnern? | ja, am nächsten Tag genau einmal |
+| Wartet der nächste gemeinsame Build auf Stufe 1? | nein |
