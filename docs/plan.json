@@ -10,7 +10,7 @@
       { "titel": "Registrierung in Supabase prüfen: an, mit E-Mail-Bestätigung", "kategorie": "App", "wer": "Luki", "status": "live", "notiz": "Geprüft am 29. Dezember: an, mit Bestätigung" },
       { "titel": "Firmware für die Geschenke freigeben (stable)", "kategorie": "Sparrow", "wer": "Luki", "status": "live", "notiz": "Von Luki freigegeben" },
       { "titel": "Sparrows endprüfen, in der App entfernen, einpacken", "kategorie": "Hardware", "wer": "Luki", "status": "live" },
-      { "titel": "Bei Google als Android-Entwickler registrieren", "kategorie": "App", "wer": "Luki", "status": "offen", "notiz": "Play-Konto ist vorhanden, dort com.hanssparrow.app anmelden. Vor 2027er Start in Deutschland" },
+      { "titel": "Bei Google als Android-Entwickler registrieren", "kategorie": "App", "wer": "Luki", "status": "offen", "notiz": "Play-Konto vorhanden, dort com.hanssparrow.app anmelden. Bis 1. Februar 2027 im Konto den Händlerstatus angeben, sonst entfernt Google es" },
       { "titel": "Neues Panel per USB an den Mac stecken", "kategorie": "App", "wer": "Luki", "status": "offen", "notiz": "Luki holt es später. Claude flasht, Löschen erst nach Lukis Ja" }
     ] },
     { "titel": "Pflanzen Stufe 1 live", "schritte": [
