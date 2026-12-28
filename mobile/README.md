@@ -243,7 +243,30 @@ Reiter „Klima“ und „Pflanzen“ unten. Der Umschalter fehlt ohne Haushalt 
 - **Probe:** sendet keine Fotos und bestimmt immer dasselbe. Störungen über den gelben Balken.
 - **Texte:** gemeinsame in `src/lib/plants/texts.ts`, vorläufig bis zur Freigabe durch Luki.
 
-Neu sind `expo-image`, `expo-image-picker` und `expo-image-manipulator`. Ein früher gebautes `Hans.app` reicht deshalb nicht, es braucht einen nativen Build.
+Neu sind `expo-image`, `expo-image-picker`, `expo-image-manipulator` und `expo-notifications`. Ein früher gebautes `Hans.app` reicht deshalb nicht, es braucht einen nativen Build.
+
+### Mitteilungen
+
+Gieß-Erinnerungen verschickt der Server ([plants-cron](../supabase/functions/plants-cron/README.md)), die App plant selbst nichts. Zwei Schalter:
+
+- **Je Pflanze** („Ans Gießen erinnern“, beim Anlegen und Bearbeiten), gilt für den ganzen Haushalt, am Anfang an.
+- **Je Handy** (Gießtage → „Auf diesem Handy“), am Anfang aus. Erst beim Einschalten fragt die App um Erlaubnis und meldet den Empfänger an.
+
+`src/lib/push/push.ts` merkt sich unter `hans.push`, für welches Konto dieses Handy angemeldet ist. Beim Start erneuert es die Anmeldung still, beim Abmelden löscht es sie auf dem Server und auf dem Handy. Eins von beiden genügt, deshalb klappt es auch ohne Netz. `phone.ts` ist der Teil mit `expo-notifications`, `tap.ts` entscheidet, was nach dem Tippen passiert. Demo und Probe haben nur einen Schalter im Arbeitsspeicher.
+
+Ohne die Zugangsdaten unten läuft die App normal, nur der Schalter meldet: „Diese Version von Hans kann auf diesem Handy noch keine Mitteilungen empfangen.“ Einmal einrichten, danach für beide Plattformen neu bauen:
+
+**Apple**
+
+1. Beim nächsten iOS-Build fragt EAS nach Push Notifications. Einrichten lassen und einen neuen Schlüssel (Apple Push Notifications service key) erzeugen lassen. Von Hand geht es mit `npx eas-cli@latest credentials --platform ios`.
+2. Fragt EAS nach einem neuen Provisioning Profile, zustimmen. Das alte kennt Mitteilungen noch nicht.
+
+**Android**
+
+1. Auf <https://console.firebase.google.com> ein Projekt anlegen, Google Analytics aus.
+2. Darin eine Android-App mit dem Paketnamen aus `app.json` anlegen und `google-services.json` laden.
+3. Die Datei bei EAS hinterlegen: expo.dev → Projekt → Environment variables → Name `GOOGLE_SERVICES_JSON`, Typ Datei, Sichtbarkeit Secret, für `production` und `preview`. Für lokale Builds reicht sie als `mobile/google-services.json`, Git übergeht sie. `app.config.js` nimmt, was da ist.
+4. In Firebase unter Projekteinstellungen → Dienstkonten einen privaten Schlüssel erzeugen und bei expo.dev → Projekt → Credentials → Android → FCM V1 service account key hochladen. Diese Datei gehört nie ins Repo oder in einen Chat. Danach lokal löschen.
 
 Stand 28.12.2026: im iOS-Simulator mit Demo und Probe durchgespielt, auch mit der größten Systemschrift. **Ungeprüft:** echte Datenbank, echter Fotospeicher, echte Bestimmung, echte Kamera, Android.
 
@@ -262,6 +285,7 @@ Stand 28.12.2026: im iOS-Simulator mit Demo und Probe durchgespielt, auch mit de
 | `src/components` | Hans, Diagramm, Bausteine |
 | `src/lib` | Rechenregeln und Daten. `api.supabase.ts` spricht mit der Datenbank, `api.demo.ts` erfindet Werte, `probe.ts` spielt die Probe |
 | `src/lib/plants`, `src/components/plants` | Pflanzen: Regeln, Fotos, Speicher und Bausteine |
+| `src/lib/push` | Mitteilungen auf diesem Handy |
 | `src/lib/panel` | Ablauf fürs Panel (`flow.ts`), Code und Raumwahl, Ortssuche |
 | `src/lib/setup` | Bluetooth und WLAN: `connect.ts` ist der gemeinsame Teil für Sparrow und Panel, `flow.ts` der Ablauf des Sparrows, `radio.ts` die Schnittstelle zum Gerät, `bluetooth.ts` das echte Bluetooth |
 

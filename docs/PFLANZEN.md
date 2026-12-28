@@ -94,6 +94,16 @@ weiß nicht, dass der Mitbewohner schon gegossen hat. Der Server prüft erst im 
   Schalter. Die App fragt nach der Erlaubnis erst, wenn jemand die Erinnerung einschaltet.
 - Abmelden, Austreten und Entfernen löschen den Empfänger-Eintrag.
 
+**So gebaut (P5):** Migration `20261228001400_pflanzen_erinnerung.sql`, Function
+[plants-cron](../supabase/functions/plants-cron/README.md), in der App `mobile/src/lib/push`. Festgelegt beim Bauen:
+- Titel „Heute gießen“, am Tag danach „Noch nicht gegossen“. Darunter stehen die Namen.
+- Fällt ein Lauf aus, holen ihn die nächsten zwei Stunden nach. Danach erst wieder am Tag danach.
+- Am zweiten Gießtag kommt nur etwas, wenn eine Pflanze mit kurzem Rhythmus dran ist. Genannt werden dann alle fälligen.
+- Scheitert der Versand, wird an diesem Tag nicht wiederholt. Sonst kämen manche Mitteilungen doppelt.
+- Aufräumen der Fotos als eigener Lauf, täglich 3:40 Uhr UTC, höchstens 500 Dateien.
+- `push_tickets` hält die Belege von Expo fest, bis die Quittung da ist.
+- `google-services.json` liegt als Datei-Variable bei EAS, nicht im öffentlichen Repo.
+
 Dieselbe Grundlage tragen später Mitteilungen zu Akku und Ausfall (BACKLOG 2.5). Tabelle und Versand
 deshalb allgemein benennen (`push_devices`), nicht nach Pflanzen.
 
@@ -216,18 +226,19 @@ Geht zusammen mit Stufe 1 live, nicht früher und nicht später:
 | P5 | Erinnerung: `plants-cron`, Aufräumen der Fotos, Zeitplan-Migration, Mitteilungen in der App | P1, P4 | `supabase/`, `mobile/` |
 | P6 | Datenschutzseite, Store-Angaben | P3, P5 | `app/pages/`, `docs/store/` |
 
-P1 bis P4 sind fertig (28. Dezember). Nächster Auftrag: P5. Der Modelltest aus P3 steht noch aus.
+P1 bis P5 sind gebaut (28. Dezember). Nächster Auftrag: P6. Der Modelltest aus P3 steht noch aus.
 
 **Noch nie geprüft:** Speicher und Regeln im echten Supabase, `plants-identify` in Deno und mit echter API,
-die App auf einem echten Handy, mit echter Kamera und auf Android.
+die App auf einem echten Handy, mit echter Kamera und auf Android. Von P5: `plants-cron` in Deno, der Zeitplan im echten
+Supabase und jede echte Mitteilung.
 
 **Was Luki macht, wenn es so weit ist:**
 1. API-Zugang in der Claude Console anlegen, Ausgabenlimit setzen. Schlüssel als `ANTHROPIC_API_KEY` in den Supabase-Secrets,
    nie im Chat oder Repo.
 2. Etwa 20 Pflanzenfotos mit richtigem Namen, für den Test.
 3. Migration einspielen, Functions ausrollen.
-4. Für Mitteilungen: Apple-Schlüssel beim nächsten iOS-Build über EAS anlegen lassen. Für Android ein Firebase-Projekt, den
-   Schlüssel des Dienstkontos bei Expo hochladen. `google-services.json` darf laut Expo ins Repo, der Dienstkonto-Schlüssel nie.
+4. Für Mitteilungen: Zeitplan und Geheimnis nach [DATENBANK-EINSPIELEN.md](DATENBANK-EINSPIELEN.md), Schritt 16. Apple und
+   Firebase nach [mobile/README.md](../mobile/README.md), Abschnitt „Mitteilungen“.
 
 ## Entschieden am 28. Dezember
 
