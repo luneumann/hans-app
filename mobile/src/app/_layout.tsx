@@ -10,6 +10,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ProbeBar } from "@/components/probe";
 import { BackendProvider, isDemo, probeBackend, realBackend, useBackend, type Mode } from "@/lib/backend";
 import { PlantsProvider } from "@/lib/plants/store";
+import { OpenFromPush } from "@/lib/push/open";
 import { createProbe, type Probe } from "@/lib/probe";
 import { StoreProvider, useStore } from "@/lib/store";
 import { color } from "@/lib/theme";
@@ -27,6 +28,8 @@ function Routes() {
 
   const modal = { presentation: "modal" as const };
   return (
+    <>
+      <OpenFromPush />
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }}>
       <Stack.Protected guard={!!user}>
         <Stack.Screen name="(tabs)" />
@@ -61,6 +64,7 @@ function Routes() {
         <Stack.Screen name="demo" options={modal} />
       </Stack.Protected>
     </Stack>
+    </>
   );
 }
 

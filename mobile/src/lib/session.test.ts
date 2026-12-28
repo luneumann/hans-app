@@ -5,17 +5,25 @@ import type { WifiMemory } from "./wifiMemory";
 // Mit dem echten supabase-js: Es geht gerade darum, was es bei einem Lesefehler (nicht) meldet.
 const phone = vi.hoisted(() => ({
   chain: new Map<string, string>(), files: new Map<string, string>(), locked: false, opts: [] as unknown[],
-  state: "active", listeners: new Set<(s: string) => void>(),
+  state: "active", released: 0, listeners: new Set<(s: string) => void>(),
 }));
 vi.mock("react-native-url-polyfill/auto", () => ({}));
+vi.mock("expo-constants", () => ({ default: {} }));
+vi.mock("expo-notifications", () => ({
+  getPermissionsAsync: async () => ({ granted: true, canAskAgain: true }),
+  getExpoPushTokenAsync: async () => ({ data: "ExponentPushToken[x]" }),
+  setAutoServerRegistrationEnabledAsync: async () => {},
+  unregisterForNotificationsAsync: async () => { phone.released++; },
+}));
 vi.mock("react-native", () => ({
+  Platform: { OS: "ios" },
   AppState: {
     get currentState() { return phone.state; },
     addEventListener: (_: string, l: (s: string) => void) => { phone.listeners.add(l); return { remove: () => phone.listeners.delete(l) }; },
   },
 }));
 vi.mock("@react-native-async-storage/async-storage", () => ({
-  default: { getItem: async (k: string) => phone.files.get(k) ?? null, setItem: async (k: string, v: string) => { phone.files.set(k, v); } },
+  default: { getItem: async (k: string) => phone.files.get(k) ?? null, setItem: async (k: string, v: string) => { phone.files.set(k, v); }, removeItem: async (k: string) => { phone.files.delete(k); } },
 }));
 vi.mock("expo-secure-store", () => {
   const open = () => { if (phone.locked) throw new Error("getValueWithKeyAsync has been rejected: User interaction is not allowed."); };
@@ -222,5 +230,53 @@ describe("Gemerkte WLAN-Passwörter", () => {
     go("active");
     await last(seen, ANNA);
     expect(await wifi.find("Heimnetz")).toBe("geheim123");
+  });
+});
+
+describe("Mitteilungen auf diesem Handy", () => {
+  const TOKEN = "ExponentPushToken[x]";
+  async function anna() {
+    signedIn();
+    phone.released = 0;
+    const calls: { url: string; auth: string | null; body: string }[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: unknown, init?: RequestInit) => {
+      calls.push({ url: String(url), auth: new Headers(init?.headers).get("authorization"), body: String(init?.body ?? "") });
+      return new Response(null, { status: 204 });
+    }));
+    const w = await open();
+    await last(w.seen, ANNA);
+    const { push } = await import("./api.supabase");
+    return { ...w, push, calls };
+  }
+
+  it("ohne Einschalten geht nichts an den Server, auch nicht beim Abmelden", async () => {
+    const { api, seen, calls } = await anna();
+    await api.signOut();
+    await last(seen, null);
+    expect(calls.filter((c) => c.url.includes("push"))).toEqual([]);
+    expect(phone.released).toBe(0);
+  });
+  it("Abmelden löscht den Empfänger, solange die Sitzung noch gilt", async () => {
+    const { api, seen, push, calls } = await anna();
+    expect(await push.turnOn()).toBe("on");
+    expect(calls.at(-1)!.url).toContain("/rpc/register_push");
+    expect(JSON.parse(calls.at(-1)!.body)).toEqual({ token: TOKEN, platform: "ios" });
+    await api.signOut();
+    await last(seen, null);
+    const off = calls.findIndex((c) => c.url.includes("/rpc/unregister_push"));
+    expect(JSON.parse(calls[off].body)).toEqual({ token: TOKEN });
+    expect(calls[off].auth).toMatch(/^Bearer e30\./); // der Schlüssel der Sitzung, nicht der öffentliche
+    expect(calls.findIndex((c) => c.url.includes("/logout"))).toBeGreaterThan(off);
+    expect(phone.files.has("hans.push")).toBe(false);
+    expect(phone.released).toBe(1);
+  });
+  it("Abmelden ohne Netz: Das Handy macht die Kennung selbst ungültig", async () => {
+    const { api, seen, push } = await anna();
+    await push.turnOn();
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("Network request failed"); }));
+    await api.signOut();
+    await last(seen, null);
+    expect(phone.files.has("hans.push")).toBe(false);
+    expect(phone.released).toBe(1);
   });
 });

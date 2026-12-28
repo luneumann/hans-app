@@ -38,7 +38,7 @@ before(async () => {
     create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
     alter table storage.objects enable row level security; alter table storage.objects owner to postgres; grant usage, create on schema storage to postgres;
     grant all on storage.buckets to postgres`)
-  for (let n = 4; n <= migrations.length; n++) if (n !== 6) await db.query(migration(n))
+  for (let n = 4; n <= migrations.length; n++) if (n !== 6 && n !== 14) await db.query(migration(n))
   U.anna = await addUser('anna@example.com')
   await val(U.anna, 'select hans.create_household($1)', ['Anna'])
   await db.query(`insert into hans.measurements (device_id, measured_at, temperature)

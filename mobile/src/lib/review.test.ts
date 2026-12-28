@@ -15,8 +15,10 @@ const auth = {
 let filters: string[] = [];
 
 vi.mock("react-native-url-polyfill/auto", () => ({}));
-vi.mock("react-native", () => ({ AppState: { currentState: "active", addEventListener: () => ({ remove() {} }) } }));
-vi.mock("@react-native-async-storage/async-storage", () => ({ default: { getItem: async () => "1", setItem: async () => {} } }));
+vi.mock("expo-notifications", () => ({}));
+vi.mock("expo-constants", () => ({ default: {} }));
+vi.mock("react-native", () => ({ AppState: { currentState: "active", addEventListener: () => ({ remove() {} }) }, Platform: { OS: "ios" } }));
+vi.mock("@react-native-async-storage/async-storage", () => ({ default: { getItem: async () => "1", setItem: async () => {}, removeItem: async () => {} } }));
 vi.mock("expo-secure-store", () => ({ WHEN_UNLOCKED_THIS_DEVICE_ONLY: 1, getItemAsync: async () => null, setItemAsync: async () => {}, deleteItemAsync: async () => {} }));
 vi.mock("@supabase/supabase-js", () => ({
   createClient: () => {

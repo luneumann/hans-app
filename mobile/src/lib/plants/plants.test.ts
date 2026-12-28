@@ -12,7 +12,7 @@ import { ENTRY_GONE, identifyText, NO_PLANT, NO_SPECIES, PHOTO_LIMIT, TOXIC_LABE
 import { createUrls } from "./urls";
 
 const NOW = Date.parse("2027-01-03T09:00:00Z"); // ein Sonntag
-const plant = (p: Partial<Plant>): Plant => ({ id: p.name ?? "x", name: "Fred", species: null, speciesLatin: null, room: null, place: null, waterDays: 7, care: null, photo: null, createdAt: "2026-12-01T00:00:00Z", lastWateredAt: null, nextDay: "2027-01-03", ...p });
+const plant = (p: Partial<Plant>): Plant => ({ id: p.name ?? "x", name: "Fred", species: null, speciesLatin: null, room: null, place: null, waterDays: 7, care: null, photo: null, remind: true, createdAt: "2026-12-01T00:00:00Z", lastWateredAt: null, nextDay: "2027-01-03", ...p });
 const CARE = { water_days: 7, light: "bright", place: "Hell", temp_min: 18, temp_max: 27, tips: ["Tipp"], toxicity: "toxic" };
 
 describe("Fotos ohne Standort", () => {
@@ -206,7 +206,7 @@ describe("Adressen der Fotos", () => {
 });
 
 describe("Demo und Probe", () => {
-  const details = (d: Partial<PlantDetails> = {}): PlantDetails => ({ name: "Lotte", species: null, species_latin: null, room: null, place: null, water_days: 7, care: null, ...d });
+  const details = (d: Partial<PlantDetails> = {}): PlantDetails => ({ name: "Lotte", species: null, species_latin: null, room: null, place: null, water_days: 7, care: null, remind: true, ...d });
   const pic = () => ({ id: uuid(), big: new Uint8Array([1]), small: new Uint8Array([2]) });
   const now = <T,>(job: () => T) => Promise.resolve().then(job);
 
@@ -227,6 +227,8 @@ describe("Demo und Probe", () => {
     expect((await api.plants("h")).plants[0].lastWateredAt).toBeNull(); // Behandeln zählt nicht als Gießen
     expect(await api.plantLog(id)).toMatchObject([{ kind: "treated", note: "Neemöl", userId: "ich" }]);
     await api.updatePlant("h", id, { room: "Bad" });
+    await api.updatePlant("h", id, { remind: false });
+    expect((await api.plants("h")).plants[0].remind).toBe(false);
     await api.updatePlant("h", id, {}, null);
     ({ plants } = await api.plants("h"));
     expect(plants[0]).toMatchObject({ name: "Lotte", room: "Bad", photo: null });

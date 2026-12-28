@@ -30,7 +30,7 @@ function Form({ plant, home }: { plant: Plant; home: string }) {
   const router = useRouter();
   const { api } = useBackend();
   const { consent, setConsent, refresh } = usePlants();
-  const [draft, setDraft] = useState<Draft>({ name: plant.name, room: plant.room ?? "", place: plant.place ?? "", waterDays: plant.waterDays });
+  const [draft, setDraft] = useState<Draft>({ name: plant.name, room: plant.room ?? "", place: plant.place ?? "", waterDays: plant.waterDays, remind: plant.remind });
   const [species, setSpecies] = useState(plant.species ?? "");
   const [fresh, setFresh] = useState<Candidate | null>(null);
   const [asking, setAsking] = useState(false);
@@ -70,7 +70,7 @@ function Form({ plant, home }: { plant: Plant; home: string }) {
     try {
       const file = uri ? await photo.current!.catch(() => { throw new ApiError("photo", "Dieses Foto lässt sich nicht lesen. Nimm ein anderes."); }) : uri === null ? null : undefined;
       await api.updatePlant(home, plant.id, {
-        name, room: cleanText(draft.room), place: cleanText(draft.place), water_days: draft.waterDays,
+        name, room: cleanText(draft.room), place: cleanText(draft.place), water_days: draft.waterDays, remind: draft.remind,
         // Der Steckbrief gehört zur Art. Bei einer anderen Art gilt der alte nicht mehr
         ...(fresh && typed === fresh.name_de ? { species: typed, species_latin: fresh.name_botanical, care: fresh.care } : changed ? { species: typed, species_latin: null, care: null } : {}),
       }, file);

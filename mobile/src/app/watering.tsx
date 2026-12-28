@@ -1,12 +1,14 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, StyleSheet, Switch, View } from "react-native";
+import { ActivityIndicator, Linking, StyleSheet, View } from "react-native";
 import { Chip, Stepper } from "@/components/plants/parts";
-import { Button, Card, ErrorText, Icon, Label, Row, s, Screen, Segments, Text, useBigText } from "@/components/ui";
+import { Button, Card, ErrorText, Icon, Label, Row, s, Screen, Segments, Text, TextButton, Toggle, useBigText } from "@/components/ui";
 import { useBackend } from "@/lib/backend";
 import { errorText } from "@/lib/errors";
 import { chooseDay, listNames, thirsty, WEEKDAYS, weekday, type PlantSettings } from "@/lib/plants/plants";
 import { usePlants } from "@/lib/plants/store";
+import { PUSH_BLOCKED, pushDetail } from "@/lib/plants/texts";
+import { usePush } from "@/lib/push/use";
 import { useStore } from "@/lib/store";
 import { color, space } from "@/lib/theme";
 
@@ -17,6 +19,7 @@ export default function Watering() {
   const { api } = useBackend();
   const { household } = useStore();
   const { data, members, myName, refresh } = usePlants();
+  const push = usePush();
   const [which, setWhich] = useState<"main" | "second">("main");
   const [edited, setEdited] = useState<PlantSettings | null>(null);
   const [busy, setBusy] = useState(false);
@@ -47,11 +50,7 @@ export default function Watering() {
       <Segments value={which} onChange={setWhich} options={[{ key: "main", text: "Haupttag" }, { key: "second", text: "Zweiter Tag" }]} />
       {which === "second" && (
         <Card>
-          <View style={s.row}>
-            <Text style={{ flex: 1 }}>Zweiter Gießtag</Text>
-            <Switch value={!off} onValueChange={(on) => set({ secondDay: on ? data.settings.secondDay !== null && data.settings.secondDay !== now.mainDay ? data.settings.secondDay : (now.mainDay + 2) % 7 + 1 : null })}
-              trackColor={{ true: color.accent, false: color.line }} thumbColor={color.surface} accessibilityLabel="Zweiter Gießtag" />
-          </View>
+          <Toggle first title="Zweiter Gießtag" value={!off} onChange={(on) => set({ secondDay: on ? data.settings.secondDay !== null && data.settings.secondDay !== now.mainDay ? data.settings.secondDay : (now.mainDay + 2) % 7 + 1 : null })} />
         </Card>
       )}
       {!off && (
@@ -69,9 +68,17 @@ export default function Watering() {
       <View>
         <Label>Erinnerung</Label>
         <Card>
-          <Stepper first title="Uhrzeit, für alle" text={`${now.remindHour} Uhr`} less="Früher" more="Später"
+          <Toggle first title="Auf diesem Handy" detail={pushDetail(now.remindHour)} value={push.state === "on"} busy={push.busy || !push.state} onChange={push.set} />
+          <Stepper title="Uhrzeit, für alle" text={`${now.remindHour} Uhr`} less="Früher" more="Später"
             onLess={now.remindHour > 0 ? () => set({ remindHour: now.remindHour - 1 }) : undefined} onMore={now.remindHour < 23 ? () => set({ remindHour: now.remindHour + 1 }) : undefined} />
         </Card>
+        {push.error !== "" && <View style={st.below}><ErrorText>{push.error}</ErrorText></View>}
+        {push.state === "blocked" && (
+          <View style={st.below}>
+            <ErrorText>{PUSH_BLOCKED}</ErrorText>
+            <TextButton title="Einstellungen öffnen" onPress={() => { Linking.openSettings().catch(() => {}); }} />
+          </View>
+        )}
       </View>
       {(changed || busy) && (
         <View style={{ gap: space.s }}>
@@ -88,4 +95,4 @@ export default function Watering() {
     </Screen>
   );
 }
-const st = StyleSheet.create({ days: { flexDirection: "row", gap: space.xs } });
+const st = StyleSheet.create({ days: { flexDirection: "row", gap: space.xs }, below: { paddingHorizontal: space.xs, paddingTop: space.s, gap: space.xs } });

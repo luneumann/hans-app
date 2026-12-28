@@ -65,7 +65,7 @@ export function createPlantMemory(net: Net, me: () => string, take: (...f: Exclu
   const gone = (): never => { throw new ApiError("forbidden", PLANT_GONE); };
   const apply = (d: Partial<PlantDetails>) => ({
     ...("name" in d && { name: d.name! }), ...("species" in d && { species: d.species! }), ...("species_latin" in d && { speciesLatin: d.species_latin! }),
-    ...("room" in d && { room: d.room! }), ...("place" in d && { place: d.place! }), ...("water_days" in d && { waterDays: d.water_days! }), ...("care" in d && { care: d.care! }),
+    ...("room" in d && { room: d.room! }), ...("place" in d && { place: d.place! }), ...("water_days" in d && { waterDays: d.water_days! }), ...("care" in d && { care: d.care! }), ...("remind" in d && { remind: d.remind! }),
   });
   function keep(home: string, plant: string, photo?: Photo | null): string | undefined {
     if (!photo) return undefined;
@@ -95,7 +95,7 @@ export function createPlantMemory(net: Net, me: () => string, take: (...f: Exclu
     addPlant: (home, id, d, photo) => net(() => {
       if (plants.some((p) => p.id === id)) return;
       const path = keep(home, id, photo) ?? null;
-      plants.push({ home, id, name: d.name, species: d.species, speciesLatin: d.species_latin, room: d.room, place: d.place, waterDays: d.water_days, care: d.care, photo: path, createdAt: new Date().toISOString() });
+      plants.push({ home, id, name: d.name, species: d.species, speciesLatin: d.species_latin, room: d.room, place: d.place, waterDays: d.water_days, care: d.care, remind: d.remind, photo: path, createdAt: new Date().toISOString() });
     }),
     updatePlant: (home, id, d, photo) => net(() => {
       find(id);
@@ -135,7 +135,7 @@ export function createPlantMemory(net: Net, me: () => string, take: (...f: Exclu
       if (kind === "empty") return;
       SEEDS.forEach(([name, species, speciesLatin, room, place, c, due], i) => {
         const id = uuid();
-        plants.push({ home, id, name, species, speciesLatin, room, place, waterDays: c.water_days, care: c, photo: null, createdAt: new Date(now - 90 * DAY + i).toISOString() });
+        plants.push({ home, id, name, species, speciesLatin, room, place, waterDays: c.water_days, care: c, remind: true, photo: null, createdAt: new Date(now - 90 * DAY + i).toISOString() });
         const ago = kind === "watered" ? 1 : due === 0 ? (c.water_days <= 4 ? 4 : 7) : due === 3 ? 0.1 : 7;
         const add = (l: Omit<Entry, "id" | "plant" | "photo">) => log.push({ id: uuid(), plant: id, photo: null, ...l });
         add({ kind: "watered", at: new Date(now - ago * DAY).toISOString(), userId: other ?? me(), note: null });
