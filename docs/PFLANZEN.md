@@ -165,7 +165,8 @@ Grundregel wie überall: lesen über Zeilenrechte, schreiben nur über Funktione
 | `plant_identify_uses` | Nutzer und Zeitpunkt, für die Mengengrenze. Nach 31 Tagen gelöscht |
 
 Funktionen: `add_plant`, `update_plant`, `remove_plant`, `log_plants` (eine oder mehrere, für „Alle gegossen“),
-`undo_log`, `set_plant_settings`, `register_push`, `unregister_push`, `set_my_name`, `plant_next_day`. Lesen über die Sicht
+`update_log` (Notiz oder Foto am eigenen Eintrag nachreichen), `undo_log`, `set_plant_settings`, `register_push`,
+`unregister_push`, `set_my_name`, `plant_next_day`. Lesen über die Sicht
 `plant_overview` mit letztem Gießen und nächstem Gießtag, mit `security_invoker`.
 
 Zwei Dinge, die heute fehlen:

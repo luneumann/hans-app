@@ -351,6 +351,39 @@ begin
 end;
 $$;
 
+-- Notiz oder Foto nachreichen, ändern oder mit null leeren. Nur genannte Felder ändern sich.
+-- Anders als beim Löschen nur für den eigenen Eintrag, sonst stünden fremde Worte unter dem Namen.
+-- Zeitpunkt, Art, Person und Pflanze bleiben, „Rückgängig“ findet den Eintrag also weiter.
+create function hans.update_log(entry uuid, details jsonb) returns void
+language plpgsql security definer set search_path = hans, pg_temp as $$
+declare
+  home uuid;
+  l    plant_log;
+  bad  text;
+begin
+  select p.household_id into home from plant_log x join plants p on p.id = x.plant_id where x.id = entry;
+  perform require_member(home);
+  select * into l from plant_log x where x.id = entry and x.user_id = auth.uid() for no key update;
+  if not found then
+    raise exception 'kein Zugriff' using errcode = '42501';
+  end if;
+  if jsonb_typeof(details) is distinct from 'object' then
+    raise exception 'Angaben fehlen' using errcode = '22023';
+  end if;
+  select k into bad from jsonb_object_keys(details) k where k not in ('note', 'photo') limit 1;
+  if found then
+    raise exception 'Unbekannte Angabe: %', left(bad, 40) using errcode = '22023';
+  end if;
+  l := jsonb_populate_record(l, details);
+  l.note  := clean_text(l.note, 500);
+  l.photo := clean_photo(l.photo, home, l.plant_id);
+  if l.kind = 'note' and l.note is null and l.photo is null then
+    raise exception 'Notiz oder Foto fehlt' using errcode = '22023';
+  end if;
+  update plant_log x set note = l.note, photo = l.photo where x.id = entry;
+end;
+$$;
+
 -- Antwort: wie viele Einträge weg sind. Fremde und schon gelöschte zählen nicht und sind nicht
 -- zu unterscheiden, ein zweites Mal zurücknehmen schadet nicht.
 create function hans.undo_log(log_ids uuid[]) returns int
@@ -485,7 +518,7 @@ begin
      where p.pronamespace = 'hans'::regnamespace and p.proname in (
       'household_plant_settings', 'member_gone_plants', 'my_plants', 'require_member', 'clean_text',
       'is_plant_file', 'clean_photo', 'apply_plant', 'plant_next_day', 'add_plant', 'update_plant', 'remove_plant',
-      'log_plants', 'undo_log', 'set_plant_settings', 'set_my_name', 'register_push', 'unregister_push',
+      'log_plants', 'update_log', 'undo_log', 'set_plant_settings', 'set_my_name', 'register_push', 'unregister_push',
       'take_identify_use', 'plant_photo_limit')
   loop
     execute format('revoke all on function %s from public, anon, authenticated, service_role', f);
@@ -498,7 +531,8 @@ grant select on hans.plants, hans.plant_log, hans.plant_settings, hans.plant_ove
 grant select on hans.plant_overview to service_role;
 grant execute on function
   hans.my_plants(), hans.is_plant_file(text), hans.add_plant(uuid, jsonb, uuid), hans.update_plant(uuid, jsonb),
-  hans.remove_plant(uuid), hans.log_plants(uuid[], text, text, text), hans.undo_log(uuid[]),
+  hans.remove_plant(uuid), hans.log_plants(uuid[], text, text, text),
+  hans.update_log(uuid, jsonb), hans.undo_log(uuid[]),
   hans.set_plant_settings(uuid, int, int, int), hans.set_my_name(uuid, text),
   hans.register_push(text, text), hans.unregister_push(text)
 to authenticated;

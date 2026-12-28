@@ -13,7 +13,7 @@ drop trigger household_plant_settings on hans.households;
 
 drop view hans.plant_overview;
 drop function hans.plant_photo_limit(), hans.take_identify_use(uuid), hans.unregister_push(text), hans.register_push(text, text),
-  hans.set_my_name(uuid, text), hans.set_plant_settings(uuid, int, int, int), hans.undo_log(uuid[]),
+  hans.set_my_name(uuid, text), hans.set_plant_settings(uuid, int, int, int), hans.undo_log(uuid[]), hans.update_log(uuid, jsonb),
   hans.log_plants(uuid[], text, text, text), hans.remove_plant(uuid), hans.update_plant(uuid, jsonb),
   hans.add_plant(uuid, jsonb, uuid), hans.plant_next_day(timestamptz, timestamptz, int, int, int),
   hans.apply_plant(hans.plants, jsonb);
