@@ -1,0 +1,37 @@
+{
+  "projekt": "Hans",
+  "etappen": [
+    { "titel": "Erster Sparrow verschenkt", "schritte": [
+      { "titel": "Texte der Gieß-Erinnerung freigeben", "kategorie": "App", "wer": "Luki", "status": "offen" },
+      { "titel": "Gieß-Erinnerungen prüfen und zusammenführen", "kategorie": "App", "wer": "Claude", "status": "prüfen", "notiz": "Ziel ist app/pflanzen, main bleibt frei" },
+      { "titel": "Update und Rückfall an F67C durchspielen", "kategorie": "Sparrow", "wer": "Luki", "status": "offen", "notiz": "USB anstecken und mit Touch ID signieren, Claude führt durch" },
+      { "titel": "F67C voll laden und Dauerlauf starten", "kategorie": "Hardware", "wer": "Luki", "status": "offen", "notiz": "Nach dem Update-Test, deckt die eine Woche Dauertest mit ab" },
+      { "titel": "Temperatur im Gehäuse gegen Thermometer prüfen", "kategorie": "Hardware", "wer": "Luki", "status": "offen" },
+      { "titel": "Gehäuse-Name und 20 °C in neuen Build für iOS und Android", "kategorie": "App", "wer": "Claude", "status": "gebaut", "notiz": "Auf main, in keinem Build. Spätestens Anfang März" },
+      { "titel": "Registrierung in Supabase prüfen: an, mit E-Mail-Bestätigung", "kategorie": "App", "wer": "Luki", "status": "offen" },
+      { "titel": "Firmware für die Geschenke freigeben (stable)", "kategorie": "Sparrow", "wer": "Luki", "status": "offen", "notiz": "Nach Update-Test und einer Woche Dauertest" },
+      { "titel": "Sparrows endprüfen, in der App entfernen, einpacken", "kategorie": "Hardware", "wer": "Luki", "status": "offen" },
+      { "titel": "Bei Google als Android-Entwickler registrieren", "kategorie": "App", "wer": "Luki", "status": "offen", "notiz": "Vor März 2027" },
+      { "titel": "Neues Panel per USB an den Mac stecken", "kategorie": "App", "wer": "Luki", "status": "offen", "notiz": "Claude flasht, Löschen erst nach Lukis Ja" }
+    ] },
+    { "titel": "Pflanzen Stufe 1 live", "schritte": [
+      { "titel": "Claude-Zugang mit Ausgabenlimit anlegen, Schlüssel in Supabase eintragen", "kategorie": "App", "wer": "Luki", "status": "offen" },
+      { "titel": "Etwa 20 Pflanzenfotos mit Namen liefern", "kategorie": "App", "wer": "Luki", "status": "offen" },
+      { "titel": "Modelltest mit den Fotos", "kategorie": "App", "wer": "Claude", "status": "offen" },
+      { "titel": "Migration für Erinnerungen einspielen, Zeitplan und Functions ausrollen", "kategorie": "App", "wer": "Luki", "status": "offen", "notiz": "Migration 14, erst nach dem Zusammenführen" },
+      { "titel": "Schlüssel für Mitteilungen beim iOS-Build bei Apple anlegen", "kategorie": "App", "wer": "Luki", "status": "offen", "notiz": "Android erst mit Firebase, zurückgestellt" },
+      { "titel": "Datenschutzseite und Store-Angaben ergänzen", "kategorie": "App", "wer": "Claude", "status": "offen" },
+      { "titel": "Pflanzen nach main bringen und bauen", "kategorie": "App", "wer": "Claude", "status": "offen" }
+    ] },
+    { "titel": "Panel und Server rund", "schritte": [
+      { "titel": "Vogelzahl aus Layout 2 entfernen", "kategorie": "App", "wer": "Claude", "status": "offen" },
+      { "titel": "Panel Flur: Nachtprogramm und Prüfliste abhaken", "kategorie": "App", "wer": "Luki", "status": "offen" },
+      { "titel": "Alte Sparrows samt Verlauf umstellen", "kategorie": "App", "wer": "Luki", "status": "offen", "notiz": "Vorher Migration 12 einspielen" },
+      { "titel": "Alte Meldewege und Schlüssel abschalten", "kategorie": "App", "wer": "Claude", "status": "offen", "notiz": "Braucht Luki für Pi, Vercel und Supabase" },
+      { "titel": "Mitteilungen bei schwachem Akku und Ausfall", "kategorie": "App", "wer": "Claude", "status": "offen" },
+      { "titel": "Geräteübersicht mit Akku, WLAN und Version", "kategorie": "App", "wer": "Claude", "status": "offen" },
+      { "titel": "Sicherung und Verdichtung der Messwerte klären", "kategorie": "App", "wer": "Claude", "status": "offen" },
+      { "titel": "Verträge zur Auftragsverarbeitung prüfen", "kategorie": "App", "wer": "Luki", "status": "offen" }
+    ] }
+  ]
+}

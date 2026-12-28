@@ -14,6 +14,11 @@ Gründe der Sparrow-Firmware in [ENTWICKLUNG.md](../firmware/sparrow/ENTWICKLUNG
 | Web-Dashboard entfernt (15. Dez.) | Luki nutzt nur noch App und Panel. Letzter Stand: `c3ca705` |
 | Zieltemperatur 20 °C, „kühl“ erst unter 18,5 °C, „warm“ über 24 °C (28. Dez.) | Luki: „Das ist vollkommen ausreichend.“ Die Untergrenze ist um dieselben 1,5 Grad mitgewandert. App und Panel müssen gleich rechnen (`mobile/src/lib/comfort.ts`, `server/utils/epaper/comfort.ts`) |
 | Pflanzen: feste Gießtage je Haushalt, jede Pflanze kommt an dem Tag dran, der ihrem Rhythmus am nächsten liegt (28. Dez.) | Luki will möglichst selten gießen und trotzdem alle Pflanzen ungefähr versorgen. Genaue Regel: [PFLANZEN.md](PFLANZEN.md) |
+| Keine Vogelzahlen mehr auf dem Panel, die Schnittstelle zu Piepmatz entfällt (21. Dez.) | Beide Layouts sollen dasselbe zeigen |
+| Pflanzen-Erinnerungen auf Android vorerst ohne Firebase, also nur iPhone (28. Dez.) | Luki: „wir lassen firebase eerstmal, das ist nochmal eine neues tool“ |
+| Akkustand: Raumansicht zeigt immer Prozent und Volt, ab 20 % hervorgehoben, die Übersicht warnt ab 10 % | Ein beim Laden zu hoher Wert ist in Ordnung, deshalb kein Lade-Hinweis |
+| Freunde bekommen vorerst den öffentlichen TestFlight-Link, später „nicht gelistet“ | Am schnellsten weiterzugeben |
+| Vor dem Verschenken reicht es, den Sparrow in der App zu entfernen (23. Dez.) | Luki: „ich verschenke nur an freunde, das wlan passwort kann drauf bleiben“ |
 | Messwerte gelten als privat | Sie verraten, wann jemand zu Hause ist |
 
 ## Datenbank und Konten
@@ -32,7 +37,10 @@ Gründe der Sparrow-Firmware in [ENTWICKLUNG.md](../firmware/sparrow/ENTWICKLUNG
 |---|---|
 | WLAN per Bluetooth mit Espressifs verschlüsselter Bereitstellung, kein QR-Code | Das Passwort geht verschlüsselt über die Luft. Zum Erkennen reicht der Name auf der Karte. Preis für „kein Code“: [Grenze der Verschlüsselung](SPARROW-EINRICHTUNG.md) |
 | Die App merkt sich das WLAN-Passwort, nur im Schlüsselbund dieses Handys (16. Dez.) | Von Luki gewünscht: beim nächsten Gerät nicht neu tippen. Gemerkt wird erst, wenn das Gerät online ist, beim Abmelden ist es weg |
-| WLAN wechseln: RESET loslassen, dann BOOT 2 s halten | Beim XIAO startet BOOT während RESET das Programmieren statt der Firmware |
+| Einrichtung öffnet sich, wenn der Sparrow Strom bekommt: Akku kurz ab und an, ohne USB-Kabel (ab Firmware 1.2.0, 23. Dez.) | RESET liegt im Gehäuse verdeckt, kein Loch dafür |
+| Kabelerkennung an D2 zurückgestellt (23. Dez.), Code bleibt | Luki: „die werden wir nicht mehr machen in absehbarer Zeit“ |
+| Der Gerätename `Sparrow XXXX` ist aufs Gehäuse gedruckt, keine Quick-Start-Karte, dafür das Übergabeblatt (23. Dez.) | So gehört jedes Gehäuse eindeutig zu seinem Board |
+| Zählung V‹Generation›.‹Revision› (13. Dez.): Generation bei anderem Board, Chip, Stromversorgung oder Sensor, Revision bei Pinbelegung, Spannungsteiler, Akku oder Gehäuse. Der heutige Sparrow ist V2.0 | V1 war der D1 Mini am Netzteil. Änderungen ohne Folgen zählen nicht |
 | Updates über das Internet vor dem ersten verschenkten Sparrow | Sonst käme jedes Gerät bei einem Fehler zurück auf den Tisch |
 | Updates sind signiert, Rückfall auf die alte Version nach 5 Minuten ohne angenommene Meldung | Auch ein übernommener Server kann keine fremde Firmware aufspielen. Startet oder meldet die neue Version nicht, läuft wieder die alte. Spätere Fehler fängt der Test auf Lukis Geräten ab, deshalb erst `luki`, dann `stable` |
 | Meldung alle 5 Minuten | Per Update änderbar, hält also nichts auf |
