@@ -32,7 +32,9 @@ before(async () => {
   for (const n of [1, 2, 3]) await db.query(migration(n))
   await db.query(`select hans.adopt_legacy_home('luki@example.com')`)
   await s.root.query(`create schema storage; create table storage.buckets (id text primary key, name text not null,
-    public boolean default false, file_size_limit bigint); grant usage on schema storage to postgres;
+    public boolean default false, file_size_limit bigint, allowed_mime_types text[]);
+    create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
+    alter table storage.objects enable row level security; alter table storage.objects owner to postgres; grant usage, create on schema storage to postgres;
     grant all on storage.buckets to postgres`)
   for (let n = 4; n <= migrations.length; n++) if (n !== 6) await db.query(migration(n))
   U.anna = await addUser('anna@example.com')
