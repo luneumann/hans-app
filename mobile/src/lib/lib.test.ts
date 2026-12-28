@@ -20,17 +20,17 @@ const room = (name: string, min: number | null, t = 21, h = 45, outdoor = false)
 });
 
 describe("Behaglichkeit", () => {
-  it("rechnet wie das Web-Dashboard", () => {
-    expect(comfortScore(21.5, 45)).toBe(100);
-    expect(comfortScore(24.5, 55)).toBe(76);
+  it("rechnet wie das Panel", () => {
+    expect(comfortScore(20, 45)).toBe(100);
+    expect(comfortScore(23, 55)).toBe(76);
     expect(comfortScore(0, 100)).toBe(0);
     expect(comfortScore(null, 45)).toBeNull();
     expect(feelsLike(20, 50)).toBe(20);
     expect(feelsLike(32, 70)!).toBeGreaterThan(38);
   });
   it("findet Worte, Grenzen zählen als angenehm", () => {
-    expect(comfortText(20, 60)).toBe("angenehm");
-    expect(comfortText(19.9, 60.1)).toBe("kühl und feucht");
+    expect(comfortText(18.5, 60)).toBe("angenehm");
+    expect(comfortText(18.4, 60.1)).toBe("kühl und feucht");
     expect(comfortText(24.1, 29)).toBe("warm und trocken");
     expect(comfortText(22, null)).toBe("angenehm");
     expect(comfortText(null, 50)).toBeNull();

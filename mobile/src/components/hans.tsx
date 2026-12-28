@@ -17,7 +17,7 @@ export function Hans({ mood = "good", size = 170, explain }: { mood?: Mood; size
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`Hans ist ${FEEL[mood]}. Antippen erklärt, warum.`}
-      onPress={() => Alert.alert(`Hans ist ${FEEL[mood]}`, "Das Gesicht zeigt, wie angenehm es drinnen im Schnitt ist. Ideal sind 21,5 Grad und 45 % Luftfeuchtigkeit.")}
+      onPress={() => Alert.alert(`Hans ist ${FEEL[mood]}`, "Das Gesicht zeigt, wie angenehm es drinnen im Schnitt ist. Ideal sind 20 Grad und 45 % Luftfeuchtigkeit.")}
       style={({ pressed }) => pressed && { opacity: 0.7 }}
     >
       {img}

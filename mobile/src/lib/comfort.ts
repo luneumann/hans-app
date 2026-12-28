@@ -1,15 +1,15 @@
 /**
- * Behaglichkeit wie im Web-Dashboard (app/composables/useComfort.ts), gleiche Grenzen und Formeln.
- * Drinnen gilt ASHRAE 55 (20–24 °C, 30–60 %), draußen wird nicht bewertet.
+ * Behaglichkeit wie auf dem Panel (server/utils/epaper/comfort.ts), gleiche Grenzen und Formeln.
+ * Drinnen gelten 18,5–24 °C und 30–60 % als angenehm (Ziel 20 °C, von Luki festgelegt), draußen wird nicht bewertet.
  */
-const T_LO = 20, T_HI = 24;
+const T_LO = 18.5, T_HI = 24;
 const RH_LO = 30, RH_HI = 60;
-export const T_IDEAL = 21.5, RH_IDEAL = 45;
+export const T_IDEAL = 20, RH_IDEAL = 45;
 
 type Num = number | null;
 export type Mood = "tired" | "okay" | "good" | "glowing";
 
-/** 0–100, volle Punkte nur bei 21,5 °C und 45 %. */
+/** 0–100, volle Punkte nur bei 20 °C und 45 %. */
 export function comfortScore(t: Num, rh: Num): Num {
   if (t === null || rh === null) return null;
   return Math.round(Math.max(0, Math.min(100, 100 - Math.abs(t - T_IDEAL) * 6 - Math.abs(rh - RH_IDEAL) * 0.6)));
