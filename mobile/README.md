@@ -261,7 +261,7 @@ Ohne die Zugangsdaten unten läuft die App normal, nur der Schalter meldet: „D
 1. Beim nächsten iOS-Build fragt EAS nach Push Notifications. Einrichten lassen und einen neuen Schlüssel (Apple Push Notifications service key) erzeugen lassen. Von Hand geht es mit `npx eas-cli@latest credentials --platform ios`.
 2. Fragt EAS nach einem neuen Provisioning Profile, zustimmen. Das alte kennt Mitteilungen noch nicht.
 
-**Android**
+**Android** (zurückgestellt, Luki, 28. Dezember. Bis dahin gibt es Erinnerungen nur auf dem iPhone)
 
 1. Auf <https://console.firebase.google.com> ein Projekt anlegen, Google Analytics aus.
 2. Darin eine Android-App mit dem Paketnamen aus `app.json` anlegen und `google-services.json` laden.

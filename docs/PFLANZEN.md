@@ -105,6 +105,9 @@ weiß nicht, dass der Mitbewohner schon gegossen hat. Der Server prüft erst im 
 - `push_tickets` hält die Belege von Expo fest, bis die Quittung da ist.
 - `google-services.json` liegt als Datei-Variable bei EAS, nicht im öffentlichen Repo.
 
+**[Luki] Firebase vorerst nicht** (28. Dezember): noch ein neues Werkzeug. Erinnerungen gibt es deshalb zunächst nur auf dem
+iPhone. Die Android-App läuft normal, der Schalter „Auf diesem Handy“ meldet dort, dass es noch nicht geht.
+
 Dieselbe Grundlage tragen später Mitteilungen zu Akku und Ausfall (BACKLOG 2.5). Tabelle und Versand
 deshalb allgemein benennen (`push_devices`), nicht nach Pflanzen.
 
@@ -238,8 +241,8 @@ Supabase und jede echte Mitteilung.
    nie im Chat oder Repo.
 2. Etwa 20 Pflanzenfotos mit richtigem Namen, für den Test.
 3. Migration einspielen, Functions ausrollen.
-4. Für Mitteilungen: Zeitplan und Geheimnis nach [DATENBANK-EINSPIELEN.md](DATENBANK-EINSPIELEN.md), Schritt 16. Apple und
-   Firebase nach [mobile/README.md](../mobile/README.md), Abschnitt „Mitteilungen“.
+4. Für Mitteilungen: Zeitplan und Geheimnis nach [DATENBANK-EINSPIELEN.md](DATENBANK-EINSPIELEN.md), Schritt 16. Apple nach
+   [mobile/README.md](../mobile/README.md), Abschnitt „Mitteilungen“. Firebase ist zurückgestellt.
 
 ## Entschieden am 28. Dezember
 
