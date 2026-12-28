@@ -215,7 +215,7 @@ Geht zusammen mit Stufe 1 live, nicht früher und nicht später:
 | P5 | Erinnerung: `plants-cron`, Aufräumen der Fotos, Zeitplan-Migration, Mitteilungen in der App | P1, P4 | `supabase/`, `mobile/` |
 | P6 | Datenschutzseite, Store-Angaben | P3, P5 | `app/pages/`, `docs/store/` |
 
-P1, P2 und P3 sind fertig (28. Dezember). Nächster Auftrag: P4. Der Modelltest aus P3 steht noch aus, er hält P4 nicht auf.
+P1, P2 und P3 sind fertig (28. Dezember). P4 läuft. Der Modelltest aus P3 steht noch aus, er hält P4 nicht auf.
 
 **Noch nie geprüft:** Speicher und Regeln im echten Supabase, `plants-identify` in Deno und mit echter API.
 
@@ -248,4 +248,9 @@ Der Projektleiter hat Luki vier Fragen mit Empfehlung vorgelegt. Luki: „Ja, pa
 - „Gestern gegossen“ nachtragen geht vorerst nicht, es gilt der Moment des Eintrags.
 - Fehlgeschlagene Bestimmungen zählen zur Mengengrenze.
 
-Die ersten drei ändern Migration 13, deshalb **erst danach einspielen**.
+Die ersten drei stehen in Migration 13. Ist die Fotogrenze voll, enthält der Fehlertext beim Hochladen `hans_photo_limit`
+(Status 403, deshalb auf den Text prüfen). Sie zählt Fotos, nicht Megabyte: Wer die App umgeht, kann mit
+großen Dateien und mehreren Haushalten den Speicher trotzdem füllen. Vorerst so hingenommen.
+
+**Einspielen, wenn P4 geprüft ist:** Vorher nutzt nichts die Migration, und Änderungen aus P4 gehen noch in dieselbe Datei.
+Anleitung: Schritt 15 in `DATENBANK-EINSPIELEN.md` auf `app/pflanzen`. Danach ein echtes Foto hochladen.

@@ -52,6 +52,10 @@ before(async () => {
   await assert.rejects(up(), /storage.objects fehlt oder hat keine Zeilenrechte/)
   await db.query('rollback')
   await s.root.query('alter table storage.objects enable row level security')
+  await s.root.query('alter role postgres nobypassrls') // die Fotogrenze zählte dann still null
+  await assert.rejects(up(), /Bitte als Rolle postgres ausführen/)
+  await db.query('rollback')
+  await s.root.query('alter role postgres bypassrls')
   await up()
   H.carl = await val(U.carl, 'select hans.create_household($1)', ['Carl']) // danach
   await join(H.anna, U.ben)
@@ -80,6 +84,18 @@ test('Gießtage: Gleichstand gilt der spätere, geänderte Gießtage wirken sofo
   assert.equal(await next(`${SO}T12:00:00Z`, 7, { main: 6 }), day(SO, 6))
   assert.equal(await next(`${SO}T12:00:00Z`, 7, { main: 1 }), day(SO, 8))
   assert.equal(await next(`${SO}T12:00:00Z`, 3, { main: 6, second: 2 }), day(SO, 2))
+})
+
+test('Gießtage: ohne zweiten Tag gilt für alle nur der Haupttag', async () => {
+  for (let l = 0; l < 7; l++) for (const r of [1, 2, 3, 4, 5, 7, 11, 60]) {
+    const last = `${day(SO, l)}T12:00:00Z`, got = await next(last, r, { second: null })
+    assert.equal(new Date(got).getUTCDay(), 0, `${l} ${r} ${got}`)
+    // Ab 5 Tagen zählt der zweite Tag ohnehin nicht
+    if (r > 4) assert.equal(got, await next(last, r))
+    assert.equal(new Date(await next(null, r, { second: null, created: last })).getUTCDay(), 0)
+  }
+  assert.equal(await next(`${SO}T12:00:00Z`, 4, { second: null }), day(SO, 7))
+  assert.equal(await next(`${MI}T12:00:00Z`, 1, { second: null }), day(SO, 7))
 })
 
 test('Gießtage: Tage gelten in Berlin, im Sommer wie im Winter und über die Umstellung hinweg', async () => {
@@ -145,9 +161,17 @@ test('Gießtage ändern: jedes Mitglied, Übersicht rechnet neu, Unsinn wird abg
   assert.deepEqual(await get(), [6, 2, 18])
   await log(U.anna, [P.anna])
   assert.equal(await val(U.anna, 'select extract(isodow from next_day)::int from hans.plant_overview where id = $1', [P.anna]), 6)
-  for (const bad of [[7, 7, 10], [0, 3, 10], [7, 8, 10], [7, 3, 24], [7, 3, -1], [null, 3, 10], [7, null, 10], [7, 3, null]])
+  for (const bad of [[7, 7, 10], [0, 3, 10], [7, 8, 10], [7, 3, 24], [7, 3, -1], [null, 3, 10], [null, null, 10], [8, null, 10], [7, null, null], [7, null, 24], [7, 3, null]])
     await invalid(set(U.anna, ...bad))
+  assert.deepEqual(await get(), [6, 2, 18], 'Abgelehntes ändert nichts')
   await denied(set(U.carl, 7, 3, 10))
+  // Zweiter Tag aus: Auch eine durstige Pflanze kommt am Haupttag dran
+  const thirsty = await add(U.anna, H.anna, { water_days: 1 })
+  await log(U.anna, [thirsty])
+  await set(U.ben, 6, null, 18)
+  assert.deepEqual(await get(), [6, null, 18])
+  const { rows: all } = await db.query('select extract(isodow from next_day)::int d, due from hans.plant_overview where household_id = $1', [H.anna])
+  assert.ok(all.length >= 2 && all.every(x => x.d === 6 && x.due !== null), JSON.stringify(all))
   await set(U.anna, 7, 3, 10)
 })
 
@@ -163,6 +187,13 @@ test('anlegen und ändern: jedes Mitglied, nur genannte Felder ändern sich, Ein
   assert.equal(await add(U.ben, H.anna, { name: 'Anders' }, id), id, 'Wiederholung')
   assert.deepEqual(await plant(id), want)
 
+  // Erinnerung: Vorgabe an, beim Ändern ohne Angabe bleibt der alte Wert
+  const remind = async d => { await update(U.anna, id, d); return (await plant(id)).remind }
+  for (const d of [{}, { remind: null }, { remind: true }]) assert.equal((await plant(await add(U.anna, H.anna, d))).remind, true)
+  assert.equal((await plant(await add(U.anna, H.anna, { remind: false }))).remind, false)
+  assert.equal(await remind({ remind: false }), false)
+  assert.equal(await remind({ room: 'Wohnzimmer' }), false)
+  assert.equal(await remind({ remind: null }), true)
   await update(U.anna, id, { remind: false, place: ' ', care: null })
   p = await plant(id)
   assert.deepEqual(p, { ...want, remind: false, place: null, care: null })
@@ -280,7 +311,7 @@ test('Rechte: anonym nichts, angemeldet nie direkt schreiben, Internes bleibt zu
       has_function_privilege('authenticated', p.oid, 'execute') app, has_function_privilege('service_role', p.oid, 'execute') srv
     from pg_proc p where p.pronamespace = 'hans'::regnamespace
       and position('create function hans.' || p.proname || '(' in $1) > 0 order by 1`, [read('../migrations', M13)])
-  assert.equal(fns.length, 19)
+  assert.equal(fns.length, 20)
   assert.deepEqual(fns.filter(f => f.anon), [])
   assert.deepEqual(fns.filter(f => f.app).map(f => f.n), ['add_plant', 'is_plant_file', 'log_plants', 'my_plants', 'plant_next_day',
     'register_push', 'remove_plant', 'set_my_name', 'set_plant_settings', 'undo_log', 'unregister_push', 'update_plant'])
@@ -318,6 +349,47 @@ test('Speicher: nur der Ordner des eigenen Haushalts, hans-firmware bleibt zu', 
   assert.equal(await count(U.anna, `update storage.objects set bucket_id = 'hans-firmware'`), 0, 'nichts lässt sich ändern oder verschieben')
   assert.equal(await del(U.ben, big), 1)
   assert.equal(await q(`select count(*) from storage.objects where bucket_id = 'hans-firmware'`), 1)
+})
+
+const LIMIT = /^hans_photo_limit: /
+const fillPhotos = async (h, n) => db.query(`insert into storage.objects (bucket_id, name)
+  select 'hans-pflanzen', $1 || '/' || gen_random_uuid() || '/' || gen_random_uuid() || '.jpg' from generate_series(1, $2::int)`, [h, n])
+const photos = h => q(`select count(distinct replace(name, '_klein', '')) from storage.objects where bucket_id = 'hans-pflanzen' and name like $1 || '/%'`, [h])
+const upload = (c, who, name) => as(c, who, f => f(`insert into storage.objects (bucket_id, name) values ('hans-pflanzen', $1)`, [name]))
+
+test('Fotogrenze: 300 je Haushalt, zwei Dateien sind ein Foto, Löschen macht Platz', async () => {
+  await db.query(`delete from storage.objects where bucket_id = 'hans-pflanzen'`)
+  await fillPhotos(H.anna, 299) // ohne Pflanze, verwaiste zählen mit
+  const last = photoPath(H.anna, P.anna), small = last.replace('.jpg', '_klein.jpg'), more = photoPath(H.anna, P.anna)
+  await upload(db, U.ben, last)
+  const full = p => assert.rejects(p, e => e.code === '42501' && LIMIT.test(e.message) && !/row-level security/.test(e.message))
+  await full(upload(db, U.anna, more))
+  await full(upload(db, 'service_role', more)) // Supabase schreibt am Ende an den Regeln vorbei
+  await upload(db, U.ben, small) // das Vorschaubild zum letzten Foto passt noch
+  assert.equal(await photos(H.anna), 300)
+  // Fremde scheitern an der Regel und erfahren nicht, dass der Haushalt voll ist
+  for (const who of [U.carl, U.neu]) await assert.rejects(upload(db, who, more), /row-level security/)
+  await upload(db, U.carl, photoPath(H.carl, P.carl))
+  await db.query(`insert into storage.objects (bucket_id, name) values ('hans-firmware', 'sparrow/V2.0/1.2.0.bin')`)
+  await as(db, U.ben, f => f('delete from storage.objects where name = any ($1)', [[last, small]]))
+  await upload(db, U.anna, more)
+  await db.query(`delete from storage.objects where bucket_id = 'hans-pflanzen' or name like '%1.2.0.bin'`)
+})
+
+test('Fotogrenze hält auch bei gleichzeitigen Uploads, so wie Supabase sie abwickelt', async () => {
+  await fillPhotos(H.anna, 295)
+  const conns = await Promise.all(Array.from({ length: 12 }, () => s.connect()))
+  const probe = async (c, name) => { // Probelauf als Nutzer, wird zurückgerollt
+    await as(c, U.anna, async f => { await f(`insert into storage.objects (bucket_id, name) values ('hans-pflanzen', $1)`, [name]); throw new Error('probe') })
+      .catch(e => { if (e.message !== 'probe') throw e })
+  }
+  const names = conns.map(() => photoPath(H.anna, P.anna))
+  await Promise.all(conns.map((c, i) => probe(c, names[i]))) // alle kämen durch
+  const res = await Promise.allSettled(conns.map((c, i) => upload(c, 'service_role', names[i])))
+  assert.equal(res.filter(r => r.status === 'fulfilled').length, 5)
+  for (const r of res) if (r.status === 'rejected') assert.match(r.reason.message, LIMIT)
+  assert.equal(await photos(H.anna), 300)
+  await db.query(`delete from storage.objects where bucket_id = 'hans-pflanzen'`)
 })
 
 // Mengengrenze ------------------------------------------------------------------------------------------
@@ -475,7 +547,7 @@ test('der Letzte geht: Haushalt, Pflanzen, Logbuch, Gießtage und Erinnerungen s
 test('Prüfabfrage aus der Anleitung stimmt', async () => {
   const doc = read('../../docs/DATENBANK-EINSPIELEN.md').split('## 15. Pflanzen')[1]
   const { rows: [r] } = await db.query(doc.match(/```sql\n([\s\S]*?)```/)[1])
-  assert.deepEqual(r, { app: true, offen: false, speicher_privat: true, giesstage: true, regel: true,
+  assert.deepEqual(r, { app: true, offen: false, speicher_privat: true, giesstage: true, regel: true, fotogrenze: true,
     speicher_regeln: 'hans_pflanzen_delete, hans_pflanzen_insert, hans_pflanzen_read' })
 })
 
