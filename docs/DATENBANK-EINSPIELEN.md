@@ -294,12 +294,16 @@ select has_function_privilege('authenticated', 'hans.add_plant(uuid,jsonb,uuid)'
        (select not public and file_size_limit = 1048576 and allowed_mime_types = array['image/jpeg']
           from storage.buckets where id = 'hans-pflanzen') as speicher_privat,
        (select count(*) from hans.households) = (select count(*) from hans.plant_settings) as giesstage,
-       hans.plant_next_day('2027-01-07 12:00+01', now(), 7, 7, 3) = '2027-01-17' as regel,
+       hans.plant_next_day('2027-01-07 12:00+01', now(), 7, 7, 3) = '2027-01-17'
+         and hans.plant_next_day('2027-01-03 12:00+01', now(), 4, 7, null) = '2027-01-10' as regel,
+       exists (select 1 from pg_trigger t join pg_proc p on p.oid = t.tgfoid join pg_roles r on r.oid = p.proowner
+                where t.tgrelid = 'storage.objects'::regclass and t.tgname = 'hans_pflanzen_limit'
+                  and t.tgenabled <> 'D' and p.prosecdef and (r.rolbypassrls or r.rolsuper)) as fotogrenze,
        (select string_agg(policyname, ', ' order by policyname) from pg_policies
          where schemaname = 'storage' and tablename = 'objects') as speicher_regeln;
 ```
 
-Richtig ist `offen` = false und `app`, `speicher_privat`, `giesstage` und `regel` = true. Unter
+Richtig ist `offen` = false und `app`, `speicher_privat`, `giesstage`, `regel` und `fotogrenze` = true. Unter
 `speicher_regeln` stehen genau `hans_pflanzen_delete, hans_pflanzen_insert, hans_pflanzen_read`. Steht dort
 noch etwas, die Zeile in den Chat kopieren: Eine fremde Regel könnte auch diese Fotos öffnen.
 
