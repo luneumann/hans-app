@@ -1,7 +1,8 @@
 # Pflanzen
 
 Plan für den zweiten Bereich der App. *Stand: 28. Dezember 2026. P1 bis P4 sind gebaut und auf
-`app/pflanzen` zusammengeführt. Nichts ist eingespielt, ausgerollt oder live.*
+`app/pflanzen` zusammengeführt. Migration 13 ist eingespielt, sonst ist nichts
+ausgerollt oder live.*
 
 Drei Arten von Aussagen, bitte nicht vermischen:
 **[Luki]** hat Luki entschieden. **[Vorschlag]** hat er gesehen, aber nicht ausdrücklich bestätigt.
@@ -215,7 +216,7 @@ Geht zusammen mit Stufe 1 live, nicht früher und nicht später:
 | P5 | Erinnerung: `plants-cron`, Aufräumen der Fotos, Zeitplan-Migration, Mitteilungen in der App | P1, P4 | `supabase/`, `mobile/` |
 | P6 | Datenschutzseite, Store-Angaben | P3, P5 | `app/pages/`, `docs/store/` |
 
-P1 bis P4 sind fertig (28. Dezember). Nächster Auftrag: P5. Der Modelltest aus P3 steht noch aus.
+P1 bis P4 sind fertig (28. Dezember). P5 läuft. Der Modelltest aus P3 steht noch aus.
 
 **Noch nie geprüft:** Speicher und Regeln im echten Supabase, `plants-identify` in Deno und mit echter API,
 die App auf einem echten Handy, mit echter Kamera und auf Android.
@@ -256,4 +257,5 @@ Die ersten drei stehen in Migration 13. Ist die Fotogrenze voll, enthält der Fe
 (Status 403, deshalb auf den Text prüfen). Sie zählt Fotos, nicht Megabyte: Wer die App umgeht, kann mit
 großen Dateien und mehreren Haushalten den Speicher trotzdem füllen. Vorerst so hingenommen.
 
-**Migration 13 ist bereit zum Einspielen.** Spätere Änderungen gehören in eine neue Migration. Anleitung: Schritt 15 in `DATENBANK-EINSPIELEN.md` auf `app/pflanzen`. Danach ein echtes Foto hochladen.
+**Migration 13 ist eingespielt (Luki, 28. Dezember), die Prüfabfrage stimmt.** Änderungen gehören in eine neue Migration. Anleitung: Schritt 15 in `DATENBANK-EINSPIELEN.md` auf `app/pflanzen`. Offen: ein echtes Foto
+hochladen, das geht erst mit einer App, die Pflanzen kennt.
