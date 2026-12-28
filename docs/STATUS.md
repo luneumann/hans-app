@@ -64,8 +64,8 @@ Verlauf bis 28. Dezember 2026: [archiv/STATUS-2026-12-28.md](archiv/STATUS-2026-
   Vor `erase-flash` sein Ja.
 
 **Offen**
-- Registrierung in Supabase ist an, mit E-Mail-Bestätigung (geprüft am 29. Dezember). Bei Google ist Luki
-  noch nicht als Android-Entwickler registriert.
+- Registrierung in Supabase ist an, mit E-Mail-Bestätigung (geprüft am 29. Dezember). Für die
+  Android-Entwicklerregistrierung gibt es schon ein Play-Konto, `com.hanssparrow.app` ist dort noch anzumelden.
 - Installation über den TestFlight-Link, Akku-Anzeige in der App und Panel-Einrichtung auf Android
   sind auf keinem Gerät bestätigt.
 - Geht beim Anlegen der Wohnung die Antwort verloren, legt ein zweiter Versuch womöglich eine zweite an.

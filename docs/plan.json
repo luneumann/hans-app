@@ -3,14 +3,14 @@
   "etappen": [
     { "titel": "Erster Sparrow verschenkt", "schritte": [
       { "titel": "Gieß-Erinnerungen prüfen und zusammenführen", "kategorie": "App", "wer": "Claude", "status": "gebaut", "notiz": "Auf app/pflanzen, nicht auf main, in keinem Build" },
-      { "titel": "Update und Rückfall an F67C durchspielen", "kategorie": "Sparrow", "wer": "Luki", "status": "offen", "notiz": "USB anstecken und mit Touch ID signieren, Claude führt durch" },
+      { "titel": "Update und Rückfall an F67C durchspielen", "kategorie": "Sparrow", "wer": "Luki", "status": "offen", "notiz": "Noch nicht gemacht (Luki, 29. Dezember). USB anstecken und mit Touch ID signieren, Claude führt durch" },
       { "titel": "F67C voll laden und Dauerlauf starten", "kategorie": "Hardware", "wer": "Luki", "status": "läuft", "notiz": "Voll geladen, Dauerlauf läuft seit etwa 23. Dezember" },
       { "titel": "Temperatur im Gehäuse gegen Thermometer prüfen", "kategorie": "Hardware", "wer": "Luki", "status": "live", "notiz": "Ohne Messung abgeschlossen, Rückmeldungen passen (Luki)" },
       { "titel": "Gehäuse-Name und 20 °C in neuen Build für iOS und Android", "kategorie": "App", "wer": "Claude", "status": "gebaut", "notiz": "Auf main, in keinem Build. Spätestens Anfang März" },
       { "titel": "Registrierung in Supabase prüfen: an, mit E-Mail-Bestätigung", "kategorie": "App", "wer": "Luki", "status": "live", "notiz": "Geprüft am 29. Dezember: an, mit Bestätigung" },
       { "titel": "Firmware für die Geschenke freigeben (stable)", "kategorie": "Sparrow", "wer": "Luki", "status": "live", "notiz": "Von Luki freigegeben" },
       { "titel": "Sparrows endprüfen, in der App entfernen, einpacken", "kategorie": "Hardware", "wer": "Luki", "status": "live" },
-      { "titel": "Bei Google als Android-Entwickler registrieren", "kategorie": "App", "wer": "Luki", "status": "offen", "notiz": "Noch nicht erledigt. In Deutschland ab 2027" },
+      { "titel": "Bei Google als Android-Entwickler registrieren", "kategorie": "App", "wer": "Luki", "status": "offen", "notiz": "Play-Konto ist vorhanden, dort com.hanssparrow.app anmelden. Vor 2027er Start in Deutschland" },
       { "titel": "Neues Panel per USB an den Mac stecken", "kategorie": "App", "wer": "Luki", "status": "offen", "notiz": "Luki holt es später. Claude flasht, Löschen erst nach Lukis Ja" }
     ] },
     { "titel": "Pflanzen Stufe 1 live", "schritte": [
