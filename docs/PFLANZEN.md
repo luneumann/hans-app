@@ -1,6 +1,7 @@
 # Pflanzen
 
-Plan für den zweiten Bereich der App. *Stand: 28. Dezember 2026. Geplant, noch nichts gebaut.*
+Plan für den zweiten Bereich der App. *Stand: 28. Dezember 2026. P1, P2 und P3 sind gebaut und auf
+`app/pflanzen` zusammengeführt. Nichts ist eingespielt, ausgerollt oder live.*
 
 Drei Arten von Aussagen, bitte nicht vermischen:
 **[Luki]** hat Luki entschieden. **[Vorschlag]** hat er gesehen, aber nicht ausdrücklich bestätigt.
@@ -52,7 +53,7 @@ Rhythmus am nächsten liegt. Durstige Pflanzen bekommen einen zweiten Tag.
 3. Fällig wäre die Pflanze am Tag `zuletzt gegossen + Rhythmus`. Sie kommt an dem erlaubten Gießtag
    dran, der diesem Datum am nächsten liegt und **nach** dem letzten Gießen liegt. Bei
    Gleichstand gilt der spätere Tag, weil zu viel Wasser eher schadet als zu wenig.
-4. Noch nie gegossen: der nächste erlaubte Gießtag, heute eingeschlossen.
+4. Noch nie gegossen: der erste erlaubte Gießtag ab dem Anlegen, dieser Tag eingeschlossen.
 5. Verpasst: Die Pflanze bleibt fällig, bis jemand gießt. Der Plan rutscht nicht weiter.
 6. „Zuletzt gegossen“ ist der jüngste Eintrag „Gegossen“. „Behandelt“ zählt nicht.
 
@@ -214,7 +215,9 @@ Geht zusammen mit Stufe 1 live, nicht früher und nicht später:
 | P5 | Erinnerung: `plants-cron`, Aufräumen der Fotos, Zeitplan-Migration, Mitteilungen in der App | P1, P4 | `supabase/`, `mobile/` |
 | P6 | Datenschutzseite, Store-Angaben | P3, P5 | `app/pages/`, `docs/store/` |
 
-P1, P2 und P3 laufen nebeneinander. P1 legt auch die Zählung für die Mengengrenze an, P3 benutzt sie nur.
+P1, P2 und P3 sind fertig (28. Dezember). Nächster Auftrag: P4. Der Modelltest aus P3 steht noch aus, er hält P4 nicht auf.
+
+**Noch nie geprüft:** Speicher und Regeln im echten Supabase, `plants-identify` in Deno und mit echter API.
 
 **Was Luki macht, wenn es so weit ist:**
 1. API-Zugang in der Claude Console anlegen, Ausgabenlimit setzen. Schlüssel als `ANTHROPIC_API_KEY` in den Supabase-Secrets,
@@ -234,3 +237,15 @@ Der Projektleiter hat Luki vier Fragen mit Empfehlung vorgelegt. Luki: „Ja, pa
 | Dürfen alle im Haushalt Pflanzen anlegen, ändern und löschen? | ja |
 | Verpasster Gießtag: noch einmal erinnern? | ja, am nächsten Tag genau einmal |
 | Wartet der nächste gemeinsame Build auf Stufe 1? | nein |
+
+**[Luki]** Entwurf: **B Fensterbank**, siehe `docs/design/pflanzen/` auf `app/pflanzen`.
+
+**[Plan]** Lücken, die beim Bau von P1 auffielen. Luki kennt die Vorschläge, hat sie aber noch nicht bestätigt:
+
+- Erinnerung ist bei neuen Pflanzen an.
+- Der zweite Gießtag lässt sich abschalten. Dann gilt für alle Pflanzen nur der Haupttag.
+- Höchstens 300 Fotos je Haushalt (rund 100 MB), sonst könnte ein Konto den Speicher füllen.
+- „Gestern gegossen“ nachtragen geht vorerst nicht, es gilt der Moment des Eintrags.
+- Fehlgeschlagene Bestimmungen zählen zur Mengengrenze.
+
+Die ersten drei ändern Migration 13, deshalb **erst danach einspielen**.

@@ -171,7 +171,7 @@ Panel-Karte keine Voraussetzung. Das entscheidet Luki.
 Zweiter Bereich der App (Luki, 28. Dezember). Plan, Regeln und Aufträge P1 bis P6: [PFLANZEN.md](PFLANZEN.md).
 Hält das Verschenken der Sparrows nicht auf, App-Code entsteht deshalb auf `app/pflanzen` statt auf `main`.
 
-1. Nebeneinander: Datenbank (P1), Entwürfe (P2), Bestimmung samt Modelltest (P3)
+1. Nachtrag zu Migration 13, Modelltest mit Lukis Fotos
 2. App (P4), danach Erinnerungen (P5) und Datenschutz (P6)
 3. Später: Fotoverlauf, Rhythmus an die Raumwerte anpassen, Fotos automatisch auswerten
 
