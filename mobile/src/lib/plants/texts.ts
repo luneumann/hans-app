@@ -5,7 +5,7 @@ export const AI_NOTE = "Vorschlag einer KI, bitte prüfen.";
 export const PHOTO_GOES = "Zum Bestimmen geht das Foto an Anthropic in den USA.";
 export const CONSENT = {
   title: "Darf Hans nachschauen?",
-  text: "Zum Bestimmen geht dein Foto an Anthropic in den USA, eine Firma für KI. Trägst du die Art selbst ein und willst einen Steckbrief, geht nur ihr Name dorthin. Wer du bist, erfährt Anthropic nicht.",
+  text: "Zum Bestimmen geht dein Foto an Anthropic in den USA, eine Firma für KI. Trägst du die Art selbst ein und willst einen Steckbrief, geht nur ihr Name dorthin. Dein Name und deine E-Mail-Adresse gehen nicht mit.",
   yes: "Einverstanden",
   no: "Lieber selbst eintragen",
 };
@@ -44,7 +44,7 @@ export function identifyText(code: string, photo = true): string {
 }
 
 export const PLANT_GONE = "Diese Pflanze gibt es nicht mehr, oder du gehörst nicht mehr zum Haushalt.";
+export const ENTRY_GONE = "Diesen Eintrag gibt es nicht mehr.";
 export const PHOTO_FAILED = "Das Foto ließ sich nicht speichern. Versuch es gleich noch einmal.";
-/** Vorläufig: Den endgültigen Text gibt der Bereichsleiter App vor. */
-export const PHOTO_LIMIT = "Euer Haushalt hat schon 300 Fotos, mehr passen nicht hinein.";
+export const PHOTO_LIMIT = "Mehr als 300 Fotos passen nicht hinein.";
 export const OFTEN = "Sie braucht öfter Wasser, als ihr Gießtage habt. Schau zwischendurch nach ihr.";

@@ -3,7 +3,7 @@ import { ApiError } from "../errors";
 import type { Photo } from "./photo";
 import { dataUri, photoPath, smallPath } from "./photo";
 import { berlinDay, uuid, type Candidate, type Care, type Identified, type LogEntry, type LogKind, type Plant, type PlantDetails, type PlantSettings } from "./plants";
-import { identifyText, PHOTO_LIMIT, PLANT_GONE } from "./texts";
+import { ENTRY_GONE, identifyText, PHOTO_LIMIT, PLANT_GONE } from "./texts";
 
 /**
  * Pflanzen nur im Arbeitsspeicher, für Demo und Probe. Fotos verlassen das Handy nicht, die Bestimmung ist erfunden.
@@ -111,6 +111,11 @@ export function createPlantMemory(net: Net, me: () => string, take: (...f: Exclu
         log.push({ id, plant, kind, at: new Date().toISOString(), userId: me(), note: extra?.note ?? null, photo: path });
         return id;
       });
+    }),
+    updateLog: (home, plant, id, { note, photo }) => net(() => {
+      if (!log.some((l) => l.id === id && l.userId === me())) throw new ApiError("forbidden", ENTRY_GONE);
+      const path = keep(home, plant, photo);
+      log = log.map((l) => (l.id === id ? { ...l, ...(note !== undefined && { note }), ...(path && { photo: path }) } : l));
     }),
     undoLog: (ids) => net(() => { log = log.filter((l) => !ids.includes(l.id)); }),
     setPlantSettings: (home, s) => net(() => { settings = { ...settings, [home]: s }; }),

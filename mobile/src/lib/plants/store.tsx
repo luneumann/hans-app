@@ -45,7 +45,8 @@ type Plants = {
   log(plantIds: string[], kind: Exclude<LogKind, "note">): Promise<string[] | null>;
   /** Nimmt das Gießen zurück */
   unwater(plantIds: string[]): Promise<void>;
-  undo(logIds: string[]): Promise<boolean>;
+  /** Mit plantId verschwindet auch der Haken in der Übersicht, wenn er zu diesem Eintrag gehört */
+  undo(logIds: string[], plantId?: string): Promise<boolean>;
   /** Fragt einmal nach dem eigenen Namen, sobald noch jemand im Haushalt ist */
   askName(): void;
   photoUrl(path: string): Promise<string | null>;
@@ -144,16 +145,20 @@ export function PlantsProvider({ children }: { children: ReactNode }) {
     }
   }, [api, hid, refresh]);
 
-  const undo = useCallback(async (logIds: string[]) => {
+  const undo = useCallback(async (logIds: string[], plantId?: string) => {
     try {
       await api.undoLog(logIds);
     } catch (e) {
       Alert.alert("Nicht zurückgenommen", errorText(e));
       return false;
     }
+    const tick = plantId ? done[plantId] : undefined;
+    if (tick && (await tick.ids.catch(() => [])).some((id) => logIds.includes(id))) {
+      setDone((d) => Object.fromEntries(Object.entries(d).filter(([id, x]) => id !== plantId || x !== tick)));
+    }
     await refresh();
     return true;
-  }, [api, refresh]);
+  }, [api, done, refresh]);
 
   const unwater = useCallback(async (plantIds: string[]) => {
     const gone = Object.fromEntries(plantIds.flatMap((id) => (done[id] ? [[id, done[id]]] : [])));

@@ -8,7 +8,7 @@ import { fromBase64, stripJpeg, toBase64 } from "./jpeg";
 import { createPlantMemory, DEFAULT_SETTINGS, fakeNextDay } from "./memory";
 import { BIG, identifyImage, IDENTIFY, MAX_BYTES, photoPath, preparePhoto, SMALL, smallPath, type Render } from "./photo";
 import { berlinDay, chooseDay, listNames, logBy, nameIdeas, nextStep, nextText, parseCare, parseIdentified, roomIdeas, shelves, uuid, whenText, type Plant, type PlantDetails } from "./plants";
-import { identifyText, NO_PLANT, NO_SPECIES, PHOTO_LIMIT, TOXIC_LABEL, TOXIC_TEXT } from "./texts";
+import { ENTRY_GONE, identifyText, NO_PLANT, NO_SPECIES, PHOTO_LIMIT, TOXIC_LABEL, TOXIC_TEXT } from "./texts";
 import { createUrls } from "./urls";
 
 const NOW = Date.parse("2027-01-03T09:00:00Z"); // ein Sonntag
@@ -233,6 +233,27 @@ describe("Demo und Probe", () => {
     await api.removePlant(id);
     expect((await api.plants("h")).plants).toEqual([]);
     await expect(api.updatePlant("h", id, {})).rejects.toMatchObject({ kind: "forbidden" });
+  });
+  it("gießen, Notiz und Foto dazu, dann zurücknehmen: Eintrag weg, Pflanze wieder dran", async () => {
+    let me = "ich";
+    const { api, seed } = createPlantMemory(now, () => me);
+    seed("h", "normal", "o");
+    const fred = async () => (await api.plants("h")).plants[0];
+    const before = await fred(), old = await api.plantLog(before.id);
+    const [log] = await api.logPlants("h", [before.id], "watered");
+    expect((await fred()).nextDay > before.nextDay).toBe(true);
+    await api.updateLog("h", before.id, log, { note: "Neues Blatt" });
+    await api.updateLog("h", before.id, log, { photo: pic() }); // die Notiz bleibt
+    const entries = await api.plantLog(before.id);
+    expect(entries).toHaveLength(old.length + 1);
+    expect(entries[0]).toMatchObject({ id: log, kind: "watered", note: "Neues Blatt", photo: expect.stringContaining(before.id) });
+    me = "andere";
+    await expect(api.updateLog("h", before.id, log, { note: "x" })).rejects.toMatchObject({ kind: "forbidden", message: ENTRY_GONE });
+    me = "ich";
+    await api.undoLog([log]);
+    expect(await api.plantLog(before.id)).toEqual(old);
+    expect(await fred()).toEqual(before);
+    await expect(api.updateLog("h", before.id, log, { note: "x" })).rejects.toMatchObject({ message: ENTRY_GONE });
   });
   it("Probe: Störungen genau einmal, der eigene Name bleibt", async () => {
     const { api, setFault } = createProbe(async () => {});

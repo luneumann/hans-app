@@ -34,6 +34,8 @@ export interface PlantApi {
   removePlant(plantId: string): Promise<void>;
   /** Ein Eintrag je Pflanze, Foto nur bei einer einzelnen. Antwort: IDs in der Reihenfolge der Datenbank, für undoLog. */
   logPlants(householdId: string, plantIds: string[], kind: LogKind, extra?: { note?: string | null; photo?: Photo | null }): Promise<string[]>;
+  /** Notiz oder Foto an einem eigenen Eintrag nachtragen. Er behält seine ID, nur Genanntes ändert sich. */
+  updateLog(householdId: string, plantId: string, logId: string, extra: { note?: string; photo?: Photo }): Promise<void>;
   undoLog(logIds: string[]): Promise<void>;
   setPlantSettings(householdId: string, settings: PlantSettings): Promise<void>;
 }

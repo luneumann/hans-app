@@ -12,7 +12,7 @@ import { NEW_PANEL, type Layout } from "./panel/panel";
 import { DEFAULT_SETTINGS } from "./plants/memory";
 import { photoPath, smallPath, type Photo } from "./plants/photo";
 import { parseCare, parseIdentified, type LogEntry, type Plant } from "./plants/plants";
-import { identifyText, PHOTO_FAILED, PHOTO_LIMIT, PLANT_GONE } from "./plants/texts";
+import { ENTRY_GONE, identifyText, PHOTO_FAILED, PHOTO_LIMIT, PLANT_GONE } from "./plants/texts";
 import { isReviewer } from "./review";
 import { createWifiMemory, WIFI } from "./wifiMemory";
 import { batteryOf, mergeLatest, seenSince, type Latest, type Measurement, type Room } from "./readings";
@@ -146,11 +146,11 @@ const PHOTOS = "hans-pflanzen";
 const URL_SECONDS = 3600;
 
 /** Bei Pflanzen darf jedes Mitglied alles. „Kein Zugriff“ heißt hier: Pflanze oder Mitgliedschaft ist weg. */
-async function plantCall<T>(q: PromiseLike<Result<T>>): Promise<T> {
+async function plantCall<T>(q: PromiseLike<Result<T>>, gone = PLANT_GONE): Promise<T> {
   try {
     return await must(q);
   } catch (e) {
-    throw toApiError(e).kind === "forbidden" ? new ApiError("forbidden", PLANT_GONE) : e;
+    throw toApiError(e).kind === "forbidden" ? new ApiError("forbidden", gone) : e;
   }
 }
 
@@ -393,6 +393,10 @@ export const supabaseApi: Api = {
   async logPlants(household, ids, kind, extra) {
     const photo = extra?.photo ? await savePhoto(household, ids[0], extra.photo) : null;
     return plantCall<string[]>(supabase.rpc("log_plants", { plant_ids: ids, kind, note: extra?.note ?? null, photo }));
+  },
+  async updateLog(household, plant, entry, { note, photo }) {
+    const path = photo && await savePhoto(household, plant, photo);
+    await plantCall(supabase.rpc("update_log", { entry, details: { ...(note !== undefined && { note }), ...(path && { photo: path }) } }), ENTRY_GONE);
   },
   async undoLog(ids) { await plantCall(supabase.rpc("undo_log", { log_ids: ids })); },
   async setPlantSettings(household, s) {

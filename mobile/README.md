@@ -237,7 +237,7 @@ Reiter „Klima“ und „Pflanzen“ unten. Der Umschalter fehlt ohne Haushalt 
 - **Fotos:** Das Handy verkleinert sie (1280 px unter 300 KB, 320 px für die Übersicht, höchstens 1092 px zum Bestimmen) und dreht sie richtig herum. `stripJpeg` wirft danach alle Angaben hinaus, auch den Standort. `plants.test.ts` prüft das mit `fixtures/gps.jpg`, einem gerechneten Bild mit erfundenem Ort im Meer.
 - **Bestimmen:** Vor dem ersten Mal fragt die App um Zustimmung, denn das Foto geht an Anthropic in den USA. Sie lässt sich unter „Neue Pflanze“ zurücknehmen. Von Hand geht es immer.
 - **Neuer Versuch ohne Doppel:** Pflanze und Foto bekommen ihre Kennung auf dem Handy.
-- **„Foto oder Notiz dazu“** trägt neu ein und löscht dann den alten Eintrag, weil die Datenbank Einträge nicht ändert.
+- **„Foto oder Notiz dazu“** ergänzt den eben gemachten Eintrag über `hans.update_log`. Er behält seine Kennung, deshalb lässt sich das Gießen in der Übersicht weiter zurücknehmen. Das geht nur bei eigenen Einträgen.
 - **Giftigkeit** ist immer als ungeprüft gekennzeichnet, „ungiftig“ steht nirgends.
 - **Demo:** `hans://demo?s=versorgt&go=/plants`, dazu `ohnePflanzen`, `klimaNur` (Migration fehlt) und `unerkannt`.
 - **Probe:** sendet keine Fotos und bestimmt immer dasselbe. Störungen über den gelben Balken.

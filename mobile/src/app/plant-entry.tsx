@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { askPhoto, Hero } from "@/components/plants/parts";
 import { Button, ErrorText, Field, Screen, Text } from "@/components/ui";
 import { useBackend } from "@/lib/backend";
@@ -12,9 +12,9 @@ import { usePlants } from "@/lib/plants/store";
 import { useStore } from "@/lib/store";
 import { space } from "@/lib/theme";
 
-/** Notiz und Foto. Mit replace gehören sie zu einem eben gemachten Eintrag, der dafür ersetzt wird. */
+/** Notiz und Foto. Mit entry kommen sie zu einem eben gemachten Eintrag dazu. */
 export default function PlantEntry() {
-  const { id, kind, replace } = useLocalSearchParams<{ id: string; kind: LogKind; replace?: string }>();
+  const { id, kind, entry } = useLocalSearchParams<{ id: string; kind: LogKind; entry?: string }>();
   const router = useRouter();
   const { api } = useBackend();
   const { household } = useStore();
@@ -37,9 +37,9 @@ export default function PlantEntry() {
         file = await preparePhoto(render, uri).catch(() => { throw new Error("unlesbar"); });
         setPhoto(file);
       }
-      await api.logPlants(household!.id, [plant!.id], kind, { note: cleanText(note), photo: file });
-      // Erst eintragen, dann den alten löschen: So geht nie etwas verloren
-      if (replace) await api.undoLog([replace]).catch(() => Alert.alert("Doppelt eingetragen", "Der alte Eintrag ließ sich nicht ersetzen. Du kannst ihn im Logbuch löschen."));
+      const text = cleanText(note);
+      if (entry) await api.updateLog(household!.id, plant!.id, entry, { ...(text && { note: text }), ...(file && { photo: file }) });
+      else await api.logPlants(household!.id, [plant!.id], kind, { note: text, photo: file });
       router.back();
       await refresh();
       askName();

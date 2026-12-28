@@ -42,7 +42,7 @@ function Page({ plant }: { plant: Plant }) {
       const list = await api.plantLog(plant.id);
       if (me !== run.current) return;
       setEntries(list);
-      setJust((j) => (j && list.some((l) => l.id === j.id) ? j : null)); // ersetzt oder gelöscht
+      setJust((j) => (j && list.some((l) => l.id === j.id && !l.note && !l.photo) ? j : null)); // ergänzt oder gelöscht
       setError("");
     } catch (e) {
       if (me === run.current) setError(errorText(e));
@@ -71,7 +71,7 @@ function Page({ plant }: { plant: Plant }) {
   }
   const remove = (l: LogEntry) => Alert.alert("Eintrag löschen?", `${LOG_TEXT[l.kind]}, ${logTime(l.at)}. Er verschwindet für alle.`, [
     { text: "Abbrechen", style: "cancel" },
-    { text: "Löschen", style: "destructive", onPress: async () => { if (await undo([l.id])) load(); } },
+    { text: "Löschen", style: "destructive", onPress: async () => { if (await undo([l.id], plant.id)) load(); } },
   ]);
 
   const care = plant.care;
@@ -172,7 +172,7 @@ function Page({ plant }: { plant: Plant }) {
                 <IconButton name="close" label="Fertig" tint={color.muted} onPress={() => setJust(null)} />
               </View>
             </View>
-            <Button title="Foto oder Notiz dazu" kind="quiet" disabled={!!busy} onPress={() => router.push({ pathname: "/plant-entry", params: { id: plant.id, kind: just.kind, replace: just.id } })} />
+            <Button title="Foto oder Notiz dazu" kind="quiet" disabled={!!busy} onPress={() => router.push({ pathname: "/plant-entry", params: { id: plant.id, kind: just.kind, entry: just.id } })} />
           </>
         ) : (
           <View style={{ flexDirection: big ? "column" : "row", gap: space.s }}>
