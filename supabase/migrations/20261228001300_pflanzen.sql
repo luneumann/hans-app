@@ -22,6 +22,10 @@ begin
   if not coalesce((select relrowsecurity from pg_class where oid = to_regclass('storage.objects')), false) then
     raise exception 'storage.objects fehlt oder hat keine Zeilenrechte, es wurde nichts geändert';
   end if;
+  -- Die Fotogrenze zählt an den Zeilenrechten vorbei. Ohne dieses Recht zählte sie still immer null.
+  if not (select rolsuper or rolbypassrls from pg_roles where rolname = current_user) then
+    raise exception 'Bitte als Rolle postgres ausführen (SQL Editor), es wurde nichts geändert';
+  end if;
 end;
 $$;
 
@@ -37,7 +41,7 @@ create table hans.plants (
   water_days    smallint not null check (water_days between 1 and 60),
   care          jsonb check (jsonb_typeof(care) = 'object' and char_length(care::text) <= 8000),  -- Steckbrief
   photo         text check (char_length(photo) <= 200),   -- Pfad im Speicher hans-pflanzen
-  remind        boolean not null default false,
+  remind        boolean not null default true,
   created_by    uuid references auth.users on delete set null,
   created_at    timestamptz not null default now()
 );
@@ -61,10 +65,10 @@ create index plant_log_user on hans.plant_log (user_id);
 create table hans.plant_settings (
   household_id uuid primary key references hans.households on delete cascade,
   main_day     smallint not null default 7 check (main_day between 1 and 7),
-  second_day   smallint not null default 3 check (second_day between 1 and 7),
+  second_day   smallint default 3 check (second_day between 1 and 7),   -- leer: nur der Haupttag
   remind_hour  smallint not null default 10 check (remind_hour between 0 and 23),
   updated_at   timestamptz not null default now(),
-  check (main_day <> second_day)
+  check (second_day is null or second_day <> main_day)
 );
 
 -- Empfänger für Mitteilungen, nicht nur für Pflanzen. Lesen darf nur die Service-Rolle.
@@ -197,7 +201,7 @@ begin
   p.room          := clean_text(p.room, 40);
   p.place         := clean_text(p.place, 80);
   p.photo         := clean_photo(p.photo, p.household_id, p.id);
-  p.remind        := coalesce(p.remind, false);
+  p.remind        := coalesce(p.remind, true);
   if p.water_days is null or p.water_days not between 1 and 60 then
     raise exception 'Der Gießrhythmus muss zwischen 1 und 60 Tagen liegen' using errcode = '22023';
   end if;
@@ -213,7 +217,7 @@ $$;
 
 -- Nächster Gießtag ----------------------------------------------------------------------------
 -- Die Regel steht nur hier (docs/PFLANZEN.md, Gießtage). Bis 4 Tage Rhythmus gelten beide Tage,
--- sonst nur der Haupttag. Es gilt der erlaubte Tag nach dem letzten Gießen, der „zuletzt +
+-- sonst nur der Haupttag. Ist der zweite Tag leer, gilt für alle nur der Haupttag. Es gilt der erlaubte Tag nach dem letzten Gießen, der „zuletzt +
 -- Rhythmus“ am nächsten liegt, bei Gleichstand der spätere. Nie gegossen: der erste erlaubte Tag
 -- ab dem Anlegen, dieser eingeschlossen. Das Ergebnis hängt nicht von heute ab: Ein verpasster
 -- Tag bleibt stehen und liegt dann in der Vergangenheit, bis jemand gießt.
@@ -224,7 +228,7 @@ language sql immutable set search_path = pg_catalog, pg_temp as $$
     from (select (coalesce(watered_at, created_at) at time zone 'Europe/Berlin')::date as start) s,
          generate_series(case when watered_at is null then 0 else 1 end, water_days + 7) i
    where extract(isodow from s.start + i) = main_day
-      or (water_days <= 4 and extract(isodow from s.start + i) = second_day)
+      or (second_day is not null and water_days <= 4 and extract(isodow from s.start + i) = second_day)
    order by case when watered_at is null then i else abs(i - water_days) end, i desc
    limit 1;
 $$;
@@ -361,14 +365,16 @@ end;
 $$;
 
 -- Einstellungen, Name, Mitteilungen ------------------------------------------------------------
+-- second_day leer: Es gibt nur den Haupttag
 create function hans.set_plant_settings(household uuid, main_day int, second_day int, remind_hour int)
 returns void
 language plpgsql security definer set search_path = hans, pg_temp as $$
 begin
   perform require_member(household);
-  if (main_day between 1 and 7 and second_day between 1 and 7 and main_day <> second_day
-      and remind_hour between 0 and 23) is not true then
-    raise exception 'Zwei verschiedene Gießtage und eine Stunde von 0 bis 23 wählen' using errcode = '22023';
+  if main_day is null or main_day not between 1 and 7
+     or remind_hour is null or remind_hour not between 0 and 23
+     or (second_day is not null and (second_day not between 1 and 7 or second_day = main_day)) then
+    raise exception 'Einen oder zwei verschiedene Gießtage und eine Stunde von 0 bis 23 wählen' using errcode = '22023';
   end if;
   update plant_settings s set main_day = set_plant_settings.main_day, second_day = set_plant_settings.second_day,
          remind_hour = set_plant_settings.remind_hour, updated_at = now()
@@ -439,6 +445,29 @@ begin
 end;
 $$;
 
+-- Fotogrenze ---------------------------------------------------------------------------------------
+-- Höchstens 300 Fotos je Haushalt. Großes Bild und Vorschaubild zählen zusammen als eins, damit
+-- passt zu einem angenommenen Bild immer auch das zweite. Dateien ohne Pflanze zählen mit, bis
+-- plants-cron sie wegräumt. Trigger statt Regel: Supabase prüft Regeln in einem Probelauf, den es
+-- zurückrollt, und schreibt danach an ihnen vorbei. Gleichzeitige Uploads kämen so durch.
+-- NACH dem Einfügen, damit Fremde an den Regeln scheitern und nichts über den Haushalt erfahren.
+-- Die App erkennt die volle Grenze am Text „hans_photo_limit“, 42501 reicht der Speicher durch.
+create function hans.plant_photo_limit() returns trigger
+language plpgsql security definer set search_path = hans, pg_temp as $$
+declare
+  home text := split_part(new.name, '/', 1);
+begin
+  perform pg_advisory_xact_lock(hashtextextended('hans.plant_photo_limit:' || home, 0));
+  -- '0' ist das Zeichen nach '/': alles im Ordner des Haushalts, der Index bleibt nutzbar
+  if (select count(distinct replace(o.name, '_klein.jpg', '.jpg')) from storage.objects o
+       where o.bucket_id = new.bucket_id
+         and o.name collate "C" >= home || '/' and o.name collate "C" < home || '0') > 300 then
+    raise exception 'hans_photo_limit: Höchstens 300 Fotos je Haushalt' using errcode = '42501';
+  end if;
+  return null;
+end;
+$$;
+
 -- Rechte und RLS ----------------------------------------------------------------------------------
 do $$
 declare
@@ -457,7 +486,7 @@ begin
       'household_plant_settings', 'member_gone_plants', 'my_plants', 'require_member', 'clean_text',
       'is_plant_file', 'clean_photo', 'apply_plant', 'plant_next_day', 'add_plant', 'update_plant', 'remove_plant',
       'log_plants', 'undo_log', 'set_plant_settings', 'set_my_name', 'register_push', 'unregister_push',
-      'take_identify_use')
+      'take_identify_use', 'plant_photo_limit')
   loop
     execute format('revoke all on function %s from public, anon, authenticated, service_role', f);
   end loop;
@@ -491,6 +520,9 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('hans-pflanzen', 'hans-pflanzen', false, 1048576, array['image/jpeg'])
 on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
+
+create trigger hans_pflanzen_limit after insert on storage.objects
+  for each row when (new.bucket_id = 'hans-pflanzen') execute function hans.plant_photo_limit();
 
 create policy hans_pflanzen_read on storage.objects for select to authenticated
   using (bucket_id = 'hans-pflanzen' and hans.is_plant_file(name)
