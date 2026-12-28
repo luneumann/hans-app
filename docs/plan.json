@@ -17,7 +17,7 @@
       { "titel": "Claude-Zugang mit Ausgabenlimit anlegen, Schlüssel in Supabase eintragen", "kategorie": "App", "wer": "Luki", "status": "offen" },
       { "titel": "Etwa 20 Pflanzenfotos mit Namen liefern", "kategorie": "App", "wer": "Luki", "status": "offen" },
       { "titel": "Modelltest mit den Fotos", "kategorie": "App", "wer": "Claude", "status": "offen" },
-      { "titel": "Migration für Erinnerungen einspielen, Zeitplan und Functions ausrollen", "kategorie": "App", "wer": "Luki", "status": "offen", "notiz": "Migration 14, kann losgehen. Schritt 16 der Anleitung auf app/pflanzen" },
+      { "titel": "Migration für Erinnerungen einspielen, Zeitplan und Functions ausrollen", "kategorie": "App", "wer": "Luki", "status": "live" },
       { "titel": "Schlüssel für Mitteilungen beim iOS-Build bei Apple anlegen", "kategorie": "App", "wer": "Luki", "status": "offen", "notiz": "Android erst mit Firebase, zurückgestellt" },
       { "titel": "Datenschutzseite und Store-Angaben ergänzen", "kategorie": "App", "wer": "Claude", "status": "offen" },
       { "titel": "Pflanzen nach main bringen und bauen", "kategorie": "App", "wer": "Claude", "status": "offen" }

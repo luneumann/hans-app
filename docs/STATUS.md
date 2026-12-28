@@ -44,14 +44,14 @@ Verlauf bis 28. Dezember 2026: [archiv/STATUS-2026-12-28.md](archiv/STATUS-2026-
 
 **Pflanzen** (Plan [PFLANZEN.md](PFLANZEN.md), alles auf `app/pflanzen`, `main` bleibt frei)
 - P1 bis P5 zusammengeführt, Migration 13 eingespielt und geprüft. Texte von P5 freigegeben (Luki).
-- P5 (Gieß-Erinnerungen): Tests grün. **Nicht eingespielt oder ausgerollt:** Migration 14, `plants-cron`.
-  Ungeprüft: echter Versand, Zeitplan im echten Supabase, echte Handys. Schritte für Luki: Schritt 16 in
-  `docs/DATENBANK-EINSPIELEN.md` auf `app/pflanzen`.
+- P5 (Gieß-Erinnerungen): Migration 14 ist eingespielt, `plants-cron` ausgerollt, beide Testläufe mit 200
+  (28. Dezember, mit Luki). Ungeprüft: echter Versand und echte Handys, dafür fehlen der neue Build und
+  der Apple-Schlüssel.
 - Firebase zurückgestellt: Erinnerungen vorerst nur iPhone. Der Schalter „Auf diesem Handy“ bleibt auf
   Android sichtbar und meldet, dass es noch nicht geht (Luki).
 
 **Server und Panel**
-- Migrationen 1 bis 5, 7 bis 11 und 13 sind eingespielt. 6 (Verdichtung) bewusst nicht,
+- Migrationen 1 bis 5, 7 bis 11, 13 und 14 sind eingespielt. 6 (Verdichtung) bewusst nicht,
   12 (alte Sparrows umstellen) noch nicht.
 - Panel „Flur“ läuft mit Firmware 2.0.0 und eigenem Schlüssel. Offen: Nachtprogramm und Prüfliste
   Schritte 6 bis 11 ([README](../firmware/hans_display/README.md)). Rückweg `~/Hans-Panel-alt` und
