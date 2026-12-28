@@ -139,8 +139,9 @@ und Kurzanleitung auf Akkustecker umstellen, RESET/BOOT-Hinweise entfernen.
 **PRD steht ([PRD.md](PRD.md)), die Datenbank für mehrere Haushalte ist eingespielt (Migrationen 1 bis 5).** Freunde bekommen Sparrows und
 wahlweise ein E-Ink-Dashboard und richten beides per iPhone-App ein.
 
-**Neu, nur geplant (28. Dezember): Bereich „Pflanzen“.** Plan in [PFLANZEN.md](PFLANZEN.md), noch kein Code. Er entsteht auf
-dem Sammelbranch `app/pflanzen`, `main` bleibt für den nächsten Build frei, er wartet nicht auf die Pflanzen (Luki). Die vier offenen Fragen sind entschieden.
+**In Arbeit (28. Dezember): Bereich „Pflanzen“.** Plan in [PFLANZEN.md](PFLANZEN.md). Datenbank (P1), Entwürfe (P2, Luki hat B
+gewählt) und Bestimmung (P3) sind zusammengeführt, nicht eingespielt und nicht ausgerollt. Migration 13 bekommt vorher noch einen
+Nachtrag. Als Nächstes: App (P4). Alles liegt auf dem Sammelbranch `app/pflanzen`, `main` bleibt für den nächsten Build frei, er wartet nicht auf die Pflanzen (Luki). Die vier offenen Fragen sind entschieden.
 
 - Das Supabase-Projekt gehört wieder allein Hans. ORBIT ist gelöscht, seine Daten
   liegen lokal unter `~/Projects/Orbit-Sicherung-2026-12-10`.
