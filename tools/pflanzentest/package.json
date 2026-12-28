@@ -1,0 +1,13 @@
+{
+  "name": "hans-pflanzentest",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env pflanzentest.mjs",
+    "test": "node --test *.test.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "sharp": "^0.35.6"
+  }
+}

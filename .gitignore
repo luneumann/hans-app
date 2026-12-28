@@ -63,3 +63,7 @@ __pycache__/
 docs/uebergabe/.lokal.json
 docs/uebergabe/druck/
 .env*
+
+# Pflanzentest: eigene Fotos und Ergebnisse nur lokal
+tools/pflanzentest/fotos/
+tools/pflanzentest/ergebnisse/
