@@ -143,6 +143,22 @@ function Wizard({ home }: { home: string }) {
   const list = found?.candidates ?? [];
   const hero = <Hero uri={uri} height={big ? 180 : 230} plant={uri ? undefined : { species: typed, speciesLatin: null, photo: null }} />;
 
+  // Bei großer Schrift scrollen die Knöpfe mit, sonst verdecken sie das Eingabefeld
+  const foot = step === 2 && phase === "list" ? <Button title="Weiter" onPress={() => settle(list[choice])} />
+    : step === 2 && phase === "hand" ? (
+      <>
+        {typed && <Button title="Steckbrief holen" onPress={() => { look({ species: typed }); }} />}
+        <Button title={typed ? "Ohne Steckbrief weiter" : "Weiter"} kind={typed ? "quiet" : "primary"} onPress={() => settle(null)} />
+        {uri && failed && <Button title="Neues Foto" kind="quiet" onPress={another} />}
+      </>
+    ) : step === 3 ? (
+      <>
+        <ErrorText>{error?.message}</ErrorText>
+        <Button title="Pflanze anlegen" onPress={() => { save(); }} loading={busy} disabled={!name} />
+        {error?.kind === "photo" && !busy && <Button title="Ohne Foto anlegen" kind="quiet" onPress={() => { save(false); }} />}
+      </>
+    ) : null;
+
   return (
     <KeyboardRoom>
       <SafeAreaView style={s.screen} edges={["top", "bottom"]}>
@@ -231,22 +247,9 @@ function Wizard({ home }: { home: string }) {
               <Text kind="small" tone="muted" style={{ textAlign: "center" }}>{picked ? `Der Rhythmus ist ein Richtwert. ${AI_NOTE}` : "Der Rhythmus ist ein Richtwert. Du kannst ihn jederzeit ändern."}</Text>
             </>
           )}
+          {big && foot && <View style={{ gap: space.s }}>{foot}</View>}
         </ScrollView>
-        {step === 2 && phase === "list" && <View style={st.stick}><Button title="Weiter" onPress={() => settle(list[choice])} /></View>}
-        {step === 2 && phase === "hand" && (
-          <View style={st.stick}>
-            {typed && <Button title="Steckbrief holen" onPress={() => { look({ species: typed }); }} />}
-            <Button title={typed ? "Ohne Steckbrief weiter" : "Weiter"} kind={typed ? "quiet" : "primary"} onPress={() => settle(null)} />
-            {uri && failed && <Button title="Neues Foto" kind="quiet" onPress={another} />}
-          </View>
-        )}
-        {step === 3 && (
-          <View style={st.stick}>
-            <ErrorText>{error?.message}</ErrorText>
-            <Button title="Pflanze anlegen" onPress={() => { save(); }} loading={busy} disabled={!name} />
-            {error?.kind === "photo" && !busy && <Button title="Ohne Foto anlegen" kind="quiet" onPress={() => { save(false); }} />}
-          </View>
-        )}
+        {!big && foot && <View style={st.stick}>{foot}</View>}
       </SafeAreaView>
     </KeyboardRoom>
   );

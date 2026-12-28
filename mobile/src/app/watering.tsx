@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, StyleSheet, Switch, View } from "react-native";
 import { Chip, Stepper } from "@/components/plants/parts";
-import { Button, Card, ErrorText, Icon, Label, Row, s, Screen, Segments, Text } from "@/components/ui";
+import { Button, Card, ErrorText, Icon, Label, Row, s, Screen, Segments, Text, useBigText } from "@/components/ui";
 import { useBackend } from "@/lib/backend";
 import { errorText } from "@/lib/errors";
 import { chooseDay, listNames, thirsty, WEEKDAYS, weekday, type PlantSettings } from "@/lib/plants/plants";
@@ -13,6 +13,7 @@ import { color, space } from "@/lib/theme";
 /** Gießtage und Uhrzeit, gelten für den ganzen Haushalt. */
 export default function Watering() {
   const router = useRouter();
+  const big = useBigText();
   const { api } = useBackend();
   const { household } = useStore();
   const { data, members, myName, refresh } = usePlants();
@@ -54,10 +55,10 @@ export default function Watering() {
         </Card>
       )}
       {!off && (
-        <View style={st.days}>
+        <View style={[st.days, big && { flexWrap: "wrap" }]}>
           {WEEKDAYS.map((d, i) => {
             const day = i + 1, mine = which === "main" ? now.mainDay : now.secondDay, other = which === "main" ? now.secondDay : now.mainDay;
-            return <Chip key={d} text={d.slice(0, 2)} label={d} on={day === mine} soft={day === other} onPress={() => { setEdited(chooseDay(now, which, day)); setError(""); }} />;
+            return <Chip key={d} text={d.slice(0, 2)} label={d} fill={!big} on={day === mine} soft={day === other} onPress={() => { setEdited(chooseDay(now, which, day)); setError(""); }} />;
           })}
         </View>
       )}
@@ -87,4 +88,4 @@ export default function Watering() {
     </Screen>
   );
 }
-const st = StyleSheet.create({ days: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: space.xs } });
+const st = StyleSheet.create({ days: { flexDirection: "row", gap: space.xs } });

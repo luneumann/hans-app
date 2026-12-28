@@ -168,6 +168,11 @@ describe("Anlegen", () => {
     expect(await identify(api({ is_plant: true, candidates: [], name_ideas: [] }), "h", { species: "Xy" })).toEqual({ text: NO_SPECIES });
     expect(await identify(api(new ApiError("offline", "Keine Verbindung.")), "h", { image: "" })).toEqual({ text: "Keine Verbindung." });
     for (const code of ["limit_user", "limit_total", "too_large", "refused", "timeout", "not_configured", "irgendwas"]) expect(identifyText(code)).toMatch(/trag die Art selbst ein/i);
+    // Wer nur die Art eingetippt hat, liest nichts von Fotos und soll sie nicht noch einmal eintragen
+    for (const code of ["limit_user", "limit_total", "too_large", "refused", "timeout", "not_configured", "irgendwas"]) {
+      expect(identifyText(code, false)).toMatch(/ohne Steckbrief weiter/);
+      expect(identifyText(code, false)).not.toMatch(/Foto|trag die Art/i);
+    }
   });
   it("Giftigkeit: ungeprüft gekennzeichnet, nie „ungiftig“, nichts über Katzen und Hunde", () => {
     expect(TOXIC_LABEL).toMatch(/ungeprüft/);

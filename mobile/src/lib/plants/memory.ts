@@ -88,7 +88,7 @@ export function createPlantMemory(net: Net, me: () => string, take: (...f: Exclu
     photoUrls: async (paths) => Object.fromEntries(paths.flatMap((p) => (photos.has(p) ? [[p, photos.get(p)!]] : []))),
     identify: (_home, input) => net(() => {
       const hit = take("identify", "limit_user");
-      if (hit) throw new ApiError("other", identifyText(hit === "identify" ? "refused" : hit));
+      if (hit) throw new ApiError("other", identifyText(hit === "identify" ? "refused" : hit, "image" in input));
       if ("image" in input) return FOUND;
       return { is_plant: true, candidates: [{ ...pick(input.species, "Beispiel ohne Gewähr", "medium", PILEA) }], name_ideas: [] };
     }),

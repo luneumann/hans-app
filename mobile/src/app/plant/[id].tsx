@@ -166,8 +166,11 @@ function Page({ plant }: { plant: Plant }) {
         {just ? (
           <>
             <View style={st.done} accessibilityLiveRegion="polite">
-              <Text kind="strong" style={{ flexShrink: 1 }}>{LOG_TEXT[just.kind]}. Eingetragen.</Text>
-              {busy === "undo" ? <ActivityIndicator color={color.accent} /> : <TextButton title="Rückgängig" onPress={takeBack} />}
+              <Text kind="strong" style={{ flexShrink: 1 }}>Steht im Logbuch.</Text>
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
+                {busy === "undo" ? <ActivityIndicator color={color.accent} /> : <TextButton title="Rückgängig" onPress={takeBack} />}
+                <IconButton name="close" label="Fertig" tint={color.muted} onPress={() => setJust(null)} />
+              </View>
             </View>
             <Button title="Foto oder Notiz dazu" kind="quiet" disabled={!!busy} onPress={() => router.push({ pathname: "/plant-entry", params: { id: plant.id, kind: just.kind, replace: just.id } })} />
           </>

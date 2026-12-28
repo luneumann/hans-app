@@ -98,7 +98,7 @@ export function Button({ title, onPress, loading, disabled, kind = "primary", st
 export function TextButton({ title, onPress }: { title: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [{ minHeight: 44, justifyContent: "center", paddingHorizontal: space.s }, pressed && { opacity: 0.6 }]}>
-      <Text kind="strong" tone="accent">{title}</Text>
+      <Text kind="strong" tone="accent" style={{ textAlign: "center" }}>{title}</Text>
     </Pressable>
   );
 }

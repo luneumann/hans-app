@@ -31,6 +31,6 @@ const MATCH: [RegExp, Kind][] = [
 export const drawingFor = (species: string | null, latin: string | null): Kind => MATCH.find(([r]) => r.test(`${species} ${latin}`))?.[1] ?? "basilikum";
 
 export const Drawing = memo(function Drawing({ plant, width, height, square }: { plant: Pick<Plant, "species" | "speciesLatin">; width: number; height: number; square?: boolean }) {
-  const xml = `<svg viewBox="${square ? "-12 -8 124 124" : "8 0 84 100"}" preserveAspectRatio="xMidYMax meet">${DRAW[drawingFor(plant.species, plant.speciesLatin)]()}${pot}</svg>`;
+  const xml = `<svg viewBox="${square ? "-12 -8 124 124" : "0 0 100 100"}" preserveAspectRatio="xMidYMax meet">${DRAW[drawingFor(plant.species, plant.speciesLatin)]()}${pot}</svg>`;
   return <SvgXml xml={xml} width={width} height={height} />;
 });

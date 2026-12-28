@@ -29,16 +29,17 @@ const NOT_SEEN = `Hans erkennt die Pflanze nicht. Nimm bei Tageslicht ein neues 
 export const NO_PLANT = `Auf dem Foto sieht Hans keine Pflanze. Nimm ein neues auf. ${BY_HAND}`;
 export const NO_MATCH = NOT_SEEN;
 export const NO_SPECIES = "Zu dieser Art findet Hans nichts. Prüf die Schreibweise oder mach ohne Steckbrief weiter.";
-/** Fehlercodes von supabase/functions/plants-identify. Anlegen von Hand geht immer. */
-export function identifyText(code: string): string {
+/** Fehlercodes von supabase/functions/plants-identify. Anlegen von Hand geht immer. photo: ob ein Foto oder nur der Name der Art geschickt wurde. */
+export function identifyText(code: string, photo = true): string {
+  const go = photo ? "Trag die Art selbst ein." : "Mach erst einmal ohne Steckbrief weiter.";
   switch (code) {
-    case "limit_user": return "Für heute hast du alle 20 Bestimmungen verbraucht. Trag die Art selbst ein.";
-    case "limit_total": return "Für diesen Monat sind alle Bestimmungen verbraucht. Trag die Art selbst ein.";
-    case "too_large": case "unsupported_image": case "bad_request": return `Mit diesem Foto klappt es nicht. Nimm ein neues auf. ${BY_HAND}`;
-    case "refused": return NOT_SEEN;
+    case "limit_user": return `Für heute hast du alle 20 Bestimmungen verbraucht. ${go}`;
+    case "limit_total": return `Für diesen Monat sind alle Bestimmungen verbraucht. ${go}`;
+    case "too_large": case "unsupported_image": case "bad_request": return photo ? `Mit diesem Foto klappt es nicht. Nimm ein neues auf. ${BY_HAND}` : NO_SPECIES;
+    case "refused": return photo ? NOT_SEEN : NO_SPECIES;
     case "schema_failed": case "truncated": case "invalid_result": case "overloaded": case "timeout": case "server_error":
-      return `Die Bestimmung hat gerade nicht geantwortet. Versuch es gleich noch einmal. ${BY_HAND}`;
-    default: return "Die Bestimmung ist gerade nicht verfügbar. Trag die Art selbst ein.";
+      return `Die Bestimmung hat gerade nicht geantwortet. Versuch es gleich noch einmal. ${photo ? BY_HAND : "Oder mach ohne Steckbrief weiter."}`;
+    default: return `Die Bestimmung ist gerade nicht verfügbar. ${go}`;
   }
 }
 

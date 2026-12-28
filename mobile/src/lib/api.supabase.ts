@@ -375,10 +375,10 @@ export const supabaseApi: Api = {
     if (error) {
       if (error.name === "FunctionsFetchError") throw new ApiError("offline", OFFLINE_TEXT);
       const body = await (error.context as Response | undefined)?.json?.().catch(() => null);
-      throw new ApiError("other", identifyText(String(body?.error ?? "")));
+      throw new ApiError("other", identifyText(String(body?.error ?? ""), "image" in input));
     }
     const found = parseIdentified(data);
-    if (!found) throw new ApiError("other", identifyText("invalid_result"));
+    if (!found) throw new ApiError("other", identifyText("invalid_result", "image" in input));
     return found;
   },
   async addPlant(household, plant, details, photo) {

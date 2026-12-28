@@ -229,6 +229,24 @@ Ein Panel misst selbst Temperatur und Feuchte, aber keinen Luftdruck. Aktuelle W
 
 Entfernen: einen Sparrow unten auf seiner Raumseite, ein Panel unten auf seiner Seite. Beides löscht den Verlauf.
 
+## Pflanzen
+
+Reiter „Klima“ und „Pflanzen“ unten. Der Umschalter fehlt ohne Haushalt und solange Migration `20261228001300_pflanzen.sql` in Supabase fehlt, dann sieht die App aus wie vorher. Auftrag und Entscheidungen: [PFLANZEN.md](../docs/PFLANZEN.md).
+
+- **Nächster Gießtag:** rechnet allein die Datenbank (`plant_overview.next_day`). `fakeNextDay` in `memory.ts` spielt das nur für Demo und Probe nach.
+- **Fotos:** Das Handy verkleinert sie (1280 px unter 300 KB, 320 px für die Übersicht, höchstens 1092 px zum Bestimmen) und dreht sie richtig herum. `stripJpeg` wirft danach alle Angaben hinaus, auch den Standort. `plants.test.ts` prüft das mit `fixtures/gps.jpg`, einem gerechneten Bild mit erfundenem Ort im Meer.
+- **Bestimmen:** Vor dem ersten Mal fragt die App um Zustimmung, denn das Foto geht an Anthropic in den USA. Sie lässt sich unter „Neue Pflanze“ zurücknehmen. Von Hand geht es immer.
+- **Neuer Versuch ohne Doppel:** Pflanze und Foto bekommen ihre Kennung auf dem Handy.
+- **„Foto oder Notiz dazu“** trägt neu ein und löscht dann den alten Eintrag, weil die Datenbank Einträge nicht ändert.
+- **Giftigkeit** ist immer als ungeprüft gekennzeichnet, „ungiftig“ steht nirgends.
+- **Demo:** `hans://demo?s=versorgt&go=/plants`, dazu `ohnePflanzen`, `klimaNur` (Migration fehlt) und `unerkannt`.
+- **Probe:** sendet keine Fotos und bestimmt immer dasselbe. Störungen über den gelben Balken.
+- **Texte:** gemeinsame in `src/lib/plants/texts.ts`, vorläufig bis zur Freigabe durch Luki.
+
+Neu sind `expo-image`, `expo-image-picker` und `expo-image-manipulator`. Ein früher gebautes `Hans.app` reicht deshalb nicht, es braucht einen nativen Build.
+
+Stand 28.12.2026: im iOS-Simulator mit Demo und Probe durchgespielt, auch mit der größten Systemschrift. **Ungeprüft:** echte Datenbank, echter Fotospeicher, echte Bestimmung, echte Kamera, Android.
+
 ## Wie die App sich verhält
 
 - Werte ab 20 Minuten gelten als veraltet, beim Panel erst ab 75 (`PANEL_STALE_MS`): Es misst nur beim Aufwachen, nachts etwa stündlich. Dieselbe Grenze gilt für Lücken in seinem 24-Stunden-Verlauf. Räume ohne Werte seit 24 Stunden werden eingeklappt.
@@ -243,6 +261,7 @@ Entfernen: einen Sparrow unten auf seiner Raumseite, ein Panel unten auf seiner 
 | `src/app` | Bildschirme, jede Datei eine Seite |
 | `src/components` | Hans, Diagramm, Bausteine |
 | `src/lib` | Rechenregeln und Daten. `api.supabase.ts` spricht mit der Datenbank, `api.demo.ts` erfindet Werte, `probe.ts` spielt die Probe |
+| `src/lib/plants`, `src/components/plants` | Pflanzen: Regeln, Fotos, Speicher und Bausteine |
 | `src/lib/panel` | Ablauf fürs Panel (`flow.ts`), Code und Raumwahl, Ortssuche |
 | `src/lib/setup` | Bluetooth und WLAN: `connect.ts` ist der gemeinsame Teil für Sparrow und Panel, `flow.ts` der Ablauf des Sparrows, `radio.ts` die Schnittstelle zum Gerät, `bluetooth.ts` das echte Bluetooth |
 

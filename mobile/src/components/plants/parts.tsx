@@ -41,7 +41,7 @@ export function Arch({ height, children }: { height: number; children?: ReactNod
 type Pictured = Pick<Plant, "species" | "speciesLatin" | "photo">;
 /** Foto der Pflanze oder eine Zeichnung. */
 export function PlantArch({ plant, height, small }: { plant: Pictured; height: number; small?: boolean }) {
-  const drawing = <Drawing plant={plant} width={height * 0.72} height={height * 0.8} />;
+  const drawing = <Drawing plant={plant} width={height * 0.8} height={height * 0.8} />;
   return <Arch height={height}>{plant.photo ? <StoredPhoto path={plant.photo} small={small} instead={drawing} /> : drawing}</Arch>;
 }
 
@@ -49,7 +49,7 @@ export function PlantArch({ plant, height, small }: { plant: Pictured; height: n
 export function Hero({ plant, uri, height = 270, onPress }: { plant?: Pictured; uri?: string | null; height?: number; onPress?: () => void }) {
   const inner = plant && !uri ? <PlantArch plant={plant} height={height} /> : (
     <Arch height={height}>
-      {uri ? <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" /> : <View style={{ flex: 1, justifyContent: "center" }}><Icon name="plus" tint={color.muted} /></View>}
+      {uri ? <Image source={{ uri }} cachePolicy="memory" style={StyleSheet.absoluteFill} contentFit="cover" /> : <View style={{ flex: 1, justifyContent: "center" }}><Icon name="plus" tint={color.muted} /></View>}
     </Arch>
   );
   const style = { width: height * 0.875, alignSelf: "center" as const };
@@ -57,10 +57,11 @@ export function Hero({ plant, uri, height = 270, onPress }: { plant?: Pictured; 
   return <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Foto wählen" style={({ pressed }) => [style, pressed && { opacity: 0.7 }]}>{inner}</Pressable>;
 }
 
-export function Chip({ text, on, onPress, soft, label }: { text: string; on?: boolean; soft?: boolean; onPress: () => void; label?: string }) {
+/** fill: teilt sich die Zeile gleichmäßig mit den anderen */
+export function Chip({ text, on, onPress, soft, label, fill }: { text: string; on?: boolean; soft?: boolean; onPress: () => void; label?: string; fill?: boolean }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!on }}
-      style={({ pressed }) => [st.chip, soft && { backgroundColor: color.accentSoft }, on && { backgroundColor: color.accent }, pressed && { opacity: 0.6 }]}>
+      style={({ pressed }) => [st.chip, fill && { flex: 1, paddingHorizontal: 0, alignItems: "center" }, soft && { backgroundColor: color.accentSoft }, on && { backgroundColor: color.accent }, pressed && { opacity: 0.6 }]}>
       <Text tone={on ? "onAccent" : soft ? "accent" : "ink"}>{text}</Text>
     </Pressable>
   );
