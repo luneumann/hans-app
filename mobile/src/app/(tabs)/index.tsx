@@ -4,7 +4,8 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, V
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Hans } from "@/components/hans";
 import { Start } from "@/components/start";
-import { Button, EDGES, Icon, IconButton, Label, s, Text, useBigText } from "@/components/ui";
+import { Banner, Top } from "@/components/top";
+import { Button, EDGES, Icon, Label, s, Text, useBigText } from "@/components/ui";
 import { useBackend } from "@/lib/backend";
 import { comfortText } from "@/lib/comfort";
 import { spoken, value } from "@/lib/format";
@@ -41,23 +42,10 @@ export default function Overview() {
   const rooms = sparrows && [...sparrows, ...panels];
   const groups = rooms && groupRooms(rooms, now);
   const summary = rooms && indoorSummary(rooms, now);
-  const several = (households?.length ?? 0) > 1;
 
   return (
     <SafeAreaView style={s.screen} edges={EDGES}>
-      <View style={styles.top}>
-        <Pressable
-          disabled={!several}
-          onPress={() => router.push("/switch")}
-          accessibilityRole={several ? "button" : "header"}
-          accessibilityHint={several ? "Haushalt wechseln" : undefined}
-          style={({ pressed }) => [styles.name, pressed && { opacity: 0.6 }]}
-        >
-          <Text kind="title" numberOfLines={1} maxFontSizeMultiplier={1.6} style={{ flexShrink: 1 }}>{household?.name ?? "Hans"}</Text>
-          {several && <Icon name="down" size={18} />}
-        </Pressable>
-        {household && <IconButton name="gear" label="Haushalt" onPress={() => router.push("/household")} />}
-      </View>
+      <Top />
 
       <ScrollView
         contentContainerStyle={[s.content, { flexGrow: 1 }]}
@@ -81,13 +69,7 @@ export default function Overview() {
           </View>
         ) : (
           <>
-            {error && (
-              <View style={styles.banner}>
-                <Text kind="small" style={{ flex: 1 }} accessibilityRole="alert">
-                  {error.kind === "offline" ? "Keine Verbindung. Du siehst den letzten Stand." : error.message}
-                </Text>
-              </View>
-            )}
+            <Banner error={error} />
             {owner && radio && unfinished.map((r) => (
               <Pressable key={r.id} onPress={() => router.push({ pathname: "/setup", params: { resume: r.id } })} accessibilityRole="button"
                 style={({ pressed }) => [styles.unfinished, pressed && { opacity: 0.7 }]}>
@@ -188,10 +170,7 @@ function RoomCard({ room }: { room: Room }) {
 }
 
 const styles = StyleSheet.create({
-  top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingLeft: space.l, paddingRight: space.s, minHeight: 52 },
-  name: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 1, minHeight: 44 },
   center: { flexGrow: 1, justifyContent: "center", alignItems: "center", gap: space.l, paddingBottom: space.xxl },
-  banner: { backgroundColor: "#fdf0cf", borderRadius: radius.m, padding: space.m, flexDirection: "row" },
   room: { flexDirection: "row", alignItems: "center", gap: space.m, backgroundColor: color.surface, borderRadius: radius.l, paddingHorizontal: space.l, paddingVertical: 14 },
   unfinished: { flexDirection: "row", alignItems: "center", gap: space.m, backgroundColor: color.accentSoft, borderRadius: radius.l, paddingHorizontal: space.l, paddingVertical: 14 },
   temp: { fontFamily: font.medium, fontSize: 30, lineHeight: 36, letterSpacing: -0.5, fontVariant: ["tabular-nums"] },

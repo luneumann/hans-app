@@ -1,6 +1,6 @@
 /** Fehler mit einem Satz, den man zeigen kann. */
 export class ApiError extends Error {
-  constructor(public kind: "offline" | "forbidden" | "setup" | "input" | "other", message: string) {
+  constructor(public kind: "offline" | "forbidden" | "setup" | "input" | "photo" | "other", message: string) {
     super(message);
   }
 }

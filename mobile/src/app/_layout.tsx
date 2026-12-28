@@ -9,6 +9,7 @@ import { View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ProbeBar } from "@/components/probe";
 import { BackendProvider, isDemo, probeBackend, realBackend, useBackend, type Mode } from "@/lib/backend";
+import { PlantsProvider } from "@/lib/plants/store";
 import { createProbe, type Probe } from "@/lib/probe";
 import { StoreProvider, useStore } from "@/lib/store";
 import { color } from "@/lib/theme";
@@ -28,7 +29,14 @@ function Routes() {
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }}>
       <Stack.Protected guard={!!user}>
-        <Stack.Screen name="index" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="plant/[id]" />
+        {/* Ohne Wegwischen, sonst wären Foto und Angaben weg */}
+        <Stack.Screen name="plant-new" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="plant-edit" options={modal} />
+        <Stack.Screen name="plant-entry" options={modal} />
+        <Stack.Screen name="watering" />
+        <Stack.Screen name="my-name" options={modal} />
         <Stack.Screen name="room/[id]" />
         <Stack.Screen name="household" />
         <Stack.Screen name="switch" options={modal} />
@@ -79,7 +87,9 @@ function Modes({ children }: { children: ReactNode }) {
         {probe && <ProbeBar />}
         {/* Eigener Rahmen: unter dem Probe-Balken ist oben kein Sicherheitsabstand mehr nötig */}
         <SafeAreaProvider>
-          <StoreProvider key={round}>{children}</StoreProvider>
+          <StoreProvider key={round}>
+            <PlantsProvider>{children}</PlantsProvider>
+          </StoreProvider>
         </SafeAreaProvider>
       </View>
     </BackendProvider>

@@ -5,10 +5,14 @@ import * as SecureStore from "expo-secure-store";
 import { AppState } from "react-native";
 import type { Api, Household, User } from "./api";
 import { chunkedStore, type KV } from "./chunkedStore";
-import { authErrorText, isSecretKey, toApiError } from "./errors";
+import { ApiError, authErrorText, isSecretKey, OFFLINE_TEXT, toApiError } from "./errors";
 import { loadAll } from "./history";
 import { searchPlaces } from "./panel/openMeteo";
 import { NEW_PANEL, type Layout } from "./panel/panel";
+import { DEFAULT_SETTINGS } from "./plants/memory";
+import { photoPath, smallPath, type Photo } from "./plants/photo";
+import { parseCare, parseIdentified, type LogEntry, type Plant } from "./plants/plants";
+import { ENTRY_GONE, identifyText, PHOTO_FAILED, PHOTO_LIMIT, PLANT_GONE } from "./plants/texts";
 import { isReviewer } from "./review";
 import { createWifiMemory, WIFI } from "./wifiMemory";
 import { batteryOf, mergeLatest, seenSince, type Latest, type Measurement, type Room } from "./readings";
@@ -66,10 +70,11 @@ export const wifiMemory = createWifiMemory({
   del: async (k) => { await ready(); return keychain.del(k); },
 });
 
-/** Ohne Grenze hinge eine Anfrage im schlechten Netz ewig. */
+/** Ohne Grenze hinge eine Anfrage im schlechten Netz ewig. Fotos und die Bestimmung (bis 45 s) dürfen länger brauchen. */
 const timedFetch: typeof fetch = (input, init) => {
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 15_000);
+  const slow = /\/(functions|storage)\/v1\//.test(typeof input === "string" ? input : "url" in input ? input.url : input.href);
+  const timer = setTimeout(() => ctl.abort(), slow ? 60_000 : 15_000);
   init?.signal?.addEventListener("abort", () => ctl.abort());
   return fetch(input, { ...init, signal: ctl.signal }).finally(() => clearTimeout(timer));
 };
@@ -134,6 +139,37 @@ async function latest(deviceId: string): Promise<Latest | null> {
   return old.length
     ? mergeLatest([{ measured_at: old[0].hour, temperature: old[0].temperature_avg, humidity: old[0].humidity_avg, pressure: old[0].pressure_avg }])
     : null;
+}
+
+// Pflanzen --------------------------------------------------------------------------------------
+const PHOTOS = "hans-pflanzen";
+const URL_SECONDS = 3600;
+
+/** Bei Pflanzen darf jedes Mitglied alles. „Kein Zugriff“ heißt hier: Pflanze oder Mitgliedschaft ist weg. */
+async function plantCall<T>(q: PromiseLike<Result<T>>, gone = PLANT_GONE): Promise<T> {
+  try {
+    return await must(q);
+  } catch (e) {
+    throw toApiError(e).kind === "forbidden" ? new ApiError("forbidden", gone) : e;
+  }
+}
+
+async function upload(path: string, bytes: Uint8Array) {
+  const { error } = await supabase.storage.from(PHOTOS).upload(path, bytes.buffer as ArrayBuffer, { contentType: "image/jpeg", upsert: false });
+  if (!error) return;
+  const { message, statusCode } = error as { message: string; statusCode?: string };
+  if (/hans_photo_limit/.test(message)) throw new ApiError("photo", PHOTO_LIMIT);
+  // Beim zweiten Versuch liegt das Bild vielleicht schon da. Der Name ist einmalig, also ist es dasselbe
+  if (String(statusCode) === "409" || /already exists|duplicate/i.test(message)) return;
+  if (toApiError(error).kind === "offline") throw toApiError(error);
+  throw new ApiError("photo", PHOTO_FAILED);
+}
+/** Erst die Dateien, dann die Zeile: So zeigt nie eine Pflanze auf ein Bild, das fehlt. */
+async function savePhoto(household: string, plant: string, photo: Photo): Promise<string> {
+  const path = photoPath(household, plant, photo);
+  await upload(path, photo.big);
+  await upload(smallPath(path), photo.small);
+  return path;
 }
 
 export const supabaseApi: Api = {
@@ -307,6 +343,66 @@ export const supabaseApi: Api = {
   createInvite: (household, invitee) => must(supabase.rpc("create_invite", { household, invitee })),
   revokeInvite: (invite) => must(supabase.rpc("revoke_invite", { invite })),
   redeemInvite: (token) => must(supabase.rpc("redeem_invite", { token })),
+  async setMyName(household, name) { await must(supabase.rpc("set_my_name", { household, name })); },
+
+  async plants(household) {
+    type Row = { id: string; name: string; species: string | null; species_latin: string | null; room: string | null; place: string | null; water_days: number; care: unknown; photo: string | null; created_at: string; last_watered_at: string | null; next_day: string };
+    const [rows, settings] = await Promise.all([
+      must<Row[]>(supabase.from("plant_overview").select("id, name, species, species_latin, room, place, water_days, care, photo, created_at, last_watered_at, next_day").eq("household_id", household).order("created_at")),
+      must<{ main_day: number; second_day: number | null; remind_hour: number }[]>(supabase.from("plant_settings").select("main_day, second_day, remind_hour").eq("household_id", household)),
+    ]);
+    const s = settings[0];
+    return {
+      settings: s ? { mainDay: s.main_day, secondDay: s.second_day, remindHour: s.remind_hour } : DEFAULT_SETTINGS,
+      plants: rows.map((r): Plant => ({
+        id: r.id, name: r.name, species: r.species, speciesLatin: r.species_latin, room: r.room, place: r.place, waterDays: r.water_days, care: parseCare(r.care),
+        photo: r.photo, createdAt: r.created_at, lastWateredAt: r.last_watered_at, nextDay: r.next_day,
+      })),
+    };
+  },
+  async plantLog(plant) {
+    const rows = await must<{ id: string; kind: LogEntry["kind"]; logged_at: string; user_id: string | null; note: string | null; photo: string | null }[]>(
+      supabase.from("plant_log").select("id, kind, logged_at, user_id, note, photo").eq("plant_id", plant).order("logged_at", { ascending: false }).limit(200),
+    );
+    return rows.map((r) => ({ id: r.id, kind: r.kind, at: r.logged_at, userId: r.user_id, note: r.note, photo: r.photo }));
+  },
+  async photoUrls(paths) {
+    const rows = await must<{ path: string | null; signedUrl: string | null }[]>(supabase.storage.from(PHOTOS).createSignedUrls(paths, URL_SECONDS));
+    return Object.fromEntries(rows.flatMap((r) => (r.path && r.signedUrl ? [[r.path, r.signedUrl]] : [])));
+  },
+  async identify(household, input) {
+    const { data, error } = await supabase.functions.invoke("plants-identify", { body: { household, ...input } });
+    if (error) {
+      if (error.name === "FunctionsFetchError") throw new ApiError("offline", OFFLINE_TEXT);
+      const body = await (error.context as Response | undefined)?.json?.().catch(() => null);
+      throw new ApiError("other", identifyText(String(body?.error ?? ""), "image" in input));
+    }
+    const found = parseIdentified(data);
+    if (!found) throw new ApiError("other", identifyText("invalid_result", "image" in input));
+    return found;
+  },
+  async addPlant(household, plant, details, photo) {
+    const path = photo ? await savePhoto(household, plant, photo) : null;
+    await plantCall(supabase.rpc("add_plant", { household, plant, details: { ...details, photo: path } }));
+  },
+  async updatePlant(household, plant, details, photo) {
+    const path = photo ? await savePhoto(household, plant, photo) : photo;
+    await plantCall(supabase.rpc("update_plant", { plant, details: path === undefined ? details : { ...details, photo: path } }));
+  },
+  async removePlant(plant) { await plantCall(supabase.rpc("remove_plant", { plant })); },
+  async logPlants(household, ids, kind, extra) {
+    const photo = extra?.photo ? await savePhoto(household, ids[0], extra.photo) : null;
+    return plantCall<string[]>(supabase.rpc("log_plants", { plant_ids: ids, kind, note: extra?.note ?? null, photo }));
+  },
+  async updateLog(household, plant, entry, { note, photo }) {
+    const path = photo && await savePhoto(household, plant, photo);
+    await plantCall(supabase.rpc("update_log", { entry, details: { ...(note !== undefined && { note }), ...(path && { photo: path }) } }), ENTRY_GONE);
+  },
+  async undoLog(ids) { await plantCall(supabase.rpc("undo_log", { log_ids: ids })); },
+  async setPlantSettings(household, s) {
+    await plantCall(supabase.rpc("set_plant_settings", { household, main_day: s.mainDay, second_day: s.secondDay, remind_hour: s.remindHour }));
+  },
+
   async removeMember(household, member) { await must(supabase.rpc("remove_member", { household, member })); },
   async leaveHousehold(household) { await must(supabase.rpc("leave_household", { household })); },
   async deleteAccount() {

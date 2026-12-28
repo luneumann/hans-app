@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useEffect } from "react";
 import { Card, Row, Screen } from "@/components/ui";
 import { SCENARIOS, setScenario, type Scenario } from "@/lib/api.demo";
+import { usePlants } from "@/lib/plants/store";
 import { useStore } from "@/lib/store";
 
 /** Nur in der Entwicklung: hans://demo oder direkt hans://demo?s=offline&go=/household */
@@ -9,10 +10,12 @@ export default function Demo() {
   const router = useRouter();
   const { s, go } = useLocalSearchParams<{ s?: Scenario; go?: string }>();
   const { refresh } = useStore();
+  const plants = usePlants();
 
   const choose = (key: Scenario, target?: string) => {
     setScenario(key);
     refresh();
+    plants.refresh();
     router.dismissTo("/");
     if (target) setTimeout(() => router.push(target as Href), 900);
   };

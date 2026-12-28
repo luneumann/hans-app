@@ -2,6 +2,7 @@ import type { Api, Household, Invite, Member, User } from "./api";
 import { ApiError, OFFLINE_TEXT } from "./errors";
 import type { Panel } from "./panel/panel";
 import { fakeSearch } from "./panel/places";
+import { createPlantMemory } from "./plants/memory";
 import { mergeLatest, type Battery, type Measurement, type Room } from "./readings";
 import { LOCKED_TEXT } from "./remove";
 
@@ -19,6 +20,10 @@ export const SCENARIOS = {
   fehler: "Datenbank nicht freigegeben",
   laden: "Lädt ewig",
   login: "Abgemeldet",
+  versorgt: "Pflanzen: alle gegossen",
+  ohnePflanzen: "Pflanzen: noch keine",
+  klimaNur: "Pflanzen: Datenbank fehlt noch",
+  unerkannt: "Pflanzen: Bestimmung klappt nicht",
 } as const;
 export type Scenario = keyof typeof SCENARIOS;
 
@@ -35,6 +40,7 @@ let gone: string[] = [];
 let panels: (Panel & { household: string })[] = [];
 let places: Record<string, string> = {};
 let seq = 0;
+const memory = createPlantMemory(net, () => ME.id, (...f) => (scenario === "unerkannt" && f.includes("identify") ? "identify" : null));
 const listeners = new Set<(u: User | null) => void>();
 const emit = () => listeners.forEach((l) => l(user));
 
@@ -54,6 +60,9 @@ export function setScenario(s: Scenario) {
   names = {};
   gone = [];
   places = { h1: "Musterstadt" };
+  memory.reset();
+  if (s !== "mitglied") memory.seed("h1", s === "versorgt" ? "watered" : s === "ohnePflanzen" || s === "leer" ? "empty" : "normal", "m1");
+  else memory.seed("h1", "normal", "o");
   panels = s === "neu" || s === "login" || s === "leer" ? [] : [{
     household: "h1", id: "p1", name: "Flur", pairedAt: "2026-01-01T00:00:00Z", imageAt: new Date(Date.now() - 6 * MIN).toISOString(),
     battery: 87, layout: 1, rooms: ["r1", "r2"], latest: null,
@@ -102,6 +111,11 @@ function measure(s: Spec, t: number): Measurement {
 }
 
 export const demoApi: Api = {
+  ...memory.api,
+  plants: async (h) => {
+    if (scenario === "klimaNur") throw new ApiError("setup", "Migration 13 fehlt.");
+    return memory.api.plants(h);
+  },
   onUser(l) {
     listeners.add(l);
     setTimeout(() => l(user), 50);
@@ -184,6 +198,7 @@ export const demoApi: Api = {
     }
     return { status: "member" as const, household_id: "h2" };
   }),
+  setMyName: (h, name) => net(() => { members[h] = members[h].map((m) => (m.userId === ME.id ? { ...m, name } : m)); }),
   removeMember: (h, u) => net(() => { members[h] = members[h].filter((m) => m.userId !== u); }),
   leaveHousehold: (id) => net(() => { households = households.filter((h) => h.id !== id); }),
   deleteAccount: () => net(() => { user = null; households = []; emit(); }),

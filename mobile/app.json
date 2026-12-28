@@ -16,7 +16,6 @@
       "bundleIdentifier": "com.hanssparrow.app",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "NSCameraUsageDescription": "Hans nutzt die Kamera nicht.",
         "CFBundleDevelopmentRegion": "de",
         "CFBundleLocalizations": [
           "de"
@@ -44,6 +43,14 @@
       "expo-router",
       "expo-font",
       "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Damit kannst du ein Foto deiner Pflanze auswählen.",
+          "cameraPermission": "Damit kannst du deine Pflanze fotografieren.",
+          "microphonePermission": false
+        }
+      ],
       [
         "@orbital-systems/react-native-esp-idf-provisioning",
         {
