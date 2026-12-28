@@ -1,6 +1,6 @@
 # Pflanzen
 
-Plan für den zweiten Bereich der App. *Stand: 28. Dezember 2026. P1 bis P4 sind gebaut und auf
+Plan für den zweiten Bereich der App. *Stand: 28. Dezember 2026. P1 bis P5 sind gebaut und auf
 `app/pflanzen` zusammengeführt. Migration 13 ist eingespielt, sonst ist nichts
 ausgerollt oder live.*
 
@@ -107,6 +107,7 @@ weiß nicht, dass der Mitbewohner schon gegossen hat. Der Server prüft erst im 
 
 **[Luki] Firebase vorerst nicht** (28. Dezember): noch ein neues Werkzeug. Erinnerungen gibt es deshalb zunächst nur auf dem
 iPhone. Die Android-App läuft normal, der Schalter „Auf diesem Handy“ meldet dort, dass es noch nicht geht.
+Er bleibt sichtbar, die Texte von P5 sind freigegeben (Luki, 28. Dezember).
 
 Dieselbe Grundlage tragen später Mitteilungen zu Akku und Ausfall (BACKLOG 2.5). Tabelle und Versand
 deshalb allgemein benennen (`push_devices`), nicht nach Pflanzen.
