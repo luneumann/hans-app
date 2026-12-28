@@ -13,6 +13,7 @@ Gründe der Sparrow-Firmware in [ENTWICKLUNG.md](../firmware/sparrow/ENTWICKLUNG
 | Verteilung nur per Link: Apple „nicht gelistet“, Google interner oder geschlossener Test | Hans ist für Freunde, nicht für die Öffentlichkeit |
 | Web-Dashboard entfernt (15. Dez.) | Luki nutzt nur noch App und Panel. Letzter Stand: `c3ca705` |
 | Zieltemperatur 20 °C, „kühl“ erst unter 18,5 °C, „warm“ über 24 °C (28. Dez.) | Luki: „Das ist vollkommen ausreichend.“ Die Untergrenze ist um dieselben 1,5 Grad mitgewandert. App und Panel müssen gleich rechnen (`mobile/src/lib/comfort.ts`, `server/utils/epaper/comfort.ts`) |
+| Pflanzen: feste Gießtage je Haushalt, jede Pflanze kommt an dem Tag dran, der ihrem Rhythmus am nächsten liegt (28. Dez.) | Luki will möglichst selten gießen und trotzdem alle Pflanzen ungefähr versorgen. Genaue Regel: [PFLANZEN.md](PFLANZEN.md) |
 | Messwerte gelten als privat | Sie verraten, wann jemand zu Hause ist |
 
 ## Datenbank und Konten

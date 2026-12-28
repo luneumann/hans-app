@@ -166,8 +166,22 @@ aufeinander auf, innerhalb eines Schritts geht vieles nebeneinander.
 Bekommt der erste Freund nur einen Sparrow und kein Panel, sind 2.3, 2.4 und die
 Panel-Karte keine Voraussetzung. Das entscheidet Luki.
 
+### Pflanzen
+
+Zweiter Bereich der App (Luki, 28. Dezember). Plan, Regeln und Aufträge P1 bis P6: [PFLANZEN.md](PFLANZEN.md).
+Hält das Verschenken der Sparrows nicht auf, App-Code entsteht deshalb auf `app/pflanzen` statt auf `main`.
+
+1. Nebeneinander: Datenbank (P1), Entwürfe (P2), Bestimmung samt Modelltest (P3)
+2. App (P4), danach Erinnerungen (P5) und Datenschutz (P6)
+3. Später: Fotoverlauf, Rhythmus an die Raumwerte anpassen, Fotos automatisch auswerten
+
 ### Unabhängig davon
 
+- **Ideen aus den Messdaten, nicht entschieden, nicht bauen** (Recherche des Projektleiters, 28. Dezember, Luki hat sie gesehen):
+  Lüftungsampel aus Feuchte und Temperatur innen gegen außen, Schimmelwarnung, Mitteilungen (zu feucht oder kalt, Frost,
+  Fenster vergessen).
+- **Langfristig, nicht bauen: IKEA-Lampen und -Steckdosen (Dirigera).** Keine offizielle Schnittstelle gefunden, Ansteuerung
+  vermutlich nur aus dem Heimnetz. Das PRD schließt Smart Home bisher aus, das müsste Luki erst ändern.
 - **Für den nächsten gemeinsamen Build vor dem ersten Geschenk:** App-Texte zum Namen des Sparrows von „Karte in der Box“ auf „Gehäuse“ umstellen (`mobile/src/components/setup/steps.tsx`, `choose` und `foreign`). Luki: „der name des sparrows ist auf das gehäuse eingedruckt“. Android-Build 4 hat es noch nicht. Karte im Chat Hans - App.
 - **Erledigt bis auf die Builds (23. Dezember): Einrichtungstexte auf „Akku kurz ab- und wieder anstecken“ umstellen.** Texte auf `main`, offen sind neue Builds für iOS und Android (Luki, 23. Dezember:
   RESET ist versteckt, Beschenkte stecken den Akku ab und an). iOS-Build 6 und die APK sagen noch RESET und BOOT,
