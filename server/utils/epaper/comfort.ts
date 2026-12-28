@@ -1,29 +1,27 @@
 /**
  * Comfort model for HANS.
  *
- * Indoor rooms are judged against the ASHRAE-55 comfort zone
- * (≈20–24 °C and 30–60 % RH) — the industry standard for indoor thermal
- * comfort — producing a 0–100 proximity score
- * plus a human-readable label. The dew point is the definitive measure of how
+ * Indoor rooms are judged against our own comfort zone (18.5–24 °C and
+ * 30–60 % RH, target 20 °C), producing a 0–100 proximity score plus a
+ * human-readable label. Same limits as mobile/src/lib/comfort.ts. The dew point is the definitive measure of how
  * humid air feels.
  *
  * Outdoor sensors (the balcony) are NOT held to indoor comfort rules; they
  * get a "feels like" reading (heat index when warm) and the dew point.
  */
 
-// ASHRAE-55 comfort band (typical, light clothing, sedentary) — used for the
-// pass/fail verdict label.
-const T_LO = 20, T_HI = 24
+// Comfort band, used for the pass/fail verdict label.
+const T_LO = 18.5, T_HI = 24
 const RH_LO = 30, RH_HI = 60
 
 // Ideal target the score decays away from, so the number reacts within the
 // normal range instead of pinning at 100 across the whole comfort box.
-const T_IDEAL = 21.5, RH_IDEAL = 45
+const T_IDEAL = 20, RH_IDEAL = 45
 
 export type ComfortTone = 'good' | 'warn' | 'bad' | 'neutral'
 
 /**
- * 0–100 indoor comfort. 100 only at the ideal point (21.5 °C / 45 % RH); it
+ * 0–100 indoor comfort. 100 only at the ideal point (20 °C / 45 % RH); it
  * decays with distance from ideal — temperature weighted more heavily than
  * humidity, since a few degrees is felt far more than a few % RH. This keeps
  * the score discriminating across normal indoor conditions instead of pinning
