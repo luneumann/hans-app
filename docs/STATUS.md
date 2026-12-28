@@ -141,7 +141,9 @@ wahlweise ein E-Ink-Dashboard und richten beides per iPhone-App ein.
 
 **In Arbeit (28. Dezember): Bereich „Pflanzen“.** Plan in [PFLANZEN.md](PFLANZEN.md). Datenbank (P1), Entwürfe (P2, Luki hat B
 gewählt), Bestimmung (P3) und App (P4) sind zusammengeführt. Migration 13 ist
-eingespielt und geprüft (28. Dezember), sonst ist nichts live. Erinnerungen (P5) sind in Arbeit, danach Datenschutz (P6). Alles liegt auf dem Sammelbranch `app/pflanzen`, `main` bleibt für den nächsten Build frei, er wartet nicht auf die Pflanzen (Luki). Die vier offenen Fragen sind entschieden.
+eingespielt und geprüft (28. Dezember), sonst ist nichts live. Erinnerungen (P5) sind in Arbeit im Chat
+„Pflanzen P5: Gieß-Erinnerungen“, Branch `claude/infallible-mendel-606d6c`. Danach: prüfen, Luki die Texte und seine Schritte (Zeitplan,
+Geheimnis, Apple, Firebase) geben, nach Lukis Ja auf `app/pflanzen` zusammenführen, dann Datenschutz (P6). Alles liegt auf dem Sammelbranch `app/pflanzen`, `main` bleibt für den nächsten Build frei, er wartet nicht auf die Pflanzen (Luki). Die vier offenen Fragen sind entschieden.
 
 - Das Supabase-Projekt gehört wieder allein Hans. ORBIT ist gelöscht, seine Daten
   liegen lokal unter `~/Projects/Orbit-Sicherung-2026-12-10`.
