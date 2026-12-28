@@ -140,8 +140,8 @@ und Kurzanleitung auf Akkustecker umstellen, RESET/BOOT-Hinweise entfernen.
 wahlweise ein E-Ink-Dashboard und richten beides per iPhone-App ein.
 
 **In Arbeit (28. Dezember): Bereich „Pflanzen“.** Plan in [PFLANZEN.md](PFLANZEN.md). Datenbank (P1), Entwürfe (P2, Luki hat B
-gewählt) und Bestimmung (P3) sind zusammengeführt, nicht eingespielt und nicht ausgerollt. Migration 13 bekommt vorher noch einen
-Nachtrag. Als Nächstes: App (P4). Alles liegt auf dem Sammelbranch `app/pflanzen`, `main` bleibt für den nächsten Build frei, er wartet nicht auf die Pflanzen (Luki). Die vier offenen Fragen sind entschieden.
+gewählt) und Bestimmung (P3) sind zusammengeführt, nicht eingespielt und nicht ausgerollt. Die App (P4) ist in
+Arbeit, Migration 13 spielt Luki erst danach ein. Alles liegt auf dem Sammelbranch `app/pflanzen`, `main` bleibt für den nächsten Build frei, er wartet nicht auf die Pflanzen (Luki). Die vier offenen Fragen sind entschieden.
 
 - Das Supabase-Projekt gehört wieder allein Hans. ORBIT ist gelöscht, seine Daten
   liegen lokal unter `~/Projects/Orbit-Sicherung-2026-12-10`.
