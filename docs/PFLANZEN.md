@@ -1,6 +1,6 @@
 # Pflanzen
 
-Plan für den zweiten Bereich der App. *Stand: 28. Dezember 2026. P1 bis P5 sind gebaut und auf
+Plan für den zweiten Bereich der App. *Stand: 28. Dezember 2026. P1 bis P6 sind gebaut und auf
 `app/pflanzen` zusammengeführt. Migration 13 ist eingespielt, sonst ist nichts
 ausgerollt oder live.*
 
@@ -231,7 +231,9 @@ Geht zusammen mit Stufe 1 live, nicht früher und nicht später:
 | P5 | Erinnerung: `plants-cron`, Aufräumen der Fotos, Zeitplan-Migration, Mitteilungen in der App | P1, P4 | `supabase/`, `mobile/` |
 | P6 | Datenschutzseite, Store-Angaben | P3, P5 | `app/pages/`, `docs/store/` |
 
-P1 bis P5 sind gebaut (28. Dezember). Nächster Auftrag: P6. Der Modelltest aus P3 steht noch aus.
+P1 bis P6 sind gebaut (28. Dezember), die Texte von P6 sind freigegeben (Luki). Der Modelltest aus P3 steht noch aus.
+Offen aus P6: ob Anthropic nur in den USA rechnen soll, die Verträge zur Auftragsverarbeitung und eine rechtliche Prüfung.
+Einzelheiten in [store/datenschutz-angaben.md](store/datenschutz-angaben.md).
 
 **Noch nie geprüft:** Speicher und Regeln im echten Supabase, `plants-identify` in Deno und mit echter API,
 die App auf einem echten Handy, mit echter Kamera und auf Android. Von P5: `plants-cron` in Deno, der Zeitplan im echten
