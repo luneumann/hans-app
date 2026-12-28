@@ -37,6 +37,18 @@ const ICONS = {
   right: <Path d="M9 5l7 7-7 7" />,
   check: <Path d="M5 12.5l4.5 4.5L19 7.5" />,
   pencil: <Path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />,
+  plus: <Path d="M12 5v14M5 12h14" />,
+  minus: <Path d="M5 12h14" />,
+  drop: <Path d="M12 3.5C8.5 8 6 11 6 14.5a6 6 0 0 0 12 0C18 11 15.5 8 12 3.5z" />,
+  calendar: <Path d="M5 6h14v14H5zM5 10.5h14M9 3.5V7M15 3.5V7" />,
+  leaf: <Path d="M5 19C4 10 9 5 19 5c0 10-5 15-14 14zM5 19l8-8" />,
+  warmth: <Path d="M10 13.5V5.5a2 2 0 0 1 4 0v8a4 4 0 1 1-4 0zM12 9v8" />,
+  sun: (
+    <>
+      <Circle cx={12} cy={12} r={4} />
+      <Path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+    </>
+  ),
   gear: (
     <>
       <Circle cx={12} cy={12} r={3} />
@@ -79,6 +91,14 @@ export function Button({ title, onPress, loading, disabled, kind = "primary", st
     >
       <Text kind="strong" tone={tone} style={[{ textAlign: "center" }, loading && { opacity: 0 }]}>{title}</Text>
       {loading && <ActivityIndicator style={StyleSheet.absoluteFill} color={kind === "quiet" ? color.accent : color.onAccent} />}
+    </Pressable>
+  );
+}
+
+export function TextButton({ title, onPress }: { title: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [{ minHeight: 44, justifyContent: "center", paddingHorizontal: space.s }, pressed && { opacity: 0.6 }]}>
+      <Text kind="strong" tone="accent">{title}</Text>
     </Pressable>
   );
 }

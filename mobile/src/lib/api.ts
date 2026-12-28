@@ -2,6 +2,8 @@ import type { RedeemStatus } from "./inviteText";
 import type { Claimed, Layout, Panel } from "./panel/panel";
 import type { Place } from "./panel/places";
 import type { Measurement, Room } from "./readings";
+import type { Photo } from "./plants/photo";
+import type { Identified, IdentifyInput, LogEntry, LogKind, PlantDetails, PlantsData, PlantSettings } from "./plants/plants";
 import type { Removable } from "./remove";
 import type { SparrowInfo } from "./setup/radio";
 
@@ -14,8 +16,30 @@ export type Invite = { id: string; name: string; expiresAt: string };
 export type Registered = { status: "ok" | "taken" | "full" | "limited"; minutes?: number };
 export type Redeemed = { status: RedeemStatus; household_id?: string; minutes?: number };
 
-/** Alles, was die App vom Server braucht. Umsetzungen: api.supabase.ts und api.demo.ts. */
-export interface Api {
+/** Bereich „Pflanzen“. Hier darf jedes Mitglied alles. Demo und Probe: plants/memory.ts. */
+export interface PlantApi {
+  /** Ohne Migration 13 scheitert es mit kind „setup“, dann gibt es den Bereich nicht. */
+  plants(householdId: string): Promise<PlantsData>;
+  /** Neueste zuerst */
+  plantLog(plantId: string): Promise<LogEntry[]>;
+  /** Kurzlebige Adressen zum Anzeigen. Was fehlt, gibt es nicht. */
+  photoUrls(paths: string[]): Promise<Record<string, string>>;
+  /** Schickt das Foto oder den Artnamen an die KI. Nur nach Zustimmung aufrufen. */
+  identify(householdId: string, input: IdentifyInput): Promise<Identified>;
+  /** plantId erzeugt die App. Ein zweiter Versuch mit derselben ID legt nichts doppelt an. */
+  addPlant(householdId: string, plantId: string, details: PlantDetails, photo?: Photo | null): Promise<void>;
+  /** Nur genannte Felder ändern sich. photo null: Foto entfernen, ohne Angabe bleibt es. */
+  updatePlant(householdId: string, plantId: string, details: Partial<PlantDetails>, photo?: Photo | null): Promise<void>;
+  /** Löscht auch das Logbuch */
+  removePlant(plantId: string): Promise<void>;
+  /** Ein Eintrag je Pflanze, Foto nur bei einer einzelnen. Antwort: IDs in der Reihenfolge der Datenbank, für undoLog. */
+  logPlants(householdId: string, plantIds: string[], kind: LogKind, extra?: { note?: string | null; photo?: Photo | null }): Promise<string[]>;
+  undoLog(logIds: string[]): Promise<void>;
+  setPlantSettings(householdId: string, settings: PlantSettings): Promise<void>;
+}
+
+/** Alles, was die App vom Server braucht. Umsetzungen: api.supabase.ts, api.demo.ts und probe.ts. */
+export interface Api extends PlantApi {
   // Anmeldung
   onUser(listener: (user: User | null) => void): () => void;
   /** password: Es ging kein Code raus, diese Adresse meldet sich mit signIn an (nur das Prüfer-Konto). */
@@ -55,6 +79,8 @@ export interface Api {
   createInvite(householdId: string, name: string): Promise<{ id: string; token: string }>;
   revokeInvite(id: string): Promise<"revoked" | "used">;
   redeemInvite(token: string): Promise<Redeemed>;
+  /** Eigener Name für die anderen im Haushalt */
+  setMyName(householdId: string, name: string): Promise<void>;
   removeMember(householdId: string, userId: string): Promise<void>;
   leaveHousehold(id: string): Promise<void>;
   deleteAccount(): Promise<void>;
