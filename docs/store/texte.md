@@ -1,6 +1,6 @@
 # Store-Texte
 
-Entwurf. Längen: Apple Name und Untertitel je 30 Zeichen, Stichwörter 100. Google Name 30, Kurzbeschreibung 80, Langbeschreibung 4000.
+Entwurf, mit dem Bereich „Pflanzen“. Die Sätze zu Pflanzen und Kamera erst mit dem ersten Build einsetzen, der sie enthält. Längen: Apple Name und Untertitel je 30 Zeichen, Stichwörter 100. Google Name 30, Kurzbeschreibung 80, Langbeschreibung 4000.
 
 ## Name und Kurztexte
 
@@ -22,10 +22,11 @@ Den Namen hat Luki am 16. Dezember gewählt. Ob Apple ihn annimmt, ist noch offe
 > • Alle Räume mit aktuellen Werten, drinnen und draußen
 > • Verlauf je Raum
 > • Sparrow und E-Ink-Panel per Bluetooth einrichten
+> • Pflanzen anlegen, per Foto bestimmen lassen und festhalten, wer gegossen hat
 > • Andere in deinen Haushalt einladen
 > • Anmelden mit einem Code per E-Mail, ohne Passwort
 >
-> Deine Werte sieht in der App nur dein Haushalt. Keine Werbung, kein Tracking.
+> Deine Werte und Pflanzen sieht in der App nur dein Haushalt. Keine Werbung, kein Tracking.
 >
 > Für eigene Messwerte brauchst du einen Sparrow. Sparrows gibt es nicht zu kaufen, Hans ist ein Projekt für Freunde. Ohne Sparrow kannst du dir die App mit „Probe ansehen“ anschauen. Die Werte darin sind erfunden.
 
@@ -42,7 +43,7 @@ Den Namen hat Luki am 16. Dezember gewählt. Ob Apple ihn annimmt, ist noch offe
 
 Beta-App-Beschreibung:
 
-> Hans zeigt Temperatur, Luftfeuchtigkeit und Luftdruck in deiner Wohnung. Die Werte messen kleine Sensoren, die Sparrows. Ohne Sparrow kannst du dir alles mit „Probe ansehen“ anschauen, die Werte darin sind erfunden.
+> Hans zeigt Temperatur, Luftfeuchtigkeit und Luftdruck in deiner Wohnung. Die Werte messen kleine Sensoren, die Sparrows. Außerdem hilft Hans beim Gießen deiner Pflanzen. Ohne Sparrow kannst du dir alles mit „Probe ansehen“ anschauen, die Werte darin sind erfunden.
 
 Was getestet werden soll:
 
@@ -68,7 +69,7 @@ Als Zugabe ein kurzes Video, das einen echten Sparrow beim Einrichten zeigt. All
 
 Text für „App Review Information“ und „App-Zugriff“:
 
-> Hans shows temperature, humidity and air pressure measured by "Sparrow" sensors. Sparrows are our own hardware, handmade for friends and not sold. The app is intended for a small group of friends.
+> Hans shows temperature, humidity and air pressure measured by "Sparrow" sensors. It also has a plant care log for the household. Sparrows are our own hardware, handmade for friends and not sold. The app is intended for a small group of friends.
 >
 > This app is intended for unlisted distribution. Please do not list it publicly.
 >
@@ -76,7 +77,8 @@ Text für „App Review Information“ und „App-Zugriff“:
 > 1. Open the app and tap "Probe ansehen" (demo mode).
 > 2. Tap "Los geht's", enter any e-mail address. No e-mail is sent in demo mode. The code is 123456.
 > 3. Tap "Ich habe einen Sparrow" and follow the steps. Pick any sensor and any Wi-Fi network from the list. Any password with 8 or more characters works. Bluetooth and Wi-Fi are simulated.
-> 4. All values are invented and disappear when you leave demo mode ("Beenden" in the yellow bar).
+> 4. Then tap "Pflanzen" at the bottom to add a plant. In demo mode photos stay on the phone and the plant identification is invented.
+> 5. All values are invented and disappear when you leave demo mode ("Beenden" in the yellow bar).
 >
 > REVIEW ACCOUNT (real backend)
 > Leave demo mode first. Tap "Los geht's", enter the e-mail address from the sign-in fields and tap "Code senden". For this account the app then asks for the password, no e-mail is sent. All other users sign in with a one-time code sent by e-mail.
@@ -85,6 +87,9 @@ Text für „App Review Information“ und „App-Zugriff“:
 > Overview > gear icon > "Konto löschen". Without a household: "Konto löschen" at the bottom of the start screen.
 >
 > PERMISSIONS
-> Bluetooth is used only to find a Sparrow or an e-ink panel and hand over the Wi-Fi credentials. On Android 11 and older the system requires the location permission for Bluetooth scanning. The app does not determine or store a location. The app does not use the camera. A third-party Bluetooth setup library contains QR scanning code that the app never calls.
+> Bluetooth is used only to find a Sparrow or an e-ink panel and hand over the Wi-Fi credentials. On Android 11 and older the system requires the location permission for Bluetooth scanning. The app does not determine or store a location. The camera is used only to take photos of plants. Photos can also be picked with the system photo picker. Notifications are optional watering reminders, off by default. The user turns them on under "Pflanzen" > calendar icon ("Gießtage"), shown once there is a plant. A third-party Bluetooth setup library contains QR scanning code that the app never calls.
+>
+> THIRD-PARTY AI
+> Outside demo mode, the app can identify a plant from a photo or write a care profile for a typed species name. Before the first use it asks for permission and names the recipient (Anthropic, USA). Without permission nothing is sent and the plant can be added by hand. The permission can be withdrawn on the first page of "Neue Pflanze".
 
 Den Weg durch die Probe am 16. Dezember im Simulator durchgespielt. Vor dem Einreichen mit dem fertigen Build wiederholen, auch das Prüfer-Konto.
