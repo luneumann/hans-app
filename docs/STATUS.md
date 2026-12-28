@@ -9,8 +9,8 @@ Verlauf bis 28. Dezember 2026: [archiv/STATUS-2026-12-28.md](archiv/STATUS-2026-
 
 - Sparrow V2.0: XIAO ESP32-C3, BME280, Akku LP603449 (1100 mAh), Teiler 2 × 220 kΩ. Aufbau, Teile
   und Messung in [HARDWARE.md](HARDWARE.md).
-- Vier Sparrows: `F67C`, `41A0`, `1924`, `5E14`. `F67C` bleibt bei Luki (Dauerlauf), die anderen
-  werden verschenkt. Gehäuse fertig nach Lukis Angabe, Modell und Maße stehen nicht in der Doku.
+- Vier Sparrows: `F67C`, `41A0`, `1924`, `5E14`. `F67C` bleibt bei Luki (voll geladen, Dauerlauf seit
+  etwa 23. Dezember). Die ersten Sparrows und Panels sind verschenkt (Luki, 29. Dezember). Gehäuse fertig nach Lukis Angabe, Modell und Maße stehen nicht in der Doku.
 - Messreihe aller vier abgeschlossen: [MESSREIHE-SPARROW-2026-12.md](MESSREIHE-SPARROW-2026-12.md).
   Akkulaufzeit bis zur Abschaltung ist noch nicht gemessen.
 - Die Antenne kann sich lösen (einmal passiert), bei der Endprüfung darauf achten.
@@ -26,7 +26,8 @@ Verlauf bis 28. Dezember 2026: [archiv/STATUS-2026-12-28.md](archiv/STATUS-2026-
   (Luki hat den Test ausgelassen), Update und Rückfall, die Absicherungen aus 1.1.2.
 - Updates sind signiert ([UPDATES.md](UPDATES.md)), `device` und `release` sind ausgerollt. Ob der
   Release-Token angelegt ist, ist nicht belegt.
-- `F67C` im Kanal `luki`. Vor dem ersten Geschenk muss ein echtes Update samt Rückfall laufen.
+- `F67C` im Kanal `luki`. Luki hat den Firmware-Stand freigegeben. Ein echtes Update samt Rückfall ist
+  nicht belegt.
 - Warum TLS bei der Internetprüfung scheiterte, ist ungeklärt (seit 1.1.1 ohne TLS geprüft).
 
 ## App
@@ -63,6 +64,8 @@ Verlauf bis 28. Dezember 2026: [archiv/STATUS-2026-12-28.md](archiv/STATUS-2026-
   Vor `erase-flash` sein Ja.
 
 **Offen**
+- Registrierung in Supabase ist an, mit E-Mail-Bestätigung (geprüft am 29. Dezember). Bei Google ist Luki
+  noch nicht als Android-Entwickler registriert.
 - Installation über den TestFlight-Link, Akku-Anzeige in der App und Panel-Einrichtung auf Android
   sind auf keinem Gerät bestätigt.
 - Geht beim Anlegen der Wohnung die Antwort verloren, legt ein zweiter Versuch womöglich eine zweite an.
