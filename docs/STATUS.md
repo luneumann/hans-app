@@ -295,9 +295,10 @@ registrieren (BACKLOG 4.5). Übergabe-Sheet: Vorschlag beim Projektleiter, warte
   angemeldeten Vercel-CLI, ohne Änderung im Repo. `HANS_ANDROID_APK_URL` zeigt darauf, neu ausgerollt. Vom Orchestrator live
   geprüft: `/app/android.apk` → 302 auf die Blob-Adresse, dort 200 und `application/vnd.android.package-archive` (BACKLOG 5.2a
   erledigt). Neue APKs gehen mit `npm run apk:ausliefern` (Checkliste Abschnitt 7, auf `main` seit 23. Dezember, Trockenlauf und 53 Tests grün,
-  echter Lauf erst mit dem nächsten Android-Build; vorher einmal `npx vercel@latest link`).
+  echter Lauf erst mit dem nächsten Android-Build; der Hauptordner ist seit 24. Dezember mit Vercel verknüpft).
 - Für den nächsten gemeinsamen Build vor dem ersten Geschenk: „Der Name steht auf dem Gehäuse“ ist auf `main` (von Luki
   freigegeben), keiner der beiden Builds hat es. `/app` sagt jetzt „in der Anleitung in der Box“, das Blatt „vor Regen geschützt“. QR-Code auf dem gedruckten Blatt von Luki mit dem Handy getestet: geht (23. Dezember).
+- Ebenfalls für den nächsten gemeinsamen Build: Zieltemperatur 20 °C und „kühl“ erst unter 18,5 °C (von Luki freigegeben, 28. Dezember, auf `main`). Das Panel rechnet nach dem Ausrollen schon so.
 
 **Einrichtung und Übergabeblatt (23. Dezember):** Die App sagt jetzt „Akku ab, bis fünf zählen, zügig wieder an“ statt
 RESET/BOOT (Luki: RESET ist versteckt), Wortlaut von Luki freigegeben, auf `main`. Grundlage Firmware 1.2.0, am Board nicht

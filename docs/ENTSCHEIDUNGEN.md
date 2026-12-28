@@ -12,6 +12,7 @@ Gründe der Sparrow-Firmware in [ENTWICKLUNG.md](../firmware/sparrow/ENTWICKLUNG
 | Android schon in Version 1, beide Stores gleichzeitig (14. und 15. Dez.) | Keine Plattform hängt hinterher. Folge: Ohne Test auf einem echten Android-Handy wird nicht ausgeliefert |
 | Verteilung nur per Link: Apple „nicht gelistet“, Google interner oder geschlossener Test | Hans ist für Freunde, nicht für die Öffentlichkeit |
 | Web-Dashboard entfernt (15. Dez.) | Luki nutzt nur noch App und Panel. Letzter Stand: `c3ca705` |
+| Zieltemperatur 20 °C, „kühl“ erst unter 18,5 °C, „warm“ über 24 °C (28. Dez.) | Luki: „Das ist vollkommen ausreichend.“ Die Untergrenze ist um dieselben 1,5 Grad mitgewandert. App und Panel müssen gleich rechnen (`mobile/src/lib/comfort.ts`, `server/utils/epaper/comfort.ts`) |
 | Messwerte gelten als privat | Sie verraten, wann jemand zu Hause ist |
 
 ## Datenbank und Konten
