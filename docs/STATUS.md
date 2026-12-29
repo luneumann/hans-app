@@ -57,7 +57,7 @@ Verlauf bis 28. Dezember 2026: [archiv/STATUS-2026-12-28.md](archiv/STATUS-2026-
 - Migrationen 1 bis 5, 7 bis 11, 13 und 14 sind eingespielt. 6 (Verdichtung) bewusst nicht,
   12 (alte Sparrows umstellen) noch nicht.
 - Panel „Flur“ läuft mit Firmware 2.0.0 und eigenem Schlüssel. Offen: Nachtprogramm und Prüfliste
-  Schritte 6 bis 11 ([README](../firmware/hans_display/README.md)). Rückweg `~/Projects/HANS/Panel-alt` und
+  Schritte 6 bis 11 ([README](../firmware/hans_display/README.md)). Rückweg `~/Projects/Hans-Panel-alt` und
   `EPAPER_TOKEN` bleiben vorerst.
 - Layout 2 zeigt in Haushalt 1 noch die Vogelzahl, der Umbau ist nicht gebaut.
 - Luki will neue Panels aus dem Projektleiter-Chat per USB flashen, wartet auf das erste Panel.

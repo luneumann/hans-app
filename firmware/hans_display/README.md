@@ -145,7 +145,7 @@ Raum (Flur), Verlauf und Layout 2 bleiben. Die Befehle gelten ab der Repo-Wurzel
    Zugangsdaten neben das Repo:
 
    ```bash
-   git worktree add ~/Projects/HANS/Panel-alt 1d57dc3 && cp firmware/hans_display/secrets.yaml ~/Projects/HANS/Panel-alt/firmware/hans_display/
+   git worktree add ~/Projects/Hans-Panel-alt 1d57dc3 && cp firmware/hans_display/secrets.yaml ~/Projects/Hans-Panel-alt/firmware/hans_display/
    ```
 
 3. **Neue Adressen:** Inhalt von `firmware/hans_display/secrets.yaml` durch die zwei Zeilen aus
@@ -170,7 +170,7 @@ Code doch in der App eingetippt? Das Panel dort entfernen. Es zeigt danach einen
 ### Zurück zur alten Firmware
 
 ```bash
-~/.esphome-venv/bin/esphome run ~/Projects/HANS/Panel-alt/firmware/hans_display/hans-display.yaml
+~/.esphome-venv/bin/esphome run ~/Projects/Hans-Panel-alt/firmware/hans_display/hans-display.yaml
 ```
 
 Der alte gemeinsame Token zeigt weiter auf dieselbe Zeile in der Datenbank. Bild und Messungen
