@@ -37,18 +37,19 @@ Verlauf bis 28. Dezember 2026: [archiv/STATUS-2026-12-28.md](archiv/STATUS-2026-
 **Auslieferung**
 - iOS: Build 7 (`73e030b`) über den öffentlichen TestFlight-Link auf `/app`. Läuft um den
   23. März 2027 ab. Installation über den Link hat noch niemand gemeldet.
-- Android: Build 4 (`05657cb`) als APK unter `/app/android.apk`. Neue APKs mit
+- Version 1.1.0 mit Pflanzen (29. Dezember, `e7b75fe`): iOS Build 9 bei Apple hochgeladen, noch nicht für die Freunde
+  freigegeben. Auf keinem Handy geprüft.
+- Android: Build 5 als APK unter `/app/android.apk`, ohne Mitteilungen. Neue APKs mit
   `npm run apk:ausliefern` ([Checkliste](store/checkliste.md), Abschnitt 7).
 - Durchlauf wie ein Beschenkter auf Android geklappt (24. Dezember, `5E14`).
-- Nur auf `main`, in keinem Build: Name steht auf dem Gehäuse, Zieltemperatur 20 °C.
+- Name steht auf dem Gehäuse und Zieltemperatur 20 °C sind in 1.1.0.
 - Übergabeblatt in `docs/uebergabe/`, zum Druck freigegeben.
 
-**Pflanzen** (Plan [PFLANZEN.md](PFLANZEN.md), seit 29. Dezember auf `main`, in keinem Build)
+**Pflanzen** (Plan [PFLANZEN.md](PFLANZEN.md), seit 29. Dezember auf `main`, in 1.1.0)
 - Datenschutzseite mit den Pflanzen ist live.
 - P1 bis P6 zusammengeführt, Migration 13 eingespielt und geprüft. Texte von P5 freigegeben (Luki).
 - P5 (Gieß-Erinnerungen): Migration 14 ist eingespielt, `plants-cron` ausgerollt, beide Testläufe mit 200
-  (28. Dezember, mit Luki). Ungeprüft: echter Versand und echte Handys, dafür fehlen der neue Build und
-  der Apple-Schlüssel.
+  (28. Dezember, mit Luki). Ungeprüft: echter Versand und echte Handys.
 - Erkennung: `plants-identify` ausgerollt, API-Schlüssel in Supabase eingetragen (28. Dezember). Ungeprüft: eine
   echte Bestimmung. Kein Modelltest (Luki, 29. Dezember),
   es bleibt bei Haiku 5.5.

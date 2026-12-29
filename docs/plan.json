@@ -2,11 +2,11 @@
   "projekt": "Hans",
   "etappen": [
     { "titel": "Erster Sparrow verschenkt", "schritte": [
-      { "titel": "Gieß-Erinnerungen prüfen und zusammenführen", "kategorie": "App", "wer": "Claude", "status": "gebaut", "notiz": "Auf main, in keinem Build" },
+      { "titel": "Gieß-Erinnerungen prüfen und zusammenführen", "kategorie": "App", "wer": "Claude", "status": "gebaut", "notiz": "Android 5 ausgeliefert, iOS 9 bei Apple hochgeladen. Auf keinem Handy geprüft" },
       { "titel": "Update und Rückfall an F67C durchspielen", "kategorie": "Sparrow", "wer": "Luki", "status": "offen", "notiz": "Noch nicht gemacht (Luki, 29. Dezember). USB anstecken und mit Touch ID signieren, Claude führt durch" },
       { "titel": "F67C voll laden und Dauerlauf starten", "kategorie": "Hardware", "wer": "Luki", "status": "läuft", "notiz": "Voll geladen, Dauerlauf läuft seit etwa 23. Dezember" },
       { "titel": "Temperatur im Gehäuse gegen Thermometer prüfen", "kategorie": "Hardware", "wer": "Luki", "status": "live", "notiz": "Ohne Messung abgeschlossen, Rückmeldungen passen (Luki)" },
-      { "titel": "Gehäuse-Name und 20 °C in neuen Build für iOS und Android", "kategorie": "App", "wer": "Claude", "status": "gebaut", "notiz": "Auf main, in keinem Build. Spätestens Anfang März" },
+      { "titel": "Gehäuse-Name und 20 °C in neuen Build für iOS und Android", "kategorie": "App", "wer": "Claude", "status": "gebaut", "notiz": "Android 1.1.0 ausgeliefert, iOS noch nicht an Freunde freigegeben" },
       { "titel": "Registrierung in Supabase prüfen: an, mit E-Mail-Bestätigung", "kategorie": "App", "wer": "Luki", "status": "live", "notiz": "Geprüft am 29. Dezember: an, mit Bestätigung" },
       { "titel": "Firmware für die Geschenke freigeben (stable)", "kategorie": "Sparrow", "wer": "Luki", "status": "live", "notiz": "Von Luki freigegeben" },
       { "titel": "Sparrows endprüfen, in der App entfernen, einpacken", "kategorie": "Hardware", "wer": "Luki", "status": "live" },
@@ -17,9 +17,10 @@
     { "titel": "Pflanzen Stufe 1 live", "schritte": [
       { "titel": "Claude-Zugang mit Ausgabenlimit anlegen, Schlüssel in Supabase eintragen", "kategorie": "App", "wer": "Luki", "status": "live" },
       { "titel": "Migration für Erinnerungen einspielen, Zeitplan und Functions ausrollen", "kategorie": "App", "wer": "Luki", "status": "live" },
-      { "titel": "Schlüssel für Mitteilungen beim iOS-Build bei Apple anlegen", "kategorie": "App", "wer": "Luki", "status": "offen", "notiz": "Android erst mit Firebase, zurückgestellt" },
+      { "titel": "Schlüssel für Mitteilungen beim iOS-Build bei Apple anlegen", "kategorie": "App", "wer": "Luki", "status": "live", "notiz": "Android erst mit Firebase, zurückgestellt" },
       { "titel": "Datenschutzseite und Store-Angaben ergänzen", "kategorie": "App", "wer": "Claude", "status": "live", "notiz": "Datenschutzseite live seit 29. Dezember" },
-      { "titel": "Pflanzen nach main bringen und bauen", "kategorie": "App", "wer": "Claude", "status": "läuft", "notiz": "Auf main seit 29. Dezember, neuer Build für iOS und Android fehlt" }
+      { "titel": "iOS 9 in TestFlight ausprobieren, dann für die Gruppe Freunde freigeben", "kategorie": "App", "wer": "Luki", "status": "offen", "notiz": "Vorher eine Pflanze bestimmen und eine Mitteilung bekommen. Braucht Apples Beta-Prüfung" },
+      { "titel": "Pflanzen nach main bringen und bauen", "kategorie": "App", "wer": "Claude", "status": "prüfen", "notiz": "Version 1.1.0: Android unter /app, iOS 9 bei Apple. Am Handy ausprobieren" }
     ] },
     { "titel": "Panel und Server rund", "schritte": [
       { "titel": "Vogelzahl aus Layout 2 entfernen", "kategorie": "App", "wer": "Claude", "status": "offen" },
