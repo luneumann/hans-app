@@ -69,7 +69,8 @@ Einzelne Testperson ohne Prüfung: in App Store Connect unter „Benutzer und Zu
 | `HANS_PRIVACY_EMAIL` | E-Mail für Anfragen und Löschungen |
 
 - [ ] `/datenschutz` und `/konto-loeschen` in einem privaten Fenster öffnen. Beide müssen ohne Anmeldung gehen und dürfen keinen gelben Hinweis zeigen.
-- [ ] Bei Supabase, Vercel und Resend prüfen, ob ein Vertrag zur Auftragsverarbeitung besteht und in welcher Region die Daten liegen. Aus dem Code geht beides nicht hervor. Danach Abschnitt 5 der Datenschutzerklärung ergänzen, auch um die Grundlage für die Übermittlung in die USA.
+- [ ] Die Fassung mit Pflanzen erst zusammen mit dem Bereich „Pflanzen“ veröffentlichen, nicht früher und nicht später. Sie setzt Migration 14 und `plants-cron` voraus, sonst löscht niemand alte Fotos.
+- [ ] Bei Supabase, Vercel, Resend und Expo prüfen, ob ein Vertrag zur Auftragsverarbeitung besteht und in welcher Region die Daten liegen. Aus dem Code geht beides nicht hervor. Danach Abschnitt 5 der Datenschutzerklärung ergänzen, auch um die Grundlage für die Übermittlung in die USA. Bei Anthropic gehört der Vertrag zu den Commercial Terms, Fundstellen in den [Datenschutz-Angaben](datenschutz-angaben.md#pflanzenfotos-und-bestimmung).
 - [x] Resend ist als Mailversand in Supabase eingetragen und getestet (Luki, 16. Dezember).
 - [ ] Text einmal selbst lesen. Er ist ein Entwurf und keine Rechtsberatung.
 
@@ -78,7 +79,10 @@ Einzelne Testperson ohne Prüfung: in App Store Connect unter „Benutzer und Zu
 | Punkt | Stand |
 |---|---|
 | **Link zur Datenschutzerklärung** | Eingebaut, erscheint aber nur mit `EXPO_PUBLIC_SITE_URL` (Abschnitt 3). Apple verlangt den Link in der App, also vor dem Einreichen im fertigen Build antippen. |
-| **Kamera-Text** | Gesetzt: „Hans nutzt die Kamera nicht.“ Die Bibliothek ESPProvision enthält Kamera-Code, deshalb prüft Apple beim Hochladen vermutlich darauf (ITMS-90683). Lehnt Apple den Text ab, kommt die Meldung per E-Mail. |
+| **Kamera und Fotos** | Mit den Pflanzen nutzt Hans die Kamera. Gesetzt in `mobile/app.json`: „Damit kannst du deine Pflanze fotografieren.“ und „Damit kannst du ein Foto deiner Pflanze auswählen.“ Fehlt ein Text, meldet Apple das per E-Mail (ITMS-90683). Im fertigen Build einmal aufnehmen und einmal auswählen. |
+| **Neue Rechte auf Android** | `expo-image-picker` bringt `CAMERA` mit, `expo-notifications` bringt `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED` und einige ohne Nachfrage. Mikrofon und Speicher sind gesperrt. Liste und Gründe: [Datenschutz-Angaben](datenschutz-angaben.md#berechtigungen-auf-android). Am fertigen Build vergleichen. |
+| **Mitteilungen** | iPhone: Der Build braucht das Recht für Push, siehe [README](../../mobile/README.md#mitteilungen). Android: zurückgestellt, der Schalter meldet, dass es noch nicht geht. |
+| **KI und Fotos** | Apple verlangt, dass die App vor dem Teilen persönlicher Daten mit einer KI von Dritten fragt ([Regel 5.1.2](https://developer.apple.com/app-store/review/guidelines/#data-use-and-sharing)). Die Frage erscheint vor der ersten Bestimmung. |
 | **Bluetooth auf Android** | Sparrow einrichten am 24. Dezember von Luki getestet, geklappt (5E14). Panel auf Android noch ungetestet. |
 
 ## 3. Expo (EAS)
@@ -132,7 +136,7 @@ cd ~/Projects/hans-app/mobile && npx eas-cli@latest build --platform ios --profi
 
 - [ ] App in App Store Connect anlegen: Bundle-ID `com.hanssparrow.app`, Sprache Deutsch.
 - [ ] Händlerstatus angeben (EU-Gesetz über digitale Dienste). Als Händler zeigt Apple Anschrift, Telefonnummer und E-Mail öffentlich an. Ob ein privates, kostenloses Projekt darunter fällt, entscheidet Luki.
-- [ ] Texte, [Datenschutz-Angaben](datenschutz-angaben.md) und Adresse der Datenschutzerklärung eintragen. Den Wetterort als „Ungefährer Standort“ angeben.
+- [ ] Texte, [Datenschutz-Angaben](datenschutz-angaben.md) und Adresse der Datenschutzerklärung eintragen. Den Wetterort als „Ungefährer Standort“ angeben. Mit den Pflanzen kommen „Fotos oder Videos“ und „Geräte-ID“ dazu.
 - [ ] Screenshots aus [bilder/](bilder/) hochladen (6,9 Zoll, erfundene Werte). Ein Satz reicht.
 - [ ] Prüfhinweise aus [texte.md](texte.md#hinweise-für-die-prüfer) einfügen. Der erste Absatz sagt, dass die App nicht gelistet erscheinen soll. Das verlangt Apple.
 
@@ -153,7 +157,7 @@ Ziel: ein geschlossener Test mit einer Google-Gruppe. Niemand wird einzeln einge
 
 - [ ] **Google-Gruppe** auf groups.google.com anlegen. Beitreten darf jeder im Web, Mitgliederliste und Beiträge sehen nur Inhaber.
 - [ ] **App anlegen:** Name und Texte aus [texte.md](texte.md), App, kostenlos, Standardsprache Deutsch. Der Paketname `com.hanssparrow.app` kommt mit der ersten Datei und lässt sich später nicht ändern.
-- [ ] **App-Inhalte:** Datenschutz-Adresse `/datenschutz`, Werbung nein, App-Zugriff (Text in [texte.md](texte.md#google-app-zugriff)), Inhaltsbewertung, Zielgruppe ab 18, [Datensicherheit](datenschutz-angaben.md) samt Lösch-Adresse `/konto-loeschen`. Den Wetterort als „Ungefährer Standort“ angeben.
+- [ ] **App-Inhalte:** Datenschutz-Adresse `/datenschutz`, Werbung nein, App-Zugriff (Text in [texte.md](texte.md#google-app-zugriff)), Inhaltsbewertung, Zielgruppe ab 18, [Datensicherheit](datenschutz-angaben.md) samt Lösch-Adresse `/konto-loeschen`. Den Wetterort als „Ungefährer Standort“ angeben, mit den Pflanzen auch „Fotos“.
 - [ ] **Store-Eintrag:** Symbol, Banner und vier Bilder aus [bilder/play/](bilder/play/).
 - [ ] **Build:** Datei mit der Endung `.aab` von expo.dev laden und unter Geschlossener Test als neuen Release von Hand hochladen.
 - [ ] **Tester:** Google-Gruppe eintragen, Land Deutschland (und weitere nach Bedarf), Feedback-Adresse, zur Überprüfung senden.

@@ -276,6 +276,111 @@ Fehlermeldung, hat sich nichts geändert, sie nennt den Grund.
 - Der Update-Kanal (`luki`) zieht mit um.
 - Ob der Raum draußen ist, bestimmt die Angabe beim neuen Sparrow.
 
+## 15. Pflanzen
+
+Braucht nur die Migrationen 1 und 2, alles andere ist egal. App, Sparrows und Panel laufen unverändert
+weiter: Es kommt nur Neues dazu, der Bereich erscheint erst mit einer App, die ihn kennt.
+
+`20261228001300_pflanzen.sql` einspielen. Ein zweites Mal ausgeführt, bricht die Datei mit
+„Migration 13 ist schon eingespielt“ ab und ändert nichts. Dann prüfen:
+
+```sql
+select has_function_privilege('authenticated', 'hans.add_plant(uuid,jsonb,uuid)', 'execute') as app,
+       has_function_privilege('anon', 'hans.add_plant(uuid,jsonb,uuid)', 'execute')
+         or has_table_privilege('anon', 'hans.plant_overview', 'select')
+         or has_table_privilege('authenticated', 'hans.plants', 'insert')
+         or has_table_privilege('authenticated', 'hans.push_devices', 'select')
+         or has_function_privilege('authenticated', 'hans.take_identify_use(uuid)', 'execute') as offen,
+       (select not public and file_size_limit = 1048576 and allowed_mime_types = array['image/jpeg']
+          from storage.buckets where id = 'hans-pflanzen') as speicher_privat,
+       (select count(*) from hans.households) = (select count(*) from hans.plant_settings) as giesstage,
+       hans.plant_next_day('2027-01-07 12:00+01', now(), 7, 7, 3) = '2027-01-17'
+         and hans.plant_next_day('2027-01-03 12:00+01', now(), 4, 7, null) = '2027-01-10' as regel,
+       exists (select 1 from pg_trigger t join pg_proc p on p.oid = t.tgfoid join pg_roles r on r.oid = p.proowner
+                where t.tgrelid = 'storage.objects'::regclass and t.tgname = 'hans_pflanzen_limit'
+                  and t.tgenabled <> 'D' and p.prosecdef and (r.rolbypassrls or r.rolsuper)) as fotogrenze,
+       (select string_agg(policyname, ', ' order by policyname) from pg_policies
+         where schemaname = 'storage' and tablename = 'objects') as speicher_regeln;
+```
+
+Richtig ist `offen` = false und `app`, `speicher_privat`, `giesstage`, `regel` und `fotogrenze` = true. Unter
+`speicher_regeln` stehen genau `hans_pflanzen_delete, hans_pflanzen_insert, hans_pflanzen_read`. Steht dort
+noch etwas, die Zeile in den Chat kopieren: Eine fremde Regel könnte auch diese Fotos öffnen.
+
+Rückweg: Er löscht alle Pflanzen und Logbücher. Der Speicher `hans-pflanzen` bleibt samt Fotos stehen, ist
+dann aber für alle gesperrt. Löschen lässt er sich nur unter **Storage** im Dashboard.
+
+## 16. Gieß-Erinnerungen und Aufräumen der Fotos
+
+Braucht Schritt 15. Ab hier verschickt Hans echte Mitteilungen, sobald jemand in der App „Auf diesem Handy“
+einschaltet, und löscht täglich Fotos, zu denen es keine Pflanze mehr gibt. Die Reihenfolge ist wichtig: Der
+Zeitplan läuft los, sobald die Migration eingespielt ist.
+
+1. Unter **Database → Extensions** `pg_cron` und `pg_net` einschalten. Schritt 7 (Verdichtung) beginnt davon nicht.
+2. Im SQL Editor zwei Werte in den Vault legen. Das Geheimnis würfelt die Datenbank selbst, es erscheint
+   nirgends. Projekt-Kennung einsetzen, ohne Schrägstrich am Ende. Nur einmal ausführen:
+
+```sql
+select vault.create_secret('https://PROJEKT-KENNUNG.supabase.co', 'hans_project_url');
+select vault.create_secret(replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''), 'hans_plants_cron_secret');
+```
+
+3. Den Prüfwert dazu anzeigen (64 Zeichen). Er verrät das Geheimnis nicht:
+
+```sql
+select encode(sha256(convert_to(decrypted_secret, 'UTF8')), 'hex') as pruefwert
+from vault.decrypted_secrets where name = 'hans_plants_cron_secret';
+```
+
+   Unter **Edge Functions → Secrets** als `HANS_PLANTS_CRON_SHA256` eintragen.
+
+4. Function ausrollen:
+
+```bash
+npx supabase functions deploy plants-cron --use-api --project-ref PROJEKT-KENNUNG
+```
+
+5. `20261228001400_pflanzen_erinnerung.sql` einspielen. Fehlt etwas aus 1 oder 2, oder läuft die Datei ein zweites
+   Mal, bricht sie mit einer klaren Meldung ab und ändert nichts. Dann prüfen:
+
+```sql
+select (select count(*) from cron.job where jobname in ('hans-pflanzen-erinnerung', 'hans-pflanzen-fotos')) as zeitplan,
+       has_function_privilege('service_role', 'hans.take_plant_reminders(timestamptz)', 'execute') as annahme,
+       has_function_privilege('authenticated', 'hans.take_plant_reminders(timestamptz)', 'execute')
+         or has_function_privilege('anon', 'hans.orphan_plant_photos(int)', 'execute')
+         or has_function_privilege('service_role', 'hans.call_plants_cron(text)', 'execute')
+         or has_table_privilege('authenticated', 'hans.push_tickets', 'select') as offen,
+       (select count(*) from vault.decrypted_secrets
+         where name in ('hans_project_url', 'hans_plants_cron_secret')) = 2 as vault;
+```
+
+Richtig ist `zeitplan` = 2, `annahme` = true, `offen` = false und `vault` = true.
+
+6. Einen Lauf von Hand anstoßen. Er verschickt nur dann etwas, wenn gerade wirklich eine Erinnerung ansteht:
+
+```sql
+select hans.call_plants_cron('reminders');
+```
+
+   Nach einer halben Minute die Antwort ansehen:
+
+```sql
+select status_code, content, error_msg from net._http_response order by created desc limit 1;
+```
+
+   Richtig ist `status_code` = 200. Bei 401 stimmt der Prüfwert aus 3 nicht, bei 503 fehlt er, bei 404 ist
+   die Function nicht ausgerollt, bei 500 den Inhalt in den Chat kopieren.
+
+7. Dasselbe mit `'photos'` statt `'reminders'`. Unter `found` steht, wie viele Dateien verwaist waren, unter `removed`,
+   wie viele gelöscht sind. Gelöschte Fotos kommen nicht zurück. Vorher nachsehen geht so:
+
+```sql
+select hans.orphan_plant_photos(500);
+```
+
+Ausbleibende Läufe zeigt **Integrations → Cron → History**. Rückweg: Er stoppt beides, Pflanzen und Empfänger bleiben.
+Die Werte im Vault bleiben auch und werden beim nächsten Mal wieder benutzt.
+
 ## Rückweg
 
 Dateien gleichen Namens aus `supabase/rollback/`, in **umgekehrter** Reihenfolge, nur für

@@ -28,13 +28,17 @@ let before0
 before(async () => {
   s = await startDb()
   db = s.db
+  // Wie bei Supabase. In deutscher Zeit fehlt oder doppelt sich um die Zeitumstellung eine Stunde Verlauf.
+  await db.query(`set timezone to 'UTC'`)
   U.luki = await addUser('luki@example.com')
   for (const n of [1, 2, 3]) await db.query(migration(n))
   await db.query(`select hans.adopt_legacy_home('luki@example.com')`)
   await s.root.query(`create schema storage; create table storage.buckets (id text primary key, name text not null,
-    public boolean default false, file_size_limit bigint); grant usage on schema storage to postgres;
+    public boolean default false, file_size_limit bigint, allowed_mime_types text[]);
+    create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
+    alter table storage.objects enable row level security; alter table storage.objects owner to postgres; grant usage, create on schema storage to postgres;
     grant all on storage.buckets to postgres`)
-  for (let n = 4; n <= migrations.length; n++) if (n !== 6) await db.query(migration(n))
+  for (let n = 4; n <= migrations.length; n++) if (n !== 6 && n !== 14) await db.query(migration(n))
   U.anna = await addUser('anna@example.com')
   await val(U.anna, 'select hans.create_household($1)', ['Anna'])
   await db.query(`insert into hans.measurements (device_id, measured_at, temperature)

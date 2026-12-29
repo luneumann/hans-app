@@ -8,3 +8,4 @@ android/
 .env.*
 !.env.example
 expo-env.d.ts
+google-services.json

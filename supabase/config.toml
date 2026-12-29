@@ -8,3 +8,11 @@ verify_jwt = false
 [functions.release]
 # Kein Supabase-Schlüssel auf dem Mac: Schutz über den eigenen Release-Token (Prüfung in der Funktion)
 verify_jwt = false
+
+[functions.plants-identify]
+# Nur mit Anmeldung. Die Funktion prüft das Token zusätzlich selbst, der öffentliche Schlüssel reicht nicht
+verify_jwt = true
+
+[functions.plants-cron]
+# Aufruf nur vom Zeitplan der Datenbank: Schutz über ein eigenes Geheimnis (Prüfung in der Funktion)
+verify_jwt = false

@@ -2,6 +2,7 @@ import type { Api, Household, Invite, Member, User } from "./api";
 import { ApiError, OFFLINE_TEXT, SIGNUP_OFF_TEXT } from "./errors";
 import type { Panel } from "./panel/panel";
 import { fakeSearch } from "./panel/places";
+import { createPlantMemory } from "./plants/memory";
 import type { Battery, Measurement, Room } from "./readings";
 import { RadioError, type Link, type LinkStatus, type Net, type PanelRadio, type SparrowRadio } from "./setup/radio";
 import { createWifiMemory, memoryKV } from "./wifiMemory";
@@ -37,6 +38,9 @@ export const FAULTS = {
   panel_code: "Panel-Code stimmt nicht",
   panel_limited: "Zu viele falsche Panel-Codes",
   place_down: "Ortssuche antwortet nicht",
+  identify: "Pflanze wird nicht erkannt",
+  limit_user: "Bestimmungen für heute verbraucht",
+  photo_limit: "Schon 300 Pflanzenfotos",
 } as const;
 export type Fault = keyof typeof FAULTS;
 
@@ -83,6 +87,7 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
   let fault: Fault | null = null;
   const users = new Set<(u: User | null) => void>();
   const watchers = new Set<() => void>();
+  let myName: string | null = null;
   const wifi = createWifiMemory(memoryKV()); // nur für diese Probe, der echte Speicher bleibt unberührt
   const emit = () => { wifi.as(user?.id ?? null); users.forEach((l) => l(user)); };
   const setFault = (f: Fault | null) => { fault = f; watchers.forEach((w) => w()); };
@@ -100,6 +105,8 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
     if (changes && take("offline")) throw new ApiError("offline", OFFLINE_TEXT);
     return job();
   }
+
+  const garden = createPlantMemory(net, () => ME.id, (...f) => take(...f) as (typeof f)[number] | null);
 
   /** Wie hans.require_owner */
   const owned = (home: string | undefined) => {
@@ -124,6 +131,7 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
   const asDevice = (p: Panel & { home: string }): Device => ({ id: p.id, home: p.home, name: p.name, outdoor: false, pairedAt: Date.parse(p.pairedAt!), seen: Date.parse(p.pairedAt!), since: Date.parse(p.pairedAt!) });
 
   const api: Api = {
+    ...garden.api, // Fotos bleiben im Arbeitsspeicher, die Bestimmung ist erfunden
     onUser(l) {
       users.add(l);
       const t = setTimeout(() => l(user), 0);
@@ -171,8 +179,8 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
     members: (home) => net((): Member[] => {
       const owner = households.find((h) => h.id === home)?.role === "owner";
       return owner
-        ? [{ userId: ME.id, role: "owner", name: null }]
-        : [{ userId: "alex", role: "owner", name: null }, { userId: ME.id, role: "member", name: "Robin" }];
+        ? [{ userId: ME.id, role: "owner", name: myName }]
+        : [{ userId: "alex", role: "owner", name: null }, { userId: ME.id, role: "member", name: myName ?? "Robin" }];
     }, false),
     invites: (home) => net(() => invites.filter((i) => i.home === home), false),
 
@@ -248,13 +256,16 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
       );
       panels.push({ id: "a3", home: "alex", name: "Flur", pairedAt: new Date(from).toISOString(), imageAt: null, battery: 64, layout: 1, rooms: ["a1", "a2"], latest: null });
       places.alex = "Beispielhausen";
+      garden.seed("alex", "normal", "alex");
       return { status: "ok" as const, household_id: "alex" };
     }),
+    setMyName: (_home, name) => net(() => { myName = name; }),
     removeMember: () => net(() => {}),
     leaveHousehold: (id) => net(() => {
       households = households.filter((h) => h.id !== id);
       devices = devices.filter((d) => d.home !== id);
       panels = panels.filter((p) => p.home !== id);
+      garden.drop(id);
     }),
     deleteAccount: () => net(() => {
       user = null;
@@ -262,6 +273,7 @@ export function createProbe(wait: (ms: number) => Promise<void> = (ms) => new Pr
       devices = [];
       panels = [];
       invites = [];
+      garden.reset();
       emit();
     }),
   };

@@ -1,8 +1,8 @@
 # Pflanzen
 
-Plan für den zweiten Bereich der App. *Stand: 28. Dezember 2026. P1 bis P4 sind gebaut und auf
-`app/pflanzen` zusammengeführt. Migration 13 ist eingespielt, sonst ist nichts
-ausgerollt oder live.*
+Plan für den zweiten Bereich der App. *Stand: 29. Dezember 2026. P1 bis P6 sind gebaut und auf
+`app/pflanzen` zusammengeführt. Migrationen 13 und 14 sind eingespielt, `plants-identify`
+und `plants-cron` ausgerollt. App und Datenschutzseite sind nicht live.*
 
 Drei Arten von Aussagen, bitte nicht vermischen:
 **[Luki]** hat Luki entschieden. **[Vorschlag]** hat er gesehen, aber nicht ausdrücklich bestätigt.
@@ -95,12 +95,26 @@ weiß nicht, dass der Mitbewohner schon gegossen hat. Der Server prüft erst im 
   Schalter. Die App fragt nach der Erlaubnis erst, wenn jemand die Erinnerung einschaltet.
 - Abmelden, Austreten und Entfernen löschen den Empfänger-Eintrag.
 
+**So gebaut (P5):** Migration `20261228001400_pflanzen_erinnerung.sql`, Function
+[plants-cron](../supabase/functions/plants-cron/README.md), in der App `mobile/src/lib/push`. Festgelegt beim Bauen:
+- Titel „Heute gießen“, am Tag danach „Noch nicht gegossen“. Darunter stehen die Namen.
+- Fällt ein Lauf aus, holen ihn die nächsten zwei Stunden nach. Danach erst wieder am Tag danach.
+- Am zweiten Gießtag kommt nur etwas, wenn eine Pflanze mit kurzem Rhythmus dran ist. Genannt werden dann alle fälligen.
+- Scheitert der Versand, wird an diesem Tag nicht wiederholt. Sonst kämen manche Mitteilungen doppelt.
+- Aufräumen der Fotos als eigener Lauf, täglich 3:40 Uhr UTC, höchstens 500 Dateien.
+- `push_tickets` hält die Belege von Expo fest, bis die Quittung da ist.
+- `google-services.json` liegt als Datei-Variable bei EAS, nicht im öffentlichen Repo.
+
+**[Luki] Firebase vorerst nicht** (28. Dezember): noch ein neues Werkzeug. Erinnerungen gibt es deshalb zunächst nur auf dem
+iPhone. Die Android-App läuft normal, der Schalter „Auf diesem Handy“ meldet dort, dass es noch nicht geht.
+Er bleibt sichtbar, die Texte von P5 sind freigegeben (Luki, 28. Dezember).
+
 Dieselbe Grundlage tragen später Mitteilungen zu Akku und Ausfall (BACKLOG 2.5). Tabelle und Versand
 deshalb allgemein benennen (`push_devices`), nicht nach Pflanzen.
 
 ## Bestimmung und Steckbrief
 
-**[Luki]** Claude bestimmt, nach dem Modelltest. **[Vorschlag]** Über eine Server-Funktion mit strukturierter Ausgabe. Reicht die Trefferquote nicht:
+**[Luki]** Claude bestimmt, mit Haiku 5.5. **[Vorschlag]** Über eine Server-Funktion mit strukturierter Ausgabe. Reicht die Trefferquote nicht:
 Pl@ntNet zum Bestimmen, Claude nur für den Steckbrief. Plant.id nicht (laut Recherche des Projektleiters
 weitreichende Lizenz an allen Fotos).
 
@@ -120,11 +134,8 @@ Datenbank und Mengengrenze schon beieinander.
 - In der App steht „Vorschlag einer KI, bitte prüfen“. Gießrhythmus ist ein Richtwert und änderbar.
   Giftigkeit ist als **ungeprüft** gekennzeichnet, nie „ungiftig“ als Zusage.
 
-**Modellwahl per Test, vor dem Bau der App-Seite:** etwa 20 eigene Pflanzen, je ein normales Handyfoto. Luki liefert
-Fotos und richtige Namen. Dieselbe Anfrage an Haiku 5.5 und Sonnet 5.6, Opus 5.6 als Vergleich.
-Gezählt wird: Art auf Platz 1, Art unter den ersten 3, Gattung richtig, `water_days` plausibel, Dauer, Kosten.
-Vorgabe für „reicht“: 16 von 20 unter den ersten drei. Es gewinnt das günstigste Modell, das reicht.
-Die Testfotos kommen nicht ins Repo.
+**[Luki]** Kein Modelltest („Ohne Test weiter“, 29. Dezember). Es bleibt Haiku 5.5. Das Testskript `tools/pflanzentest` bleibt
+liegen, falls die Treffer im Alltag nicht reichen. Die Testfotos kommen nicht ins Repo.
 
 **Kosten**, Preise am 28. Dezember in der Anthropic-Doku nachgesehen. Gerechnet mit 2 600 Eingabe-Tokens
 (Bild etwa 1 600, Rest geschätzt) und 1 500 bis 3 000 Ausgabe-Tokens samt Nachdenken (geschätzt, der Test misst es):
@@ -166,7 +177,8 @@ Grundregel wie überall: lesen über Zeilenrechte, schreiben nur über Funktione
 | `plant_identify_uses` | Nutzer und Zeitpunkt, für die Mengengrenze. Nach 31 Tagen gelöscht |
 
 Funktionen: `add_plant`, `update_plant`, `remove_plant`, `log_plants` (eine oder mehrere, für „Alle gegossen“),
-`undo_log`, `set_plant_settings`, `register_push`, `unregister_push`, `set_my_name`, `plant_next_day`. Lesen über die Sicht
+`update_log` (Notiz oder Foto am eigenen Eintrag nachreichen), `undo_log`, `set_plant_settings`, `register_push`,
+`unregister_push`, `set_my_name`, `plant_next_day`. Lesen über die Sicht
 `plant_overview` mit letztem Gießen und nächstem Gießtag, mit `security_invoker`.
 
 Zwei Dinge, die heute fehlen:
@@ -200,7 +212,7 @@ Geht zusammen mit Stufe 1 live, nicht früher und nicht später:
   Push-Mitteilungen“ stimmt dann nicht mehr. Neue Dienstleister: Anthropic (Foto zur Bestimmung, laut deren Angaben
   Löschung innerhalb von 30 Tagen, länger bei Verstößen gegen die Nutzungsregeln, kein Training), Expo, Apple und Google
   für Mitteilungen.
-- Vor der ersten Bestimmung ein Hinweis in der App: Das Foto geht zur Bestimmung an Anthropic (USA). Ohne Zustimmung bleibt
+- Vor der ersten Bestimmung ein Hinweis in der App: Das Foto geht zur Bestimmung an Anthropic, gespeichert in den USA, gerechnet weltweit. Ohne Zustimmung bleibt
   das Anlegen von Hand.
 - [store/datenschutz-angaben.md](store/datenschutz-angaben.md): Fotos und Geräte-Kennung für Mitteilungen ergänzen, Kamera-Recht
   begründen. Verträge zur Auftragsverarbeitung prüfen (BACKLOG 4.1).
@@ -216,18 +228,19 @@ Geht zusammen mit Stufe 1 live, nicht früher und nicht später:
 | P5 | Erinnerung: `plants-cron`, Aufräumen der Fotos, Zeitplan-Migration, Mitteilungen in der App | P1, P4 | `supabase/`, `mobile/` |
 | P6 | Datenschutzseite, Store-Angaben | P3, P5 | `app/pages/`, `docs/store/` |
 
-P1 bis P4 sind fertig (28. Dezember). P5 läuft. Der Modelltest aus P3 steht noch aus.
+P1 bis P6 sind gebaut (28. Dezember), die Texte von P6 sind freigegeben (Luki). Der Modelltest aus P3 entfällt (Luki).
+Anthropic rechnet weltweit (Luki, 29. Dezember: „Weltweit lassen“). Die Texte dazu in der App sind freigegeben (Luki). Offen aus P6: die Verträge zur Auftragsverarbeitung und eine rechtliche Prüfung.
+Einzelheiten in [store/datenschutz-angaben.md](store/datenschutz-angaben.md).
 
 **Noch nie geprüft:** Speicher und Regeln im echten Supabase, `plants-identify` in Deno und mit echter API,
-die App auf einem echten Handy, mit echter Kamera und auf Android.
+die App auf einem echten Handy, mit echter Kamera und auf Android. Von P5: jede echte Mitteilung.
+`plants-cron` lief im echten Supabase in zwei Testläufen mit 200 (28. Dezember).
 
 **Was Luki macht, wenn es so weit ist:**
-1. API-Zugang in der Claude Console anlegen, Ausgabenlimit setzen. Schlüssel als `ANTHROPIC_API_KEY` in den Supabase-Secrets,
-   nie im Chat oder Repo.
-2. Etwa 20 Pflanzenfotos mit richtigem Namen, für den Test.
-3. Migration einspielen, Functions ausrollen.
-4. Für Mitteilungen: Apple-Schlüssel beim nächsten iOS-Build über EAS anlegen lassen. Für Android ein Firebase-Projekt, den
-   Schlüssel des Dienstkontos bei Expo hochladen. `google-services.json` darf laut Expo ins Repo, der Dienstkonto-Schlüssel nie.
+1. Erledigt: Schlüssel als `ANTHROPIC_API_KEY` in den Supabase-Secrets, Migrationen eingespielt, Functions ausgerollt.
+2. Ausgabenlimit in der Claude Console setzen, falls noch nicht geschehen.
+3. Für Mitteilungen: Zeitplan und Geheimnis nach [DATENBANK-EINSPIELEN.md](DATENBANK-EINSPIELEN.md), Schritt 16. Apple nach
+   [mobile/README.md](../mobile/README.md), Abschnitt „Mitteilungen“. Firebase ist zurückgestellt.
 
 ## Entschieden am 28. Dezember
 
@@ -235,7 +248,7 @@ Der Projektleiter hat Luki vier Fragen mit Empfehlung vorgelegt. Luki: „Ja, pa
 
 | Frage | Entscheidung |
 |---|---|
-| Claude zum Bestimmen, Fotos gehen dafür an Anthropic (USA)? | ja, nach dem Modelltest |
+| Claude zum Bestimmen, Fotos gehen dafür an Anthropic (USA)? | ja. Der Modelltest entfällt, gerechnet wird weltweit |
 | Dürfen alle im Haushalt Pflanzen anlegen, ändern und löschen? | ja |
 | Verpasster Gießtag: noch einmal erinnern? | ja, am nächsten Tag genau einmal |
 | Wartet der nächste gemeinsame Build auf Stufe 1? | nein |
