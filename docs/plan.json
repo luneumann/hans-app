@@ -2,7 +2,7 @@
   "projekt": "Hans",
   "etappen": [
     { "titel": "Erster Sparrow verschenkt", "schritte": [
-      { "titel": "Gieß-Erinnerungen prüfen und zusammenführen", "kategorie": "App", "wer": "Claude", "status": "gebaut", "notiz": "Auf app/pflanzen, nicht auf main, in keinem Build" },
+      { "titel": "Gieß-Erinnerungen prüfen und zusammenführen", "kategorie": "App", "wer": "Claude", "status": "gebaut", "notiz": "Auf main, in keinem Build" },
       { "titel": "Update und Rückfall an F67C durchspielen", "kategorie": "Sparrow", "wer": "Luki", "status": "offen", "notiz": "Noch nicht gemacht (Luki, 29. Dezember). USB anstecken und mit Touch ID signieren, Claude führt durch" },
       { "titel": "F67C voll laden und Dauerlauf starten", "kategorie": "Hardware", "wer": "Luki", "status": "läuft", "notiz": "Voll geladen, Dauerlauf läuft seit etwa 23. Dezember" },
       { "titel": "Temperatur im Gehäuse gegen Thermometer prüfen", "kategorie": "Hardware", "wer": "Luki", "status": "live", "notiz": "Ohne Messung abgeschlossen, Rückmeldungen passen (Luki)" },
@@ -18,8 +18,8 @@
       { "titel": "Claude-Zugang mit Ausgabenlimit anlegen, Schlüssel in Supabase eintragen", "kategorie": "App", "wer": "Luki", "status": "live" },
       { "titel": "Migration für Erinnerungen einspielen, Zeitplan und Functions ausrollen", "kategorie": "App", "wer": "Luki", "status": "live" },
       { "titel": "Schlüssel für Mitteilungen beim iOS-Build bei Apple anlegen", "kategorie": "App", "wer": "Luki", "status": "offen", "notiz": "Android erst mit Firebase, zurückgestellt" },
-      { "titel": "Datenschutzseite und Store-Angaben ergänzen", "kategorie": "App", "wer": "Claude", "status": "gebaut", "notiz": "Auf app/pflanzen, Texte freigegeben, nicht auf main" },
-      { "titel": "Pflanzen nach main bringen und bauen", "kategorie": "App", "wer": "Claude", "status": "offen" }
+      { "titel": "Datenschutzseite und Store-Angaben ergänzen", "kategorie": "App", "wer": "Claude", "status": "live", "notiz": "Datenschutzseite live seit 29. Dezember" },
+      { "titel": "Pflanzen nach main bringen und bauen", "kategorie": "App", "wer": "Claude", "status": "läuft", "notiz": "Auf main seit 29. Dezember, neuer Build für iOS und Android fehlt" }
     ] },
     { "titel": "Panel und Server rund", "schritte": [
       { "titel": "Vogelzahl aus Layout 2 entfernen", "kategorie": "App", "wer": "Claude", "status": "offen" },

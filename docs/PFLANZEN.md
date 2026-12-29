@@ -1,8 +1,8 @@
 # Pflanzen
 
 Plan für den zweiten Bereich der App. *Stand: 29. Dezember 2026. P1 bis P6 sind gebaut und auf
-`app/pflanzen` zusammengeführt. Migrationen 13 und 14 sind eingespielt, `plants-identify`
-und `plants-cron` ausgerollt. App und Datenschutzseite sind nicht live.*
+`app/pflanzen` zusammengeführt, seit dem 29. Dezember auf `main`. Migrationen 13 und 14 sind eingespielt, `plants-identify`
+und `plants-cron` ausgerollt. Die Datenschutzseite ist live, die App noch in keinem Build.*
 
 Drei Arten von Aussagen, bitte nicht vermischen:
 **[Luki]** hat Luki entschieden. **[Vorschlag]** hat er gesehen, aber nicht ausdrücklich bestätigt.

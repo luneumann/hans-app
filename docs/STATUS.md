@@ -43,15 +43,16 @@ Verlauf bis 28. Dezember 2026: [archiv/STATUS-2026-12-28.md](archiv/STATUS-2026-
 - Nur auf `main`, in keinem Build: Name steht auf dem Gehäuse, Zieltemperatur 20 °C.
 - Übergabeblatt in `docs/uebergabe/`, zum Druck freigegeben.
 
-**Pflanzen** (Plan [PFLANZEN.md](PFLANZEN.md), alles auf `app/pflanzen`, `main` bleibt frei)
-- P1 bis P5 zusammengeführt, Migration 13 eingespielt und geprüft. Texte von P5 freigegeben (Luki).
+**Pflanzen** (Plan [PFLANZEN.md](PFLANZEN.md), seit 29. Dezember auf `main`, in keinem Build)
+- Datenschutzseite mit den Pflanzen ist live.
+- P1 bis P6 zusammengeführt, Migration 13 eingespielt und geprüft. Texte von P5 freigegeben (Luki).
 - P5 (Gieß-Erinnerungen): Migration 14 ist eingespielt, `plants-cron` ausgerollt, beide Testläufe mit 200
   (28. Dezember, mit Luki). Ungeprüft: echter Versand und echte Handys, dafür fehlen der neue Build und
   der Apple-Schlüssel.
 - Erkennung: `plants-identify` ausgerollt, API-Schlüssel in Supabase eingetragen (28. Dezember). Ungeprüft: eine
   echte Bestimmung. Kein Modelltest (Luki, 29. Dezember),
   es bleibt bei Haiku 5.5.
-- Anthropic rechnet weltweit (Luki, 29. Dezember), die Texte dazu sind auf `app/pflanzen` geändert. Der längere
+- Anthropic rechnet weltweit (Luki, 29. Dezember), die Texte dazu sind geändert. Der längere
   Einwilligungstext ist auf keinem Handy-Bildschirm angesehen.
 - Firebase zurückgestellt: Erinnerungen vorerst nur iPhone. Der Schalter „Auf diesem Handy“ bleibt auf
   Android sichtbar und meldet, dass es noch nicht geht (Luki).
