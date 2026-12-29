@@ -25,6 +25,11 @@ Fassung mit allen Schritten und Begründungen: [archiv/BACKLOG-2026-12-28.md](ar
 
 ## App
 
+- Aufräumen, wenn 1.1.0 am Handy läuft: alte APK 1.0.0-4 im Vercel-Blob löschen (Luki), Arbeitsordner
+  unter `.claude/worktrees/` entfernen (Ordner mit `.env` erst nach Lukis Ja).
+- `EXPO_PUBLIC_REVIEW_EMAIL` stand am 29. Dezember nicht in den EAS-Variablen. Ohne ihn hat ein Build
+  keinen Prüfer-Login, vor der Apple-Einreichung eintragen.
+- Vorschlag `.claude/worker-tools` für Worker-Läufe liegt noch nicht vor Luki.
 - Am iPhone: „Einstellungen öffnen“ bei den Erinnerungen landet bei Hans? Im Simulator nicht.
 - Firebase für Erinnerungen auf Android, zurückgestellt (28. Dez.).
 - Generalprobe mit Update im Kanal `stable`: Jemand ohne Vorwissen richtet alles allein ein.

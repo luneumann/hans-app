@@ -32,7 +32,7 @@ Verlauf bis 28. Dezember 2026: [archiv/STATUS-2026-12-28.md](archiv/STATUS-2026-
 
 ## App
 
-*Stand: 28. Dezember 2026*
+*Stand: 29. Dezember 2026*
 
 **Auslieferung**
 - iOS: Build 7 (`73e030b`) über den öffentlichen TestFlight-Link auf `/app`. Läuft um den
@@ -75,4 +75,8 @@ Verlauf bis 28. Dezember 2026: [archiv/STATUS-2026-12-28.md](archiv/STATUS-2026-
 - Installation über den TestFlight-Link, Akku-Anzeige in der App und Panel-Einrichtung auf Android
   sind auf keinem Gerät bestätigt.
 - Geht beim Anlegen der Wohnung die Antwort verloren, legt ein zweiter Versuch womöglich eine zweite an.
-- Sicherungen: `~/Projects/Hans-Sicherung-2026-12-10`, ORBIT in `~/Projects/Orbit-Sicherung-2026-12-10`.
+- Datenbank 155 von 500 MB (Luki, 29. Dezember). Automatische Sicherungen hat der kostenlose Tarif nicht.
+  `~/Projects/Hans-Sicherung-2026-12-10` enthält nur die alten Tabellen, keine Haushalte, Konten oder
+  Pflanzen. Lukis neue Sicherung steht aus ([Befehle](DATENBANK-EINSPIELEN.md), Abschnitt 2).
+  ORBIT liegt in `~/Projects/Orbit-Sicherung-2026-12-10`.
+- Pflanzen-Code am 29. Dezember durchgesehen (Functions, Migrationen, App): kein Fehler gefunden.
