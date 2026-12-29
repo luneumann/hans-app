@@ -21,6 +21,7 @@ Gründe der Sparrow-Firmware in [ENTWICKLUNG.md](../firmware/sparrow/ENTWICKLUNG
 | Vor dem Verschenken reicht es, den Sparrow in der App zu entfernen (23. Dez.) | Luki: „ich verschenke nur an freunde, das wlan passwort kann drauf bleiben“ |
 | Messwerte gelten als privat | Sie verraten, wann jemand zu Hause ist |
 | Kein Modelltest für die Pflanzenerkennung, es bleibt bei Haiku 5.5. Luki: „Ohne Test weiter“ (29. Dez.) | Statt des Vergleichs mit eigenen Fotos zeigt die fertige App, ob die Erkennung reicht |
+| Anthropic rechnet die Pflanzenerkennung weltweit, nicht nur in den USA. Luki: „Weltweit lassen“ (29. Dez.) | Einwilligung in der App, Store-Prüferhinweis und Datenschutzseite nennen die Länder. „Nur USA“ ginge später in der Claude Console, ohne neuen Code |
 
 ## Datenbank und Konten
 

@@ -51,6 +51,8 @@ Verlauf bis 28. Dezember 2026: [archiv/STATUS-2026-12-28.md](archiv/STATUS-2026-
 - Erkennung: `plants-identify` ausgerollt, API-Schlüssel in Supabase eingetragen (28. Dezember). Ungeprüft: eine
   echte Bestimmung. Kein Modelltest (Luki, 29. Dezember),
   es bleibt bei Haiku 5.5.
+- Anthropic rechnet weltweit (Luki, 29. Dezember), die Texte dazu sind auf `app/pflanzen` geändert. Der längere
+  Einwilligungstext ist auf keinem Handy-Bildschirm angesehen.
 - Firebase zurückgestellt: Erinnerungen vorerst nur iPhone. Der Schalter „Auf diesem Handy“ bleibt auf
   Android sichtbar und meldet, dass es noch nicht geht (Luki).
 

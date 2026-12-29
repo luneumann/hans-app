@@ -19,7 +19,6 @@
       { "titel": "Migration für Erinnerungen einspielen, Zeitplan und Functions ausrollen", "kategorie": "App", "wer": "Luki", "status": "live" },
       { "titel": "Schlüssel für Mitteilungen beim iOS-Build bei Apple anlegen", "kategorie": "App", "wer": "Luki", "status": "offen", "notiz": "Android erst mit Firebase, zurückgestellt" },
       { "titel": "Datenschutzseite und Store-Angaben ergänzen", "kategorie": "App", "wer": "Claude", "status": "gebaut", "notiz": "Auf app/pflanzen, Texte freigegeben, nicht auf main" },
-      { "titel": "Entscheiden: Soll Anthropic nur in den USA rechnen (Data residency)", "kategorie": "App", "wer": "Luki", "status": "offen", "notiz": "Vor dem Livegang, ein Satz im Datenschutz hängt davon ab" },
       { "titel": "Pflanzen nach main bringen und bauen", "kategorie": "App", "wer": "Claude", "status": "offen" }
     ] },
     { "titel": "Panel und Server rund", "schritte": [
