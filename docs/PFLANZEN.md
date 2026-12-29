@@ -229,7 +229,7 @@ Geht zusammen mit Stufe 1 live, nicht früher und nicht später:
 | P6 | Datenschutzseite, Store-Angaben | P3, P5 | `app/pages/`, `docs/store/` |
 
 P1 bis P6 sind gebaut (28. Dezember), die Texte von P6 sind freigegeben (Luki). Der Modelltest aus P3 entfällt (Luki).
-Anthropic rechnet weltweit (Luki, 29. Dezember: „Weltweit lassen“). Offen aus P6: die Verträge zur Auftragsverarbeitung und eine rechtliche Prüfung.
+Anthropic rechnet weltweit (Luki, 29. Dezember: „Weltweit lassen“). Die Texte dazu in der App sind freigegeben (Luki). Offen aus P6: die Verträge zur Auftragsverarbeitung und eine rechtliche Prüfung.
 Einzelheiten in [store/datenschutz-angaben.md](store/datenschutz-angaben.md).
 
 **Noch nie geprüft:** Speicher und Regeln im echten Supabase, `plants-identify` in Deno und mit echter API,
