@@ -24,7 +24,7 @@ Steckbrief und Logbuch zum Umschalten, Gießtage über das Kalender-Zeichen oben
 So sieht B in der App aus, aufgenommen in der Demo im iOS-Simulator am 28. Dezember 2026:
 [Übersicht](app/1-uebersicht.png), [Anlegen](app/2-anlegen.png), [Pflanze und Eintrag](app/3-pflanze.png),
 [Bearbeiten, Gießtage und Name](app/4-bearbeiten-giesstage-name.png). Unter „Wer zieht ein?“ steht in der echten App
-statt des Demo-Satzes: „Zum Bestimmen geht das Foto an Anthropic in den USA.“
+statt des Demo-Satzes: „Zum Bestimmen geht das Foto an Anthropic in den USA und anderen Ländern.“
 
 ## Für den Bau
 

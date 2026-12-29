@@ -87,7 +87,7 @@ Quelle sind die Manifeste der Bibliotheken, am 28. Dezember 2026 gelesen, die vo
 | Ort | Gespeichert wird in den USA. Gerechnet wird ohne Einstellung weltweit („select countries in the US, Europe, Asia and Australia“) | [Serverstandorte](https://privacy.claude.com/en/articles/7996890-where-are-your-servers-located-do-you-host-your-models-on-eu-servers), [Data residency](https://platform.claude.com/docs/en/manage-claude/data-residency) |
 | Steckbrief-Schema | Das leere Antwortformat bleibt bis zu 24 Stunden im Zwischenspeicher, ohne Foto oder Antwort | [API and data retention](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention) |
 
-`plants-identify` setzt `inference_geo` nicht, es gilt also „global“. Nur in den USA rechnen geht ohne neuen Code: Claude Console → Data residency → beim Workspace unter „Inference geo“ nur „us“ erlauben und als Vorgabe setzen. Kostet das 1,1-Fache. Eine Speicherung in der EU gibt es nicht. Die 30 Tage gelten für alle Modelle aus dem Modelltest (Haiku 5.5, Sonnet 5.6, Opus 5.6).
+`plants-identify` setzt `inference_geo` nicht, es gilt also „global“. Dabei bleibt es (Luki, 29. Dezember: „Weltweit lassen“), Einwilligung in der App und Datenschutzseite nennen die Länder. Nur in den USA rechnen ginge später ohne neuen Code: Claude Console → Data residency → beim Workspace unter „Inference geo“ nur „us“ erlauben und als Vorgabe setzen. Kostet das 1,1-Fache. Eine Speicherung in der EU gibt es nicht. Die 30 Tage gelten auch für das genutzte Modell Haiku 5.5.
 
 ## Mitteilungen
 

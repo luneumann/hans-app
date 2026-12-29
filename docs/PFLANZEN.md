@@ -1,8 +1,8 @@
 # Pflanzen
 
-Plan für den zweiten Bereich der App. *Stand: 28. Dezember 2026. P1 bis P6 sind gebaut und auf
-`app/pflanzen` zusammengeführt. Migration 13 ist eingespielt, sonst ist nichts
-ausgerollt oder live.*
+Plan für den zweiten Bereich der App. *Stand: 29. Dezember 2026. P1 bis P6 sind gebaut und auf
+`app/pflanzen` zusammengeführt. Migrationen 13 und 14 sind eingespielt, `plants-identify`
+und `plants-cron` ausgerollt. App und Datenschutzseite sind nicht live.*
 
 Drei Arten von Aussagen, bitte nicht vermischen:
 **[Luki]** hat Luki entschieden. **[Vorschlag]** hat er gesehen, aber nicht ausdrücklich bestätigt.
@@ -114,7 +114,7 @@ deshalb allgemein benennen (`push_devices`), nicht nach Pflanzen.
 
 ## Bestimmung und Steckbrief
 
-**[Luki]** Claude bestimmt, nach dem Modelltest. **[Vorschlag]** Über eine Server-Funktion mit strukturierter Ausgabe. Reicht die Trefferquote nicht:
+**[Luki]** Claude bestimmt, mit Haiku 5.5. **[Vorschlag]** Über eine Server-Funktion mit strukturierter Ausgabe. Reicht die Trefferquote nicht:
 Pl@ntNet zum Bestimmen, Claude nur für den Steckbrief. Plant.id nicht (laut Recherche des Projektleiters
 weitreichende Lizenz an allen Fotos).
 
@@ -134,11 +134,8 @@ Datenbank und Mengengrenze schon beieinander.
 - In der App steht „Vorschlag einer KI, bitte prüfen“. Gießrhythmus ist ein Richtwert und änderbar.
   Giftigkeit ist als **ungeprüft** gekennzeichnet, nie „ungiftig“ als Zusage.
 
-**Modellwahl per Test, vor dem Bau der App-Seite:** etwa 20 eigene Pflanzen, je ein normales Handyfoto. Luki liefert
-Fotos und richtige Namen. Dieselbe Anfrage an Haiku 5.5 und Sonnet 5.6, Opus 5.6 als Vergleich.
-Gezählt wird: Art auf Platz 1, Art unter den ersten 3, Gattung richtig, `water_days` plausibel, Dauer, Kosten.
-Vorgabe für „reicht“: 16 von 20 unter den ersten drei. Es gewinnt das günstigste Modell, das reicht.
-Die Testfotos kommen nicht ins Repo.
+**[Luki]** Kein Modelltest („Ohne Test weiter“, 29. Dezember). Es bleibt Haiku 5.5. Das Testskript `tools/pflanzentest` bleibt
+liegen, falls die Treffer im Alltag nicht reichen. Die Testfotos kommen nicht ins Repo.
 
 **Kosten**, Preise am 28. Dezember in der Anthropic-Doku nachgesehen. Gerechnet mit 2 600 Eingabe-Tokens
 (Bild etwa 1 600, Rest geschätzt) und 1 500 bis 3 000 Ausgabe-Tokens samt Nachdenken (geschätzt, der Test misst es):
@@ -215,7 +212,7 @@ Geht zusammen mit Stufe 1 live, nicht früher und nicht später:
   Push-Mitteilungen“ stimmt dann nicht mehr. Neue Dienstleister: Anthropic (Foto zur Bestimmung, laut deren Angaben
   Löschung innerhalb von 30 Tagen, länger bei Verstößen gegen die Nutzungsregeln, kein Training), Expo, Apple und Google
   für Mitteilungen.
-- Vor der ersten Bestimmung ein Hinweis in der App: Das Foto geht zur Bestimmung an Anthropic (USA). Ohne Zustimmung bleibt
+- Vor der ersten Bestimmung ein Hinweis in der App: Das Foto geht zur Bestimmung an Anthropic, gespeichert in den USA, gerechnet weltweit. Ohne Zustimmung bleibt
   das Anlegen von Hand.
 - [store/datenschutz-angaben.md](store/datenschutz-angaben.md): Fotos und Geräte-Kennung für Mitteilungen ergänzen, Kamera-Recht
   begründen. Verträge zur Auftragsverarbeitung prüfen (BACKLOG 4.1).
@@ -231,20 +228,18 @@ Geht zusammen mit Stufe 1 live, nicht früher und nicht später:
 | P5 | Erinnerung: `plants-cron`, Aufräumen der Fotos, Zeitplan-Migration, Mitteilungen in der App | P1, P4 | `supabase/`, `mobile/` |
 | P6 | Datenschutzseite, Store-Angaben | P3, P5 | `app/pages/`, `docs/store/` |
 
-P1 bis P6 sind gebaut (28. Dezember), die Texte von P6 sind freigegeben (Luki). Der Modelltest aus P3 steht noch aus.
-Offen aus P6: ob Anthropic nur in den USA rechnen soll, die Verträge zur Auftragsverarbeitung und eine rechtliche Prüfung.
+P1 bis P6 sind gebaut (28. Dezember), die Texte von P6 sind freigegeben (Luki). Der Modelltest aus P3 entfällt (Luki).
+Anthropic rechnet weltweit (Luki, 29. Dezember: „Weltweit lassen“). Offen aus P6: die Verträge zur Auftragsverarbeitung und eine rechtliche Prüfung.
 Einzelheiten in [store/datenschutz-angaben.md](store/datenschutz-angaben.md).
 
 **Noch nie geprüft:** Speicher und Regeln im echten Supabase, `plants-identify` in Deno und mit echter API,
-die App auf einem echten Handy, mit echter Kamera und auf Android. Von P5: `plants-cron` in Deno, der Zeitplan im echten
-Supabase und jede echte Mitteilung.
+die App auf einem echten Handy, mit echter Kamera und auf Android. Von P5: jede echte Mitteilung.
+`plants-cron` lief im echten Supabase in zwei Testläufen mit 200 (28. Dezember).
 
 **Was Luki macht, wenn es so weit ist:**
-1. API-Zugang in der Claude Console anlegen, Ausgabenlimit setzen. Schlüssel als `ANTHROPIC_API_KEY` in den Supabase-Secrets,
-   nie im Chat oder Repo.
-2. Etwa 20 Pflanzenfotos mit richtigem Namen, für den Test.
-3. Migration einspielen, Functions ausrollen.
-4. Für Mitteilungen: Zeitplan und Geheimnis nach [DATENBANK-EINSPIELEN.md](DATENBANK-EINSPIELEN.md), Schritt 16. Apple nach
+1. Erledigt: Schlüssel als `ANTHROPIC_API_KEY` in den Supabase-Secrets, Migrationen eingespielt, Functions ausgerollt.
+2. Ausgabenlimit in der Claude Console setzen, falls noch nicht geschehen.
+3. Für Mitteilungen: Zeitplan und Geheimnis nach [DATENBANK-EINSPIELEN.md](DATENBANK-EINSPIELEN.md), Schritt 16. Apple nach
    [mobile/README.md](../mobile/README.md), Abschnitt „Mitteilungen“. Firebase ist zurückgestellt.
 
 ## Entschieden am 28. Dezember
@@ -253,7 +248,7 @@ Der Projektleiter hat Luki vier Fragen mit Empfehlung vorgelegt. Luki: „Ja, pa
 
 | Frage | Entscheidung |
 |---|---|
-| Claude zum Bestimmen, Fotos gehen dafür an Anthropic (USA)? | ja, nach dem Modelltest |
+| Claude zum Bestimmen, Fotos gehen dafür an Anthropic (USA)? | ja. Der Modelltest entfällt, gerechnet wird weltweit |
 | Dürfen alle im Haushalt Pflanzen anlegen, ändern und löschen? | ja |
 | Verpasster Gießtag: noch einmal erinnern? | ja, am nächsten Tag genau einmal |
 | Wartet der nächste gemeinsame Build auf Stufe 1? | nein |

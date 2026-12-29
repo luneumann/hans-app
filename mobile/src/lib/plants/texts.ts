@@ -2,10 +2,10 @@ import type { Candidate, Light, LogKind, Toxicity } from "./plants";
 
 /** Texte des Bereichs „Pflanzen“, die an mehreren Stellen oder in Tests gebraucht werden. Vorläufig bis zur Freigabe durch Luki. */
 export const AI_NOTE = "Vorschlag einer KI, bitte prüfen.";
-export const PHOTO_GOES = "Zum Bestimmen geht das Foto an Anthropic in den USA.";
+export const PHOTO_GOES = "Zum Bestimmen geht das Foto an Anthropic in den USA und anderen Ländern.";
 export const CONSENT = {
   title: "Darf Hans nachschauen?",
-  text: "Zum Bestimmen geht dein Foto an Anthropic in den USA, eine Firma für KI. Trägst du die Art selbst ein und willst einen Steckbrief, geht nur ihr Name dorthin. Dein Name und deine E-Mail-Adresse gehen nicht mit.",
+  text: "Zum Bestimmen geht dein Foto an Anthropic, eine Firma für KI. Gespeichert wird es in den USA, ausgewertet auch in anderen Ländern in Europa, Asien und Australien. Trägst du die Art selbst ein und willst einen Steckbrief, geht nur ihr Name dorthin. Dein Name und deine E-Mail-Adresse gehen nicht mit.",
   yes: "Einverstanden",
   no: "Lieber selbst eintragen",
 };
