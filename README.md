@@ -71,10 +71,6 @@ You need Node 20+, a Supabase project, and (optionally) the hardware.
    the anon role. The sensors write there. The migrations in `supabase/migrations/` build
    households, accounts and the e-paper data on top
    ([steps, in German](docs/DATENBANK-EINSPIELEN.md)).
-   Optionally a `birdhouse_visits` table (`day` date, `visits` int, `recorded_at`
-   timestamptz default now()) with RLS. The birdhouse camera Pi appends a row whenever a
-   day's count changes; the panel header shows today's count, before 09:00 yesterday's,
-   followed by the total of the last seven days, that one included.
 
 4. **Run it**
 

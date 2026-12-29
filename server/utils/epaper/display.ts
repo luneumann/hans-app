@@ -18,8 +18,6 @@ export interface PanelConfig {
   layout: 1 | 2
   /** Chosen Sparrows for layout 1, in column order. Empty: the server picks. */
   rooms: string[]
-  /** Household 1, the only one whose birdhouse reports to Hans. */
-  legacyHome: boolean
 }
 
 export type Resolution =
@@ -57,7 +55,6 @@ export async function resolveDisplay(
           householdId: String(r.household_id),
           layout: r.layout === 2 ? 2 : 1,
           rooms: Array.isArray(r.rooms) ? r.rooms.map(String) : [],
-          legacyHome: r.legacy_home === true,
         },
       }
     case 'unpaired':

@@ -16,22 +16,22 @@ import { data, DAYS, DEVICES, FONTS, FORECAST, NOW, PLACE, ROWS } from './beispi
 
 const KEY = 'ab'.repeat(32)
 const paired = (extra = {}) => ({
-  status: 'paired', device_id: 'd', household_id: 'h', layout: 1, rooms: ['a'], legacy_home: false, ...extra,
+  status: 'paired', device_id: 'd', household_id: 'h', layout: 1, rooms: ['a'], ...extra,
 })
 
 describe('Token', () => {
   test('eigener Schlüssel: die Datenbank entscheidet über Haushalt, Layout und Räume', async () => {
     const hello = vi.fn(async () => paired())
     expect(await resolveDisplay(KEY, 80, 'alt', hello)).toEqual({
-      kind: 'paired', config: { deviceId: 'd', householdId: 'h', layout: 1, rooms: ['a'], legacyHome: false },
+      kind: 'paired', config: { deviceId: 'd', householdId: 'h', layout: 1, rooms: ['a'] },
     })
     expect(hello).toHaveBeenCalledWith({ secret: KEY, battery: 80, legacy: false })
   })
 
   test('der alte EPAPER_TOKEN gilt weiter, sein Wert geht nicht an die Datenbank', async () => {
-    const hello = vi.fn(async () => paired({ layout: 2, legacy_home: true }))
+    const hello = vi.fn(async () => paired({ layout: 2 }))
     const r = await resolveDisplay('alt', null, 'alt', hello)
-    expect(r).toMatchObject({ kind: 'paired', config: { layout: 2, legacyHome: true } })
+    expect(r).toMatchObject({ kind: 'paired', config: { layout: 2 } })
     expect(hello).toHaveBeenCalledWith({ secret: null, battery: null, legacy: true })
   })
 
@@ -129,7 +129,6 @@ describe('Bilder', () => {
       expect(svg).toContain(t)
     expect(svg.match(/#FFFF00/g)).toHaveLength(1) // nur der warme Raum ist gelb
     expect(svg.match(/data-sky/g)).toHaveLength(3)
-    expect(svg).not.toContain('Vögel')
   })
 
   test('Layout 1 ohne Wetter sagt, woran es liegt', () => {
@@ -142,13 +141,10 @@ describe('Bilder', () => {
     expect(buildLayout1Svg(d, [], 'spectra6', null, null, null, NOW)).toContain('&lt;B&gt;&amp;')
   })
 
-  test('Layout 2: tags Verlauf, abends Vorhersage, Vögel nur wenn geliefert', () => {
+  test('Layout 2: tags Verlauf, abends Vorhersage', () => {
     const two = (hour: number, d = data()) => buildLayout2Svg(d, 'spectra6', 87, FORECAST, PLACE, hour)
     expect(two(12)).toContain('LETZTE 24 H')
     expect(two(22)).toContain('MI, 17. JUNI · MUSTERSTADT')
-    expect(two(12)).not.toContain('Vögel')
-    expect(two(12, { ...data(), birdVisits: { day: '2026-06-16', yesterday: false, count: 12, weekSum: 74 } }))
-      .toContain('Vögel heute · 12 · Woche 74')
     expect(two(12) + two(22)).not.toMatch(/indoor|outdoor|comfort|dew point|forecast|rain\b/i)
   })
 

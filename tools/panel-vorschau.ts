@@ -8,17 +8,16 @@ import { buildCodeSvg } from '../server/utils/epaper/pairing'
 import { svgToPng } from '../server/utils/epaper/render'
 import { data, DAYS, FONTS, FORECAST, NOW, PLACE } from '../server/tests/beispiel'
 
-const birds = { ...data(), birdVisits: { day: '2026-06-16', yesterday: false, count: 12, weekSum: 74 } }
 const pictures = {
   'layout-1': buildLayout1Svg(data(), ['wohnen', 'schlafen'], 'spectra6', 87, DAYS, PLACE, NOW),
-  'layout-2-tag': buildLayout2Svg(birds, 'spectra6', 87, FORECAST, PLACE, 12),
-  'layout-2-abend': buildLayout2Svg(birds, 'spectra6', 87, FORECAST, PLACE, 22),
+  'layout-2-tag': buildLayout2Svg(data(), 'spectra6', 87, FORECAST, PLACE, 12),
+  'layout-2-abend': buildLayout2Svg(data(), 'spectra6', 87, FORECAST, PLACE, 22),
   'code': buildCodeSvg('K7MXP2QD', 'spectra6', 87),
 }
-// Für die Auswahl in der App. Ohne Vögel, die sieht nur Lukis Haushalt.
+// Für die Auswahl in der App
 const app = {
   'layout-1': pictures['layout-1'],
-  'layout-2': buildLayout2Svg(data(), 'spectra6', 87, FORECAST, PLACE, 12),
+  'layout-2': pictures['layout-2-tag'],
 }
 async function main() {
   for (const [name, svg] of Object.entries(pictures)) {
