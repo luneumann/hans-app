@@ -49,7 +49,8 @@ Verlauf bis 28. Dezember 2026: [archiv/STATUS-2026-12-28.md](archiv/STATUS-2026-
   (28. Dezember, mit Luki). Ungeprüft: echter Versand und echte Handys, dafür fehlen der neue Build und
   der Apple-Schlüssel.
 - Erkennung: `plants-identify` ausgerollt, API-Schlüssel in Supabase eingetragen (28. Dezember). Ungeprüft: eine
-  echte Bestimmung. Offen: Modelltest mit Lukis Fotos (`tools/pflanzentest` auf `app/pflanzen`).
+  echte Bestimmung. Kein Modelltest (Luki, 29. Dezember),
+  es bleibt bei Haiku 5.5.
 - Firebase zurückgestellt: Erinnerungen vorerst nur iPhone. Der Schalter „Auf diesem Handy“ bleibt auf
   Android sichtbar und meldet, dass es noch nicht geht (Luki).
 

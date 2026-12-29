@@ -20,6 +20,7 @@ Gründe der Sparrow-Firmware in [ENTWICKLUNG.md](../firmware/sparrow/ENTWICKLUNG
 | Freunde bekommen vorerst den öffentlichen TestFlight-Link, später „nicht gelistet“ | Am schnellsten weiterzugeben |
 | Vor dem Verschenken reicht es, den Sparrow in der App zu entfernen (23. Dez.) | Luki: „ich verschenke nur an freunde, das wlan passwort kann drauf bleiben“ |
 | Messwerte gelten als privat | Sie verraten, wann jemand zu Hause ist |
+| Kein Modelltest für die Pflanzenerkennung, es bleibt bei Haiku 5.5. Luki: „Ohne Test weiter“ (29. Dez.) | Statt des Vergleichs mit eigenen Fotos zeigt die fertige App, ob die Erkennung reicht |
 
 ## Datenbank und Konten
 
