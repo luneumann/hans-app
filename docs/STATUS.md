@@ -64,7 +64,7 @@ Verlauf bis 28. Dezember 2026: [archiv/STATUS-2026-12-28.md](archiv/STATUS-2026-
 - Panel „Flur“ läuft mit Firmware 2.0.0 und eigenem Schlüssel. Offen: Nachtprogramm und Prüfliste
   Schritte 6 bis 11 ([README](../firmware/hans_display/README.md)). Rückweg `~/Projects/Hans-Panel-alt` und
   `EPAPER_TOKEN` bleiben vorerst.
-- Layout 2 zeigt in Haushalt 1 noch die Vogelzahl, der Umbau ist nicht gebaut.
+- Layout 2 zeigt in Haushalt 1 noch die Vogelzahl. Entfernt auf Branch `app/panel-vogelzahl`, noch nicht auf main.
 - Luki will neue Panels aus dem Projektleiter-Chat per USB flashen, wartet auf das erste Panel.
   Vor `erase-flash` sein Ja.
 

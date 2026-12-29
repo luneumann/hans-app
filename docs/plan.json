@@ -23,13 +23,13 @@
       { "titel": "Pflanzen nach main bringen und bauen", "kategorie": "App", "wer": "Claude", "status": "prüfen", "notiz": "Version 1.1.0: Android unter /app, iOS 9 bei Apple. Am Handy ausprobieren" }
     ] },
     { "titel": "Panel und Server rund", "schritte": [
-      { "titel": "Vogelzahl aus Layout 2 entfernen", "kategorie": "App", "wer": "Claude", "status": "offen" },
+      { "titel": "Vogelzahl aus Layout 2 entfernen", "kategorie": "App", "wer": "Claude", "status": "prüfen", "notiz": "Auf Branch app/panel-vogelzahl, live erst nach Lukis Ja" },
       { "titel": "Panel Flur: Nachtprogramm und Prüfliste abhaken", "kategorie": "App", "wer": "Luki", "status": "offen" },
       { "titel": "Alte Sparrows samt Verlauf umstellen", "kategorie": "App", "wer": "Luki", "status": "offen", "notiz": "Vorher Migration 12 einspielen" },
       { "titel": "Alte Meldewege und Schlüssel abschalten", "kategorie": "App", "wer": "Claude", "status": "offen", "notiz": "Braucht Luki für Pi, Vercel und Supabase" },
       { "titel": "Mitteilungen bei schwachem Akku und Ausfall", "kategorie": "App", "wer": "Claude", "status": "offen" },
       { "titel": "Geräteübersicht mit Akku, WLAN und Version", "kategorie": "App", "wer": "Claude", "status": "offen" },
-      { "titel": "Sicherung und Verdichtung der Messwerte klären", "kategorie": "App", "wer": "Claude", "status": "offen" },
+      { "titel": "Sicherung und Verdichtung der Messwerte klären", "kategorie": "App", "wer": "Claude", "status": "prüfen", "notiz": "Empfehlung liegt bei Luki, Anleitung zur Sicherung berichtigt" },
       { "titel": "Verträge zur Auftragsverarbeitung prüfen", "kategorie": "App", "wer": "Luki", "status": "offen" }
     ] }
   ]

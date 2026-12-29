@@ -24,10 +24,14 @@ npx supabase db dump --db-url "$HANS_DB" --schema hans,public -f ~/Hans-Sicherun
 ```
 
 ```bash
-npx supabase db dump --db-url "$HANS_DB" --schema hans,public --data-only --use-copy -f ~/Hans-Sicherung/daten.sql
+npx supabase db dump --db-url "$HANS_DB" --data-only --use-copy -f ~/Hans-Sicherung/daten.sql
 ```
 
 Beide Dateien müssen gefüllt sein, `daten.sql` mehrere Megabyte groß. Sie gehören nicht ins Repo.
+
+`daten.sql` läuft bewusst ohne `--schema`, damit die Konten (Schema `auth`) mitkommen. Ohne sie
+lassen sich Haushalte nicht zurückspielen. Die Pflanzenfotos liegen im Speicher und sind in keiner
+der beiden Dateien.
 
 ## 3. Migrationen 1 bis 3
 
