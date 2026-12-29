@@ -32,6 +32,14 @@
       { "titel": "Sicherung und Verdichtung der Messwerte klären", "kategorie": "App", "wer": "Claude", "status": "live", "notiz": "29. Dez.: Datenbank 155 von 500 MB. Verdichtung ab etwa 300 MB neu entscheiden" },
       { "titel": "Datenbank sichern, mit Konten (DATENBANK-EINSPIELEN Abschnitt 2)", "kategorie": "App", "wer": "Luki", "status": "offen", "notiz": "Danach monatlich und vor Migrationen" },
       { "titel": "Verträge zur Auftragsverarbeitung prüfen", "kategorie": "App", "wer": "Luki", "status": "offen" }
+    ] },
+    { "titel": "Umzug auf horst (mittelfristig)", "schritte": [
+      { "titel": "Eigene Geräteadresse festlegen", "kategorie": "App", "wer": "Luki", "status": "offen", "notiz": "Vorlauf am längsten, siehe docs/UMZUG-HORST.md" },
+      { "titel": "Geräteadresse einrichten und in Sparrow- und Panel-Firmware ausrollen", "kategorie": "Sparrow", "wer": "Claude", "status": "offen" },
+      { "titel": "Download-Adresse der Updates für self-hosted anpassen", "kategorie": "App", "wer": "Claude", "status": "offen" },
+      { "titel": "Anmeldung klären: wie neue Freunde auf horst an ein Konto kommen", "kategorie": "App", "wer": "Luki", "status": "offen" },
+      { "titel": "Panel-Bild ohne Service-Schlüssel lesen", "kategorie": "App", "wer": "Claude", "status": "offen" },
+      { "titel": "Probelauf, Umzug und Rückweg", "kategorie": "App", "wer": "Claude", "status": "offen", "notiz": "erst wenn horst stabil läuft, mit Backup und Mail" }
     ] }
   ]
 }

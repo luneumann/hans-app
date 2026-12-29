@@ -13,6 +13,7 @@ Bei Bedarf:
 - [docs/ARBEITSWEISE.md](docs/ARBEITSWEISE.md): Rollen, Aufträge, feste Regeln
 - [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md): was gilt und warum
 - [docs/EINRICHTUNG.md](docs/EINRICHTUNG.md): frischer Rechner, Befehle, Veröffentlichen
+- [docs/UMZUG-HORST.md](docs/UMZUG-HORST.md): geplanter Umzug von Supabase auf den eigenen Server
 - [firmware/sparrow/ENTWICKLUNG.md](firmware/sparrow/ENTWICKLUNG.md): Sparrow-Firmware
 
 ## Push

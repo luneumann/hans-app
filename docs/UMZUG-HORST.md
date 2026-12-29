@@ -1,0 +1,65 @@
+# Umzug von Hans auf horst
+
+Vorbereitung, noch kein Termin. Stand 30. Dezember 2026. Luki: „bereite hier schonmal vor, dass wir das
+supabase projekt lokal auf horst hosten wollen mittelfristig“.
+
+horst ist ein eigenes Projekt (`~/Projects/horst`, Raspberry Pi 5 zu Hause). Server, Backup und Tunnel
+gehören dorthin, sein Plan führt den HANS-Umzug als Phase 5 („erst nach 2-3 stabilen Wochen“). Hier steht,
+was Hans dafür braucht und was sich in diesem Repo ändern muss. Vercel bleibt (Web-App und Panel-Bild),
+umziehen sollen Datenbank, Konten, Fotos, Firmware-Images und die vier Edge Functions.
+
+## Früh erledigen: eine eigene Geräteadresse
+
+Die Supabase-Adresse steckt fest in der Sparrow-Firmware (beim Bauen gesetzt) und in der Panel-Firmware
+(`secrets.yaml`). Ein Gerät erreicht den neuen Server nur, wenn es vorher, solange die Cloud noch läuft,
+ein Update bekommen hat. Verschenkte Geräte, die gerade aus sind, verpassen das.
+
+**Vorschlag (noch nicht entschieden):** eine eigene Adresse, etwa `hans.liminalbloomlabs.com`, die
+`/functions/v1/device` vorerst an Supabase durchreicht (Rewrite in Vercel, ungetestet). Die nächste Firmware
+für Sparrow und Panel nutzt nur noch sie. Beim Umzug ändert sich dann das Ziel hinter der Adresse, an den
+Geräten nichts. Jedes Gerät, das bis dahin neu verschenkt wird, sollte diese Firmware schon haben.
+
+Geräteschlüssel und Update-Kanäle liegen in der Datenbank und ziehen mit ihr um. Die Signaturschlüssel
+der Updates hängen nicht am Server.
+
+## Was sonst bricht
+
+Aus dem Code und den Dateien von horst gelesen, nichts davon auf horst ausprobiert.
+
+| Stelle | Problem | Abhilfe |
+|---|---|---|
+| `supabase/functions/device` | Die Download-Adresse für Updates entsteht aus `SUPABASE_URL`, self-hosted ist das intern `http://api-gw:8000`. Sparrows lehnen alles ohne `https` ab | In der Function die öffentliche Adresse einsetzen (`SUPABASE_PUBLIC_URL`, in der Cloud nicht gesetzt, dort ändert sich nichts) |
+| Sparrow-Einrichtung | Die Internetprüfung fragt per `http://` und erwartet eine Umleitung auf `https://`. horst antwortet mit 403 (am 30. Dezember geprüft), die Einrichtung meldet dann „Server nicht erreichbar“ | Umleitung statt 403, entweder auf horst oder bei Cloudflare. Entfällt, wenn die eigene Geräteadresse bei Vercel bleibt |
+| Registrierung | Hans hat offene Registrierung mit E-Mail-Bestätigung, horst nur auf Einladung (Konten gelten dort für alle Apps) | Entscheiden, wie neue Freunde an ein Konto kommen |
+| Mail | Die Anmeldung läuft über Codes per Mail, auf horst geht noch kein Versand | Resend auf horst, vorher die Anmelde-Bremse dort |
+| App (iOS, Android) | Adresse und öffentlicher Schlüssel sind eingebaut | Neuer Build mit beiden Werten, rechtzeitig an alle verteilt. Alle melden sich neu an (neuer Signaturschlüssel) |
+| Vercel | Das Panel-Bild liest mit dem Service-Schlüssel. Der gilt auf horst für **alle** Apps, auch Munk | Vor dem Umzug auf eine eigene Datenbankrolle nur für `hans` umstellen |
+| Alte D1 Minis (`firmware/sparrow_sensor`) | Schreiben direkt per REST in die alte Tabelle, mit Cloud-Adresse und Schlüssel | Vorher umstellen (Migration 12), sie ziehen nicht mit |
+| Datenschutzseite | Nennt den heutigen Betrieb | Texte vor dem Umzug anpassen |
+
+## Was horst bereitstellen muss
+
+- Schema `hans` in `PGRST_DB_SCHEMAS`, erst **nach** dem Einspielen (ein fehlendes Schema legt dort die ganze
+  API lahm).
+- `pg_cron`, `pg_net`, Vault. Im Vault `hans_project_url` und `hans_plants_cron_secret` neu anlegen.
+- Buckets `hans-pflanzen` und `hans-firmware` samt Dateien. Die Dateien kommen nicht mit dem Datenbank-Abzug.
+  Ob weitere Buckets im Cloud-Projekt liegen (APK), vorher nachsehen.
+- Edge Functions `device`, `release`, `plants-identify`, `plants-cron` mit `ANTHROPIC_API_KEY`,
+  `HANS_RELEASE_TOKEN_SHA256`, `HANS_PLANTS_CRON_SHA256`. `FUNCTIONS_VERIFY_JWT` ist dort aus:
+  `plants-identify` prüft die Anmeldung selbst, das auf horst nachprüfen.
+- Ausgehendes HTTPS zu `api.anthropic.com` und `exp.host`.
+- Anmeldecode-Vorlage: Auth ist für alle Apps gemeinsam, horst hat eine eigene Vorlage.
+- Netzteil, tägliches Backup und belegter Restore. Freunde und ihre Geräte hängen danach an Lukis
+  Stromversorgung und Internet zu Hause.
+
+## Ablauf, wenn es soweit ist
+
+1. Geräteadresse und neue Firmware sind ausgerollt, alle Geräte haben sich damit gemeldet.
+2. Probelauf: Abzug der Cloud auf horst einspielen
+   ([Anleitung von Supabase](https://supabase.com/docs/guides/self-hosting/restore-from-platform)),
+   Dateien kopieren, Functions ablegen, Tests aus `supabase/tests` und `supabase/bestandspruefung.sql`.
+   Vorher die Postgres-Hauptversionen vergleichen.
+3. Neuen App-Build verteilen, der auf horst zeigt, erst am Umzugstag nutzbar.
+4. Umzug: Schreiben stoppen, frischer Abzug, Vercel-Variablen und Geräteadresse umstellen, prüfen.
+5. Rückweg: Adresse und Vercel-Variablen zurück. Was inzwischen auf horst geschrieben wurde, fehlt dann
+   in der Cloud. Das Cloud-Projekt bleibt mindestens 4 Wochen stehen, gelöscht wird nur mit Lukis Ja.
