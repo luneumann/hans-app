@@ -58,7 +58,7 @@ export async function epaperPayload(event: H3Event): Promise<{ svg: string; pale
   const { config } = display
   const now = new Date()
   const hour = berlinHour(now)
-  const dataP = fetchEpaperData(supabase, config.householdId, config.legacyHome && config.layout === 2)
+  const dataP = fetchEpaperData(supabase, config.householdId)
   const placeP = orNull('weather place', fetchWeatherPlace(supabase, config.householdId))
 
   if (config.layout === 1) {

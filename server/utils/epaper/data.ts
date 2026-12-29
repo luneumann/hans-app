@@ -1,7 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { comfortScore, dewPoint, feelsLike, type ComfortTone } from './comfort'
 import { comfortDe } from './common'
-import { fetchBirdVisits, type BirdVisits } from './birds'
 import type { WeatherPlace } from './weather'
 
 /** A Sparrow as the database knows it. Displays also measure, but never count as a room. */
@@ -53,8 +52,6 @@ export interface EpaperData {
   updatedAt: Date | null
   /** No reading in the last hour — the panel should say so rather than lie. */
   stale: boolean
-  /** Birdhouse visits as counted by the camera Pi; null when unavailable. */
-  birdVisits?: BirdVisits | null
 }
 
 const WINDOW_HOURS = 24
@@ -127,7 +124,7 @@ async function fetchMeasurements(supabase: HansClient, ids: string[], sinceIso: 
 }
 
 export async function fetchEpaperData(
-  supabase: HansClient, householdId: string, withBirds: boolean,
+  supabase: HansClient, householdId: string,
 ): Promise<EpaperData> {
   const since = new Date(Date.now() - WINDOW_HOURS * 60 * 60 * 1000).toISOString()
   const devices = supabase
@@ -140,17 +137,8 @@ export async function fetchEpaperData(
       return (data ?? []) as DeviceRow[]
     })
 
-  const [rows, birdVisits] = await Promise.all([
-    devices.then(d => fetchMeasurements(supabase, d.map(x => x.id), since)),
-    // The birdhouse is a side note; its outage must not take the panel down.
-    withBirds
-      ? fetchBirdVisits(supabase).catch((err): null => {
-          console.warn('[epaper] bird visits unavailable:', err instanceof Error ? err.message : err)
-          return null
-        })
-      : null,
-  ])
-  return { ...deriveEpaperData(await devices, rows), birdVisits }
+  const rows = await devices.then(d => fetchMeasurements(supabase, d.map(x => x.id), since))
+  return deriveEpaperData(await devices, rows)
 }
 
 /** Where the household wants its forecast for; null until it is set in the app. */
