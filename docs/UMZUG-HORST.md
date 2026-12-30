@@ -14,7 +14,7 @@ Die Supabase-Adresse steckt fest in der Sparrow-Firmware (beim Bauen gesetzt) un
 (`secrets.yaml`). Ein Gerät erreicht den neuen Server nur, wenn es vorher, solange die Cloud noch läuft,
 ein Update bekommen hat. Verschenkte Geräte, die gerade aus sind, verpassen das.
 
-**Entschieden (Luki, 30. Dezember 2026, „Ja, vorbereiten“):** `hans.liminalbloomlabs.com` reicht
+**Entschieden (Luki, 30. Dezember 2026, „Ja, vorbereiten“):** `hans-sparrows.liminalbloomlabs.com` reicht
 `/functions/v1/device` an Supabase durch (`server/routes/functions/v1/device.ts`). Sparrow und Panel
 melden nur noch dorthin, beim Umzug ändert sich `HANS_DEVICE_UPSTREAM` in Vercel, an den Geräten nichts.
 Die Download-Adresse für Updates zeigt weiter direkt auf den Speicher.

@@ -9,7 +9,7 @@ from pathlib import Path
 
 Import("env")  # noqa: F821
 
-url = (os.environ.get("HANS_DEVICE_URL") or "https://hans.liminalbloomlabs.com").rstrip("/")
+url = (os.environ.get("HANS_DEVICE_URL") or "https://hans-sparrows.liminalbloomlabs.com").rstrip("/")
 if not re.fullmatch(r"https://[A-Za-z0-9.-]+", url):
     print("\nFEHLER: HANS_DEVICE_URL ist keine https-Adresse ohne Pfad.\n")
     env.Exit(1)  # noqa: F821
