@@ -20,19 +20,18 @@ melden nur noch dorthin, beim Umzug ändert sich `HANS_DEVICE_UPSTREAM` in Verce
 Die Download-Adresse für Updates zeigt weiter direkt auf den Speicher.
 
 Seit dem 30. Dezember auf `main`. Die Durchreichung antwortet unter `hans-app-nine.vercel.app` (GET 405, ein
-falscher Geräteschlüssel 401). Die eigene Domain fehlt noch, an keinem Gerät ist etwas geprüft. Reihenfolge:
+falscher Geräteschlüssel 401), seit demselben Tag auch unter der eigenen Domain mit Zertifikat und Umleitung von
+`http`. An keinem Gerät ist etwas geprüft. Reihenfolge:
 
 1. Durchreichung live: erledigt.
-2. Domain im Vercel-Projekt anlegen, in Cloudflare den CNAME mit dem Wert von Vercel als „DNS only“
-   (graue Wolke, sonst gelten die Cloudflare-Regeln der Zone).
-3. Prüfen: `https://…/functions/v1/device` antwortet auf GET mit 405, `http://…/` leitet auf `https://` um.
+2. Domain in Vercel, CNAME in Cloudflare als „DNS only“: erledigt (Luki).
+3. Domain geprüft: erledigt.
 4. Sparrow: Version erhöhen, an `F67C` flashen, Einrichtung und Meldung prüfen, dann als Update mit
    Rückfall. `release.sh` bricht ab, solange die Adresse nicht antwortet.
 5. Panel: in `secrets.yaml` `hans_device_url` auf die neue Adresse, `hans_supabase_url` auf Supabase,
    dann Release. **Erst nach Schritt 3**, ein Panel prüft die Adresse nicht vorab.
 
-Solange 2 und 3 fehlen, keine Firmware von diesem Stand flashen. Bis die Domain dauerhaft bezahlt ist,
-hängen die Geräte an ihr.
+Die Geräte hängen an dieser Domain, sie muss bezahlt bleiben.
 
 Geräteschlüssel und Update-Kanäle liegen in der Datenbank und ziehen mit ihr um. Die Signaturschlüssel
 der Updates hängen nicht am Server.
