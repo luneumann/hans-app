@@ -25,7 +25,7 @@ Verlauf bis 28. Dezember 2026: [archiv/STATUS-2026-12-28.md](archiv/STATUS-2026-
 - Am Board geprüft: Einrichtung, Messung, Meldung. **Nicht geprüft:** Einrichtung per Akkustecker
   (Luki hat den Test ausgelassen), Update und Rückfall, die Absicherungen aus 1.1.2.
 - Firmware 1.3.0 (30. Dezember) meldet an `hans-sparrows.liminalbloomlabs.com` statt direkt an Supabase
-  ([UMZUG-HORST.md](UMZUG-HORST.md)). Tests und Build grün, noch nicht hochgeladen, auf keinem Board.
+  ([UMZUG-HORST.md](UMZUG-HORST.md)). Am 30. Dezember in den Kanal `luki` hochgeladen (Luki), noch an keinem Board bestätigt.
 - Updates sind signiert ([UPDATES.md](UPDATES.md)), `device` und `release` sind ausgerollt. Ob der
   Release-Token angelegt ist, ist nicht belegt.
 - `F67C` im Kanal `luki`. Luki hat den Firmware-Stand freigegeben. Ein echtes Update samt Rückfall ist
