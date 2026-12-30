@@ -25,10 +25,10 @@ Verlauf bis 28. Dezember 2026: [archiv/STATUS-2026-12-28.md](archiv/STATUS-2026-
 - Am Board geprüft: Einrichtung, Messung, Meldung. **Nicht geprüft:** Einrichtung per Akkustecker
   (Luki hat den Test ausgelassen), Update und Rückfall, die Absicherungen aus 1.1.2.
 - Firmware 1.3.0 (30. Dezember) meldet an `hans-sparrows.liminalbloomlabs.com` statt direkt an Supabase
-  ([UMZUG-HORST.md](UMZUG-HORST.md)). Am 30. Dezember in den Kanal `luki` hochgeladen (Luki), noch an keinem Board bestätigt.
+  ([UMZUG-HORST.md](UMZUG-HORST.md)). Am 30. Dezember in den Kanal `luki` hochgeladen (Luki), noch an keinem Board angekommen: `F67C` stand in der Datenbank im Kanal `stable` (abgefragt am 30. Dezember).
 - Updates sind signiert ([UPDATES.md](UPDATES.md)), `device` und `release` sind ausgerollt. Ob der
   Release-Token angelegt ist, ist nicht belegt.
-- `F67C` im Kanal `luki`. Luki hat den Firmware-Stand freigegeben. Ein echtes Update samt Rückfall ist
+- Alle vier Sparrows stehen im Kanal `stable`, auch `F67C`. Luki hat den Firmware-Stand freigegeben. Ein echtes Update samt Rückfall ist
   nicht belegt.
 - Warum TLS bei der Internetprüfung scheiterte, ist ungeklärt (seit 1.1.1 ohne TLS geprüft).
 
