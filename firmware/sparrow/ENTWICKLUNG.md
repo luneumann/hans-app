@@ -12,7 +12,8 @@ Für alle, die hier weitermachen, Mensch oder KI. Bedienung, Verkabelung und Pr�
 | Plattform | `espressif32@7.1.1`, fest in `platformio.ini`, mit ESP-IDF 4.4.7 |
 | Python 3, `openssl` | für Skripte und Signaturtests, kein fester Stand |
 
-Nicht im Repo, weil es öffentlich ist: die Supabase-URL. Nach einem frischen Klon
+Die Firmware meldet an die feste Geräteadresse in `server_url.py`. Nicht im Repo, weil es öffentlich
+ist: die Supabase-URL für den Upload in `release.sh`. Nach einem frischen Klon
 `../sparrow_sensor/secrets.example.h` als `secrets.h` kopieren und `SUPABASE_URL` eintragen,
 oder `HANS_SUPABASE_URL` setzen.
 

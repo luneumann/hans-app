@@ -63,7 +63,9 @@ wieder signieren, wenn `release.py` den Ersatzschlüssel nutzen kann. Das steht 
 | `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_KEY` | App | nur der öffentliche Schlüssel, er steckt lesbar in der App |
 | `EXPO_PUBLIC_SITE_URL` | App | Link zur Datenschutzerklärung |
 | `EXPO_PUBLIC_DEMO` | App | `1` zeigt erfundene Daten |
-| `HANS_SUPABASE_URL` | Sparrow-Firmware, beim Bauen | Adresse von Supabase, ersetzt den Eintrag in `secrets.h`. Fehlt beides, bricht der Bau ab |
+| `HANS_SUPABASE_URL` | Sparrow, `release.sh` | Wohin das Image hochgeladen wird, ersetzt den Eintrag in `secrets.h` |
+| `HANS_DEVICE_URL` | Sparrow-Firmware, beim Bauen | Ersetzt die feste Geräteadresse, nur zum Ausprobieren |
+| `HANS_DEVICE_UPSTREAM` | Server | Wohin `/functions/v1/device` weiterreicht, leer: `SUPABASE_URL` |
 | `HANS_RELEASE_TOKEN_SHA256` | Supabase, Function `release` | Prüft den Release-Token |
 
 ## Prüfen

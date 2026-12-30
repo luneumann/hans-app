@@ -151,10 +151,14 @@ def release_token():
 
 
 def server_url():
-    """Dieselbe Adresse wie in der Firmware."""
+    """Dorthin geht der Upload: hans_supabase_url, ohne den Eintrag die Adresse, an die das Panel meldet."""
     secrets = HERE / "secrets.yaml"
-    m = re.search(r'^hans_device_url:\s*"?(https://[A-Za-z0-9.:-]+)"?\s*$', secrets.read_text(), re.M) if secrets.is_file() else None
-    return m.group(1) if m else fail("hans_device_url fehlt in secrets.yaml, siehe secrets.yaml.example.")
+    text = secrets.read_text() if secrets.is_file() else ""
+    for key in ("hans_supabase_url", "hans_device_url"):
+        m = re.search(rf'^{key}:\s*"?(https://[A-Za-z0-9.:-]+)"?\s*$', text, re.M)
+        if m:
+            return m.group(1)
+    return fail("hans_device_url fehlt in secrets.yaml, siehe secrets.yaml.example.")
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):

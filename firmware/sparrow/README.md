@@ -26,8 +26,8 @@ Hardware-Revision.
   dem Skript sonst die Ausgabe weg. Das Skript prüft das.
 - **Neu flashen** behält Geräte-ID, Schlüssel und WLAN. Nur ein vollständiges Löschen
   (`pio run -t erase`) entfernt sie. Dann ist es für die Datenbank ein neues Gerät.
-- **Supabase-URL:** wird aus `../sparrow_sensor/secrets.h` gelesen, sonst aus der
-  Umgebungsvariable `HANS_SUPABASE_URL`.
+- **Server-Adresse:** Die Firmware meldet an `https://hans.liminalbloomlabs.com` (`server_url.py`),
+  zum Ausprobieren ersetzt `HANS_DEVICE_URL` den Wert.
 - **Update-Schlüssel:** Fehlt im Image einer der zwei echten öffentlichen Schlüssel
   (`lib/core/keys.h`), flasht das Skript nicht. Der Sparrow bekäme sonst nie ein Update.
 

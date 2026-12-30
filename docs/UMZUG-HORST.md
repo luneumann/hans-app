@@ -14,10 +14,24 @@ Die Supabase-Adresse steckt fest in der Sparrow-Firmware (beim Bauen gesetzt) un
 (`secrets.yaml`). Ein Gerät erreicht den neuen Server nur, wenn es vorher, solange die Cloud noch läuft,
 ein Update bekommen hat. Verschenkte Geräte, die gerade aus sind, verpassen das.
 
-**Vorschlag (noch nicht entschieden):** eine eigene Adresse, etwa `hans.liminalbloomlabs.com`, die
-`/functions/v1/device` vorerst an Supabase durchreicht (Rewrite in Vercel, ungetestet). Die nächste Firmware
-für Sparrow und Panel nutzt nur noch sie. Beim Umzug ändert sich dann das Ziel hinter der Adresse, an den
-Geräten nichts. Jedes Gerät, das bis dahin neu verschenkt wird, sollte diese Firmware schon haben.
+**Entschieden (Luki, 30. Dezember 2026, „Ja, vorbereiten“):** `hans.liminalbloomlabs.com` reicht
+`/functions/v1/device` an Supabase durch (`server/routes/functions/v1/device.ts`). Sparrow und Panel
+melden nur noch dorthin, beim Umzug ändert sich `HANS_DEVICE_UPSTREAM` in Vercel, an den Geräten nichts.
+Die Download-Adresse für Updates zeigt weiter direkt auf den Speicher.
+
+Vorbereitet auf dem Branch `claude/geraete-adresse`, nichts davon ist live. Reihenfolge:
+
+1. Branch auf `main` (Lukis Ja, Vercel rollt aus).
+2. Domain im Vercel-Projekt anlegen, in Cloudflare den CNAME mit dem Wert von Vercel als „DNS only“
+   (graue Wolke, sonst gelten die Cloudflare-Regeln der Zone).
+3. Prüfen: `https://…/functions/v1/device` antwortet auf GET mit 405, `http://…/` leitet auf `https://` um.
+4. Sparrow: Version erhöhen, an `F67C` flashen, Einrichtung und Meldung prüfen, dann als Update mit
+   Rückfall. `release.sh` bricht ab, solange die Adresse nicht antwortet.
+5. Panel: in `secrets.yaml` `hans_device_url` auf die neue Adresse, `hans_supabase_url` auf Supabase,
+   dann Release. **Erst nach Schritt 3**, ein Panel prüft die Adresse nicht vorab.
+
+Solange 1 bis 3 fehlen, keine Firmware von diesem Stand flashen. Bis die Domain dauerhaft bezahlt ist,
+hängen die Geräte an ihr.
 
 Geräteschlüssel und Update-Kanäle liegen in der Datenbank und ziehen mit ihr um. Die Signaturschlüssel
 der Updates hängen nicht am Server.

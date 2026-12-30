@@ -34,8 +34,8 @@
       { "titel": "Verträge zur Auftragsverarbeitung prüfen", "kategorie": "App", "wer": "Luki", "status": "offen" }
     ] },
     { "titel": "Umzug auf horst (mittelfristig)", "schritte": [
-      { "titel": "Eigene Geräteadresse festlegen", "kategorie": "App", "wer": "Luki", "status": "offen", "notiz": "Vorlauf am längsten, siehe docs/UMZUG-HORST.md" },
-      { "titel": "Geräteadresse einrichten und in Sparrow- und Panel-Firmware ausrollen", "kategorie": "Sparrow", "wer": "Claude", "status": "offen" },
+      { "titel": "Eigene Geräteadresse festlegen", "kategorie": "App", "wer": "Luki", "status": "live", "notiz": "hans.liminalbloomlabs.com (Luki, 30. Dezember)" },
+      { "titel": "Geräteadresse einrichten und in Sparrow- und Panel-Firmware ausrollen", "kategorie": "Sparrow", "wer": "Claude", "status": "gebaut", "notiz": "Auf Branch claude/geraete-adresse, nicht live. Schritte in docs/UMZUG-HORST.md" },
       { "titel": "Download-Adresse der Updates für self-hosted anpassen", "kategorie": "App", "wer": "Claude", "status": "offen" },
       { "titel": "Anmeldung klären: wie neue Freunde auf horst an ein Konto kommen", "kategorie": "App", "wer": "Luki", "status": "offen" },
       { "titel": "Panel-Bild ohne Service-Schlüssel lesen", "kategorie": "App", "wer": "Claude", "status": "offen" },

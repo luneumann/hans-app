@@ -11,13 +11,13 @@
 #include <memory>
 
 #include "core.h"
-#include "supabase_url.h"  // legt supabase_url.py beim Bauen an
+#include "server_url.h"  // legt server_url.py beim Bauen an
 
 // Nicht über <esp_crt_bundle.h>: Arduinos WiFiClientSecure hat eine andere Datei dieses Namens
 extern "C" esp_err_t esp_crt_bundle_attach(void* conf);
 
 namespace {
-constexpr const char* URL = SUPABASE_URL "/functions/v1/device";
+constexpr const char* URL = SERVER_URL "/functions/v1/device";
 constexpr size_t MAX_REPLY = 4096;
 
 esp_err_t collect(esp_http_client_event_t* e) {
@@ -51,7 +51,7 @@ int run(esp_http_client_handle_t h) {
 }
 
 bool tcpReachable() {
-  std::string host = SUPABASE_URL + 8;  // ohne "https://"
+  std::string host = SERVER_URL + 8;  // ohne "https://"
   addrinfo hints = {}, *res = nullptr;
   hints.ai_family = AF_INET;
   hints.ai_socktype = SOCK_STREAM;
@@ -86,7 +86,7 @@ esp_err_t keepLocation(esp_http_client_event_t* e) {
 
 // Fragt den Server unverschlüsselt, ohne Geräte-ID und Schlüssel. HTTP-Status oder -1 ohne Antwort.
 int askPlain(std::string& location) {
-  const std::string url = std::string("http://") + (SUPABASE_URL + 8) + "/";
+  const std::string url = std::string("http://") + (SERVER_URL + 8) + "/";
   esp_http_client_config_t c = {};
   c.url = url.c_str();
   c.timeout_ms = 5000;
@@ -149,7 +149,7 @@ Reach checkServer() {
   int code = askPlain(location);
   Serial.printf("[Prüfung] ohne TLS: HTTP %d, freier Speicher %u, größter Block %u\n", code,
                 (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getMaxAllocHeap());
-  if (code > 0) return core::redirectsToServer(code, location, SUPABASE_URL) ? Reach::Online : Reach::ServerUnreachable;
+  if (code > 0) return core::redirectsToServer(code, location, SERVER_URL) ? Reach::Online : Reach::ServerUnreachable;
   // Keine Antwort, etwa weil der Router Port 80 sperrt: doch mit TLS. Ein GET lehnt die Function ab,
   // ohne etwas zu speichern. Jede geprüfte Antwort genügt.
   esp_http_client_handle_t h = open(URL, HTTP_METHOD_GET);

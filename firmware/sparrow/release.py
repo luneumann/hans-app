@@ -79,12 +79,44 @@ def release_token():
     return token
 
 
-def server_url():
-    """Dieselbe Adresse wie in der Firmware, beim Bauen abgelegt von supabase_url.py."""
-    header = BUILD / "generated" / "supabase_url.h"
+def device_url():
+    """Die Adresse in der Firmware, beim Bauen abgelegt von server_url.py."""
+    header = BUILD / "generated" / "server_url.h"
     if not header.is_file():
         build()
-    return re.search(r'SUPABASE_URL "(https://[^"]+)"', header.read_text()).group(1)
+    return re.search(r'SERVER_URL "(https://[^"]+)"', header.read_text()).group(1)
+
+
+def supabase_url():
+    """Dorthin geht der Upload, nie über die Geräteadresse. Aus HANS_SUPABASE_URL oder secrets.h."""
+    url = os.environ.get("HANS_SUPABASE_URL")
+    if not url:
+        common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                                cwd=HERE, capture_output=True, text=True).stdout.strip()
+        roots = [HERE.parent] + ([Path(common).parent / "firmware"] if common else [])
+        for path in (root / "sparrow_sensor" / "secrets.h" for root in roots):
+            m = re.search(r'^\s*#define\s+SUPABASE_URL\s+"([^"]+)"', path.read_text(), re.M) if path.is_file() else None
+            if m:
+                url = m.group(1)
+                break
+    url = (url or "").rstrip("/")
+    if not re.fullmatch(r"https://[A-Za-z0-9.-]+", url):
+        fail("Die Supabase-URL fehlt: HANS_SUPABASE_URL setzen oder firmware/sparrow_sensor/secrets.h anlegen.")
+    return url
+
+
+def check_device_url():
+    """Ein Release mit einer toten Adresse ließe die Sparrows ins Leere melden."""
+    url = device_url() + "/functions/v1/device"
+    try:
+        urllib.request.urlopen(url, timeout=15)
+        status = 200
+    except urllib.error.HTTPError as e:
+        status = e.code
+    except OSError as e:
+        fail(f"Die Geräteadresse ist nicht erreichbar, nichts signiert: {url}\n{e}")
+    if status != 405:  # so antwortet die Function „device“ auf ein GET
+        fail(f"Hinter der Geräteadresse antwortet nicht die Function „device“ (HTTP {status}), nichts signiert: {url}")
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -93,7 +125,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def post(path, body, content_type, token, version):
-    req = urllib.request.Request(server_url() + path, data=body, method="POST",
+    req = urllib.request.Request(supabase_url() + path, data=body, method="POST",
                                  headers={"Content-Type": content_type, "x-release-token": token})
     try:
         with urllib.request.build_opener(NoRedirect).open(req, timeout=120) as res:
@@ -137,6 +169,7 @@ def release(dry):
         if dirty:
             print("Vor dem echten Lauf noch committen, sonst bricht er ab.")
         return
+    check_device_url()
     token = release_token()  # vor Touch ID, damit der Finger nicht umsonst war
     signature = touch_id_sign(text, f"Hans: Sparrow-Firmware {version} für {hw}")
     if not verified(text, signature, public_keys()):
