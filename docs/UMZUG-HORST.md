@@ -19,9 +19,10 @@ ein Update bekommen hat. Verschenkte Geräte, die gerade aus sind, verpassen das
 melden nur noch dorthin, beim Umzug ändert sich `HANS_DEVICE_UPSTREAM` in Vercel, an den Geräten nichts.
 Die Download-Adresse für Updates zeigt weiter direkt auf den Speicher.
 
-Vorbereitet auf dem Branch `claude/geraete-adresse`, nichts davon ist live. Reihenfolge:
+Seit dem 30. Dezember auf `main`. Die Durchreichung antwortet unter `hans-app-nine.vercel.app` (GET 405, ein
+falscher Geräteschlüssel 401). Die eigene Domain fehlt noch, an keinem Gerät ist etwas geprüft. Reihenfolge:
 
-1. Branch auf `main` (Lukis Ja, Vercel rollt aus).
+1. Durchreichung live: erledigt.
 2. Domain im Vercel-Projekt anlegen, in Cloudflare den CNAME mit dem Wert von Vercel als „DNS only“
    (graue Wolke, sonst gelten die Cloudflare-Regeln der Zone).
 3. Prüfen: `https://…/functions/v1/device` antwortet auf GET mit 405, `http://…/` leitet auf `https://` um.
@@ -30,7 +31,7 @@ Vorbereitet auf dem Branch `claude/geraete-adresse`, nichts davon ist live. Reih
 5. Panel: in `secrets.yaml` `hans_device_url` auf die neue Adresse, `hans_supabase_url` auf Supabase,
    dann Release. **Erst nach Schritt 3**, ein Panel prüft die Adresse nicht vorab.
 
-Solange 1 bis 3 fehlen, keine Firmware von diesem Stand flashen. Bis die Domain dauerhaft bezahlt ist,
+Solange 2 und 3 fehlen, keine Firmware von diesem Stand flashen. Bis die Domain dauerhaft bezahlt ist,
 hängen die Geräte an ihr.
 
 Geräteschlüssel und Update-Kanäle liegen in der Datenbank und ziehen mit ihr um. Die Signaturschlüssel
