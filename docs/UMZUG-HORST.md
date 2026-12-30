@@ -1,12 +1,28 @@
 # Umzug von Hans auf horst
 
-Vorbereitung, noch kein Termin. Stand 30. Dezember 2026. Luki: „bereite hier schonmal vor, dass wir das
+Vorbereitung, Termin: Anfang Januar 2027 (siehe unten). Stand 30. Dezember 2026. Luki: „bereite hier schonmal vor, dass wir das
 supabase projekt lokal auf horst hosten wollen mittelfristig“.
 
 horst ist ein eigenes Projekt (`~/Projects/horst`, Raspberry Pi 5 zu Hause). Server, Backup und Tunnel
 gehören dorthin, sein Plan führt den HANS-Umzug als Phase 5 („erst nach 2-3 stabilen Wochen“). Hier steht,
 was Hans dafür braucht und was sich in diesem Repo ändern muss. Vercel bleibt (Web-App und Panel-Bild),
 umziehen sollen Datenbank, Konten, Fotos, Firmware-Images und die vier Edge Functions.
+
+## Entschieden (Luki, 30. Dezember 2026)
+
+Ablauf aus Sicht von horst samt Fragen: `~/Projects/horst/docs/HANS.md`.
+
+| Frage | Entscheidung |
+|---|---|
+| Dürfen Munk-Konten Hans benutzen? | Nein, nur Eingeladene (`hans.app_users`) |
+| „Konto löschen“ | Nur Hans-Daten löschen, das Konto bleibt, wie bei Munk |
+| Neue Freunde | Die Einladung legt das Konto an. Wer ein Gerät für eine eigene Wohnung bekommt, den legt Luki an |
+| App-Adresse vorher umschaltbar machen? | Ja |
+| Eigene Datenbankrolle für Vercel? | Nein, Vercel bekommt den Hauptschlüssel (er öffnet dann auch Munk) |
+| Geheimnisse der Functions je App trennen? | Nein |
+| Welche Konten ziehen mit? | Alle |
+| Rückweg in die Cloud | 48 Stunden |
+| Termin | Luki: „noch anfang januar“ |
 
 ## Früh erledigen: eine eigene Geräteadresse
 
@@ -44,10 +60,10 @@ Aus dem Code und den Dateien von horst gelesen, nichts davon auf horst ausprobie
 |---|---|---|
 | `supabase/functions/device` | Die Download-Adresse für Updates entsteht aus `SUPABASE_URL`, self-hosted ist das intern `http://api-gw:8000`. Sparrows lehnen alles ohne `https` ab | In der Function die öffentliche Adresse einsetzen (`SUPABASE_PUBLIC_URL`, in der Cloud nicht gesetzt, dort ändert sich nichts) |
 | Sparrow-Einrichtung | Die Internetprüfung fragt per `http://` und erwartet eine Umleitung auf `https://`. horst antwortet mit 403 (am 30. Dezember geprüft), die Einrichtung meldet dann „Server nicht erreichbar“ | Umleitung statt 403, entweder auf horst oder bei Cloudflare. Entfällt, wenn die eigene Geräteadresse bei Vercel bleibt |
-| Registrierung | Hans hat offene Registrierung mit E-Mail-Bestätigung, horst nur auf Einladung (Konten gelten dort für alle Apps) | Entscheiden, wie neue Freunde an ein Konto kommen |
+| Registrierung | Hans hat offene Registrierung mit E-Mail-Bestätigung, horst nur auf Einladung (Konten gelten dort für alle Apps) | Entschieden, siehe oben |
 | Mail | Die Anmeldung läuft über Codes per Mail, auf horst geht noch kein Versand | Resend auf horst, vorher die Anmelde-Bremse dort |
 | App (iOS, Android) | Adresse und öffentlicher Schlüssel sind eingebaut | Neuer Build mit beiden Werten, rechtzeitig an alle verteilt. Alle melden sich neu an (neuer Signaturschlüssel) |
-| Vercel | Das Panel-Bild liest mit dem Service-Schlüssel. Der gilt auf horst für **alle** Apps, auch Munk | Vor dem Umzug auf eine eigene Datenbankrolle nur für `hans` umstellen |
+| Vercel | Das Panel-Bild liest mit dem Service-Schlüssel. Der gilt auf horst für **alle** Apps, auch Munk | Bleibt so (Luki, 30. Dezember) |
 | Alte D1 Minis (`firmware/sparrow_sensor`) | Schreiben direkt per REST in die alte Tabelle, mit Cloud-Adresse und Schlüssel | Vorher umstellen (Migration 12), sie ziehen nicht mit |
 | Datenschutzseite | Nennt den heutigen Betrieb | Texte vor dem Umzug anpassen |
 
