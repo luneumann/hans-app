@@ -34,16 +34,16 @@
       { "titel": "Verträge zur Auftragsverarbeitung prüfen", "kategorie": "App", "wer": "Luki", "status": "offen" }
     ] },
     { "titel": "App-Standard", "schritte": [
-      { "titel": "QR-Code zur Download-Seite in der App", "kategorie": "App", "wer": "Claude", "status": "offen" },
-      { "titel": "Wunsch und Fehler melden in der App, wie FloraDex", "kategorie": "App", "wer": "Claude", "status": "offen", "notiz": "braucht eine Migration" }
+      { "titel": "QR-Code zur Download-Seite in der App", "kategorie": "App", "wer": "Claude", "status": "läuft" },
+      { "titel": "Wunsch und Fehler melden in der App, wie FloraDex", "kategorie": "App", "wer": "Claude", "status": "läuft", "notiz": "braucht eine Migration" }
     ] },
     { "titel": "Umzug auf horst (Anfang Januar)", "schritte": [
       { "titel": "Eigene Geräteadresse festlegen", "kategorie": "App", "wer": "Luki", "status": "live", "notiz": "hans-sparrows.liminalbloomlabs.com (Luki, 30. Dezember)" },
       { "titel": "Geräteadresse einrichten und in Sparrow- und Panel-Firmware ausrollen", "kategorie": "Sparrow", "wer": "Claude", "status": "gebaut", "notiz": "Durchreichung und Domain live, Sparrow 1.3.0 noch auf keinem Gerät, Panel fehlt. Schritte in docs/UMZUG-HORST.md" },
-      { "titel": "Download-Adresse der Updates für self-hosted anpassen", "kategorie": "App", "wer": "Claude", "status": "offen" },
-      { "titel": "Nur Eingeladene nutzen Hans, die Einladung legt das Konto an", "kategorie": "App", "wer": "Claude", "status": "offen" },
-      { "titel": "Konto löschen entfernt nur Hans-Daten", "kategorie": "App", "wer": "Claude", "status": "offen" },
-      { "titel": "App holt die Serveradresse vom Hans-Server, neuer Build", "kategorie": "App", "wer": "Claude", "status": "offen" },
+      { "titel": "Download-Adresse der Updates für self-hosted anpassen", "kategorie": "App", "wer": "Claude", "status": "läuft" },
+      { "titel": "Nur Eingeladene nutzen Hans, die Einladung legt das Konto an", "kategorie": "App", "wer": "Claude", "status": "läuft" },
+      { "titel": "Konto löschen entfernt nur Hans-Daten", "kategorie": "App", "wer": "Claude", "status": "läuft" },
+      { "titel": "App holt die Serveradresse vom Hans-Server, neuer Build", "kategorie": "App", "wer": "Claude", "status": "läuft" },
       { "titel": "Probelauf, Umzug und Rückweg", "kategorie": "App", "wer": "Claude", "status": "offen", "notiz": "Anfang Januar (Luki), mit Backup und Mail. 48 Stunden Rückweg" }
     ] }
   ]
