@@ -25,6 +25,10 @@ Fassung mit allen Schritten und Begründungen: [archiv/BACKLOG-2026-12-28.md](ar
 
 ## App
 
+- App-Standard (Luki, 30. Dezember): „in der App Möglichkeit haben, einen QR-Code anzuzeigen, mit dem ich
+  dann die Person dann auf die Download-Seite kommt“ und „eine Möglichkeit in allen Apps für ein
+  Feature-Request, so wie wir das bei Floradex gemacht haben, das dann eben auch direkt an unser Projekt“.
+  Standard: `luki-dev`, `referenz/app-standard.md`.
 - Aufräumen, wenn 1.1.0 am Handy läuft: alte APK 1.0.0-4 im Vercel-Blob löschen (Luki), Arbeitsordner
   unter `.claude/worktrees/` entfernen (Ordner mit `.env` erst nach Lukis Ja).
 - `EXPO_PUBLIC_REVIEW_EMAIL` stand am 29. Dezember nicht in den EAS-Variablen. Ohne ihn hat ein Build

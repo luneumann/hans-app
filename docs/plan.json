@@ -33,9 +33,13 @@
       { "titel": "Datenbank sichern, mit Konten (DATENBANK-EINSPIELEN Abschnitt 2)", "kategorie": "App", "wer": "Luki", "status": "offen", "notiz": "Danach monatlich und vor Migrationen" },
       { "titel": "Verträge zur Auftragsverarbeitung prüfen", "kategorie": "App", "wer": "Luki", "status": "offen" }
     ] },
+    { "titel": "App-Standard", "schritte": [
+      { "titel": "QR-Code zur Download-Seite in der App", "kategorie": "App", "wer": "Claude", "status": "offen" },
+      { "titel": "Wunsch und Fehler melden in der App, wie FloraDex", "kategorie": "App", "wer": "Claude", "status": "offen", "notiz": "braucht eine Migration" }
+    ] },
     { "titel": "Umzug auf horst (mittelfristig)", "schritte": [
       { "titel": "Eigene Geräteadresse festlegen", "kategorie": "App", "wer": "Luki", "status": "live", "notiz": "hans-sparrows.liminalbloomlabs.com (Luki, 30. Dezember)" },
-      { "titel": "Geräteadresse einrichten und in Sparrow- und Panel-Firmware ausrollen", "kategorie": "Sparrow", "wer": "Claude", "status": "gebaut", "notiz": "Durchreichung und Domain live, Sparrow 1.3.0 nur an F67C, Panel fehlt. Schritte in docs/UMZUG-HORST.md" },
+      { "titel": "Geräteadresse einrichten und in Sparrow- und Panel-Firmware ausrollen", "kategorie": "Sparrow", "wer": "Claude", "status": "gebaut", "notiz": "Durchreichung und Domain live, Sparrow 1.3.0 noch auf keinem Gerät, Panel fehlt. Schritte in docs/UMZUG-HORST.md" },
       { "titel": "Download-Adresse der Updates für self-hosted anpassen", "kategorie": "App", "wer": "Claude", "status": "offen" },
       { "titel": "Anmeldung klären: wie neue Freunde auf horst an ein Konto kommen", "kategorie": "App", "wer": "Luki", "status": "offen" },
       { "titel": "Panel-Bild ohne Service-Schlüssel lesen", "kategorie": "App", "wer": "Claude", "status": "offen" },
